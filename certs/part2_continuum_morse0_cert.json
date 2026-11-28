@@ -1,0 +1,98 @@
+{
+  "mission": "Part-II Full Continuum Spectral Stability (Morse Index = 0) CAP at alpha = 1/4",
+  "tier": "continuum_fredholm_schur_cap",
+  "verdict": "CERTIFIED_CONTINUUM_MORSE0_PASS",
+  "alpha": "1/4",
+  "beta_w_exact": "31/25",
+  "gamma_sep": 0.035,
+  "input_hashes": {
+    "a025_multipanel_cap.json": "4582880042d025ec0090eb2c2e299f6074437727c424ed6da2443c08cd851dee",
+    "step1_multipanel_newton50.json": "39113b027137f18e5299d415432c8a4163c96d4be31260a93be80a55113173c8",
+    "certify_part2_continuum_morse0.py": "0050fb8591a16a5f160cad597400dc878536f680d9457164d8c221e18d9c1d3f"
+  },
+  "discretization": {
+    "coordinate": "unitary_characteristic_tau = log(Theta(x))/tilde_c_theta",
+    "P": 76,
+    "p_max": 27,
+    "N": 2128,
+    "tau_min": -52.0,
+    "tau_max": 10.0,
+    "x_min": 4.845162838403892e-08,
+    "x_max": 1536716892495.7742,
+    "s_min_sym1": 1.198931412332507e-06,
+    "s_min_sym0": 3.5666410703591072e-06,
+    "quad_err_0": 0.0016945177312117222,
+    "quad_err_10": 0.0012532623833055795,
+    "profile_pert_ub": 1e-07,
+    "extra_pert_ub": 0.016945277312117223
+  },
+  "continuum_analytic_bounds": {
+    "gamma0_lb": 0.16184903739998546,
+    "gamma_sep": 0.035,
+    "gap0_lb": 0.12684903739998546,
+    "M_tau_ub": 0.9689226458740902,
+    "dM_dtau_ub": 0.48336314303177685,
+    "K_def_cont_ub": 5.136035252062115,
+    "W_A0_K134_total_ub": 19.031028728731837,
+    "W_K2_sing_005": 0.09390689949222032,
+    "W_K2_sing_015": 0.16112981603352325,
+    "W_K2_sing_020": 0.18541351964461392,
+    "W_K2_sing_030": 0.22576281932413358,
+    "pw_e1_W_K2_sing_005": 0.0011539997332844366,
+    "pw_e1_W_dK2_dt_015": 0.17549106305779336,
+    "pw_e1_W_dK2_dt_020": 0.15085843282253086,
+    "pw_e1_W_dK2_dt_030": 0.12161446436141772,
+    "pw_e2_dK2_dt_005": 0.0023172169868275823,
+    "pw_e1_W_A0K134_tot": 0.12653711192073713,
+    "pw_e2_K134_ub": 0.00034675520021949487,
+    "pw_e2_W_K134_ub": 0.0007534630697416972,
+    "pw_e2_dK134_tot": 0.0003495417751082576,
+    "W_K2_QN_ub": 0.35075931689000367,
+    "W_K134_QN_ub": 0.19762005895077495,
+    "W_Knl_QN_ub": 0.5596664036451813,
+    "eps1_core": 0.006579960059471216,
+    "eps2_core": 4.334929312680422e-05,
+    "tau_min": -52.0,
+    "tau_max": 10.0,
+    "x_min": 4.845162838403892e-08,
+    "x_max": 1536716892495.7742,
+    "ext_L_ub": 0.0014317486120953378,
+    "ext_R_ub": 0.0014317486120953378,
+    "sigma_0": 6.0,
+    "T_c": 85.0,
+    "outer_sing_term": 0.3612246633881472,
+    "outer_num": 43.68610740836713,
+    "outer_T_ub_at_Tc": 0.8751788681924664,
+    "outer_T_ub_at_sigma0": 0.8335217596030693
+  },
+  "contour_summary": {
+    "contour_type": "closed_rectangle_[-gamma_sep, sigma_0]_x_[-T_c, T_c]",
+    "total_steps_half_contour": 715,
+    "sup_inv_I_minus_TN_rump_ub": 17.96267028036892,
+    "max_continuum_rho_schur": 0.9491151159167606,
+    "max_continuum_T_pp": 0.5107337615456276,
+    "max_seg_contraction": 0.8461988698109557,
+    "d_arg_left_0_10_iv": [
+      0.6471336145588977,
+      0.6494244665667264
+    ],
+    "d_arg_left_10_Tc_iv": [
+      -0.3913589289599208,
+      -0.3910755015508733
+    ],
+    "d_arg_top_iv": [
+      -0.008144827047634855,
+      -0.008141653473055671
+    ],
+    "d_arg_right_iv": [
+      -0.248921920030856,
+      -0.24891525006328347
+    ],
+    "winding_iv": [
+      -0.00041127594248653034,
+      0.00041127594248653034
+    ],
+    "winding_count": 0
+  },
+  "elapsed_sec": 852.5419669151306
+}

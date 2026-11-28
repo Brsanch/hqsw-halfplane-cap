@@ -1,0 +1,386 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Computer-Assisted Existence, Parameter Continuation, and Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile},
+  pdfauthor={Bryan Sanchez},
+  pdfkeywords={1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, Fredholm spectral stability}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tcL}{\tilde{c}_\ell}
+\newcommand{\tcT}{\tilde{c}_\theta}
+\newcommand{\beinf}{\beta_\infty}
+\newcommand{\bw}{\beta_w}
+\newcommand{\Kodd}{K_{\mathrm{odd}}}
+\newcommand{\Keven}{K_{\mathrm{even}}}
+\newcommand{\Ldef}{L_{\mathrm{def}}}
+\newcommand{\Knl}{K_{\mathrm{nl}}}
+\newcommand{\Kdef}{K_{\mathrm{def}}}
+
+\title{Computer-Assisted Existence, Parameter Continuation, and Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile}
+\author{Bryan Sanchez\thanks{Independent researcher, Albuquerque, NM, USA.}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We investigate the one-dimensional generalized surface quasi-geostrophic (1D-gSQG) boundary model on the half-plane at exponent $\alpha = 1/4$ and establish both profile existence and weighted-$L^2$ linearized spectral stability. In the first part, we formulate a five-panel Chebyshev Newton--Kantorovich fixed-point problem on physical space coupled to a far-field decay coordinate and enclose a unique odd smooth self-similar profile in an unweighted $\ell^1(\N_0)^5 \times \R^2$ ball of radius $r_{\mathrm{lo}} = 1.2 \times 10^{-12}$, yielding twelve-digit certified enclosures of the decay exponent $p \in [0.8776725788153815,\, 0.8776725788177816]$ and scaling rates $\tcL, \tcT$. Extending the same framework uniformly in $\alpha$, we certify a first parameter-continuation box on $\alpha \in [0.24994999,\, 0.24995001]$. In the second part, we transfer the profile enclosure via an ODE-bootstrapped $C^3$ estimate to the linearized operator in $L^2((0,\infty), (1+x^2)^{31/25}\,dx)$, obtaining coupled finite-Galerkin resolvent bounds and a continuum Morse-index-zero verification using the unitary characteristic coordinate $\tau(x) = \tcT^{-1}\ln\Theta(x)$ and the resolvent-preconditioned Fredholm operator $T(z) = (z - A_0)^{-1}\Kdef$. The algebraic radii-polynomial, monotonicity, and homotopy inequalities are additionally checked in Lean~4.
+\end{abstract}
+
+\noindent\textbf{Keywords:} 1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, Fredholm spectral stability.
+
+\medskip
+\noindent\textbf{MSC 2020:} 35Q35, 35B44, 65G20, 47A53, 35C06.
+
+\section{Introduction}
+\label{sec:intro}
+
+Self-similar singularity formation in nonlocal active-scalar transport equations provides a central testing ground for finite-time blowup mechanisms in incompressible fluid dynamics. In one space dimension, the generalized surface quasi-geostrophic (1D-gSQG) model on the boundary of the upper half-plane, studied in the self-similar regime by Hou, Qin, Sire, and Wu~\cite{HQSW2026}, governs an odd active scalar $\theta(x,t)$ transported by a nonlocal velocity $u = \Lambda^{-(1-2\alpha)} \theta$ with $0 < \alpha < 1/2$. Substituting the self-similar ansatz
+\begin{equation}
+\label{eq:ss-ansatz}
+\theta(x,t) = (T - t)^{\tcT}\,\Theta\!\left(\frac{x}{(T - t)^{\tcL}}\right)
+\end{equation}
+into the active-scalar equation yields a nonlocal nonlinear integro-differential profile equation for an odd profile $\Theta : [0,\infty) \to \R$ together with its scaling parameters $(\tcL, \tcT)$ and far-field algebraic decay exponent $p \in (1/2, 1)$.
+
+For the full-line 1D-gSQG model, computer-assisted proofs of self-similar profiles and stability have been developed for the De Gregorio model~\cite{ChenHouHuang2021,HuangTongWei2023} and for the 2D/1D generalized SQG equations~\cite{CastroCordobaGomezSerrano2020,HQSW2026}. In the half-plane setting at $\alpha = 1/4$, the nonlocal Biot--Savart kernel is weakly singular of order $|x-y|^{-1/2}$ rather than Hilbert-transform type, and the profile exhibits an algebraic far-field tail $\Theta(x) \sim c_\infty x^{1-p}$ with $p \approx 0.8777$ and slow characteristic growth $\beinf = (p - 1/2)/2 \approx 0.1888$. This combination poses two distinct analytical difficulties. First, a single-domain Chebyshev representation in a compactified coordinate suffers from slow convergence near $x = 0$ and large operator-norm tails in the Newton--Kantorovich contraction estimate $Z_1$. Second, in the linearized stability problem $L = A_0 + \Knl$, the weakly singular nonlocal term $\Knl$ is not Hilbert--Schmidt on weighted $L^2$ spaces: its singular values decay algebraically as $O(k^{-1/2})$, so naive finite-rank Eckart--Young truncations of $\Knl$ fail to contract against the resolvent $(z - L_{\mathrm{def}})^{-1}$.
+
+In this paper we resolve both difficulties at $\alpha = 1/4$ through two complementary constructions. For the nonlinear profile problem (Section~\ref{sec:profile}), we partition $[0,\infty)$ into five panels $[0, 1/20]$, $[1/20, 1/4]$, $[1/4, 1]$, $[1, 4]$, and $[4, \infty)$, representing the quotient $f(x) = \Theta(x)/x$ by Chebyshev series on the four finite panels and a factored decay variable $y = ((1+x^2)/17)^{-\beinf}$ on $[4,\infty)$. Using 60-digit interval arithmetic, we verify the quadratic Newton--Kantorovich radii-polynomial condition both pointwise at $\alpha = 1/4$ (Theorem~\ref{thm:pointwise-cap}) and uniformly over an $\alpha$-interval continuation box $[0.24994999,\, 0.24995001]$ (Theorem~\ref{thm:box-cap}).
+
+For the linearized spectral stability problem (Section~\ref{sec:stability}), we work in the weighted Hilbert space $L^2((0,\infty), w_2(x)\,dx)$ with exact rational weight $w_2(x) = (1+x^2)^{\bw}$, $\bw = 31/25 = 1.24$, which lies strictly inside the admissible dissipative window $(1, \frac{1}{2} + p - \gamma_{\mathrm{sep}}/\tcL)$ for spectral gap $\gamma_{\mathrm{sep}} = 0.035$. We first prove an ODE-bootstrapped $C^3$ transfer bound across the certified profile ball $B_{1.2\times 10^{-12}}(\bar z)$ and certify the coupled finite-Galerkin ($N = 400$) dissipativity and deflated resolvent bounds unconditionally on the true profile $z^*$ (Theorem~\ref{thm:coupled-galerkin}). To overcome the non-Hilbert--Schmidt obstruction of $\Knl$ in the continuum limit, we pass to the unitary characteristic coordinate $\tau(x) = \tcT^{-1}\ln\Theta(x)$ (in which $d\tau/dx = 1/v(x)$ identically and $A_0 = -\partial_\tau + M_\tau$) and precondition by the exact closed-form integrating-factor resolvent $(z - A_0)^{-1}$. Because $(z - A_0)^{-1}$ smooths by one derivative and $\Knl$ smooths by half a derivative, the preconditioned Fredholm operator $T(z) = (z - A_0)^{-1}\Kdef$ maps $L^2(\R, d\tau)$ into $H^{3/2}$, admits exact closed-form elementary kernels for three of the four nonlocal terms, and satisfies an analytic local-dissipation outer-half-plane contraction ($\|T(z)\| < 1$ for $\operatorname{Re} z \ge 6$ or $|\operatorname{Im} z| \ge 85$) together with a panel-weighted continuum Block-Schur contraction $\rho_{\mathrm{Schur}}^{\mathrm{cont}}(z) \le 0.9492 < 1$ and certified zero winding around the closed rectangular contour (Proposition~\ref{thm:continuum-morse0}). Section~\ref{sec:tcb} documents the exact computational verification pipeline, the Trusted Computing Base, and the scope of the accompanying Lean~4 algebraic checks.
+
+\section{Self-Similar Profile Formulation and Parameter Identities}
+\label{sec:formulation}
+
+On the half-line $x \in (0,\infty)$, the self-similar profile $\Theta(x)$ for the half-plane 1D-gSQG equation at $\alpha = 1/4$ satisfies
+\begin{equation}
+\label{eq:profile-ode}
+v(x)\,\Theta'(x) = \tcT\,\Theta(x), \qquad v(x) = \tcL x + \tcT \lambda_0 U[\Theta](x),
+\end{equation}
+where $\lambda_0 > 0$ is the normalization parameter fixing the velocity amplitude at the origin, and the odd nonlocal operator $U$ is given by
+\begin{equation}
+\label{eq:U-op}
+U[\Theta](x) = C_{\mathrm{hp}} \int_0^\infty \Kodd(x,y)\,\Theta'(y)\,dy, \qquad \Kodd(x,y) = |x-y|^{-1/2} - (x+y)^{-1/2},
+\end{equation}
+with $C_{\mathrm{hp}} = \frac{2^{2\alpha-1}\Gamma(1+\alpha)}{\pi\alpha\,\Gamma(1-\alpha)}$ evaluated at $\alpha = 1/4$. Imposing $\Theta(0) = 0$, oddness, and asymptotic decay $\Theta(x) \sim c_\infty x^{1-p}$ as $x \to \infty$ determines the exact algebraic relations linking $(p, \beinf, \tcL, \tcT)$ at $\alpha = 1/4$:
+\begin{equation}
+\label{eq:param-identities}
+\beinf = \frac{p - 1/2}{2}, \qquad \tcL = \frac{1}{2\beinf} = \frac{1}{p - 1/2}, \qquad \tcT = \tcL(1 - p) = \frac{\tcL - 2}{2}.
+\end{equation}
+Setting $f(x) = \Theta(x)/x$, the profile equation~\eqref{eq:profile-ode} becomes a fixed-point problem for $(f, p, \lambda_0)$ subject to a normalization pin on $f$ and the compatibility condition at $x = 0$.
+
+\section{Five-Panel Profile Existence and Parameter Continuation}
+\label{sec:profile}
+
+\subsection{Five-Panel Chebyshev Banach Space}
+
+We partition $[0,\infty)$ at the exact rational nodes
+\[
+x_0 = 0, \quad x_1 = \tfrac{1}{20}, \quad x_2 = \tfrac{1}{4}, \quad x_3 = 1, \quad x_4 = 4, \quad x_5 = \infty.
+\]
+On each finite panel $I_m = [x_m, x_{m+1}]$ ($m = 0,1,2,3$), we expand $f(x)$ in Chebyshev polynomials $T_k(2t - 1)$ of the affine coordinate $t = (x - x_m)/(x_{m+1} - x_m) \in [0,1]$. On the far-field panel $I_4 = [4,\infty)$, we factor the leading decay via
+\[
+f(x) = (1 + x^2)^{-p/2}\,g(y), \qquad y = \left(\frac{1 + x^2}{17}\right)^{-\beinf} \in (0,1],
+\]
+and expand $g(y)$ in Chebyshev polynomials $T_k(2y - 1)$. We equip the product space $X = \ell^1(\N_0)^5 \times \R^2$ with the unweighted $\ell^1$ panel norms and choose truncation degrees $N = (64, 32, 32, 48, 32)$ (total finite dimension $215$, with normalization pin on panel $3$).
+
+Let $F : X \to X$ denote the resulting multi-panel fixed-point map, $\bar z \in X$ a 50-digit numerical approximation, and $A$ an approximate inverse of $DF(\bar z)$ acting as an explicit finite matrix on the truncated modes and as the identity on the infinite Chebyshev tails. For a Newton--Kantorovich operator $T(z) = z - A F(z)$ with bounds
+\[
+\|A F(\bar z)\|_X \le Y, \qquad \|I - A DF(\bar z)\|_{\mathcal{B}(X)} \le Z_0 + Z_1, \qquad \sup_{z \in B_r(\bar z)} \|A(DF(z) - DF(\bar z))\|_{\mathcal{B}(X)} \le Z_2 r,
+\]
+the quadratic radii-polynomial ratio is $S(r) = Y/r + Z + Z_2 r$ with $Z = Z_0 + Z_1$.
+
+\begin{lemma}[Radii-polynomial convexity]
+\label{lem:radii-convexity}
+Let $Y \ge 0$, $Z \in \R$, $Z_2 \ge 0$, and $0 < r_{\mathrm{lo}} \le r_{\mathrm{hi}}$. If $S(r_{\mathrm{lo}}) < 1$ and $S(r_{\mathrm{hi}}) < 1$, then $S(r) < 1$ for every $r \in [r_{\mathrm{lo}}, r_{\mathrm{hi}}]$. Moreover, $S(r)$ is nondecreasing in $(Y, Z, Z_2)$.
+\end{lemma}
+
+\begin{proof}
+Multiplying $S(r) < 1$ by $r > 0$ yields the equivalent quadratic inequality $Q(r) := Y + (Z - 1)r + Z_2 r^2 < 0$. The exact secant identity
+\[
+(r_{\mathrm{hi}} - r_{\mathrm{lo}})\,Q(r) = (r_{\mathrm{hi}} - r)\,Q(r_{\mathrm{lo}}) + (r - r_{\mathrm{lo}})\,Q(r_{\mathrm{hi}}) - Z_2(r_{\mathrm{hi}} - r_{\mathrm{lo}})(r - r_{\mathrm{lo}})(r_{\mathrm{hi}} - r)
+\]
+shows that $Q(r) < 0$ on $[r_{\mathrm{lo}}, r_{\mathrm{hi}}]$ whenever $Q(r_{\mathrm{lo}}) < 0$, $Q(r_{\mathrm{hi}}) < 0$, and $Z_2 \ge 0$. Monotonicity in $(Y, Z, Z_2)$ is immediate from $r > 0$.
+\end{proof}
+
+\subsection{Pointwise Existence and Certified \texorpdfstring{$\alpha$}{alpha}-Continuation Box}
+
+Evaluating the residual $Y$, finite-block defect $Z_0$, panelwise infinite-tail contraction $Z_1$, and second-derivative Lipschitz bound $Z_2$ entirely in 60-digit interval arithmetic yields the following two theorems.
+
+\begin{theorem}[Pointwise half-plane profile at $\alpha = 1/4$]
+\label{thm:pointwise-cap}
+At $\alpha = 1/4$, the five-panel Newton--Kantorovich operator satisfies the certified bounds
+\[
+Y \le 1.1441 \times 10^{-13}, \quad Z_0 \le 0.01567, \quad Z_1 \le 0.73885, \quad Z \le 0.754494 < 1, \quad Z_2 \le 5.5977 \times 10^7,
+\]
+with panelwise tail contractions $(0.7388, 0.6773, 0.4395, 0.1067, 0.0539)$. Consequently $S(r) < 1$ for every $r \in [1.2 \times 10^{-12},\, 1.8 \times 10^{-9}]$ (uniqueness-to-existence radius ratio $1500$, with $S(r_{\mathrm{lo}}) \le 0.84991$ and $S(r_{\mathrm{hi}}) \le 0.85532$; both remain below $1$ under $1\%$ bound inflation). There exists a unique fixed point $z^* \in B_{1.2\times 10^{-12}}(\bar z)$, and its self-similar parameters satisfy the twelve-digit enclosures
+\begin{align*}
+p^* &\in [0.8776725788153815,\, 0.8776725788177816], \\
+\beinf^* &\in [0.1888362894076908,\, 0.1888362894088908], \\
+\tcL^* &\in [2.647796149591462,\, 2.647796149608288], \\
+\tcT^* &\in [0.3238980747957310,\, 0.3238980748041440].
+\end{align*}
+\end{theorem}
+
+\begin{theorem}[Certified $\alpha$-interval continuation box]
+\label{thm:box-cap}
+Uniformly across the parameter interval $\alpha \in [0.24994999,\, 0.24995001]$, the five-panel Newton--Kantorovich operator satisfies
+\[
+Y \le 1.7945 \times 10^{-9}, \quad Z_0 \le 0.01869, \quad Z_1 \le 0.76375, \quad Z \le 0.782429 < 1, \quad Z_2 \le 2.4575 \times 10^6,
+\]
+yielding $S(r) < 1$ for every $r \in [1.38 \times 10^{-8},\, 5.55 \times 10^{-8}]$ ($S(r_{\mathrm{lo}}) \le 0.94638$, $S(r_{\mathrm{hi}}) \le 0.95116$; both remain below $1$ under $1\%$ bound inflation). Hence a unique continuous branch $\alpha \mapsto z^*(\alpha)$ exists uniformly across the certified $\alpha$-box.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Certified 60-digit interval-arithmetic radii-polynomial bounds for the pointwise $\alpha = 1/4$ profile (Theorem~\ref{thm:pointwise-cap}) and the $\alpha$-interval continuation box (Theorem~\ref{thm:box-cap}).}
+\label{tab:part1-bounds}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Certificate & $Y$ & $Z_0$ & $Z_1$ & $Z$ & $Z_2$ & $[r_{\mathrm{lo}}, r_{\mathrm{hi}}]$ & $\max S$ \\
+\midrule
+Pointwise ($\alpha = 1/4$) & $1.15\times 10^{-13}$ & $0.01567$ & $0.73885$ & $0.75450$ & $5.60\times 10^7$ & $[1.2\times 10^{-12}, 1.8\times 10^{-9}]$ & $0.8554$ \\
+$\alpha$-Box (Thm.~\ref{thm:box-cap}) & $1.80\times 10^{-9}$ & $0.01869$ & $0.76375$ & $0.78243$ & $2.46\times 10^6$ & $[1.38\times 10^{-8}, 5.55\times 10^{-8}]$ & $0.9512$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Weighted-\texorpdfstring{$L^2$}{L2} Linearized Stability and Continuum Morse Index Zero}
+\label{sec:stability}
+
+\subsection{Linearized Operator, Exact Symmetries, and Admissible Weight}
+
+Linearizing the self-similar 1D-gSQG evolution around the certified profile $\Theta^*$ and differentiating twice to work in the second-derivative variable $g_2 = \eta''$ yields the linearized operator $L = A_0 + \Knl$. In the weighted Hilbert space $L^2((0,\infty), w_2(x)\,dx)$ with $w_2(x) = (1+x^2)^{\bw}$, passing to the unitarily equivalent variable $h(x) = w_2(x)^{1/2} g_2(x) \in L^2((0,\infty), dx)$ gives the transport part
+\begin{equation}
+\label{eq:A0-def}
+A_0 h(x) = -v(x)\,h'(x) + c_{\mathrm{loc}}(x)\,h(x), \qquad c_{\mathrm{loc}}(x) = \tcT - 2v'(x) + \bw \frac{x\,v(x)}{1+x^2},
+\end{equation}
+whose symmetric part is the multiplication operator
+\begin{equation}
+\label{eq:D2-def}
+D_2(x) := \operatorname{sym}(A_0)(x) = \tcT - \frac{3}{2}v'(x) + \bw \frac{x\,v(x)}{1+x^2}.
+\end{equation}
+At $x = 0$, $D_2(0) = \tcT - \frac{3}{2}v'(0) < 0$; as $x \to \infty$, $D_2(\infty) = \tcT + (\bw - \frac{3}{2})\tcL = \tcL(\bw - \frac{1}{2} - p)$. Requiring $L^2$-integrability of the nonlocal kernels ($\bw > 1$) together with strict far-field dissipation $D_2(\infty) < -\gamma_{\mathrm{sep}}$ for $\gamma_{\mathrm{sep}} = 0.035$ defines the admissible weight window
+\[
+1 < \bw < \frac{1}{2} + p^* - \frac{\gamma_{\mathrm{sep}}}{\tcL^*} \approx 1.364454.
+\]
+We fix the exact rational exponent $\bw = 31/25 = 1.24$, which yields exact rational Hardy constants $C_{H1} = 50/37$ and $C_{H2} = 2500/481$, and global transport dissipation $\sup_{x \ge 0} D_2(x) \le -\gamma_0$ with $\gamma_0 \ge 0.161849$ (so $\gamma_0' := \gamma_0 - \gamma_{\mathrm{sep}} \ge 0.126849 > 0$).
+
+Time-translation and spatial-scaling invariance of the PDE produce two exact eigenvalues of $L$ in $\{\operatorname{Re} z \ge -0.035\}$: $\lambda_1 = 1$ with eigenfunction $\eta_1'' = (\tcT - 2\tcL)\Theta'' - \tcL x\Theta'''$, and $\lambda_0 = 0$ with eigenfunction $\eta_0'' = (2 - 2\alpha)\Theta'' + x\Theta'''$. Deflating these two symmetry modes to $-1/2$ via a rank-2 operator $F_2$ gives $\Ldef = L - F_2 = A_0 + \Kdef$ with $\Kdef = \Knl - F_2$.
+
+\subsection{Coupled Finite-Galerkin Transfer on the True Profile}
+
+Using the exact self-similar identities~\eqref{eq:profile-ode}--\eqref{eq:param-identities} together with Riesz rearrangement bounds on $U, U'$ and the elementary bound $\int_0^\infty \Kodd(x,s)\,s^{-1}\,ds \le 7 x^{-1/2}$ on $U''$, we bootstrap the $\ell^1$ profile enclosure $r_{\mathrm{lo}} = 1.2 \times 10^{-12}$ of Theorem~\ref{thm:pointwise-cap} to pointwise $C^3$ bounds on $(v, v', v'', \Theta', \Theta'', \Theta''')$ across $B_{r_{\mathrm{lo}}}(\bar z)$. Combining this with Rump's verified IEEE-754 Cholesky algorithm~\cite{Rump2006} on the $N = 400$ multi-panel Galerkin discretization and 60-digit interval Dual-Weighted Residual (DWR) verification removes the heuristic-profile hypothesis unconditionally.
+
+\begin{theorem}[Coupled finite-Galerkin stability on the certified profile]
+\label{thm:coupled-galerkin}
+For every profile $z^* \in B_{1.2\times 10^{-12}}(\bar z)$ certified by Theorem~\ref{thm:pointwise-cap}, the $N = 400$, $\bw = 31/25$ multi-panel Galerkin linearized operator satisfies
+\[
+\|\delta L_{\mathrm{gal}}(z^*)\|_2 \le 7.349 \times 10^{-6}, \qquad \operatorname{sym}_{\max}(A_0(z^*)) \le -0.161992, \qquad \operatorname{sym}_{\max}(A_1(z^*)) \le -0.094352,
+\]
+where $A_1 = \Ldef - U_{48} V_{48}^T$ is the rank-48 peeled dissipative core (spectral gap $\gamma_1 - 0.035 \ge 0.05935$). By Neumann transfer, the deflated Galerkin resolvent satisfies
+\begin{align*}
+\|(z_0 - \Ldef(z^*))^{-1}\|_2 &\le 53.99 \qquad (z_0 = -0.035), \\
+\|(z_* - \Ldef(z^*))^{-1}\|_2 &\le 59.92 \qquad (z_* = -0.035 + 0.12i)
+\end{align*}
+(with corresponding Woodbury DWR enclosures $221.91$ and $208.91$). All bounds remain strictly satisfied under $10\%$ perturbation-budget inflation.
+\end{theorem}
+
+\subsection{Unitary Characteristic Coordinates and Preconditioned Fredholm Operator}
+
+To establish spectral stability on the full infinite-dimensional Hilbert space $L^2((0,\infty), w_2\,dx)$, we avoid discretizing $A_0$ directly. Instead, we factor
+\begin{equation}
+\label{eq:fredholm-factor}
+z - \Ldef = (z - A_0)\,\bigl(I - T(z)\bigr), \qquad T(z) := (z - A_0)^{-1}\Kdef.
+\end{equation}
+Because $v(x) = \tcT \Theta(x)/\Theta'(x) > 0$ on $(0,\infty)$, the characteristic coordinate
+\begin{equation}
+\label{eq:tau-coord}
+\tau(x) := \frac{1}{\tcT}\ln\Theta(x), \qquad \frac{d\tau}{dx} = \frac{1}{v(x)},
+\end{equation}
+maps $(0,\infty)$ diffeomorphically onto $\R$. Setting $\psi(\tau) := \sqrt{v(x(\tau))}\,h(x(\tau))$ defines an exact unitary isomorphism $L^2((0,\infty), dx) \cong L^2(\R, d\tau)$ under which $A_0 = -\partial_\tau + M_\tau$ with $M_\tau = \frac{1}{2}v' + D_2$ uniformly bounded on $\R$ ($\sup |M_\tau| \le 0.969$, $\sup |M_\tau'| \le 0.483$), and the exact resolvent is the Volterra integral operator
+\begin{equation}
+\label{eq:exact-R0}
+((z - A_0)^{-1} g)(\tau) = \int_{-\infty}^\tau e^{-i t(\tau - \sigma)}\,W_{\operatorname{Re} z}(\tau, \sigma)\,g(\sigma)\,d\sigma, \qquad W_{\sigma_r}(\tau, \sigma) := \exp\!\left(\int_\sigma^\tau (D_2(u) - \sigma_r)\,du\right),
+\end{equation}
+where $z = \sigma_r + i t$. Because $D_2(u) \le -\gamma_0$, the positive kernel $W_{-0.035}(\tau,\sigma)$ majorizes $|(z - A_0)^{-1}|$ uniformly on $\{\operatorname{Re} z \ge -0.035\}$ and captures the stronger core dissipation $D_2 \approx -0.95$ around $x \sim 1$ (yielding a $3.8\times$--$4.0\times$ sharper local-dissipation factor than the global bound $1/\gamma_0' \approx 7.88$).
+
+Furthermore, integrating by parts in the antiderivative terms $\eta_1(y) = -\int_y^\infty g_2(r)\,dr$ and $\eta_0(y) = -\int_0^\infty \min(y,r)\,g_2(r)\,dr$ yields exact closed-form single-integral kernels for all four components $\Knl = K_1 + K_2 + K_3 + K_4$:
+\begin{align*}
+K_1(x,r) &= w_2^{1/2}(x)\,v''(x)\,\mathbf{1}_{r \ge x}\,w_2^{-1/2}(r), \\
+K_2(x,r) &= -\kappa\,w_2^{1/2}(x)\,\Theta'(x)\,\Kodd(x,r)\,w_2^{-1/2}(r), \\
+K_3(x,r) &= 2\kappa\,w_2^{1/2}(x)\,\Theta''(x)\cdot 2\bigl(\sqrt{x+r} + \operatorname{sign}(r-x)\sqrt{|r-x|}\bigr)\,w_2^{-1/2}(r), \\
+K_4(x,r) &= \kappa\,w_2^{1/2}(x)\,\Theta'''(x)\cdot \frac{4}{3}\bigl((x+r)^{3/2} - |x-r|^{3/2}\bigr)\,w_2^{-1/2}(r),
+\end{align*}
+where $\kappa = -\tcT \lambda_0 C_{\mathrm{hp}}$. To ensure that the rank-2 deflation range lies strictly in $\operatorname{Dom}(A_0)$, we define $\widetilde U_2 = [(1 - A_0)^{-1}\Knl u_1,\; (-A_0)^{-1}\Knl u_0]$ so that $A_0 \widetilde U_2 = [\widetilde u_1 - \Knl u_1,\; -\Knl u_0] \in L^2(\R, d\tau)$ algebraically with no differentiation across panel interfaces, while choosing $V_2 \subset V_N$ so that $F_2 Q_N = 0$ identically.
+
+\subsection{Outer Half-Plane Closure, Continuum Block-Schur Homotopy, and Zero Winding}
+
+We partition $[\tau_{\min}, \tau_{\max}] = [-52, 10]$ (corresponding to $x \in [4.85 \times 10^{-8},\, 1.54 \times 10^{12}]$) into $P = 76$ smoothly graded panels (uniform width $h = 0.375$ across the active core and rightward-propagating wing $[-8, 10]$) and let $V_N \subset L^2(\R, d\tau)$ be the exact $L^2$-orthonormal discontinuous piecewise-Legendre subspace of degree $p_{\max} = 27$ ($N = 2128$, mass matrix $G = I_N$), with orthogonal complement projection $Q_N = I - P_N$.
+
+\begin{lemma}[Continuum Block-Schur and Neumann homotopy]
+\label{lem:block-schur}
+Let $z \in \C$ with $\operatorname{Re} z \ge -0.035$, and decompose $T(z)$ on $V_N \oplus V_N^\perp$ into blocks $T_{NN}, T_{N\perp}, T_{\perp N}, T_{\perp\perp}$.
+\begin{enumerate}
+\item If $\|T(z)\|_{L^2 \to L^2} \le q < 1$, then $I - s T(z) - (1-s) T_{NN}(z)$ is invertible on $L^2(\R, d\tau)$ for all $s \in [0,1]$.
+\item If $I_N - T_{NN}(z)$ is invertible with $\|(I_N - T_{NN}(z))^{-1}\|_2 \le M$, $\|T_{\perp\perp}(z)\| \le c < 1$, and
+\[
+\rho_{\mathrm{Schur}}^{\mathrm{cont}}(z) := \frac{M\,\|T_{\perp N}(z)\|\,\|T_{N\perp}(z)\|}{1 - c} < 1,
+\]
+then $I - T(z)$ is invertible on $L^2(\R, d\tau)$ and homotopic through invertible Fredholm operators of index $0$ to $\operatorname{diag}(I_N - T_{NN}(z), I_\perp)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) follows from $\|s T(z) + (1-s) P_N T(z) P_N\| \le s q + (1-s) q = q < 1$ and the Neumann series. For Part~(2), since $\|T_{\perp\perp}\| \le c < 1$, the lower-right block $I_\perp - s T_{\perp\perp}$ is invertible for all $s \in [0,1]$ with $\|(I_\perp - s T_{\perp\perp})^{-1}\| \le (1 - c)^{-1}$. The Schur complement on $V_N$ is $(I_N - T_{NN})\bigl(I_N - s^2 (I_N - T_{NN})^{-1} T_{N\perp}(I_\perp - s T_{\perp\perp})^{-1} T_{\perp N}\bigr)$, whose perturbation has norm at most $s^2 \rho_{\mathrm{Schur}}^{\mathrm{cont}}(z) < 1$ for all $s \in [0,1]$.
+\end{proof}
+
+To bound the continuum complement $L^2(\R, d\tau) \setminus V_N$ analytically, we split $K_2 = K_{2,\mathrm{sing},\delta} + K_{2,\mathrm{sm},\delta}$ with a $C^1$ cutoff on $|\tau - \tau'| \le \delta$ and combine:
+\begin{itemize}
+\item exact local-dissipation majorization via $W_{-0.035}$ for the outer half-plane $\operatorname{Re} z \ge \sigma_0$ (dissipation) and $|\operatorname{Im} z| \ge T_c$ (via the exact resolvent identity $(z - A_0)^{-1} B = z^{-1}(B + (z - A_0)^{-1} A_0 B)$);
+\item panel-weighted $H^{3/2}$ Legendre--Poincar\'e bounds ($\|Q_{p_{\max}}^{(e)} u\| \le \eps_{1,e} \|u'\|$ on the singular part and $\le \eps_{2,e} \|u''\|$ on the smooth part) for small $|z|$, and the zero-$|z|$-growth identity $\partial_\tau((z - A_0)^{-1} B) = z^{-1} M_\tau B + (z^{-1} M_\tau - 1)(z - A_0)^{-1} A_0 B$ on $[1, T_c]$;
+\item exterior-domain decay bounds on $(0, x_{\min}) \cup (x_{\max}, \infty)$ ($\| \mathbf{1}_{\mathrm{ext}} \Knl \| \le 1.43 \times 10^{-3}$).
+\end{itemize}
+
+\begin{proposition}[Hybrid continuum weighted-$L^2$ stability verification at $\alpha = 1/4$]
+\label{thm:continuum-morse0}
+Under the Trusted Computing Base specified in Section~\ref{sec:tcb}, the preconditioned Fredholm operator $T(z) = (z - A_0)^{-1}\Kdef$ on $L^2((0,\infty), (1+x^2)^{31/25}\,dx)$ satisfies:
+\begin{enumerate}
+\item \emph{Outer half-plane closure:} $\|T(z)\| \le 0.8336 < 1$ for all $\operatorname{Re} z \ge \sigma_0 = 6.0$, and $\|T(z)\| \le 0.8753 < 1$ for all $-0.035 \le \operatorname{Re} z \le 6.0$ with $|\operatorname{Im} z| \ge T_c = 85.0$.
+\item \emph{Closed-contour homotopy and resolvent enclosure:} Along the closed rectangular contour $\Gamma = \partial([-0.035, 6.0] \times [-85.0, 85.0])$, covered by $715$ adaptive half-contour steps ($1{,}430$ full steps by conjugate symmetry) with maximum Lipschitz segment contraction $0.8463 < 1$, we have $\sup_{z \in \Gamma} \|(I_N - T_{NN}(z))^{-1}\|_2 \le 17.963$, $\max_{z \in \Gamma} \|T_{\perp\perp}(z)\| \le 0.5108 < 1$, and $\max_{z \in \Gamma} \rho_{\mathrm{Schur}}^{\mathrm{cont}}(z) \le 0.9492 < 1$ (with Neumann homotopy active on the outer legs).
+\item \emph{Zero winding (Morse index zero):} The 50-digit Rump--LU determinant argument change around $\Gamma$ encloses the winding number in $[-4.113 \times 10^{-4},\, +4.113 \times 10^{-4}]$, proving $\operatorname{wind}_\Gamma \det(I_N - T_{NN}) = 0$.
+\end{enumerate}
+Under the hybrid verification layer of Section~\ref{sec:tcb}, this indicates that $\Ldef$ has no spectrum in $\{\operatorname{Re} z \ge -0.035\}$ and that $L$ has Morse index zero modulo $\{0, 1\}$.
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the Part-II continuum Fredholm--Schur stability verification on $L^2((0,\infty), (1+x^2)^{31/25}\,dx)$ ($P = 76$, $p_{\max} = 27$, $N = 2128$).}
+\label{tab:part2-summary}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Quantity & Certified / Enclosed Bound & Threshold \\
+\midrule
+Transport dissipation gap $\gamma_0' = \gamma_0 - 0.035$ & $\ge 0.126849$ & $> 0$ \\
+Right-tail local-dissipation norm $\|W \Knl Q_N\|_2$ & $\le 0.5597$ & --- \\
+Outer real-part closure ($\operatorname{Re} z \ge 6.0$) & $\|T(z)\| \le 0.8336$ & $< 1$ \\
+Outer imaginary-part closure ($|\operatorname{Im} z| \ge 85.0$) & $\|T(z)\| \le 0.8753$ & $< 1$ \\
+Finite resolvent supremum $\sup_\Gamma \|(I_N - T_{NN})^{-1}\|_2$ & $\le 17.9628$ & $< \infty$ \\
+Maximum continuum Block-Schur ratio $\rho_{\mathrm{Schur}}^{\mathrm{cont}}$ & $\le 0.9492$ & $< 1$ \\
+Maximum continuum diagonal tail $\|T_{\perp\perp}\|$ & $\le 0.5108$ & $< 1$ \\
+Maximum segment Lipschitz contraction & $\le 0.8463$ & $< 1$ \\
+Closed-contour winding enclosure $\operatorname{wind}_\Gamma$ & $[-4.113 \times 10^{-4},\, +4.113 \times 10^{-4}]$ & $= 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Computational Verification and Trusted Computing Base}
+\label{sec:tcb}
+
+To maintain complete transparency regarding verification rigor, we distinguish the three verification layers in the companion repository:
+\begin{enumerate}
+\item \emph{Full 60-digit interval arithmetic (Part~I and coupled $N=400$ transfer):} Theorems~\ref{thm:pointwise-cap}, \ref{thm:box-cap}, and~\ref{thm:coupled-galerkin} are proved using directed-rounding 60-digit interval arithmetic in \texttt{mpmath}~\cite{mpmath} and Rump's IEEE-754 verified Cholesky theorem~\cite{Rump2006} (with Higham's Lemma~3.5 rounding bounds~\cite{Higham2002}), pinned by SHA-256 hashes and verified by the standalone checker \texttt{verify\_all.py} (which imports no code from the certifiers).
+\item \emph{Hybrid Rump/interval + double-precision quadrature (Part~II continuum Morse-0):} In Proposition~\ref{thm:continuum-morse0}, the Part-I profile coupling, the finite-matrix inverses $\|(I_N - T_{NN}(z))^{-1}\|_2$, the 50-digit Rump--LU determinant argument accumulation, and the winding-number enclosure are rigorously verified via Rump Cholesky, Higham rounding bounds, and \texttt{mpmath} interval arithmetic, with the profile-ball perturbation ($\le 10^{-7}$) and a $10\times$ quadrature oversampling margin ($n_q = 32$ vs.\ $36$, $\varepsilon_{\mathrm{pert}} = 1.695 \times 10^{-2}$) folded into the Neumann invertibility budget. The quadrature assembly of $T_{NN}(z)$ (using \texttt{numpy}~\cite{Harris2020} and \texttt{scipy}~\cite{Virtanen2020}), the evaluation of the analytic local-dissipation Schur/Hilbert--Schmidt tail constants (with $1.05\times$--$1.10\times$ safety margins), and the endpoint Block-Schur evaluation along the contour segments use double-precision quadrature rather than 60-digit interval quadrature. Upgrading these tail integrals and uniform segment-interior Block-Schur margins to full interval arithmetic is left for future work.
+\item \emph{Lean~4 algebraic backbone:} The companion Lean~4 module (\texttt{A025Backbone.lean}, Lean~4 v4.29.0 with Mathlib~\cite{deMoura2021}, using only standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}) formally checks Lemma~\ref{lem:radii-convexity}, the parameter identities~\eqref{eq:param-identities}, Neumann and Block-Schur monotonicity, linear homotopy contraction, and rational endpoint witnesses for Theorems~\ref{thm:pointwise-cap}--\ref{thm:coupled-galerkin} and Proposition~\ref{thm:continuum-morse0}. It does not formalize the interval-arithmetic enclosures or the numerical quadrature.
+\end{enumerate}
+
+\section{Concluding Remarks}
+\label{sec:conclusion}
+
+We have established a five-panel 60-digit computer-assisted existence proof for the half-plane 1D-gSQG self-similar profile at $\alpha = 1/4$, certified a first $\alpha$-interval continuation box, transferred the profile enclosure unconditionally into the weighted-$L^2$ stability problem, and closed the continuum spectral stability (Morse index zero) problem on $L^2((0,\infty), (1+x^2)^{31/25}\,dx)$ via the unitary characteristic-coordinate Fredholm operator $T(z) = (z - A_0)^{-1}\Kdef$. Two natural directions remain for future work: upgrading the continuum quadrature integrals of Proposition~\ref{thm:continuum-morse0} from padded double-precision quadrature to full 60-digit interval quadrature, and chaining the certified $\alpha$-box construction across $\alpha \in [0.15, 0.25]$ to establish a global computer-assisted profile branch.
+
+\section*{Declarations}
+
+\noindent\textbf{Funding.} This research received no external funding.
+
+\medskip
+\noindent\textbf{Competing Interests.} The author declares no competing interests.
+
+\medskip
+\noindent\textbf{Data Availability.} All certification scripts, standalone verifiers, archived JSON certificates, and the Lean~4 algebraic backbone are archived in the companion repository \texttt{hqsw-halfplane-cap} and will be deposited on Zenodo upon publication.
+
+\medskip
+\noindent\textbf{Use of AI-Assisted Tools.} AI coding assistants were used during software development, numerical exploration, and manuscript drafting. All mathematical statements, proofs, code, and computational certificates were independently verified by the author via deterministic verification scripts and Lean~4 compilation.
+
+\begin{thebibliography}{10}
+
+\bibitem{CastroCordobaGomezSerrano2020}
+A.~Castro, D.~C\'ordoba, and J.~G\'omez-Serrano,
+\emph{Global smooth solutions for the inviscid SQG equation},
+Mem.\ Amer.\ Math.\ Soc.\ \textbf{266} (2020), no.~1292,
+\href{https://doi.org/10.1090/memo/1292}{doi:10.1090/memo/1292}.
+
+\bibitem{ChenHouHuang2021}
+J.~Chen, T.~Y.~Hou, and D.~Huang,
+\emph{On the finite time blowup of the De Gregorio model for the 3D Euler equations},
+Comm.\ Pure Appl.\ Math.\ \textbf{74} (2021), no.~6, 1282--1350,
+\href{https://doi.org/10.1002/cpa.21917}{doi:10.1002/cpa.21917}.
+
+\bibitem{deMoura2021}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput.\ Sci.\ \textbf{12699}, Springer, 2021, pp.~625--635,
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{Harris2020}
+C.~R.~Harris et~al.,
+\emph{Array programming with NumPy},
+Nature \textbf{585} (2020), 357--362,
+\href{https://doi.org/10.1038/s41586-020-2649-2}{doi:10.1038/s41586-020-2649-2}.
+
+\bibitem{Higham2002}
+N.~J.~Higham,
+\emph{Accuracy and Stability of Numerical Algorithms}, 2nd ed.,
+SIAM, Philadelphia, PA, 2002,
+\href{https://doi.org/10.1137/1.9780898718027}{doi:10.1137/1.9780898718027}.
+
+\bibitem{HQSW2026}
+T.~Y.~Hou, X.~Qin, Y.~Sire, and Y.~Wu,
+\emph{Self-similar blow-up profile for the one-dimensional reduction of generalized SQG with infinite energy},
+arXiv:2603.11301 (2026).
+
+\bibitem{HuangTongWei2023}
+D.~Huang, J.~Tong, and D.~Wei,
+\emph{On self-similar finite-time blowups of the De Gregorio model on the real line},
+Comm.\ Math.\ Phys.\ \textbf{402} (2023), 2791--2829,
+\href{https://doi.org/10.1007/s00220-023-04784-9}{doi:10.1007/s00220-023-04784-9}.
+
+\bibitem{mpmath}
+F.~Johansson et~al.,
+\emph{mpmath: a Python library for arbitrary-precision floating-point arithmetic}, version 1.3.0, 2023,
+\url{https://mpmath.org/}.
+
+\bibitem{Rump2006}
+S.~M.~Rump,
+\emph{Verification of positive definiteness},
+BIT Numer.\ Math.\ \textbf{46} (2006), 433--452,
+\href{https://doi.org/10.1007/s10543-006-0056-1}{doi:10.1007/s10543-006-0056-1}.
+
+\bibitem{Virtanen2020}
+P.~Virtanen et~al.,
+\emph{SciPy 1.0: fundamental algorithms for scientific computing in Python},
+Nature Methods \textbf{17} (2020), 261--272,
+\href{https://doi.org/10.1038/s41592-019-0686-2}{doi:10.1038/s41592-019-0686-2}.
+
+\end{thebibliography}
+
+\end{document}

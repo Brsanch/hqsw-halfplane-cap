@@ -1,0 +1,91 @@
+{
+  "verdict": "SKEPTIC_PASS",
+  "cap_verdict": "CERTIFIED_NK_CAP_PASS",
+  "checks": {
+    "source_hashes": {
+      "pass": true
+    },
+    "lossless_decode": {
+      "pass": true,
+      "tier": "interval_cap"
+    },
+    "certified_parameters": {
+      "pass": true,
+      "tier": "interval_cap",
+      "p_lo": 0.8776725788153815,
+      "p_hi": 0.8776725788177816,
+      "beta_inf_lo": 0.1888362894076908,
+      "beta_inf_hi": 0.1888362894088908,
+      "tilde_c_l_lo": 2.647796149591462,
+      "tilde_c_l_hi": 2.647796149608288,
+      "tilde_c_theta_lo": 0.32389807479573096,
+      "tilde_c_theta_hi": 0.323898074804144,
+      "identity_2beta_tcl_contains_1": true
+    },
+    "panel0_phi1_closed_form": {
+      "pass": true,
+      "tier": "interval_cap",
+      "k0": 65,
+      "independent_hi": 1.762326618402432e-05,
+      "stored_hi": 1.762326618402432e-05
+    },
+    "radii_convexity": {
+      "pass": true,
+      "tier": "interval_cap",
+      "Z0_plus_Z1_hi": 0.7544930541247096,
+      "S_r_lo_hi": 0.8499017479615625,
+      "S_r_hi_hi": 0.8553135927793137,
+      "S_1pct_lo_hi": 0.858400765441178,
+      "S_1pct_hi_hi": 0.8638667287071069,
+      "infl_1pct_pass": true,
+      "radius_ratio": 1500.0000000000002
+    },
+    "finite_tail_spotcheck": {
+      "pass": true,
+      "tier": "heuristic",
+      "panels": [
+        {
+          "panel": 0,
+          "k_checked": 65,
+          "heuristic_actual": 0.16723194966255062,
+          "certified_upper": 0.738836062805163,
+          "ratio_cert_over_actual": 4.418031747498161,
+          "pass": true
+        },
+        {
+          "panel": 1,
+          "k_checked": 33,
+          "heuristic_actual": 0.030858059468251816,
+          "certified_upper": 0.6773313420714301,
+          "ratio_cert_over_actual": 21.94990073074101,
+          "pass": true
+        },
+        {
+          "panel": 2,
+          "k_checked": 33,
+          "heuristic_actual": 0.019008716618484984,
+          "certified_upper": 0.4395045573883842,
+          "ratio_cert_over_actual": 23.121211505725167,
+          "pass": true
+        },
+        {
+          "panel": 3,
+          "k_checked": 49,
+          "heuristic_actual": 0.002500152833052911,
+          "certified_upper": 0.10673588670741897,
+          "ratio_cert_over_actual": 42.6917447990909,
+          "pass": true
+        },
+        {
+          "panel": 4,
+          "k_checked": 33,
+          "heuristic_actual": 0.0014292059283417561,
+          "certified_upper": 0.05394176758085854,
+          "ratio_cert_over_actual": 37.74247399284494,
+          "pass": true
+        }
+      ]
+    }
+  },
+  "elapsed_sec": 7.141118049621582
+}

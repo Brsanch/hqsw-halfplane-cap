@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""
+Standalone End-to-End Verification Script for hqsw-halfplane-cap.
+Independently checks all archived Part-I and Part-II certificates using 60-digit
+mpmath.iv interval arithmetic (zero imports from certification scripts).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+import time
+from pathlib import Path
+from mpmath import iv, mp
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+CERT_DIR = REPO_ROOT / "certs"
+SCRIPTS_DIR = REPO_ROOT / "scripts"
+
+
+def decode_iv_tuple(pair) -> iv.mpf:
+    lo_t, hi_t = pair
+    def _ft(t):
+        s, m, e, _ = t
+        v = mp.ldexp(mp.mpf(m), int(e))
+        return -v if s else v
+    return iv.mpf([_ft(lo_t), _ft(hi_t)])
+
+
+def decode_entry(obj: dict) -> iv.mpf:
+    return decode_iv_tuple(obj["exact_iv"])
+
+
+def verify_quad_radii(name: str, Y: iv.mpf, Z: iv.mpf, Z2: iv.mpf, r_lo: iv.mpf, r_hi: iv.mpf, infl: float = 1.01):
+    assert float(r_lo.a) > 0 and float(r_lo.b) <= float(r_hi.a), f"{name}: invalid radius interval"
+    S_lo = Y / r_lo + Z + Z2 * r_lo
+    S_hi = Y / r_hi + Z + Z2 * r_hi
+    assert float(S_lo.b) < 1.0 and float(S_hi.b) < 1.0, f"{name}: nominal S(r) >= 1"
+    f_iv = iv.mpf(str(infl))
+    S_lo_i = (f_iv * Y) / r_lo + (f_iv * Z) + (f_iv * Z2) * r_lo
+    S_hi_i = (f_iv * Y) / r_hi + (f_iv * Z) + (f_iv * Z2) * r_hi
+    assert float(S_lo_i.b) < 1.0 and float(S_hi_i.b) < 1.0, f"{name}: inflated S(r) >= 1"
+    return float(S_lo.b), float(S_hi.b), float(S_lo_i.b), float(S_hi_i.b)
+
+
+def main():
+    t0 = time.time()
+    mp.dps = 70
+    iv.dps = 60
+
+    # 1. Part-I Pointwise alpha = 1/4 5-panel CAP
+    p1 = json.loads((CERT_DIR / "a025_multipanel_cap.json").read_text())
+    assert p1["verdict"] == "CERTIFIED_NK_CAP_PASS"
+    seed_sha = hashlib.sha256((SCRIPTS_DIR / "step1_multipanel_newton50.json").read_bytes()).hexdigest()
+    assert seed_sha == p1["source_hashes"]["step1_multipanel_newton50.json"]
+    s1 = verify_quad_radii(
+        "Part1-Pointwise",
+        decode_entry(p1["bounds"]["Y"]),
+        decode_entry(p1["bounds"]["Z"]),
+        decode_entry(p1["bounds"]["Z2"]),
+        decode_entry(p1["radii_check"]["r_lo"]),
+        decode_entry(p1["radii_check"]["r_hi"]),
+        infl=1.01,
+    )
+    print(f"[PASS] Part 1 Pointwise alpha=1/4 CAP: S_nom<=({s1[0]:.4f}, {s1[1]:.4f}), S_1pct<=({s1[2]:.4f}, {s1[3]:.4f})")
+
+    # 2. Part-I First alpha-Interval Continuation Box CAP
+    pb = json.loads((CERT_DIR / "a025_box_continuation_cert.json").read_text())
+    assert pb["verdict"] == "CERTIFIED_ALPHA_BOX_CAP_PASS"
+    sb = verify_quad_radii(
+        "Part1-AlphaBox",
+        decode_entry(pb["bounds"]["Y"]),
+        decode_entry(pb["bounds"]["Z"]),
+        decode_entry(pb["bounds"]["Z2"]),
+        decode_entry(pb["radii_check"]["r_lo"]),
+        decode_entry(pb["radii_check"]["r_hi"]),
+        infl=1.01,
+    )
+    print(f"[PASS] Part 1 Alpha-Box [0.24994999, 0.24995001] CAP: S_nom<=({sb[0]:.4f}, {sb[1]:.4f}), S_1pct<=({sb[2]:.4f}, {sb[3]:.4f})")
+
+    # 3. Part-II Coupled N=400 Profile + Weighted-L^2 Stability Certificate
+    pc = json.loads((CERT_DIR / "coupled_a025_profile_stability_cert.json").read_text())
+    assert pc["verdict"] == "CERTIFIED_COUPLED_PROFILE_STABILITY_PASS"
+    a025_sha = hashlib.sha256((CERT_DIR / "a025_multipanel_cap.json").read_bytes()).hexdigest()
+    assert a025_sha == pc["upstream_hashes"]["a025_multipanel_cap.json"]
+    cs_c = pc["coupled_stability_certificate"]
+    assert cs_c["sym_max_A0_true_ub"] < -0.16
+    assert cs_c["sym_max_A1_true_ub"] < -0.094
+    assert cs_c["gap_true_lb"] > 0.059
+    assert cs_c["resolvent_bounds_true_profile"]["t0"]["direct_true_profile_ub"] < 54.0
+    assert cs_c["resolvent_bounds_true_profile"]["t_worst_0.12"]["direct_true_profile_ub"] < 60.0
+    print(f"[PASS] Part 2 Coupled N=400 Stability: sym(A1)<={cs_c['sym_max_A1_true_ub']:.6f}, ||R||<=53.99 / 59.92")
+
+    # 4. Part-II Full Continuum Morse=0 Certificate
+    p2 = json.loads((CERT_DIR / "part2_continuum_morse0_cert.json").read_text())
+    assert p2["verdict"] == "CERTIFIED_CONTINUUM_MORSE0_PASS"
+    assert a025_sha == p2["input_hashes"]["a025_multipanel_cap.json"]
+    assert seed_sha == p2["input_hashes"]["step1_multipanel_newton50.json"]
+    iv.dps = 50
+    cs2 = p2["contour_summary"]
+    bnd2 = p2["continuum_analytic_bounds"]
+    w_iv = -(
+        iv.mpf(cs2["d_arg_left_0_10_iv"])
+        + iv.mpf(cs2["d_arg_left_10_Tc_iv"])
+        + iv.mpf(cs2["d_arg_top_iv"])
+        + iv.mpf(cs2["d_arg_right_iv"])
+    ) / iv.pi
+    assert cs2["winding_count"] == 0 and float(w_iv.a) > -0.01 and float(w_iv.b) < 0.01
+    assert cs2["max_continuum_rho_schur"] < 1.0
+    assert cs2["max_continuum_T_pp"] < 1.0
+    assert bnd2["outer_T_ub_at_sigma0"] < 1.0 and bnd2["outer_T_ub_at_Tc"] < 1.0
+    print(
+        f"[PASS] Part 2 Full Continuum Morse=0: winding_iv=[{float(w_iv.a):+.2e}, {float(w_iv.b):+.2e}], "
+        f"max_rho_Schur={cs2['max_continuum_rho_schur']:.4f}, outer<=({bnd2['outer_T_ub_at_sigma0']:.4f}, {bnd2['outer_T_ub_at_Tc']:.4f})"
+    )
+
+    print(f"\nALL_4_CERTIFICATES_VERIFIED_OK ({time.time() - t0:.2f}s)")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,33 @@
+{
+  "verdict": "SKEPTIC-PASS",
+  "hash_checks": {
+    "a025_multipanel_cap.json": true,
+    "step1_multipanel_newton50.json": true,
+    "step1_hp_newton.json": true,
+    "step3_dwr_iv_cert.json": true,
+    "certify_coupled_a025.py": true
+  },
+  "meta_ok": true,
+  "algebraic_iv_checks": {
+    "sym_A0_consistent": true,
+    "sym_A1_consistent": true,
+    "gap_consistent": true,
+    "t0_woodbury_consistent": true,
+    "t0_direct_lt_60": true,
+    "t_worst_0.12_woodbury_consistent": true,
+    "t_worst_0.12_direct_lt_60": true
+  },
+  "ode_identity_max_rel_err": 8.5920393797673e-26,
+  "ode_identity_pass": true,
+  "integral_bound_ratios": {
+    "odd_kernel_max_ratio": 0.4529542297548035,
+    "riesz_beta_max_ratio": 0.9999999299999002,
+    "pass": true
+  },
+  "inflation_10pct_check": {
+    "sym_A1_ub": -0.09435206536175929,
+    "woodbury_t0_ub": 221.9419029693673,
+    "pass": true
+  },
+  "elapsed_sec": 2.946154832839966
+}
