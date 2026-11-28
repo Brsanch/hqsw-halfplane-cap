@@ -1,6 +1,6 @@
 # hqsw-halfplane-cap
 
-> Computer-Assisted Existence, Parameter Continuation, and Weighted-L^2 Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile (Bryan Sanchez, release v1.0.1, 2026-11-28).
+> Computer-Assisted Existence, Parameter Continuation, and Weighted-L^2 Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile (Bryan Sanchez, release v1.0.1, 2026-11-28; Zenodo DOI: 10.5281/zenodo.24634322 / v1.0.1: 10.5281/zenodo.24634323).
 
 ## Target Problem
 - Model: One-dimensional reduction of the inviscid generalized Surface Quasi-Geostrophic (1D-gSQG) equation on the upper half-plane at exponent alpha = 1/4, as studied in Hou, Qin, Sire, and Wu, "Self-similar blow-up profile for the one-dimensional reduction of generalized SQG with infinite energy" (arXiv:2603.11301, 2026).
