@@ -1,0 +1,53 @@
+{
+  "route_id": "hqsw-a025-fredholm-analytic-tail-and-iv-quadrature",
+  "check_verdict": "CHECK_PASS_6_OF_6",
+  "cert_tier_verified": "interval_cap",
+  "hashes": {
+    "a025_multipanel_cap.json": "4582880042d025ec0090eb2c2e299f6074437727c424ed6da2443c08cd851dee",
+    "step1_multipanel_newton50.json": "39113b027137f18e5299d415432c8a4163c96d4be31260a93be80a55113173c8",
+    "analytic_iv_bounds.py": "fcfa76f0fdb623a7f9f0e9b3e6e7abababb41f9d507b0e818b1f7cfc9d44c61f",
+    "certify_part2_unconditional_morse0.py": "9a7d1d91c92eba001d2949f29769ca9caaba801fc99497dddac654befc4d53b4",
+    "part2_unconditional_morse0_cert.json": "19f16d1861de44453514130a158cf1fb509cb672a8e6fda0962d8283f330ed1c"
+  },
+  "checks": {
+    "C1_sha256_provenance": {
+      "pass": true
+    },
+    "C2_tier_uniform_segments_and_winding0": {
+      "pass": true,
+      "tier": "interval_cap",
+      "all_cont_closed": true
+    },
+    "C3_piece1_iv50_global_bounds": {
+      "pass": true,
+      "gap0_lb_50": 0.12694899810257818,
+      "a_W0_ub_50": 0.2679349791400515,
+      "R_c_star": 20.0,
+      "Phi_W_50_at_Rc_star": 0.926029418611351
+    },
+    "C4_piece3_finer_quadrature_attack": {
+      "pass": true,
+      "cert_eps_max": 2.3068007441662872e-06,
+      "measured_diffs": {
+        "t_0.0": 1.4359241687830552e-11,
+        "t_1.0": 1.4369678310758046e-11,
+        "t_10.0": 1.4435772503257426e-11
+      }
+    },
+    "C5_piece2_continuum_tail_dominance": {
+      "pass": true,
+      "embedded_pN_0": 0.0003661790769247867,
+      "analytic_pN_0": 0.03370944833342232,
+      "embedded_Np_0": 0.0003659567392845457,
+      "analytic_Np_0": 1.8294202188974895
+    },
+    "C6_svd_and_outer_semicircle": {
+      "pass": true,
+      "t_0.0_inv_svd": 12.924508826737947,
+      "t_1.0_inv_svd": 3.162187011919954,
+      "t_10.0_inv_svd": 1.2665599252614095,
+      "arc_max_T_op": 0.16788674596918443
+    }
+  },
+  "elapsed_sec": 147.93286728858948
+}

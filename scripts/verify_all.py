@@ -92,7 +92,7 @@ def main():
     assert cs_c["resolvent_bounds_true_profile"]["t_worst_0.12"]["direct_true_profile_ub"] < 60.0
     print(f"[PASS] Part 2 Coupled N=400 Stability: sym(A1)<={math.ceil(cs_c['sym_max_A1_true_ub'] * 1e6) / 1e6:.6f}, ||R||<=53.99 / 59.92")
 
-    # 4. Part-II Full Continuum Morse=0 Certificate
+    # 4. Part-II Hybrid Continuum Morse=0 Certificate (v1.0 archived baseline)
     p2 = json.loads((CERT_DIR / "part2_continuum_morse0_cert.json").read_text())
     assert p2["verdict"] == "CERTIFIED_CONTINUUM_MORSE0_PASS"
     assert a025_sha == p2["input_hashes"]["a025_multipanel_cap.json"]
@@ -112,12 +112,42 @@ def main():
     assert bnd2["outer_T_ub_at_sigma0"] < 1.0 and bnd2["outer_T_ub_at_Tc"] < 1.0
     w_mag = math.ceil(max(abs(float(w_iv.a)), abs(float(w_iv.b))) * 1e7) / 1e7
     print(
-        f"[PASS] Part 2 Full Continuum Morse=0: winding_iv=[-{w_mag:.3e}, +{w_mag:.3e}], "
-        f"max_rho_Schur<={math.ceil(cs2['max_continuum_rho_schur'] * 1e4) / 1e4:.4f}, "
-        f"outer<=({math.ceil(bnd2['outer_T_ub_at_sigma0'] * 1e4) / 1e4:.4f}, {math.ceil(bnd2['outer_T_ub_at_Tc'] * 1e4) / 1e4:.4f})"
+        f"[PASS] Part 2 Hybrid Continuum Morse=0 (v1.0 baseline): winding_iv=[-{w_mag:.3e}, +{w_mag:.3e}], "
+        f"max_rho_Schur<={math.ceil(cs2['max_continuum_rho_schur'] * 1e4) / 1e4:.4f}"
     )
 
-    # 5. Verify release SHA-256 manifest
+    # 5. Part-II Unconditional Interval-CAP Continuum Morse=0 Certificate (v2.0 primary)
+    p2u = json.loads((CERT_DIR / "part2_unconditional_morse0_cert.json").read_text())
+    assert p2u["tier"] == "interval_cap"
+    assert p2u["verdict"] == "UNCONDITIONAL_INTERVAL_CAP_CONTINUUM_MORSE0_PASS"
+    assert a025_sha == p2u["input_hashes"]["a025_multipanel_cap.json"]
+    assert seed_sha == p2u["input_hashes"]["step1_multipanel_newton50.json"]
+    aib_sha = hashlib.sha256((SCRIPTS_DIR / "analytic_iv_bounds.py").read_bytes()).hexdigest()
+    cu_sha = hashlib.sha256((SCRIPTS_DIR / "certify_part2_unconditional_morse0.py").read_bytes()).hexdigest()
+    assert aib_sha == p2u["input_hashes"]["analytic_iv_bounds.py"]
+    assert cu_sha == p2u["input_hashes"]["certify_part2_unconditional_morse0.py"]
+    p1u = p2u["piece1_outer_half_plane"]
+    p2t = p2u["piece2_continuum_tail"]
+    csu = p2u["contour_summary"]
+    assert p1u["Phi_W_at_Rc_star"] < 1.0
+    assert p2t["all_cont_closed"] is True
+    assert p2t["max_rho_schur_seg"] < 1.0
+    assert p2t["max_tpp_seg"] < 1.0
+    assert csu["max_seg_contraction"] < 1.0
+    assert csu["max_arc_seg_contraction"] < 1.0
+    assert csu["winding_count"] == 0
+    wu_iv = -(iv.mpf(csu["d_arg_vert_iv"]) + iv.mpf(csu["d_arg_arc_iv"])) / iv.pi
+    assert float(wu_iv.a) > -0.25 and float(wu_iv.b) < 0.25
+    wu_mag = math.ceil(max(abs(float(wu_iv.a)), abs(float(wu_iv.b))) * 1e5) / 1e5
+    print(
+        f"[PASS] Part 2 Unconditional Interval-CAP Continuum Morse=0: tier={p2u['tier']}, "
+        f"Phi_W(R_c*)<={math.ceil(p1u['Phi_W_at_Rc_star'] * 1e4) / 1e4:.4f}, "
+        f"max_rho_seg<={math.ceil(p2t['max_rho_schur_seg'] * 1e4) / 1e4:.4f}, "
+        f"max_seg_c<={math.ceil(csu['max_seg_contraction'] * 1e4) / 1e4:.4f}, "
+        f"winding_iv=[-{wu_mag:.3e}, +{wu_mag:.3e}]"
+    )
+
+    # 6. Verify release SHA-256 manifest
     manifest = CERT_DIR / "SHA256SUMS.txt"
     assert manifest.exists(), "Missing certs/SHA256SUMS.txt"
     checked = 0
@@ -131,7 +161,7 @@ def main():
         checked += 1
     print(f"[PASS] SHA-256 manifest verified ({checked} files pinned in certs/SHA256SUMS.txt)")
 
-    print(f"\nALL_4_CERTIFICATES_VERIFIED_OK ({time.time() - t0:.2f}s)")
+    print(f"\nALL_5_CERTIFICATES_VERIFIED_OK ({time.time() - t0:.2f}s)")
 
 
 if __name__ == "__main__":

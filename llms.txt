@@ -2,7 +2,7 @@
 
 > Preprint. Not peer reviewed.
 >
-> Computer-Assisted Existence, Parameter Continuation, and Weighted-L^2 Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile (Bryan Sanchez, release v1.0.2, 2026-11-28; Zenodo concept DOI: 10.5281/zenodo.24634322 / v1.0.1: 10.5281/zenodo.24634323).
+> Computer-Assisted Existence, Parameter Continuation, and Weighted-L^2 Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile (Bryan Sanchez, release v2.0.0, 2026-11-28; Zenodo concept DOI: 10.5281/zenodo.24634322).
 
 ## Target Problem
 - Model: One-dimensional reduction of the inviscid generalized Surface Quasi-Geostrophic (1D-gSQG) equation on the upper half-plane at exponent alpha = 1/4, as studied in Hou, Qin, Sire, and Wu, "Self-similar blow-up profile for the one-dimensional reduction of generalized SQG with infinite energy" (arXiv:2603.11301, 2026).
@@ -30,15 +30,17 @@
    - Weighted L^2((0, inf), (1+x^2)^{31/25} dx), N = 400, beta_w = 31/25 = 1.24.
    - Unconditional across B_{1.2e-12}(z_bar): ||dL_gal(z*)||_2 <= 7.349e-6, sym_max(A_0) <= -0.161992, sym_max(A_1) <= -0.094352, ||R(z*)||_2 <= 53.99 (z_0 = -0.035) and <= 59.92 (z = -0.035 + 0.12i).
 
-4. Continuum Weighted-L^2 Spectral Stability / Morse Index Zero [Tier: Hybrid Rump/50-digit iv winding + double-precision quadrature]:
-   - Certificate: certs/part2_continuum_morse0_cert.json
-   - Unitary characteristic coordinate tau(x) = tilde_c_theta^{-1} ln Theta(x), resolvent-preconditioned Fredholm operator T(z) = (z - A_0)^{-1} K_def (P = 76, p_max = 27, N = 2128).
-   - Outer half-plane closure: ||T(z)|| <= 0.8336 for Re(z) >= 6.0; ||T(z)|| <= 0.8753 for |Im(z)| >= 85.0.
-   - Closed rectangle Gamma = d([-0.035, 6.0] x [-85.0, 85.0]) (715 half-contour / 1,430 full steps): sup ||(I_N - T_NN)^{-1}||_2 <= 17.9628, max rho_Schur^cont <= 0.9492 < 1, max ||T_pp|| <= 0.5108 < 1, 50-digit Rump-LU winding in [-4.113e-4, +4.113e-4] (winding_count = 0).
+4. Unconditional Continuum Weighted-L^2 Spectral Stability / Morse Index Zero [Tier: 40-50-digit mpmath interval + complex Krawczyk-Bernstein quadrature + Rump IEEE-754]:
+   - Certificate: certs/part2_unconditional_morse0_cert.json (Theorem 4.6)
+   - Cross-check report: certs/check_part2_unconditional.json (CHECK_PASS_6_OF_6)
+   - Unitary characteristic coordinate tau(x) = tilde_c_theta^{-1} ln Theta(x), resolvent-preconditioned Fredholm operator T(z) = (z - A_0)^{-1} K_def (P = 69, p_max = 18, N = 1311, tau in [-46, 22]).
+   - Piece 1 (outer half-plane): Phi_W(20.0) <= 0.9295 < 1 for all Re(z) >= -0.035, |z + 0.035| >= R_c* = 20.0.
+   - Piece 2 (uniform continuous-contour Block-Schur): 424 adaptive vertical half-contour segments (425 nodes) + 25 arc segments (26 nodes), max_seg_c <= 0.6474 < 1, max_arc_seg_c <= 0.3047 < 1, sup ||(I_N - T_NN)^{-1}||_2 <= 14.811 (<= 12.925 at nodes), max rho_Schur^seg <= 0.9495 < 1 (<= 0.8249 at nodes), max ||T_pp||_seg <= 0.8181 < 1, arc_max ||T_NN||_2 <= 0.1679 < 1.
+   - Piece 3 (complex-interval Krawczyk-Bernstein quadrature + winding): 1,294 Krawczyk arcs verified at rho = 1.25 (nq = 104, nq_u = 96, nq_sub = 88), eps_tot <= 2.307e-6 (eps_prof <= 1.297e-7), 50-digit Rump-LU winding in [-1.286e-2, +1.286e-2] (winding_count = 0).
 
-5. Lean 4 Algebraic Backbone [Tier: Lean 4 v4.29.0 + Mathlib, standard axioms only]:
-   - File: lean/HqswHalfplaneCap/A025Backbone.lean
-   - Formally checks radii-polynomial convexity, parameter identities, Neumann/Block-Schur monotonicity, linear homotopy contraction, and rational endpoint witnesses.
+5. Lean 4 Formalization Modules [Tier: Lean 4 v4.29.0]:
+   - lean/HqswHalfplaneCap/A025Backbone.lean (Mathlib; standard axioms propext, Classical.choice, Quot.sound): radii-polynomial convexity, parameter identities, Neumann/Block-Schur monotonicity, homotopy contraction, rational endpoint witnesses.
+   - lean/tail_lemma/ (pure Lean 4 core, zero Mathlib; Audit.lean verifies 35/35 theorems use only [] or [propext]): Mellin-tail inversion, Fubini remainder, block-triangular preconditioner, non-calculus radii convexity.
 
 ## One-Command Verification
 - Run: `bash scripts/gate.sh`

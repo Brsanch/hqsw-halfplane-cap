@@ -4,9 +4,9 @@
 
 **Preprint. Not peer reviewed.**
 
-Companion code, verified certificates, and Lean 4 algebraic backbone for the manuscript:
+Companion code, verified interval-arithmetic certificates, and Lean 4 formalization modules for the manuscript:
 
-> B. Sanchez, *Computer-Assisted Existence, Parameter Continuation, and Weighted-$L^2$ Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile* (2026).
+> B. Sanchez, *Computer-Assisted Existence, Parameter Continuation, and Weighted-$L^2$ Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile* (2026, release `v2.0.0`).
 
 ## Overview of Results
 
@@ -22,18 +22,23 @@ Companion code, verified certificates, and Lean 4 algebraic backbone for the man
 3. **Coupled Finite-Galerkin Stability ($N = 400$, $\beta_w = 31/25$, 60-digit interval arithmetic + Rump IEEE-754):**
    Unconditional transfer across the certified profile ball $B_{1.2 \times 10^{-12}}(\bar z)$ (`certs/coupled_a025_profile_stability_cert.json`), yielding $\|\delta L_{\mathrm{gal}}(z^*)\|_2 \le 7.349 \times 10^{-6}$, $\operatorname{sym}_{\max}(A_0(z^*)) \le -0.161992$, $\operatorname{sym}_{\max}(A_1(z^*)) \le -0.094352$, and deflated resolvent bounds $\|R(z^*)\|_2 \le 53.99$ at $z_0 = -0.035$ and $\le 59.92$ at $z = -0.035 + 0.12i$.
 
-4. **Hybrid Continuum Weighted-$L^2$ Spectral Stability and Morse-0 Winding (`certs/part2_continuum_morse0_cert.json`, Proposition 4.5):**
-   Using the unitary characteristic coordinate $\tau(x) = \tilde c_\theta^{-1}\ln\Theta(x)$ and the resolvent-preconditioned Fredholm operator $T(z) = (z - A_0)^{-1} K_{\mathrm{def}}$ ($P = 76$, $p_{\max} = 27$, $N = 2128$, $\tau \in [-52, 10]$, $x \in [4.85 \times 10^{-8},\, 1.54 \times 10^{12}]$), we enclose the outer half-plane ($\|T(z)\| \le 0.8336$ for $\operatorname{Re} z \ge 6.0$ and $\|T(z)\| \le 0.8753$ for $|\operatorname{Im} z| \ge 85.0$), panel-weighted $H^{3/2}$ and local-dissipation continuum Block-Schur tail bounds ($\max \rho_{\mathrm{Schur}}^{\mathrm{cont}} \le 0.9492 < 1$, $\max \|T_{\perp\perp}\| \le 0.5108 < 1$), and 50-digit Rump–LU determinant winding $\operatorname{wind}_\Gamma \in [-4.113 \times 10^{-4},\, +4.113 \times 10^{-4}]$ (`winding_count = 0`) over 715 adaptive half-contour steps (1,430 full closed rectangle steps).
+4. **Unconditional Interval-CAP Continuum Weighted-$L^2$ Spectral Stability and Morse Index Zero (`certs/part2_unconditional_morse0_cert.json`, Theorem 4.6):**
+   Using the unitary characteristic coordinate $\tau(x) = \tilde c_\theta^{-1}\ln\Theta(x)$ and the resolvent-preconditioned Fredholm operator $T(z) = (z - A_0)^{-1} K_{\mathrm{def}}$ ($P = 69$, $p_{\max} = 18$, $N = 1311$, $\tau \in [-46, 22]$, $x \in [3.38 \times 10^{-7},\, 9.67 \times 10^{25}]$), we certify:
+   - **Piece 1 (40-digit interval Plancherel outer closure):** $\|W_0 T(z) W_0^{-1}\|_{L^2 \to L^2} \le \Phi_W(20.0) \le 0.9295 < 1$ for all $\operatorname{Re} z \ge -0.035$, $|z + 0.035| \ge R_c^* = 20.0$.
+   - **Piece 2 (Uniform continuous-contour Legendre–Poincaré Block-Schur closure):** Adaptive covering of the closed semicircular contour ($424$ vertical half-contour segments, $25$ arc half-contour segments) with strict Lipschitz segment contraction ($\max c_{\mathrm{seg}}^{\mathrm{vert}} \le 0.6474 < 1$, $\max c_{\mathrm{seg}}^{\mathrm{arc}} \le 0.3047 < 1$), uniform segment-interior resolvent bound $\sup_{\Gamma_{\mathrm{vert}}} \|(I_N - T_{NN})^{-1}\|_2 \le 14.811$ ($\le 12.925$ at nodes), uniform continuum Block-Schur contraction $\sup_{\Gamma_{\mathrm{vert}}} \rho_{\mathrm{Schur}}^{\mathrm{cont}}(z) \le 0.9495 < 1$ ($\le 0.8249$ at nodes), and $\sup_{\Gamma_{\mathrm{vert}}} \|T_{\perp\perp}\| \le 0.8181 < 1$.
+   - **Piece 3 (Complex-interval Krawczyk–Bernstein quadrature + 50-digit Rump–LU winding):** $1{,}294$ Krawczyk arcs verified at $\rho = 1.25$ ($n_q = 104, n_{q,u} = 96, n_{q,\mathrm{sub}} = 88$), total matrix error $\varepsilon_{\mathrm{tot}} \le 2.307 \times 10^{-6}$ (including profile-ball perturbation $\varepsilon_{\mathrm{prof}} \le 1.297 \times 10^{-7}$), and telescoping winding enclosure $\operatorname{wind}_\Gamma \in [-1.286 \times 10^{-2},\, +1.286 \times 10^{-2}]$ (`winding_count = 0`).
+   - The earlier v1.0 hybrid continuum certificate (`certs/part2_continuum_morse0_cert.json`) is retained for archival reproducibility.
 
-5. **Lean 4 Algebraic Backbone (`lean/HqswHalfplaneCap/A025Backbone.lean`):**
-   Machine-checked in Lean 4 (`v4.29.0`, Mathlib, standard axioms `propext`, `Classical.choice`, `Quot.sound`) for the quadratic radii-polynomial convexity theorem, self-similar parameter identities, Neumann/Block-Schur monotonicity, linear homotopy contraction, and rational endpoint witnesses.
+5. **Lean 4 Formalization Modules (`lean/`):**
+   - `lean/HqswHalfplaneCap/A025Backbone.lean` (Lean 4 `v4.29.0`, Mathlib, standard axioms `propext`, `Classical.choice`, `Quot.sound`): checks quadratic radii-polynomial convexity, self-similar parameter identities, Neumann/Block-Schur monotonicity, linear homotopy contraction, and rational endpoint witnesses.
+   - `lean/tail_lemma/` (pure Lean 4 `v4.29.0`, zero Mathlib, `Audit.lean` verifies all 35 theorems depend only on `[]` or `[propext]`): formalizes the algebraic Mellin-tail inversion, Fubini remainder, block-triangular preconditioner, and non-calculus radii-convexity lemmas with typed interfaces for the analytic calculus steps.
 
 ## Repository Layout
 
-- `scripts/` — Self-contained certification scripts, standalone verification scripts, and `gate.sh`.
-- `certs/` — Archived JSON certificates and verification reports.
-- `lean/` — Standalone Lean 4 algebraic backbone (`HqswHalfplaneCap/A025Backbone.lean`).
-- `paper/` — LaTeX manuscript (`hqsw_halfplane_a025_cap.tex`) and compiled PDF (`v1.0.2`).
+- `scripts/` — Self-contained certification scripts, zero-import standalone verifier (`verify_all.py`), cross-check scripts, and `gate.sh`.
+- `certs/` — Archived JSON certificates, verification reports, and `SHA256SUMS.txt`.
+- `lean/` — Lean 4 algebraic backbone (`HqswHalfplaneCap/A025Backbone.lean`) and pure Lean 4 core (`tail_lemma/`).
+- `paper/` — LaTeX manuscript (`hqsw_halfplane_a025_cap.tex`) and compiled PDF (`v2.0.0`).
 - `CITATION.cff`, `pyproject.toml`, `llms.txt` — Structured citation metadata, package metadata, and machine-readable theorem/artifact index.
 
 ## Reproduction
@@ -44,9 +49,12 @@ Requires Python 3.11+ with `numpy`, `scipy`, and `mpmath`.
 # Run the fast deterministic verification gate (SHA-256 provenance, interval & winding checks)
 bash scripts/gate.sh
 
-# Regenerate Part-II continuum Morse-0 certificate from scratch (~14 min on 4 CPU threads)
-python3 scripts/certify_part2_continuum_morse0.py
-python3 scripts/skeptic_part2_continuum_morse0.py
+# Regenerate the Part-II unconditional interval-CAP continuum Morse-0 certificate from scratch
+python3 scripts/certify_part2_unconditional_morse0.py
+python3 scripts/check_part2_unconditional_morse0.py
+
+# Build and audit the pure Lean 4 tail_lemma package (zero Mathlib)
+cd lean/tail_lemma && lake build && lake env lean Audit.lean
 ```
 
 ## License

@@ -1,0 +1,11 @@
+name = "hqsw_tail_lemma"
+version = "2.0.0"
+keywords = ["math", "hqsw", "mellin", "tail-lemma", "cap"]
+defaultTargets = ["HQSWTailLemma"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "HQSWTailLemma"

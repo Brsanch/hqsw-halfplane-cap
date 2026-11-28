@@ -19,7 +19,10 @@ paper/*.fdb_latexmk
 paper/*.synctex.gz
 
 # Lean build artifacts
+.lake/
 lean/.lake/
+lean/tail_lemma/.lake/
+lean/tail_lemma/lake-manifest.json
 
 # OS
 .DS_Store
