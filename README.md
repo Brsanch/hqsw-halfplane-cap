@@ -2,6 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24634322.svg)](https://doi.org/10.5281/zenodo.24634322)
 
+**Preprint. Not peer reviewed.**
 
 Companion code, verified certificates, and Lean 4 algebraic backbone for the manuscript:
 
@@ -32,7 +33,7 @@ Companion code, verified certificates, and Lean 4 algebraic backbone for the man
 - `scripts/` — Self-contained certification scripts, standalone verification scripts, and `gate.sh`.
 - `certs/` — Archived JSON certificates and verification reports.
 - `lean/` — Standalone Lean 4 algebraic backbone (`HqswHalfplaneCap/A025Backbone.lean`).
-- `paper/` — LaTeX manuscript (`hqsw_halfplane_a025_cap.tex`) and compiled PDF (`v1.0.1`).
+- `paper/` — LaTeX manuscript (`hqsw_halfplane_a025_cap.tex`) and compiled PDF (`v1.0.2`).
 - `CITATION.cff`, `pyproject.toml`, `llms.txt` — Structured citation metadata, package metadata, and machine-readable theorem/artifact index.
 
 ## Reproduction
