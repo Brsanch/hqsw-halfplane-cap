@@ -1,6 +1,6 @@
 [project]
 name = "hqsw-halfplane-cap"
-version = "1.0.0"
+version = "1.0.1"
 description = "Computer-assisted existence, parameter continuation, and weighted-L^2 spectral stability of the half-plane 1D-gSQG self-similar profile at alpha = 1/4"
 readme = "README.md"
 license = { text = "MIT" }
