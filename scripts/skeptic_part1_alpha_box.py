@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hqsw_interval import decode, hi, lo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from step0_scaling_probe import MultiPanelHPAc
+from multipanel_hp_ac import MultiPanelHPAc
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from step1_box_anchor50 import MultiPanelHP50Alpha

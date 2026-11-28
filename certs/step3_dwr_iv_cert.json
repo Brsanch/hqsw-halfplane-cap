@@ -1,0 +1,71 @@
+{
+  "tier": "interval_cap_conditional_on_heuristic_profile",
+  "caveat": "Conditional on the uncertified 50-digit heuristic Step-1 profile at alpha=0.25 and finite-dimensional N=400 multi-panel Galerkin discretization. NOT an unconditional continuum stability certificate.",
+  "route_id": "hqsw-weighted-l2-morse0",
+  "alpha": 0.25,
+  "N": 400,
+  "beta_w": 1.24,
+  "gamma_sep": 0.035,
+  "rank_r": 48,
+  "input_hashes": {
+    "step1_hp_newton.json": "edb4b55ef1b697bcd15159ac708e5532710e6ca56a3e89b55a8b903093042031",
+    "scan_beta.py": "35a510bdfdd9ad158fab347fc92c36f2f8b3a173cc951ce525030780f5cd470a",
+    "step3_dwr_iv_cert.py": "a05d40e60f8cae7353ea85bdc06bef30179190ae394dc3da08df46670e0aa3e7"
+  },
+  "symmetry_mode_verification": {
+    "lam_one": [
+      1.0000111702479992,
+      0.0
+    ],
+    "lam_zero": [
+      0.002792642831416397,
+      0.0
+    ],
+    "cos_sim_time_shift_eta1pp": 0.999999999724331,
+    "cos_sim_scaling_eta0pp": 0.9999746835054898,
+    "pass": true
+  },
+  "rump_cholesky_dissipativity": {
+    "sym_max_A0_ub": -0.1619930087557994,
+    "sym_max_A1_ub": -0.09436014900906906,
+    "gamma1_cert_lb": 0.09436014900906906,
+    "gap_cert_lb": 0.05936014900906905
+  },
+  "dwr_iv_60dps": {
+    "t0": {
+      "z": [
+        -0.035,
+        0.0
+      ],
+      "dps": 60,
+      "rY_ub": 1.0000232160981913e-06,
+      "rZ_ub": 1.0000363943484025e-06,
+      "dwr_quad_err_ub": 1.6847323128160263e-11,
+      "iv_M_dwr_defect_ub": 1.7489301493012037e-10,
+      "M_dwr_inv_ub": 5.456507883421576,
+      "dwr_contraction_ub": 9.192755146335712e-11,
+      "dwr_margin_lb": 0.9999999999080724,
+      "M_inv_cert_ub": 5.456507883923179,
+      "woodbury_resolvent_ub": 221.54443009252583,
+      "elapsed_sec": 18.218726873397827
+    },
+    "t_worst_0.12": {
+      "z": [
+        -0.035,
+        0.12
+      ],
+      "dps": 60,
+      "rY_ub": 1.0000231911758963e-06,
+      "rZ_ub": 1.000031172555739e-06,
+      "dwr_quad_err_ub": 1.6847234738271545e-11,
+      "iv_M_dwr_defect_ub": 2.495277408666951e-10,
+      "M_dwr_inv_ub": 5.698792797166905,
+      "dwr_contraction_ub": 9.600889997864195e-11,
+      "dwr_margin_lb": 0.999999999903991,
+      "M_inv_cert_ub": 5.69879279771404,
+      "woodbury_resolvent_ub": 208.58561797455448,
+      "elapsed_sec": 24.960222244262695
+    }
+  },
+  "total_elapsed_sec": 46.18359398841858
+}

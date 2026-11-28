@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from pathlib import Path
 import time
 
 for _k in ("OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -19,10 +20,9 @@ import numpy as np
 from scipy.special import roots_jacobi, roots_legendre, gamma as Gamma
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from hqsw_halfplane_clean import solve_hp_clean
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from proto_multipanel_f64 import MultiPanelHP, cheb_T, c0_const, C_hp_const, lobatto_01, dct_lobatto_mat
+from multipanel_f64 import MultiPanelHP, cheb_T, c0_const, C_hp_const, lobatto_01, dct_lobatto_mat
 
 
 class MultiPanelHPAc(MultiPanelHP):
@@ -188,6 +188,7 @@ class MultiPanelHPAc(MultiPanelHP):
 
 
 def seed_from_clean(mp_hp: MultiPanelHPAc):
+    from hqsw_halfplane_clean import solve_hp_clean  # optional initial seed generator
     sol = solve_hp_clean(mp_hp.alpha, N=48, max_iter=50, tol=1e-13)
     a48 = sol["a"]
     p0 = float(sol["p"])

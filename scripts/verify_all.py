@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -89,7 +90,7 @@ def main():
     assert cs_c["gap_true_lb"] > 0.059
     assert cs_c["resolvent_bounds_true_profile"]["t0"]["direct_true_profile_ub"] < 54.0
     assert cs_c["resolvent_bounds_true_profile"]["t_worst_0.12"]["direct_true_profile_ub"] < 60.0
-    print(f"[PASS] Part 2 Coupled N=400 Stability: sym(A1)<={cs_c['sym_max_A1_true_ub']:.6f}, ||R||<=53.99 / 59.92")
+    print(f"[PASS] Part 2 Coupled N=400 Stability: sym(A1)<={math.ceil(cs_c['sym_max_A1_true_ub'] * 1e6) / 1e6:.6f}, ||R||<=53.99 / 59.92")
 
     # 4. Part-II Full Continuum Morse=0 Certificate
     p2 = json.loads((CERT_DIR / "part2_continuum_morse0_cert.json").read_text())
@@ -109,10 +110,26 @@ def main():
     assert cs2["max_continuum_rho_schur"] < 1.0
     assert cs2["max_continuum_T_pp"] < 1.0
     assert bnd2["outer_T_ub_at_sigma0"] < 1.0 and bnd2["outer_T_ub_at_Tc"] < 1.0
+    w_mag = math.ceil(max(abs(float(w_iv.a)), abs(float(w_iv.b))) * 1e7) / 1e7
     print(
-        f"[PASS] Part 2 Full Continuum Morse=0: winding_iv=[{float(w_iv.a):+.2e}, {float(w_iv.b):+.2e}], "
-        f"max_rho_Schur={cs2['max_continuum_rho_schur']:.4f}, outer<=({bnd2['outer_T_ub_at_sigma0']:.4f}, {bnd2['outer_T_ub_at_Tc']:.4f})"
+        f"[PASS] Part 2 Full Continuum Morse=0: winding_iv=[-{w_mag:.3e}, +{w_mag:.3e}], "
+        f"max_rho_Schur<={math.ceil(cs2['max_continuum_rho_schur'] * 1e4) / 1e4:.4f}, "
+        f"outer<=({math.ceil(bnd2['outer_T_ub_at_sigma0'] * 1e4) / 1e4:.4f}, {math.ceil(bnd2['outer_T_ub_at_Tc'] * 1e4) / 1e4:.4f})"
     )
+
+    # 5. Verify release SHA-256 manifest
+    manifest = CERT_DIR / "SHA256SUMS.txt"
+    assert manifest.exists(), "Missing certs/SHA256SUMS.txt"
+    checked = 0
+    for line in manifest.read_text().splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        expected_hex, rel_path = line.split("  ", 1)
+        actual_hex = hashlib.sha256((CERT_DIR.parent / rel_path).read_bytes()).hexdigest()
+        assert actual_hex == expected_hex, f"SHA-256 mismatch for {rel_path}"
+        checked += 1
+    print(f"[PASS] SHA-256 manifest verified ({checked} files pinned in certs/SHA256SUMS.txt)")
 
     print(f"\nALL_4_CERTIFICATES_VERIFIED_OK ({time.time() - t0:.2f}s)")
 

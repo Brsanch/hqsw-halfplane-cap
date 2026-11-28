@@ -36,7 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hqsw_interval import hi, lo, upper, lower, encode, l1
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from step2_certify_a025_iv import (
+from certify_part1_pointwise_a025 import (
     iv_roots_jacobi,
     iv_cheb_T_vec_fast,
     iv_cheb_T_vec_nowrap,

@@ -1,0 +1,43 @@
+# hqsw-halfplane-cap
+
+> Computer-Assisted Existence, Parameter Continuation, and Weighted-L^2 Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile (Bryan Sanchez, release v1.0.0, 2026-11-28).
+
+## Target Problem
+- Model: One-dimensional reduction of the inviscid generalized Surface Quasi-Geostrophic (1D-gSQG) equation on the upper half-plane at exponent alpha = 1/4, as studied in Hou, Qin, Sire, and Wu, "Self-similar blow-up profile for the one-dimensional reduction of generalized SQG with infinite energy" (arXiv:2603.11301, 2026).
+- Profile equation: v(x) Theta'(x) = tilde_c_theta Theta(x), with v(x) = tilde_c_l x + tilde_c_theta lambda_0 U[Theta](x) and odd weakly singular kernel K_odd(x,y) = |x-y|^{-1/2} - (x+y)^{-1/2}.
+- Exact parameter identities at alpha = 1/4: beta_inf = (p - 1/2)/2, tilde_c_l = 1/(2 beta_inf), tilde_c_theta = (tilde_c_l - 2)/2.
+
+## Verified Results and Exact Verification Tiers
+1. Pointwise Profile Existence at alpha = 1/4 [Tier: 60-digit mpmath interval CAP]:
+   - Certificate: certs/a025_multipanel_cap.json
+   - 5-panel physical-x + far-field Chebyshev Banach space (dim 215, unweighted ell^1).
+   - Bounds: Y <= 1.1441e-13, Z_0 <= 0.01567, Z_1 <= 0.73885, Z <= 0.754494 < 1, Z_2 <= 5.5977e7.
+   - Contraction radius interval: r in [1.2e-12, 1.8e-9] (1% bound inflation passes).
+   - Certified 12-digit enclosures:
+     p in [0.8776725788153815, 0.8776725788177816]
+     beta_inf in [0.1888362894076907, 0.1888362894088909]
+     tilde_c_l in [2.6477961495914619, 2.6477961496082881]
+     tilde_c_theta in [0.3238980747957309, 0.3238980748041441]
+
+2. First Certified alpha-Interval Continuation Box [Tier: 60-digit mpmath interval CAP]:
+   - Certificate: certs/a025_box_continuation_cert.json
+   - Uniform over alpha in [0.24994999, 0.24995001]: Y <= 1.7945e-9, Z <= 0.782429 < 1, r in [1.38e-8, 5.55e-8] (1% inflation passes).
+
+3. Coupled Finite-Galerkin Stability on the True Certified Profile [Tier: 60-digit mpmath interval + Rump IEEE-754 Cholesky]:
+   - Certificate: certs/coupled_a025_profile_stability_cert.json
+   - Weighted L^2((0, inf), (1+x^2)^{31/25} dx), N = 400, beta_w = 31/25 = 1.24.
+   - Unconditional across B_{1.2e-12}(z_bar): ||dL_gal(z*)||_2 <= 7.349e-6, sym_max(A_0) <= -0.161992, sym_max(A_1) <= -0.094352, ||R(z*)||_2 <= 53.99 (z_0 = -0.035) and <= 59.92 (z = -0.035 + 0.12i).
+
+4. Continuum Weighted-L^2 Spectral Stability / Morse Index Zero [Tier: Hybrid Rump/50-digit iv winding + double-precision quadrature]:
+   - Certificate: certs/part2_continuum_morse0_cert.json
+   - Unitary characteristic coordinate tau(x) = tilde_c_theta^{-1} ln Theta(x), resolvent-preconditioned Fredholm operator T(z) = (z - A_0)^{-1} K_def (P = 76, p_max = 27, N = 2128).
+   - Outer half-plane closure: ||T(z)|| <= 0.8336 for Re(z) >= 6.0; ||T(z)|| <= 0.8753 for |Im(z)| >= 85.0.
+   - Closed rectangle Gamma = d([-0.035, 6.0] x [-85.0, 85.0]) (715 half-contour / 1,430 full steps): sup ||(I_N - T_NN)^{-1}||_2 <= 17.9628, max rho_Schur^cont <= 0.9492 < 1, max ||T_pp|| <= 0.5108 < 1, 50-digit Rump-LU winding in [-4.113e-4, +4.113e-4] (winding_count = 0).
+
+5. Lean 4 Algebraic Backbone [Tier: Lean 4 v4.29.0 + Mathlib, standard axioms only]:
+   - File: lean/HqswHalfplaneCap/A025Backbone.lean
+   - Formally checks radii-polynomial convexity, parameter identities, Neumann/Block-Schur monotonicity, linear homotopy contraction, and rational endpoint witnesses.
+
+## One-Command Verification
+- Run: `bash scripts/gate.sh`
+- Manuscript PDF: `paper/hqsw_halfplane_a025_cap.pdf`
