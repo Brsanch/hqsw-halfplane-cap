@@ -1,11 +1,11 @@
 import HQSWTailLemma.RatQ
 
 /-!
-# Kernel-Verified Rational Witnesses from `cap_alpha025.json`
+# Kernel-Verified Rational Witnesses from an Auxiliary Multi-Panel Certificate
 
 Pure Lean 4 core (`by decide`, zero `native_decide`, zero `sorry`, zero `Classical.choice`).
 All rational constants are exact conservative outward enclosures of the 60-digit `mpmath.iv`
-intervals recorded in `probes/hqsw_multipanel_cap/cap_alpha025.json`.
+intervals recorded in an auxiliary multi-panel certificate (`cap_alpha025.json`).
 -/
 
 namespace HQSWTailLemma.Witnesses

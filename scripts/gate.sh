@@ -8,10 +8,48 @@ python3 "$REPO_ROOT/scripts/verify_all.py"
 python3 "$REPO_ROOT/scripts/skeptic_part2_continuum_morse0.py" --check
 python3 "$REPO_ROOT/scripts/check_part2_unconditional_morse0.py" --check
 
-# Hygiene check: zero hardcoded local paths or agent chatter in public scripts/ and lean/
-if grep -rnE --exclude=gate.sh --exclude-dir=__pycache__ '/Users/|/Volumes/|ClaudeCode|reslock|HANDOFF|!!|BREAKTHROUGH|Zero-Solver-Trust' "$REPO_ROOT/scripts/" "$REPO_ROOT/lean/HqswHalfplaneCap/" "$REPO_ROOT/lean/tail_lemma/HQSWTailLemma/"; then
-  echo "FAIL: local path or agent chatter detected in public tree" >&2
-  exit 1
-fi
+# Hygiene check: zero hardcoded local paths or agent chatter across public tree
+python3 - "$REPO_ROOT" <<'PY'
+import re, sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+patterns = [
+    "/" + "Users/",
+    "/" + "Volumes/",
+    "Claude" + "Code",
+    "res" + "lock",
+    "HAND" + "OFF",
+    "!!" ,
+    "BREAK" + "THROUGH",
+    "Zero-Solver-" + "Trust",
+]
+rx = re.compile("|".join(re.escape(p) for p in patterns))
+scan_paths = [
+    root / "README.md",
+    root / "llms.txt",
+    root / "paper" / "hqsw_halfplane_a025_cap.tex",
+]
+for sub in ("scripts", "lean/HqswHalfplaneCap", "lean/tail_lemma/HQSWTailLemma"):
+    base = root / sub
+    if base.exists():
+        for p in sorted(base.rglob("*")):
+            if p.is_file() and "__pycache__" not in p.parts and p.name != "gate.sh":
+                scan_paths.append(p)
+
+hits = []
+for p in scan_paths:
+    if not p.exists():
+        continue
+    for lineno, line in enumerate(p.read_text(errors="ignore").splitlines(), 1):
+        if rx.search(line):
+            hits.append(f"{p.relative_to(root)}:{lineno}: {line}")
+
+if hits:
+    print("FAIL: local path or agent chatter detected in public tree:", file=sys.stderr)
+    for h in hits:
+        print(" ", h, file=sys.stderr)
+    sys.exit(1)
+PY
 
 echo "=== GATE PASS ==="

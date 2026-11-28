@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Gate-1 Probe: Weighted L^2((0, inf), w_2(x) dx) resolvent scan for HQSW half-plane
+Weighted L^2((0, inf), w_2(x) dx) resolvent scan for HQSW half-plane
 alpha = 0.25 twice-differentiated linearized operator L^(2) on g_2 = eta'',
 with w_2(x) = (1 + x^2)^{beta_w} and rank-2 deflation of the {+1, 0} symmetry modes.
 
-Tier: heuristic (float64 spectral discretization on heuristic 50-digit Step-1 profile).
-Zero-trust: records tier, N, beta_w, and SHA-256 of inputs in every JSON output.
+Tier: heuristic (float64 spectral discretization on 50-digit Step-1 profile).
+Records tier, N, beta_w, and SHA-256 of inputs in every JSON output.
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from scipy.linalg import cholesky, eig, eigh, solve_triangular, svd
 from scipy.special import gamma as Gamma, roots_jacobi, roots_legendre
 
 STEP1_JSON = Path(__file__).resolve().parent / "step1_hp_newton.json"
-OUT_DIR = Path("probes/hqsw_weighted_l2")
+OUT_DIR = Path(__file__).resolve().parent.parent / "certs" / "scan_beta_out"
 
 
 # ---------------------------------------------------------------------------
