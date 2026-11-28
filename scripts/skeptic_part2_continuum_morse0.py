@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 import math
 import os
 import time
@@ -138,8 +139,11 @@ def main():
         "elapsed_sec": time.time() - t0,
     }
     out_path = CERT_DIR / "skeptic_part2_continuum.json"
-    out_path.write_text(json.dumps(out, indent=2))
-    print(f"SKEPTIC_PASS_4_OF_4 ({out['elapsed_sec']:.2f}s) -> {out_path}")
+    if "--check" not in sys.argv:
+        out_path.write_text(json.dumps(out, indent=2))
+        print(f"SKEPTIC_PASS_4_OF_4 ({out['elapsed_sec']:.2f}s) -> {out_path}")
+    else:
+        print(f"SKEPTIC_PASS_4_OF_4 ({out['elapsed_sec']:.2f}s) [read-only check]")
 
 
 if __name__ == "__main__":
