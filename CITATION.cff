@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use these verified certificates, code, or Lean 4 proofs, please cite this release."
-title: "Computer-Assisted Existence, Parameter Continuation, and Weighted-L2 Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile"
+title: "Computer-Assisted Enclosure and Weighted-L2 Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile, with a Small Parameter Box"
 abstract: "Preprint. Not peer reviewed."
-version: "2.0.0"
+version: "2.0.1"
 doi: "10.5281/zenodo.24634322"
 date-released: "2026-11-28"
 license: "MIT"

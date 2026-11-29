@@ -2,7 +2,7 @@
 
 > Preprint. Not peer reviewed.
 >
-> Computer-Assisted Existence, Parameter Continuation, and Weighted-L^2 Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile (Bryan Sanchez, release v2.0.0, 2026-11-28; Zenodo concept DOI: 10.5281/zenodo.24634322).
+> Computer-Assisted Enclosure and Weighted-L^2 Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile, with a Small Parameter Box (Bryan Sanchez, release v2.0.1, 2026-11-28; Zenodo concept DOI: 10.5281/zenodo.24634322).
 
 ## Target Problem
 - Model: One-dimensional reduction of the inviscid generalized Surface Quasi-Geostrophic (1D-gSQG) equation on the upper half-plane at exponent alpha = 1/4, as studied in Hou, Qin, Sire, and Wu, "Self-similar blow-up profile for the one-dimensional reduction of generalized SQG with infinite energy" (arXiv:2603.11301, 2026).
@@ -21,9 +21,9 @@
      tilde_c_l in [2.6477961495914619, 2.6477961496082881]
      tilde_c_theta in [0.3238980747957309, 0.3238980748041441]
 
-2. First Certified alpha-Interval Continuation Box [Tier: 60-digit mpmath interval CAP]:
+2. Certified alpha-Box [Tier: 60-digit mpmath interval CAP]:
    - Certificate: certs/a025_box_continuation_cert.json
-   - Uniform over alpha in [0.24994999, 0.24995001]: Y <= 1.7945e-9, Z <= 0.782429 < 1, r in [1.38e-8, 5.55e-8] (1% inflation passes).
+   - Small parameter box near alpha = 1/4 (the box does not contain alpha = 1/4). Uniform over alpha in [0.24994999, 0.24995001]: Y <= 1.7945e-9, Z <= 0.782429 < 1, r in [1.38e-8, 5.55e-8] (1% inflation passes).
 
 3. Coupled Finite-Galerkin Stability on the True Certified Profile [Tier: 60-digit mpmath interval + Rump IEEE-754 Cholesky]:
    - Certificate: certs/coupled_a025_profile_stability_cert.json

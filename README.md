@@ -1,4 +1,4 @@
-# Computer-Assisted Existence, Parameter Continuation, and Weighted-$L^2$ Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile
+# Computer-Assisted Enclosure and Weighted-$L^2$ Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile, with a Small Parameter Box
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24634322.svg)](https://doi.org/10.5281/zenodo.24634322)
 
@@ -6,7 +6,9 @@
 
 Companion code, verified interval-arithmetic certificates, and Lean 4 formalization modules for the manuscript:
 
-> B. Sanchez, *Computer-Assisted Existence, Parameter Continuation, and Weighted-$L^2$ Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile* (2026, release `v2.0.0`).
+> B. Sanchez, *Computer-Assisted Enclosure and Weighted-$L^2$ Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile, with a Small Parameter Box* (2026, release `v2.0.1`).
+
+Existence of self-similar profiles for the half-plane 1D-gSQG reduction, for every $\alpha \in (0, 1/2)$, is due to Hou, Qin, Sire, and Wu (arXiv:2603.11301). This repository supplies a computer-assisted enclosure with explicit constants at $\alpha = 1/4$; it does not show that the enclosed profile is the one constructed there.
 
 ## Overview of Results
 
@@ -16,8 +18,8 @@ Companion code, verified interval-arithmetic certificates, and Lean 4 formalizat
    - $\tilde c_\ell \in [2.6477961495914619,\, 2.6477961496082881]$,
    - $\tilde c_\theta \in [0.3238980747957309,\, 0.3238980748041441]$.
 
-2. **Certified $\alpha$-Interval Continuation Box (60-digit interval arithmetic):**
-   Uniform five-panel radii-polynomial enclosure (`certs/a025_box_continuation_cert.json`) across $\alpha \in [0.24994999,\, 0.24995001]$ with $Y \le 1.795 \times 10^{-9}$, $Z \le 0.78243 < 1$, and $S(r) < 1$ on $[1.38 \times 10^{-8},\, 5.55 \times 10^{-8}]$.
+2. **Certified $\alpha$-Box (60-digit interval arithmetic):**
+   Uniform five-panel radii-polynomial enclosure (`certs/a025_box_continuation_cert.json`) across the small parameter box $\alpha \in [0.24994999,\, 0.24995001]$, which lies near but does not contain $\alpha = 1/4$, with $Y \le 1.795 \times 10^{-9}$, $Z \le 0.78243 < 1$, and $S(r) < 1$ on $[1.38 \times 10^{-8},\, 5.55 \times 10^{-8}]$.
 
 3. **Coupled Finite-Galerkin Stability ($N = 400$, $\beta_w = 31/25$, 60-digit interval arithmetic + Rump IEEE-754):**
    Uniform transfer across the certified profile ball $B_{1.2 \times 10^{-12}}(\bar z)$ (`certs/coupled_a025_profile_stability_cert.json`), yielding $\|\delta L_{\mathrm{gal}}(z^*)\|_2 \le 7.349 \times 10^{-6}$, $\operatorname{sym}_{\max}(A_0(z^*)) \le -0.161992$, $\operatorname{sym}_{\max}(A_1(z^*)) \le -0.094352$, and deflated resolvent bounds $\|R(z^*)\|_2 \le 53.99$ at $z_0 = -0.035$ and $\le 59.92$ at $z = -0.035 + 0.12i$.
@@ -39,7 +41,7 @@ Companion code, verified interval-arithmetic certificates, and Lean 4 formalizat
 - `scripts/` — Self-contained certification scripts, zero-import standalone verifier (`verify_all.py`), cross-check scripts, and `gate.sh`.
 - `certs/` — Archived JSON certificates, verification reports, and `SHA256SUMS.txt`.
 - `lean/` — Lean 4 algebraic backbone (`HqswHalfplaneCap/A025Backbone.lean`) and pure Lean 4 core (`tail_lemma/`).
-- `paper/` — LaTeX manuscript (`hqsw_halfplane_a025_cap.tex`) and compiled PDF (`v2.0.0`).
+- `paper/` — LaTeX manuscript (`hqsw_halfplane_a025_cap.tex`) and compiled PDF (`v2.0.1`).
 - `CITATION.cff`, `pyproject.toml`, `llms.txt` — Structured citation metadata, package metadata, and machine-readable theorem/artifact index.
 
 ## Reproduction

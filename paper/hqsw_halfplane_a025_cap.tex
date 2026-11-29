@@ -7,7 +7,7 @@
 \usepackage[hidelinks]{hyperref}
 
 \hypersetup{
-  pdftitle={Computer-Assisted Existence, Parameter Continuation, and Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile},
+  pdftitle={Computer-Assisted Enclosure and Weighted-L² Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile, with a Small Parameter Box},
   pdfauthor={Bryan Sanchez},
   pdfkeywords={1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, Fredholm spectral stability}
 }
@@ -35,7 +35,7 @@
 \newcommand{\Knl}{K_{\mathrm{nl}}}
 \newcommand{\Kdef}{K_{\mathrm{def}}}
 
-\title{Computer-Assisted Existence, Parameter Continuation, and Weighted-\texorpdfstring{$L^2$}{L2} Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile\thanks{Preprint. Not peer reviewed.}}
+\title{Computer-Assisted Enclosure and Weighted-\texorpdfstring{$L^2$}{L2} Spectral Stability of a Half-Plane 1D-gSQG Self-Similar Profile, with a Small Parameter Box\thanks{Preprint. Not peer reviewed.}}
 \author{Bryan Sanchez\thanks{Independent researcher, Albuquerque, NM, USA.}}
 \date{November 28, 2026}
 
@@ -43,7 +43,7 @@
 \maketitle
 
 \begin{abstract}
-We investigate the one-dimensional generalized surface quasi-geostrophic (1D-gSQG) boundary model on the half-plane at exponent $\alpha = 1/4$ and establish self-similar profile existence, local parameter continuation, and weighted-$L^2$ continuum spectral stability. In the first part, we formulate a five-panel Chebyshev Newton--Kantorovich fixed-point problem on physical space coupled to a far-field decay coordinate and enclose a unique odd smooth self-similar profile in an unweighted $\ell^1(\N_0)^5 \times \R^2$ ball of radius $r_{\mathrm{lo}} = 1.2 \times 10^{-12}$, yielding twelve-digit certified enclosures of the decay exponent $p \in [0.8776725788153815,\, 0.8776725788177816]$ and scaling rates $\tcL, \tcT$. Extending the framework uniformly in $\alpha$, we certify a first parameter-continuation box on $\alpha \in [0.24994999,\, 0.24995001]$. In the second part, we transfer the profile enclosure via an ODE-bootstrapped $C^3$ estimate to the linearized operator in $L^2((0,\infty), (1+x^2)^{31/25}\,dx)$, pass to the unitary characteristic coordinate $\tau(x) = \tcT^{-1}\ln\Theta(x)$, and verify continuum spectral stability (Morse index zero modulo $\{0,1\}$) via a Fredholm--Schur proof combining 40-digit interval Plancherel outer-half-plane closure, panelwise Legendre--Poincar\'e continuum tail bounds, complex-interval Krawczyk--Bernstein holomorphy verification, Rump verified linear algebra, and 50-digit interval winding-number evaluation, with auxiliary smooth-kernel norms documented explicitly in the Trusted Computing Base. Supporting algebraic inequalities are additionally checked in Lean~4.
+We investigate the one-dimensional generalized surface quasi-geostrophic (1D-gSQG) boundary model on the half-plane at exponent $\alpha = 1/4$ and establish a computer-assisted enclosure of a self-similar profile, a profile enclosure uniform over a small parameter box, and weighted-$L^2$ continuum spectral stability. Existence of self-similar profiles for this model, for every $\alpha \in (0, 1/2)$, is due to Hou, Qin, Sire, and Wu~\cite{HQSW2026}; the present work supplies explicit constants and enclosures at the single exponent $\alpha = 1/4$. In the first part, we formulate a five-panel Chebyshev Newton--Kantorovich fixed-point problem on physical space coupled to a far-field decay coordinate and enclose a unique odd smooth self-similar profile in an unweighted $\ell^1(\N_0)^5 \times \R^2$ ball of radius $r_{\mathrm{lo}} = 1.2 \times 10^{-12}$, yielding twelve-digit certified enclosures of the decay exponent $p \in [0.8776725788153815,\, 0.8776725788177816]$ and scaling rates $\tcL, \tcT$. Extending the framework uniformly in $\alpha$, we certify a profile enclosure that is uniform over the small parameter box $\alpha \in [0.24994999,\, 0.24995001]$, which lies near $\alpha = 1/4$ but does not contain it. In the second part, we transfer the profile enclosure via an ODE-bootstrapped $C^3$ estimate to the linearized operator in $L^2((0,\infty), (1+x^2)^{31/25}\,dx)$, pass to the unitary characteristic coordinate $\tau(x) = \tcT^{-1}\ln\Theta(x)$, and verify continuum spectral stability (Morse index zero modulo $\{0,1\}$) via a Fredholm--Schur proof combining 40-digit interval Plancherel outer-half-plane closure, panelwise Legendre--Poincar\'e continuum tail bounds, complex-interval Krawczyk--Bernstein holomorphy verification, Rump verified linear algebra, and 50-digit interval winding-number evaluation, with auxiliary smooth-kernel norms documented explicitly in the Trusted Computing Base. Supporting algebraic inequalities are additionally checked in Lean~4.
 \end{abstract}
 
 \noindent\textbf{Keywords:} 1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, Fredholm spectral stability.
@@ -61,9 +61,11 @@ Self-similar singularity formation in nonlocal active-scalar transport equations
 \end{equation}
 into the active-scalar equation yields a nonlocal nonlinear integro-differential profile equation for an odd profile $\Theta : [0,\infty) \to \R$ together with its scaling parameters $(\tcL, \tcT)$ and far-field algebraic decay exponent $p \in (1/2, 1)$.
 
-Related computer-assisted proofs of self-similar blowup profiles and stability have been developed for the De Gregorio model~\cite{ChenHouHuang2021,HuangTongWei2023} and for the 2D/1D generalized SQG equations~\cite{CastroCordobaGomezSerrano2020,HQSW2026}. In the half-plane setting at $\alpha = 1/4$, the nonlocal Biot--Savart kernel is weakly singular of order $|x-y|^{-1/2}$ rather than Hilbert-transform type, and the profile exhibits an algebraic far-field tail $\Theta(x) \sim c_\infty x^{1-p}$ with $p \approx 0.8777$ and slow characteristic growth $\beinf = (p - 1/2)/2 \approx 0.1888$. This combination poses two distinct analytical difficulties. First, a single-domain Chebyshev representation in a compactified coordinate suffers from slow convergence near $x = 0$ and large operator-norm tails in the Newton--Kantorovich contraction estimate $Z_1$. Second, in the linearized stability problem $L = A_0 + \Knl$, the weakly singular nonlocal term $\Knl$ is not Hilbert--Schmidt on weighted $L^2$ spaces: its singular values decay algebraically as $O(k^{-1/2})$, so naive finite-rank Eckart--Young truncations of $\Knl$ fail to contract against the resolvent $(z - \Ldef)^{-1}$.
+Computer-assisted proofs of self-similar blowup profiles have been developed for the De Gregorio model~\cite{ChenHouHuang2021,HuangTongWei2023}. For the SQG equation, Castro, C\'ordoba, and G\'omez-Serrano construct global smooth solutions~\cite{CastroCordobaGomezSerrano2020}, a different problem from the one treated here. In the half-plane setting at $\alpha = 1/4$, the nonlocal Biot--Savart kernel is weakly singular of order $|x-y|^{-1/2}$ rather than Hilbert-transform type, and the profile exhibits an algebraic far-field tail $\Theta(x) \sim c_\infty x^{1-p}$ with $p \approx 0.8777$ and slow characteristic growth $\beinf = (p - 1/2)/2 \approx 0.1888$. This combination poses two distinct analytical difficulties. First, a single-domain Chebyshev representation in a compactified coordinate suffers from slow convergence near $x = 0$ and large operator-norm tails in the Newton--Kantorovich contraction estimate $Z_1$. Second, in the linearized stability problem $L = A_0 + \Knl$, the weakly singular nonlocal term $\Knl$ is not Hilbert--Schmidt on weighted $L^2$ spaces: its singular values decay algebraically as $O(k^{-1/2})$, so naive finite-rank Eckart--Young truncations of $\Knl$ fail to contract against the resolvent $(z - \Ldef)^{-1}$.
 
-In this paper we address both difficulties at $\alpha = 1/4$ through two complementary constructions. For the nonlinear profile problem (Section~\ref{sec:profile}), we partition $[0,\infty)$ into five panels $[0, 1/20]$, $[1/20, 1/4]$, $[1/4, 1]$, $[1, 4]$, and $[4, \infty)$, representing the quotient $f(x) = \Theta(x)/x$ by Chebyshev series on the four finite panels and a factored decay variable $y = ((1+x^2)/17)^{-\beinf}$ on $[4,\infty)$. Using 60-digit interval arithmetic, we verify the quadratic Newton--Kantorovich radii-polynomial condition both pointwise at $\alpha = 1/4$ (Theorem~\ref{thm:pointwise-cap}) and uniformly over an $\alpha$-interval continuation box $[0.24994999,\, 0.24995001]$ (Theorem~\ref{thm:box-cap}).
+\paragraph{Relation to Hou--Qin--Sire--Wu.} Existence of a finite-time self-similar blowup solution of the half-plane 1D reduction, for every $\alpha \in (0, 1/2)$, is due to Hou, Qin, Sire, and Wu~\cite{HQSW2026}. They construct the profile by a Schauder fixed-point argument and support it with numerical simulations; their theorem records qualitative properties of the profile (for instance positivity, monotonicity and smoothness of the quotient $f_*$) and the relation $\tcT - 2\alpha\,\tcL = -1$ between the scaling parameters. We do not reprove or extend that existence result. What the present work adds, at the single exponent $\alpha = 1/4$, is a computer-assisted enclosure with explicit constants: twelve-digit enclosures of $p$, $\tcL$ and $\tcT$, a unique fixed point of the discretized Newton--Kantorovich problem in an explicit ball, a profile enclosure uniform over a small parameter box near $\alpha = 1/4$, and weighted-$L^2$ continuum spectral stability of the enclosed profile. We do not show that the enclosed profile is the one constructed in~\cite{HQSW2026}: that work does not assert uniqueness, and our uniqueness statement is local to the certified ball.
+
+In this paper we address both difficulties at $\alpha = 1/4$ through two complementary constructions. For the nonlinear profile problem (Section~\ref{sec:profile}), we partition $[0,\infty)$ into five panels $[0, 1/20]$, $[1/20, 1/4]$, $[1/4, 1]$, $[1, 4]$, and $[4, \infty)$, representing the quotient $f(x) = \Theta(x)/x$ by Chebyshev series on the four finite panels and a factored decay variable $y = ((1+x^2)/17)^{-\beinf}$ on $[4,\infty)$. Using 60-digit interval arithmetic, we verify the quadratic Newton--Kantorovich radii-polynomial condition both pointwise at $\alpha = 1/4$ (Theorem~\ref{thm:pointwise-cap}) and uniformly over the small parameter box $\alpha \in [0.24994999,\, 0.24995001]$, which does not contain $\alpha = 1/4$ (Theorem~\ref{thm:box-cap}).
 
 For the linearized spectral stability problem (Section~\ref{sec:stability}), we work in the weighted Hilbert space $L^2((0,\infty), w_2(x)\,dx)$ with exact rational weight $w_2(x) = (1+x^2)^{\bw}$, $\bw = 31/25 = 1.24$, which lies strictly inside the admissible dissipative window $(1, \frac{1}{2} + p - \gamma_{\mathrm{sep}}/\tcL)$ for spectral gap $\gamma_{\mathrm{sep}} = 0.035$. We prove an ODE-bootstrapped $C^3$ transfer bound across the certified profile ball $B_{1.2\times 10^{-12}}(\bar z)$ and certify the coupled finite-Galerkin ($N = 400$) dissipativity and deflated resolvent bounds uniformly across $B_{1.2\times 10^{-12}}(\bar z)$ (Theorem~\ref{thm:coupled-galerkin}). To overcome the non-Hilbert--Schmidt obstruction of $\Knl$ in the continuum limit, we pass to the unitary characteristic coordinate $\tau(x) = \tcT^{-1}\ln\Theta(x)$ (in which $d\tau/dx = 1/v(x)$ identically and $A_0 = -\partial_\tau + D_2$) and precondition by the exact closed-form integrating-factor resolvent $(z - A_0)^{-1}$. Because $(z - A_0)^{-1}$ smooths by one derivative and $\Knl$ smooths by half a derivative, the preconditioned Fredholm operator $T(z) = (z - A_0)^{-1}\Kdef$ maps $L^2(\R, d\tau)$ into $H^{3/2}$ and admits exact closed-form single-integral kernels for all four nonlocal terms. Combining a 40-digit interval Plancherel outer-half-plane contraction ($\Phi_W(z) \le 0.9295 < 1$ for all $\operatorname{Re} z \ge -0.035$, $|z + 0.035| \ge 20$), a graded-$69$-panel Legendre--Poincar\'e continuum Block-Schur homotopy ($\sup \rho_{\mathrm{Schur}}^{\mathrm{seg}} \le 0.9495 < 1$ uniformly across all $424$ continuous vertical contour segments), complex-interval Krawczyk--Bernstein holomorphy verification ($1{,}294$ arcs verified at $\rho = 1.25$), and 50-digit Rump--LU telescoping determinant winding ($\operatorname{wind}_\Gamma = 0$), we obtain continuum Morse-index-zero spectral stability on $L^2((0,\infty), w_2\,dx)$ (Theorem~\ref{thm:continuum-morse0}). Section~\ref{sec:tcb} documents the verification architecture, the exact Trusted Computing Base (explicitly distinguishing 40--60-digit interval and Rump IEEE-754 bounds from auxiliary floating-point smooth-kernel norm enclosures), and the scope of the accompanying Lean~4 modules.
 
@@ -92,10 +94,10 @@ Let $\Theta \in C^1([0,\infty))$ be a positive solution of~\eqref{eq:profile-ode
 \end{proposition}
 
 \begin{proof}
-Since $\Theta(y) = c_\infty y^{1-p} + o(y^{1-p})$ as $y \to \infty$ with $1/2 < p < 1$ and $\Kodd(x,y)$ is homogeneous of degree $-1/2$, scaling $y = x s$ in~\eqref{eq:U-op} yields $U[\Theta](x) \sim C_U x^{3/2-p} = o(x)$ as $x \to \infty$. Thus $v(x) = \tcL x + O(x^{3/2-p})$, and substituting $\Theta(x) \sim c_\infty x^{1-p}$ into $v(x)\Theta'(x) = \tcT \Theta(x)$ gives $\tcL(1-p) = \tcT$. The subleading velocity ratio $U[\Theta](x)/x \sim C_U x^{-(p-1/2)}$ balances the far-field correction in $v(x)/(\tcL x)$ with exponent $2\beinf = p - 1/2$, fixing $\beinf = (p - 1/2)/2$. Choosing the time-rescaling normalization $\tcL - \tcT = 1$ (equivalently $2\beinf \tcL = 1$, matching the unit time-shift eigenvalue $\lambda_1 = 1$ in Section~\ref{sec:stability}) gives $\tcL = (p - 1/2)^{-1} = 1/(2\beinf)$ and $\tcT = \tcL(1 - p) = \tcL(1/2 - 2\beinf) = (\tcL - 2)/2$.
+Since $\Theta(y) = c_\infty y^{1-p} + o(y^{1-p})$ as $y \to \infty$ with $1/2 < p < 1$ and $\Kodd(x,y)$ is homogeneous of degree $-1/2$, scaling $y = x s$ in~\eqref{eq:U-op} yields $U[\Theta](x) \sim C_U x^{3/2-p} = o(x)$ as $x \to \infty$. Thus $v(x) = \tcL x + O(x^{3/2-p})$, and substituting $\Theta(x) \sim c_\infty x^{1-p}$ into $v(x)\Theta'(x) = \tcT \Theta(x)$ gives $\tcL(1-p) = \tcT$. The subleading velocity ratio $U[\Theta](x)/x \sim C_U x^{-(p-1/2)}$ balances the far-field correction in $v(x)/(\tcL x)$ with exponent $2\beinf = p - 1/2$, fixing $\beinf = (p - 1/2)/2$. Choosing the time-rescaling normalization $2\alpha\,\tcL - \tcT = 1$, which at $\alpha = 1/4$ reads $\tcL/2 - \tcT = 1$ (given $\tcT = \tcL(1-p)$, this is equivalent to $2\beinf \tcL = 1$, matching the unit time-shift eigenvalue $\lambda_1 = 1$ in Section~\ref{sec:stability}) gives $\tcL = (p - 1/2)^{-1} = 1/(2\beinf)$ and $\tcT = \tcL(1 - p) = \tcL(1/2 - 2\beinf) = (\tcL - 2)/2$.
 \end{proof}
 
-\section{Five-Panel Profile Existence and Parameter Continuation}
+\section{Five-Panel Profile Existence and a Parameter Box}
 \label{sec:profile}
 
 \subsection{Five-Panel Chebyshev Fixed-Point Map}
@@ -135,7 +137,7 @@ Multiplying $S(r) < 1$ by $r > 0$ yields the equivalent quadratic inequality $Q(
 shows that $Q(r) < 0$ on $[r_{\mathrm{lo}}, r_{\mathrm{hi}}]$ whenever $Q(r_{\mathrm{lo}}) < 0$, $Q(r_{\mathrm{hi}}) < 0$, and $Z_2 \ge 0$. Monotonicity in $(Y, Z, Z_2)$ is immediate from $r > 0$.
 \end{proof}
 
-\subsection{Pointwise Existence and Certified \texorpdfstring{$\alpha$}{alpha}-Continuation Box}
+\subsection{Pointwise Existence and a Certified \texorpdfstring{$\alpha$}{alpha}-Box}
 
 Evaluating $Y, Z_0, Z_1, Z_2$ entirely in 60-digit interval arithmetic yields the following two theorems.
 
@@ -154,18 +156,18 @@ p^* &\in [0.8776725788153815,\, 0.8776725788177816], \\
 \end{align*}
 \end{theorem}
 
-\begin{theorem}[Certified $\alpha$-interval continuation box]
+\begin{theorem}[Certified $\alpha$-box]
 \label{thm:box-cap}
-Uniformly across the parameter interval $\alpha \in [0.24994999,\, 0.24995001]$, the five-panel Newton--Kantorovich operator satisfies
+Uniformly across the parameter box, that is, for all $\alpha \in [0.24994999,\allowbreak\, 0.24995001]$ (an interval that does not contain $1/4$), the five-panel Newton--Kantorovich operator satisfies
 \[
 Y \le 1.7945 \times 10^{-9}, \quad Z_0 \le 0.01869, \quad Z_1 \le 0.76375, \quad Z \le 0.782429 < 1, \quad Z_2 \le 2.4575 \times 10^6,
 \]
-yielding $S(r) < 1$ for every $r \in [1.38 \times 10^{-8},\, 5.55 \times 10^{-8}]$ ($S(r_{\mathrm{lo}}) \le 0.94638$, $S(r_{\mathrm{hi}}) \le 0.95116$; both remain below $1$ under $1\%$ bound inflation). Hence a unique continuous branch $\alpha \mapsto z^*(\alpha)$ exists uniformly across the certified $\alpha$-box.
+yielding $S(r) < 1$ for every $r \in [1.38 \times 10^{-8},\, 5.55 \times 10^{-8}]$ ($S(r_{\mathrm{lo}}) \le 0.94638$, $S(r_{\mathrm{hi}}) \le 0.95116$; both remain below $1$ under $1\%$ bound inflation). Hence, for every $\alpha$ in the certified $\alpha$-box, there is a unique fixed point $z^*(\alpha)$ in the ball, and the bounds above hold uniformly across the box. The box has width $2 \times 10^{-8}$ and does not contain $\alpha = 1/4$.
 \end{theorem}
 
 \begin{table}[htbp]
 \centering
-\caption{Certified 60-digit interval-arithmetic radii-polynomial bounds (conservatively rounded upward) for the pointwise $\alpha = 1/4$ profile (Theorem~\ref{thm:pointwise-cap}) and the $\alpha$-interval continuation box (Theorem~\ref{thm:box-cap}).}
+\caption{Certified 60-digit interval-arithmetic radii-polynomial bounds (conservatively rounded upward) for the pointwise $\alpha = 1/4$ profile (Theorem~\ref{thm:pointwise-cap}) and the $\alpha$-box (Theorem~\ref{thm:box-cap}).}
 \label{tab:part1-bounds}
 {\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccccccc@{}}
@@ -364,14 +366,14 @@ To maintain complete transparency regarding verification rigor, we document the 
 \section{Concluding Remarks and Higher-\texorpdfstring{$\alpha$}{alpha} Outlook}
 \label{sec:conclusion}
 
-We have established a five-panel 60-digit computer-assisted existence proof for the half-plane 1D-gSQG self-similar profile at $\alpha = 1/4$, certified a first $\alpha$-interval continuation box, transferred the profile enclosure uniformly across $B_{1.2\times 10^{-12}}(\bar z)$ into the weighted-$L^2$ stability problem, and verified continuum spectral stability (Morse index zero modulo $\{0, 1\}$) on $L^2((0,\infty), (1+x^2)^{31/25}\,dx)$ via a Fredholm--Schur proof in unitary characteristic coordinates.
+We have established a five-panel 60-digit computer-assisted existence proof for the half-plane 1D-gSQG self-similar profile at $\alpha = 1/4$, certified a profile enclosure uniform over a small $\alpha$-box near $\alpha = 1/4$, transferred the profile enclosure uniformly across $B_{1.2\times 10^{-12}}(\bar z)$ into the weighted-$L^2$ stability problem, and verified continuum spectral stability (Morse index zero modulo $\{0, 1\}$) on $L^2((0,\infty), (1+x^2)^{31/25}\,dx)$ via a Fredholm--Schur proof in unitary characteristic coordinates.
 
 \begin{remark}[Higher-$\alpha$ outlook toward $\alpha \to 1/2^-$]
 \label{rem:a045-xspace}
 Approaching the singular limit $\alpha \to 1/2^-$, the unweighted $\ell^1$ compactified operator encounters an asymptotic obstruction, while $\theta$-space principal/remainder splits hit a Sobolev regularity ceiling at $\frac{3}{2} + 2\alpha$. Bypassing any $\theta$-space split via a weighted-Hilbert $\ell^2_s$ formulation using direct $x$-space Riesz convolution $(M h)(x) = -C_{\mathrm{hp}}[F(x) - (1-2\alpha)\int_0^1 F(t x)\,dt]$ ($F = R_{1-2\alpha}\tilde{h}$) provides a natural mechanism for extending the computer-assisted profile and stability analysis to higher exponents $\alpha \in (1/4, 1/2)$ in future companion work.
 \end{remark}
 
-Three natural directions remain for future work: (i)~replacing the remaining \texttt{float64} auxiliary smooth-kernel norm grid and constant Bernstein magnitude prefactors in Part~II (Section~\ref{sec:tcb}) with full box-evaluated interval quadrature; (ii)~extending the weighted-Hilbert $\ell^2_s$ profile and weighted-$L^2$ continuum Morse-0 stability analysis toward $\alpha \to 1/2^-$; and (iii)~chaining certified $\alpha$-interval continuation boxes across $\alpha \in [0.15, 0.49]$ to establish a global computer-assisted profile branch.
+Three natural directions remain for future work: (i)~replacing the remaining \texttt{float64} auxiliary smooth-kernel norm grid and constant Bernstein magnitude prefactors in Part~II (Section~\ref{sec:tcb}) with full box-evaluated interval quadrature; (ii)~extending the weighted-Hilbert $\ell^2_s$ profile and weighted-$L^2$ continuum Morse-0 stability analysis toward $\alpha \to 1/2^-$; and (iii)~certifying $\alpha$-boxes that contain $\alpha = 1/4$ and chaining overlapping boxes across $\alpha \in [0.15, 0.49]$ toward a global computer-assisted profile branch.
 
 \section*{Declarations}
 
@@ -381,7 +383,7 @@ Three natural directions remain for future work: (i)~replacing the remaining \te
 \noindent\textbf{Competing Interests.} The author declares no competing interests.
 
 \medskip
-\noindent\textbf{Data Availability.} All certification scripts, standalone verifiers, archived JSON certificates, and Lean~4 modules are publicly archived at \url{https://github.com/Brsanch/hqsw-halfplane-cap} (release \texttt{v2.0.0}; Zenodo concept DOI \href{https://doi.org/10.5281/zenodo.24634322}{10.5281/zenodo.24634322}).
+\noindent\textbf{Data Availability.} All certification scripts, standalone verifiers, archived JSON certificates, and Lean~4 modules are publicly archived at \url{https://github.com/Brsanch/hqsw-halfplane-cap} (release \texttt{v2.0.1}; Zenodo concept DOI \href{https://doi.org/10.5281/zenodo.24634322}{10.5281/zenodo.24634322}).
 
 \medskip
 \noindent\textbf{Use of AI-Assisted Tools.} AI coding assistants were used during software development, numerical exploration, and manuscript drafting. All mathematical statements, proofs, code, and computational certificates were independently verified by the author via deterministic verification scripts and Lean~4 compilation.
