@@ -50,7 +50,7 @@ Numbers at `z̄'`:
 | quantity | value | status |
 |---|---|---|
 | `Y_fin` | ≤ 6.7·10⁻²⁶ | rigorous for the collocation map |
-| `Y_tail` | ≈ 1.18·10⁻¹⁵ | estimate |
+| `Y_tail` | ≈ 1.12·10⁻¹⁵ | estimate |
 | `Z0_fin` | ≤ 3.4·10⁻¹⁰ | rigorous for the collocation `J` (p column conditional on E6) |
 | `leak` | ≈ 0.01566 | estimate (p column 2.2·10⁻³, λ₀ column 7.3·10⁻⁴) |
 | `Z1` | ≈ 0.73884 | estimate (2.0.x continuum analysis) |
@@ -58,6 +58,13 @@ Numbers at `z̄'`:
 | `C2` | ≈ 1.2375·10⁶ | estimate (2.0.x envelope constants) |
 | Lean `Z = max(Z0, Z1)` | ≈ 0.7388 | |
 | `max(a,1)·C2` | ≈ 5.474·10⁷ | |
+
+Measured at `z̄'` for the paper's operator (`certs/a025_true_operator_measured.json`). These are converged high-precision evaluations, not bounds:
+- `‖F − F_coll‖₁ ≈ 1.0·10⁻¹⁵`, true tail ≈ 1.0·10⁻¹⁵, `Y ≈ 2.0·10⁻¹⁵`.
+- Over all 215 columns, `max_j ‖A_S (J_coll − J_true) e_j‖₁ = 0.072` (panel 0, `k = 64`), so the measured `Z0 ≈ 0.078`.
+- The Lean form `max(Z0, Z1) ≈ 0.739` still holds. **The paper's sum form `Z0 + Z1 ≈ 0.817` exceeds its stated `Z ≤ 0.754494`, and its stated `Z0 ≤ 0.01567` fails, by measurement.**
+
+Review form: one independent Claude agent (`memnet: off`, not the implementer) reviewed the v3 code. It found no S1 defect. It found four S3 issues: non-outward Arb→mpmath conversions at the 10⁻⁷¹ level, no guard for an infinite endpoint, a sign error in the `Y_tail` estimate, and a sign error in the far leak estimate. It also found documentation gaps. All of these were fixed before this version. No second review ran after the fixes.
 
 With these numbers, (Q1)–(Q5) hold at the unchanged constants of `A025Reduction.lean`, with `S(r_lo) = 0.8509` and `S(r_hi) = 0.8559`, so the Lean file needs no change. **This is not a proof of the theorem.** The estimates in the table, and the operator gap below, are not bounds.
 

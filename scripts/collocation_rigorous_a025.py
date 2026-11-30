@@ -42,19 +42,25 @@ import rigorous_steps_a025 as RS  # noqa: E402
 from flint import arb, ctx  # noqa: E402
 
 
-def arb2iv(v):
-    """arb ball -> mpmath iv.mpf containing it (exact dyadic endpoints)."""
+def _exact_mpf(me):
+    """Exact mpf from an Arb (mantissa, exponent): built at a working precision that holds
+    the whole mantissa, so no rounding happens (iv.mpf then keeps the endpoint exactly)."""
     from mpmath import mpf
-    L = v.lower().mid().man_exp()
-    H = v.upper().mid().man_exp()
-    return iv.mpf([mpf((int(L[0]), int(L[1]))), mpf((int(H[0]), int(H[1])))])
+    man, exp = int(me[0]), int(me[1])
+    with mp.workprec(max(64, abs(man).bit_length() + 8)):
+        return mpf((man, exp))
+
+
+def arb2iv(v):
+    """arb ball -> mpmath iv.mpf containing it (exact dyadic endpoints, no rounding)."""
+    assert v.is_finite(), "non-finite ball"
+    return iv.mpf([_exact_mpf(v.lower().mid().man_exp()), _exact_mpf(v.upper().mid().man_exp())])
 
 
 def sym_pad(b):
-    """[-b, b] as iv for an arb upper bound b >= 0."""
-    from mpmath import mpf
-    H = b.upper().mid().man_exp()
-    v = mpf((int(H[0]), int(H[1])))
+    """[-b, b] as iv for an arb upper bound b >= 0 (exact endpoints)."""
+    assert b.is_finite(), "non-finite pad"
+    v = _exact_mpf(b.upper().mid().man_exp())
     return iv.mpf([-v, v])
 
 

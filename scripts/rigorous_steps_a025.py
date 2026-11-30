@@ -37,7 +37,9 @@ RHO_TRY = (12, 8, 5, 3.5, 2.5, 1.8, 1.4)
 
 # ------------------------------------------------------------------ conversion
 def _tup2arb(t):
-    s, m, e, _ = t
+    s, m, e, bc = t
+    if m == 0 and (e != 0 or bc != 0):
+        raise ValueError("infinite or nan interval endpoint")
     v = arb(m) * arb(2) ** e if m else arb(0)
     return -v if s else v
 

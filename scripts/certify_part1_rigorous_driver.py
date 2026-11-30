@@ -133,7 +133,7 @@ def leak_columns(cap, info, M_iv, lam0, p, du_p=None, ext=None):
                     if col_kind == "a":
                         m0 = M_iv[0][col]
                         vals[i] = (1 / denom) * ((lam0 / (vi * vi)) * M_iv[r0 + i][col]
-                                                 + (lam0 / (c_l_hat * c_l_hat)) * m0 * (ysb_R + lam0 * ui * (vi + c_l_hat) / (vi * vi))) * (sin_th / 2)
+                                                 + (lam0 / (c_l_hat * c_l_hat)) * m0 * (-ysb_R + lam0 * ui * (vi + c_l_hat) / (vi * vi))) * (sin_th / 2)
                     elif col_kind == "lam":
                         d_cV = -Up0 * vi + c_l_hat * (ui - Up0)
                         d1 = (ui * c_l_hat * vi - lam0 * ui * d_cV) / (c_l_hat * c_l_hat * vi * vi)
@@ -212,7 +212,7 @@ def y_tail_estimate(cap, info, z, n_over=16):
                     s += cap.wg_int[q] * (lam0 * us / (c_l * vs)) / (2 * beta_inf * ys * (1 - ysb_R))
                 la = iv.mpf(0) if i == 0 else iv.log(1 - (ya ** inv_b) / cap.R)
                 lb = iv.log(1 - (yb ** inv_b) / cap.R)
-                logs[i] = logs[i + 1] - hd * s - p_hat * (lb - la) / 2
+                logs[i] = logs[i + 1] - hd * s + p_hat * (lb - la) / 2   # s_int includes p_hat * Lambda, Lambda = -(lb - la)/2
         a_ov = iv_matvec(T_ov, [iv.exp(v) for v in logs])
         t_mid = sum((abs(a_ov[k]) for k in range(Nm + 1, Nov + 1)), iv.mpf(0))
         t_rem = 4 * sum((abs(a_ov[k]) for k in range(Nov - 3, Nov + 1)), iv.mpf(0)) + iv.mpf("1e-20")
@@ -443,7 +443,14 @@ def main():
         "u interpolant on the far panel.",
         "E6 (Z2, C2): envelope constants 20, 60 and M_inf * 1.1 with no derivation in the repository; whether "
         "C2 covers the p and lambda_0 second derivatives is not established. The p column of J is a rigorous "
-        "difference quotient; its distance to dF/dp is bounded by C2 h / 2 only if E6 holds.",
+        "difference quotient; its distance to dF_coll/dp is bounded by C2 h / 2 only if C2 is a Lipschitz "
+        "constant of DF_coll in p on [p - h, p + h] (the analogue of E6 for the collocation map; not established).",
+        "MEASURED CONTRADICTION of the paper's sum-form Z: with the paper's operator, the measured "
+        "max_j ||A_S (J_coll - J_true) e_j||_1 is 0.072 (panel 0, k = 64), so the measured Z0 is about 0.078, "
+        "not 0.0157, and Z0 + Z1 is about 0.817 > 0.755. The Lean column-max form max(Z0, Z1) is about 0.739 "
+        "and still passes. The paper's Theorem 3.2 states Z0 <= 0.01567 and Z <= 0.754494 in sum form.",
+        "Arb-to-mpmath conversions are exact (no rounding); pads and M radii are outward. The interval "
+        "arithmetic after conversion is mpmath iv at 60 digits.",
         "V_min is a rigorous lower bound for the interpolant p_V; the exact V differs by the u interpolation error.",
         "Not formalised: that a zero of F is a self-similar profile; the parameter enclosures; the alpha-box theorem.",
     ]
@@ -458,7 +465,8 @@ def main():
             "acb.integral with an explicit end bound on the far panel), relative width <= 8e-30",
             "the step integrals of the collocation map: composite Gauss-Legendre plus Trefethen Thm 19.3 "
             "remainders from Arb box evaluations; far p-hat term in closed form",
-            "F_coll(zbar') and J_coll(zbar') boxes (coefficient and lambda_0 columns); A_S; Z0_fin given the J boxes",
+            "F_coll(zbar') and J_coll(zbar') boxes for the coefficient and lambda_0 columns; Z0_fin given the J "
+            "boxes (the p column is conditional, see gaps); A_S is a chosen matrix, used exactly as stored",
             "Q1-Q5 checked exactly from certs/a025_part1_finite_data.json.gz by scripts/check_q1_q4_a025.py "
             "(this checks the algebra; whether the boxes enclose the paper's operator is the OPERATOR gap)",
         ],

@@ -47,6 +47,19 @@ def main():
     get = lambda k, v: frac(v if v is not None else claims[k])
     Y, Z, Z2 = get("Y", args.Y), get("Z", args.Z), get("Z2", args.Z2)
     r_lo, r_hi = get("r_lo", args.r_lo), get("r_hi", args.r_hi)
+    # constants of a025_unique_zero_of_finite_data (lean/HqswHalfplaneCap/A025Reduction.lean)
+    lean = {"Y": Fraction(115, 10 ** 15), "Z": Fraction(755, 1000), "Z2": Fraction(56 * 10 ** 6),
+            "r_lo": Fraction(12, 10 ** 13), "r_hi": Fraction(18, 10 ** 10)}
+    used = {"Y": Y, "Z": Z, "Z2": Z2, "r_lo": r_lo, "r_hi": r_hi}
+    if all(v is None for v in (args.Y, args.Z, args.Z2, args.r_lo, args.r_hi)):
+        assert used == lean, f"certificate claims {used} differ from the Lean constants {lean}"
+        print("claims = constants of A025Reduction.lean")
+    if Path(args.cert).exists():
+        import hashlib
+        fd = json.loads(Path(args.cert).read_text()).get("finite_data", {})
+        if "sha256" in fd and Path(args.data).name == Path(fd["file"]).name:
+            assert hashlib.sha256(Path(args.data).read_bytes()).hexdigest() == fd["sha256"], "finite data SHA mismatch"
+            print("finite data SHA-256 matches the certificate")
 
     sA, sJ, sF, sS = (d["scales"][k] for k in ("A", "J", "F", "S"))
     A, Jm, Jr, Fm, Fr = d["A_S"], d["J_mid"], d["J_rad"], d["F_mid"], d["F_rad"]

@@ -352,9 +352,13 @@ def build_rows(edges_frac, N_list, p_str, prec=DEFAULT_PREC, tol_bits=DEFAULT_TO
 
 def load_rows_iv(path, iv):
     """Load a build_rows JSON into a list of rows of mpmath iv.mpf (exact endpoints)."""
-    from mpmath import mpf
+    from mpmath import mpf, mp
     d = json.loads(Path(path).read_text())
-    conv = lambda me: mpf((int(me[0]), int(me[1])))
+
+    def conv(me):   # exact: work at a precision that holds the whole mantissa
+        man, exp = int(me[0]), int(me[1])
+        with mp.workprec(max(64, abs(man).bit_length() + 8)):
+            return mpf((man, exp))
     return [[iv.mpf([conv(lo), conv(hi)]) for lo, hi in row] for row in d["rows"]], d
 
 
