@@ -1522,7 +1522,7 @@ def compute_continuum_Z1_iv(cap: MultiPanelCapIV, A_iv, info: dict, z_iv):
 def main():
     t0 = time.time()
     work_dir = Path(__file__).resolve().parent.parent / "certs"
-    seed_path = work_dir / "step1_multipanel_newton50.json"
+    seed_path = Path(__file__).resolve().parent / "step1_multipanel_newton50.json"
     seed = json.loads(seed_path.read_text())
 
     edges_frac = [tuple(e) for e in seed["edges_frac"]]
