@@ -1,0 +1,357 @@
+{
+ "mission": "alpha = 1/4 Part-I NK: rebuilt certifier (rigorous nodal M, rigorous step remainders)",
+ "tier": "partial: rigorous for the corrected collocation map; see gaps",
+ "verdict": "WINDOW_HOLDS_WITH_ESTIMATES_NOT_A_PROOF",
+ "claims": {
+  "Y": "115e-15",
+  "Z": "755e-3",
+  "Z2": "56e6",
+  "r_lo": "12e-13",
+  "r_hi": "18e-10"
+ },
+ "gaps": [
+  "OPERATOR (largest gap). The enclosures are for the corrected collocation map: u is interpolated between collocation nodes inside the ODE, and the output is the Lobatto interpolant, not the Chebyshev projection. The paper's operator is the projection of the exact ODE solution with exact u. No bound on F - F_coll or DF - J_coll is proved, so (E1) and (E3) are not established for the paper's operator. See measured_true_operator for converged, non-rigorous numbers.",
+  "E2 (Y tail): oversampling estimate (N+16 nodes, 4 * sum of last four + 1e-20). Not a bound. On the far panel g is not analytic at y = 0 (terms y^(1/beta), 1/beta irrational); a bound needs a singular-term expansion or a bounded-variation argument with enclosed derivative variation.",
+  "E4 (leak): H^1/H^2 Riemann and finite-difference sums on nodal data with factors 1.1 and 1.15; now also covers the p and lambda_0 columns, but by the same estimate (p column through a finite difference). Not a bound. The product factor (||f||_1 + 2 sum k|f_k|) has no lemma in Lean.",
+  "E5 (Z1): the 2.0.x continuum analysis, unchanged: Gauss quadratures with no remainder in the Bessel L^2 tails (plus a 1e-12 cushion), 1.02/1.05 factors on 16/32-point theta integrals, and the collocation u interpolant on the far panel.",
+  "E6 (Z2, C2): envelope constants 20, 60 and M_inf * 1.1 with no derivation in the repository; whether C2 covers the p and lambda_0 second derivatives is not established. The p column of J is a rigorous difference quotient; its distance to dF/dp is bounded by C2 h / 2 only if E6 holds.",
+  "V_min is a rigorous lower bound for the interpolant p_V; the exact V differs by the u interpolation error.",
+  "Not formalised: that a zero of F is a self-similar profile; the parameter enclosures; the alpha-box theorem."
+ ],
+ "rigorous": [
+  "M (u at every collocation node): Arb enclosures (exact polynomial quadrature on finite panels, acb.integral with an explicit end bound on the far panel), relative width <= 8e-30",
+  "the step integrals of the collocation map: composite Gauss-Legendre plus Trefethen Thm 19.3 remainders from Arb box evaluations; far p-hat term in closed form",
+  "F_coll(zbar') and J_coll(zbar') boxes (coefficient and lambda_0 columns); A_S; Z0_fin given the J boxes",
+  "Q1-Q5 checked exactly from certs/a025_part1_finite_data.json.gz by scripts/check_q1_q4_a025.py (this checks the algebra; whether the boxes enclose the paper's operator is the OPERATOR gap)"
+ ],
+ "alpha": "1/4",
+ "edges_frac": [
+  [
+   0,
+   1
+  ],
+  [
+   1,
+   20
+  ],
+  [
+   1,
+   4
+  ],
+  [
+   1,
+   1
+  ],
+  [
+   4,
+   1
+  ]
+ ],
+ "N_list": [
+  64,
+  32,
+  32,
+  48,
+  32
+ ],
+ "pin_panel": 3,
+ "c_pin_frac": [
+  30647394,
+  100000000
+ ],
+ "centre": {
+  "p_str": "0.87767257881667699339527282709870271270826312539662",
+  "lam0_str": "3.135862551779837386232476115219292569742876136553221088",
+  "file": "scripts/a025_centre_corrected.json",
+  "sha256": "53e943f95038ed0a01403dfa8f6f06d737b865cbb51a34fa7e8393008218fbb8"
+ },
+ "M_builds": {
+  "p": {
+   "p_str": "0.87767257881667699339527282709870271270826312539662",
+   "prec": 256,
+   "tol_bits": 160,
+   "max_rel_width": 7.638798588642183e-30,
+   "sha256": "4f966c56a8c5073e829688f9adf0cafc04b2a6b29f96be6d5720e6f29aafa99b"
+  },
+  "p+h": {
+   "p_str": "0.877672578816676994395272827098702712708263125396620000000000",
+   "prec": 256,
+   "tol_bits": 160,
+   "max_rel_width": 7.710519454958882e-30,
+   "sha256": "9ee30f5c7ceef67c9538e274e424f7280d733d72cb93b5886dc2c667604502f3"
+  },
+  "p-h": {
+   "p_str": "0.877672578816676992395272827098702712708263125396620000000000",
+   "prec": 256,
+   "tol_bits": 160,
+   "max_rel_width": 7.79618604528161e-30,
+   "sha256": "3239d0aa6397e7e686f214cafaa7360e94b829712fdffa25307b338fe9236350"
+  }
+ },
+ "h_p": "1e-18",
+ "bounds": {
+  "Y_fin": {
+   "exact_iv": [
+    [
+     0,
+     4173994246616779530454048417281832080131020813841908436862563,
+     -285,
+     202
+    ],
+    [
+     0,
+     4173994246616779530454048417281832080131020813841908436862563,
+     -285,
+     202
+    ]
+   ],
+   "lo": 6.714336175802527e-26,
+   "hi": 6.714336175802529e-26,
+   "label": "rigorous (collocation map)"
+  },
+  "Y_tail": {
+   "exact_iv": [
+    [
+     0,
+     4253163149814031481161419917393716848957498062402537278578495,
+     -251,
+     202
+    ],
+    [
+     0,
+     66455674215844241893147186528592071418554728848306603092605,
+     -245,
+     196
+    ]
+   ],
+   "lo": 1.1753930833315322e-15,
+   "hi": 1.1753930833315324e-15,
+   "label": "estimate",
+   "by_panel": [
+    1.0000000000000001e-20,
+    1.00000007112859e-20,
+    2.1816349583156813e-20,
+    1.0000090102855983e-20,
+    1.175341266891135e-15
+   ]
+  },
+  "Y": {
+   "hi": 1.1753930833986757e-15,
+   "label": "estimate (Y_tail)"
+  },
+  "Z0_fin": {
+   "exact_iv": [
+    [
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     4670950338761531440060571858568781397149560130445259922306333,
+     -233,
+     202
+    ]
+   ],
+   "lo": 0.0,
+   "hi": 3.383890180876908e-10,
+   "label": "rigorous (collocation J); p column conditional on E6"
+  },
+  "leak": {
+   "exact_iv": [
+    [
+     0,
+     6440912642563033083871078136128732569917054317781680087110579,
+     -208,
+     203
+    ],
+    [
+     0,
+     6440912642563033083871078136128738009140716271861473471585607,
+     -208,
+     203
+    ]
+   ],
+   "lo": 0.015656991319546378,
+   "hi": 0.01565699131954638,
+   "label": "estimate",
+   "p_column": 0.00221442413482906,
+   "lam0_column": 0.0007266232604261141,
+   "max_coefficient_column": 0.01565699131954638
+  },
+  "Z0": {
+   "hi": 0.0156569916579354
+  },
+  "Z1": {
+   "hi": 0.7388366771919279,
+   "label": "estimate (2.0.x continuum analysis)",
+   "by_panel": [
+    0.738836677191928,
+    0.6773313419838931,
+    0.4395045573446231,
+    0.1067358866987769,
+    0.05394208113199407
+   ]
+  },
+  "Z_lean_max": 0.7388366771919279,
+  "Z_paper_sum": 0.7544936688498634,
+  "C2": {
+   "exact_iv": [
+    [
+     0,
+     1896511538905735332936946075439526632421744292908492939999191,
+     -180,
+     201
+    ],
+    [
+     0,
+     3793023077811470665873892150879053264843488585816985879998391,
+     -181,
+     202
+    ]
+   ],
+   "lo": 1237531.521843235,
+   "hi": 1237531.5218432352,
+   "label": "estimate (envelope constants 20, 60, M_inf*1.1)"
+  },
+  "a_colsum_A": {
+   "exact_iv": [
+    [
+     0,
+     4442607120193547942682277665098915552194930959570629929813349,
+     -196,
+     202
+    ],
+    [
+     0,
+     4442607120193547942682277665098915552194930959570629929813349,
+     -196,
+     202
+    ]
+   ],
+   "lo": 44.234259171998616,
+   "hi": 44.23425917199862
+  },
+  "Z2_lean": {
+   "exact_iv": [
+    [
+     0,
+     10486347866830280839961872996812860686751003161055675714105447,
+     -177,
+     203
+    ],
+    [
+     0,
+     10486347866830280839961872996812860686751003161055675714105473,
+     -177,
+     203
+    ]
+   ],
+   "lo": 54741290.070731536,
+   "hi": 54741290.07073154
+  },
+  "Z2_paper": {
+   "exact_iv": [
+    [
+     0,
+     5361705904596748878289495628121400757901860598834618665802673,
+     -176,
+     202
+    ],
+    [
+     0,
+     2680852952298374439144747814060700378950930299417309332901343,
+     -175,
+     201
+    ]
+   ],
+   "lo": 55978821.592574775,
+   "hi": 55978821.59257478
+  },
+  "p_column_fd_error_C2h_over_2": {
+   "exact_iv": [
+    [
+     0,
+     8746115747757788746438625769247101722621108800960301191514391,
+     -243,
+     203
+    ],
+    [
+     0,
+     2186528936939447186609656442311775430655277200240075297878603,
+     -241,
+     201
+    ]
+   ],
+   "lo": 6.187657609216176e-13,
+   "hi": 6.187657609216177e-13
+  }
+ },
+ "V_min_by_panel_rigorous_interpolant": [
+  0.9999874298109337,
+  1.0125680385503857,
+  1.2590506882726102,
+  2.4394012179878986,
+  4.182873050233402
+ ],
+ "radii": {
+  "lean_form": {
+   "Y": 1.1753930833986757e-15,
+   "Z": 0.7388366771919279,
+   "Z2": 54741290.07073154,
+   "published": {
+    "r_lo": "1.2e-12",
+    "r_hi": "1.8e-9",
+    "S_r_lo": 0.7398818609761784,
+    "S_r_hi": 0.8373716523154021
+   },
+   "window_roots": [
+    4.500609731765475e-15,
+    4.770860827383478e-09
+   ],
+   "chosen": {
+    "r_lo": "5.7e-15",
+    "r_hi": "3.8e-9",
+    "S_r_lo": 0.945046302094242,
+    "S_r_hi": 0.9468538887746771
+   }
+  },
+  "paper_form": {
+   "Y": 1.1753930833986757e-15,
+   "Z": 0.7544936688498634,
+   "Z2": 55978821.59257478,
+   "published": {
+    "r_lo": "1.2e-12",
+    "r_hi": "1.8e-9",
+    "S_r_lo": 0.75554033767194,
+    "S_r_hi": 0.8552562007126554
+   },
+   "window_roots": [
+    4.787633626420975e-15,
+    4.3856954498058384e-09
+   ],
+   "chosen": {
+    "r_lo": "6.0e-15",
+    "r_hi": "3.5e-9",
+    "S_r_lo": 0.9503928519559055,
+    "S_r_hi": 0.9504198802504703
+   }
+  }
+ },
+ "measured_true_operator": null,
+ "finite_data": {
+  "file": "certs/a025_part1_finite_data.json.gz",
+  "sha256": "bd16d14c06f36747d183a69707b16ebdcd5e8d3dfa3b7e7d8db02ffc9604508d",
+  "checker": "scripts/check_q1_q4_a025.py"
+ },
+ "source_hashes": {
+  "certify_part1_pointwise_a025.py": "241ec29924c98768a8bf75bb60c7085bfd80eeca370ba6991d2f2f4f5bffedf3",
+  "certify_part1_rigorous_driver.py": "d131221dc4e64dedeb76e2c83dd08c205f401edeac8e840389c7f6a725d0b684",
+  "collocation_rigorous_a025.py": "95573e43188ab5ade45b8898b658d1123c4c3a21f508d882dcb06b42330668be",
+  "rigorous_kernels_a025.py": "672adcc0c964de278dbdfe6e2efb0a40b3379d6135cf3d9bcd63764dbc0918a8",
+  "rigorous_steps_a025.py": "9643311b3e3cda8ec54f50daf7d58c82e095da479f5a6f0f16ab8414dd472867",
+  "newton_corrected_a025.py": "2dda0d36fa70971a14a01278141ac276aadae0034786d199c5c83c896d9c37ce"
+ },
+ "elapsed_sec": 343.6542999744415
+}

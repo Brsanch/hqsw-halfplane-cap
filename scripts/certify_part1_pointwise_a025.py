@@ -1519,7 +1519,10 @@ def compute_continuum_Z1_iv(cap: MultiPanelCapIV, A_iv, info: dict, z_iv):
 # Main certification driver
 # ---------------------------------------------------------------------------
 
-def main():
+def main_legacy():
+    """The original (2.0.x) driver, kept for reference.  Its M quadrature is not an
+    enclosure (see main()).  It writes to a scratch name so that it can never overwrite the
+    SHA-pinned certs/a025_multipanel_cap.json."""
     t0 = time.time()
     work_dir = Path(__file__).resolve().parent.parent / "certs"
     seed_path = Path(__file__).resolve().parent / "step1_multipanel_newton50.json"
@@ -1809,10 +1812,18 @@ def main():
         },
         "elapsed_sec": time.time() - t0,
     }
-    out_path = work_dir / "a025_multipanel_cap.json"
+    out_path = work_dir / "a025_multipanel_cap_legacy_rerun.json"
     out_path.write_text(json.dumps(out, indent=2))
     print(f"Saved {out_path}", flush=True)
 
 
+def main():
+    from certify_part1_rigorous_driver import main as rigorous_main
+    return rigorous_main()
+
+
 if __name__ == "__main__":
-    main()
+    if "--legacy" in sys.argv:
+        main_legacy()
+    else:
+        main()

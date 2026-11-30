@@ -7,6 +7,9 @@ echo "=== hqsw-halfplane-cap deterministic verification gate ==="
 python3 "$REPO_ROOT/scripts/verify_all.py"
 python3 "$REPO_ROOT/scripts/skeptic_part2_continuum_morse0.py" --check
 python3 "$REPO_ROOT/scripts/check_part2_unconditional_morse0.py" --check
+# Exact integer check of the finite inequalities (Q1)-(Q5) from the stored v3 finite data.
+# It checks the algebra of the Lean reduction only; see lean/REDUCTION_STATUS.md for what is open.
+python3 "$REPO_ROOT/scripts/check_q1_q4_a025.py"
 
 # Hygiene check: zero hardcoded local paths or agent chatter across public tree
 python3 - "$REPO_ROOT" <<'PY'
