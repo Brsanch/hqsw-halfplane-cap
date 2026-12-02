@@ -93,10 +93,12 @@ def main():
     d_R = iv.mpf(cs["d_arg_right_iv"])
     w_iv = -(d_L1 + d_L2 + d_Top + d_R) / iv.pi
     w_lo, w_hi = float(w_iv.a), float(w_iv.b)
+    recomp_winding = int(round(0.5 * (w_lo + w_hi)))
     s3_pass = (
         cert["verdict"] == "CERTIFIED_CONTINUUM_MORSE0_PASS"
-        and cs["winding_count"] == 0
-        and w_lo > -0.05 and w_hi < 0.05
+        and type(cs["winding_count"]) is int
+        and cs["winding_count"] == recomp_winding == 0
+        and recomp_winding - 0.05 < w_lo <= w_hi < recomp_winding + 0.05
         and cs["max_continuum_rho_schur"] < 1.0
         and cs["max_continuum_T_pp"] < 1.0
         and cs["max_seg_contraction"] < 0.90
@@ -124,7 +126,7 @@ def main():
             "S3_iv50_winding_and_continuum_closure": {
                 "pass": s3_pass,
                 "recomputed_winding_iv": [w_lo, w_hi],
-                "winding_count": 0,
+                "winding_count": recomp_winding,
                 "max_continuum_rho_schur": cs["max_continuum_rho_schur"],
                 "max_continuum_T_pp": cs["max_continuum_T_pp"],
                 "outer_T_ub_at_sigma0": bnd["outer_T_ub_at_sigma0"],
