@@ -1,7 +1,7 @@
 [project]
 name = "hqsw-halfplane-cap"
 version = "3.0.0"
-description = "Computer-assisted enclosure, weighted-L^2 spectral stability, and codimension-zero nonlinear finite-time blowup for half-plane 1D-gSQG at alpha = 1/4"
+description = "Computer-assisted profile enclosure, weighted-L^2 spectral stability, and codimension-zero nonlinear blowup stability for half-plane 1D-gSQG at alpha = 1/4"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"

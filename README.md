@@ -4,11 +4,11 @@
 
 **Preprint. Not peer reviewed.**
 
-Companion code, verified interval-arithmetic certificates, and Lean 4 formalization modules for the manuscript:
+Companion code, verified interval-arithmetic certificates, and Lean 4 modules for the manuscript:
 
 > B. Sanchez, *Computer-Assisted Enclosure, Weighted-$L^2$ Stability, and Nonlinear Blowup for Half-Plane 1D-gSQG* (2026, release `v3.0.0`).
 
-Existence of self-similar profiles for the half-plane 1D-gSQG reduction, for every $\alpha \in (0, 1/2)$, is due to Hou, Qin, Sire, and Wu (arXiv:2603.11301). This repository supplies a computer-assisted enclosure with explicit constants at $\alpha = 1/4$, weighted-$L^2$ continuum spectral stability, and a quantitative nonlinear finite-time blowup closure on odd $H^4_w$ perturbations; it does not show that the enclosed profile is the one constructed there, and the nonlinear blowup theorem assumes standard local well-posedness and $H^4_w$ continuation controlled by the $H^3_w$ norm.
+Existence of a finite-time self-similar blowup solution for the half-plane 1D-gSQG reduction, for every $\alpha \in (0, 1/2)$, is due to Hou, Qin, Sire, and Wu (arXiv:2603.11301). What this repository adds at $\alpha = 1/4$ is a computer-assisted analysis of **nonlinear stability** around an enclosed self-similar profile: explicit twelve-digit scaling constants, weighted-$L^2$ continuum spectral stability, and codimension-zero open-set finite-time blowup for odd $H^4_w$ perturbations. It does not show that the enclosed profile is the one constructed in Hou–Qin–Sire–Wu, and the conclusions are subject to the Trusted Computing Base of Paper Section 6 (including auxiliary `float64` norms in Parts II–IIIa and remaining Part-I discretization-to-continuum hypotheses tracked in `lean/REDUCTION_STATUS.md`) together with an explicit local well-posedness and $H^4_w$-continuation hypothesis (Hypothesis 1 in the manuscript).
 
 ## Overview of Results
 
@@ -39,18 +39,18 @@ Existence of self-similar profiles for the half-plane 1D-gSQG reduction, for eve
    - Frequency-split Plancherel–Lyapunov energy ($\beta_{\mathrm{lyap}} = 0.03$, $799$ adaptive segments on $[0, 60]$ plus Piece-1 analytic tail) with $c_P^* \|h\|_{L^2}^2 \le E_P(h) \le C_P^* \|h\|_{L^2}^2$, $C_P^* \le 327950.85$, $c_P^* \ge 0.052529$ (from `D2_inf_ub <= 1.3992` in `part2_lyapunov_riesz_cert.json`), and $K_{\mathrm{nl}}$ unweighted-$L^2$ bound $\|K_{\mathrm{nl}}^*\|_{L^2 \to L^2} \le 8.089438$.
 
 6. **Five-Panel $C^4$ Cascade, Level-3 Dissipativity, Nonlinear Bootstrap, and Quantitative 2D IFT (`certs/part3_nonlinear_blowup_cert.json`, `certs/skeptic_part3_nonlinear_blowup.json`, Theorem 5.5, tier `interval_cap_with_part2_auxiliaries`):**
-   Executing in pure 50-digit `mpmath.iv` interval arithmetic (consuming Theorem 5.1 constants from `certs/part2_lyapunov_riesz_cert.json`), `scripts/part3_c4_ball_5panel_iv.py` and `scripts/certify_part3_nonlinear_blowup.py` establish:
+   Executing in pure 50-digit `mpmath.iv` interval arithmetic (consuming Theorem 5.1 constants and the verified half-plane unstable multiplicity $\operatorname{wind}(\det S^*) = 2$ from `certs/part2_lyapunov_riesz_cert.json`, deriving codimension $2 - 2 = 0$ from the invertible two-parameter modulation Jacobian, and assuming Hypothesis 1), `scripts/part3_c4_ball_5panel_iv.py` and `scripts/certify_part3_nonlinear_blowup.py` establish:
    - Five-panel $C^4$ ball cascade ($\sup |D_2^*| \le 0.96270$, sharpening coercivity to $c_P^* \ge 0.055053$) and Level-3 dissipativity $\gamma_3^* \ge 0.352563 > 0.34$, plus subcritical cutoff IBP absorption ($\varepsilon_3 \le 0.029651$, $\gamma_{3,\mathrm{eff}} \ge 0.322913 > 0.15$, $C_{32,\mathrm{lin}} \le 863382.48$),
    - Combined Plancherel–Lyapunov + Level-3 bootstrap at $\delta_{\mathrm{boot}} = 3.42164 \times 10^{-29}$ ($\kappa \in [2.015035\times 10^{-13}, 2.015036\times 10^{-13}]$, dissipation margin $\ge 0.007499 > 0$, modulation invertibility ratio $\le 4.0695 \times 10^{-20} < 0.5$, blowup modulation integral $\le 1.6398 \times 10^{-38} < 0.25$),
    - Quantitative 2D IFT on odd $H^4_w$ initial data $\|\eta_0\|_{H^4_w} \le \delta_{\mathrm{init}} = 7.49065 \times 10^{-39}$ on $B_{r_a}(0)$ ($r_a = 3.53473 \times 10^{-36}$, self-map ratio $\le 0.4001 < 1$, contraction factor $\le 5.5556 \times 10^{-29} < 0.5$, initial energy ratio $\le 0.4001 < 1$), yielding finite-time blowup $T^* \in (0,\infty)$ with self-similar profile $\Theta^*$ and decay exponent $p^*$.
 
-7. **Lean 4 Formalization Modules (`lean/`):**
-   - `lean/HqswHalfplaneCap/A025Backbone.lean` (Lean 4 `v4.29.0`, Mathlib, standard axioms `propext`, `Classical.choice`, `Quot.sound`): checks quadratic radii-polynomial convexity, self-similar parameter identities, Neumann/Block-Schur monotonicity, linear homotopy contraction, Part-III Lyapunov square completion and norm bound, and rational closure witnesses for Parts I–IIIb. Additional modules (`NKReductionMain.lean`, `A025Reduction.lean`, `ChebTail.lean`) formalize the infinite-dimensional $\ell^1$ reduction modulo hypotheses `(E1)`–`(E6)` and `(Q1)`–`(Q4)` in `lean/REDUCTION_STATUS.md`.
+7. **Lean 4 Modules (`lean/`):**
+   - `lean/HqswHalfplaneCap/A025Backbone.lean` (Lean 4 `v4.29.0`, Mathlib, standard axioms `propext`, `Classical.choice`, `Quot.sound`): checks quadratic radii-polynomial convexity, self-similar parameter identities, Neumann/Block-Schur monotonicity, linear homotopy contraction, Part-III Lyapunov square completion and norm bound, and rational closure witnesses for Parts I–IIIb (for Part III, these are rational-arithmetic checks on archived decimal bounds, not a PDE or blowup formalization). Additional modules (`NKReductionMain.lean`, `A025Reduction.lean`, `ChebTail.lean`) formalize the infinite-dimensional $\ell^1$ reduction modulo hypotheses `(E1)`–`(E6)` and `(Q1)`–`(Q4)` in `lean/REDUCTION_STATUS.md`.
    - `lean/tail_lemma/` (pure Lean 4 `v4.29.0`, zero Mathlib, `Audit.lean` verifies all 35 theorems depend only on `[]` or `[propext]`): formalizes the algebraic Mellin-tail inversion, Fubini remainder, block-triangular preconditioner, and non-calculus radii-convexity lemmas with typed interfaces for the analytic calculus steps.
 
 ## Repository Layout
 
-- `scripts/` — Certification scripts (`certify_part2_lyapunov_riesz.py`, `part3_c4_ball_5panel_iv.py`, `certify_part3_nonlinear_blowup.py`, etc.), zero-import standalone verifier (`verify_all.py`), cross-check scripts (`check_part2_unconditional_morse0.py`, `skeptic_part3_nonlinear_blowup.py`), and `gate.sh`.
+- `scripts/` — Certification scripts (`certify_part2_lyapunov_riesz.py`, `part3_c4_ball_5panel_iv.py`, `certify_part3_nonlinear_blowup.py`, etc.), zero-import provenance and closure-inequality checker (`verify_all.py`), cross-check scripts (`check_part2_unconditional_morse0.py`, `skeptic_part3_nonlinear_blowup.py`), and `gate.sh`.
 - `certs/` — Archived JSON certificates (`a025_multipanel_cap.json`, `a025_box_continuation_cert.json`, `coupled_a025_profile_stability_cert.json`, `part2_unconditional_morse0_cert.json`, `part2_lyapunov_riesz_cert.json`, `part3_nonlinear_blowup_cert.json`, etc.), cross-check reports, and `SHA256SUMS.txt`.
 - `lean/` — Lean 4 algebraic & closure backbone (`HqswHalfplaneCap/`), `REDUCTION_STATUS.md`, and pure Lean 4 core (`tail_lemma/`).
 - `paper/` — LaTeX manuscript (`hqsw_halfplane_a025_cap.tex`) and compiled PDF (`v3.0.0`).
@@ -60,22 +60,30 @@ Existence of self-similar profiles for the half-plane 1D-gSQG reduction, for eve
 
 Requires Python 3.11+ with `numpy`, `scipy`, and `mpmath`.
 
+Note on verification scope: `bash scripts/gate.sh` and `python3 scripts/verify_all.py` run a fast (~2 s) **SHA-256 provenance and closure-inequality consistency check** directly against the archived JSON certificates; they do **not** re-derive the Part-I, Part-II, Part-IIIa, or Part-IIIb certificates from scratch. Full regeneration from scratch is performed by the individual `certify_*.py` scripts below.
+
 ```bash
-# Run the fast deterministic verification gate (SHA-256 provenance, zero-import interval & winding checks, cross-check scripts)
+# Fast provenance & closure-inequality consistency gate (~2 s; does not re-derive certificates)
 bash scripts/gate.sh
 
-# Run the standalone zero-import 60-digit interval & closure verifier directly
+# Standalone zero-import 60-digit provenance & closure-inequality checker
 python3 scripts/verify_all.py
 
-# Fast (~2s) read-only/spot-check verification of the Part-III C^4 5-panel cascade and nonlinear closure
+# Recompute Part-III 50-digit 5-panel C^4 cascade and Level-3 dissipativity from scratch (~4 min)
 python3 scripts/skeptic_part3_nonlinear_blowup.py --check-c4-only
 
-# Full regeneration of Part IIIb nonlinear blowup certificate + skeptic cross-check (~4 min)
+# Full regeneration of Part IIIb nonlinear blowup certificate + cross-check (~4 min)
 python3 scripts/certify_part3_nonlinear_blowup.py
 python3 scripts/skeptic_part3_nonlinear_blowup.py
 
-# Build the Lean 4 Part I-III closure backbone (Mathlib v4.29.0)
-cd lean && lake build HqswHalfplaneCap.A025Backbone
+# Upstream full regenerations from scratch (long runs: ~11 min, ~34 min, ~48 min, ~2.1 h)
+python3 scripts/certify_part1_pointwise_a025.py
+python3 scripts/certify_part1_alpha_box.py 1 100000000
+python3 scripts/certify_part2_unconditional_morse0.py
+python3 scripts/certify_part2_lyapunov_riesz.py
+
+# Build all Lean 4 modules (rational closure witnesses + ell^1 NK reduction; Mathlib v4.29.0)
+cd lean && lake build
 
 # Build and audit the pure Lean 4 tail_lemma package (zero Mathlib)
 cd lean/tail_lemma && lake build && lake env lean Audit.lean

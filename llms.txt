@@ -4,7 +4,7 @@
 >
 > Computer-Assisted Enclosure, Weighted-L^2 Stability, and Nonlinear Blowup for Half-Plane 1D-gSQG (Bryan Sanchez, release v3.0.0, 2026-12-02; Zenodo concept DOI: 10.5281/zenodo.24634322).
 >
-> Caveats: Profile existence for every alpha in (0, 1/2) is due to Hou, Qin, Sire, and Wu (arXiv:2603.11301); we do not assert identity with their profile. Theorem 5.5 assumes standard local well-posedness and H^4_w continuation controlled by the H^3_w norm. See Paper Section 6 for the exact Trusted Computing Base.
+> Caveats: Existence of a finite-time self-similar blowup solution for every alpha in (0, 1/2) is due to Hou, Qin, Sire, and Wu (arXiv:2603.11301); this work adds nonlinear stability (open-set blowup) and explicit 12-digit constants at alpha = 1/4 without asserting identity with their profile. Theorem 5.5 is conditional on the Section 6 Trusted Computing Base (including Part II/IIIa float64 auxiliary norms and remaining Part-I discretization-to-continuum hypotheses tracked in lean/REDUCTION_STATUS.md) and on Hypothesis 1 (explicit local well-posedness and H^4_w continuation hypothesis; no off-the-shelf reference covers this weighted 1D reduction). Lean 4 modules check rational closure witnesses and the abstract ell^1 NK reduction, not PDE or blowup proofs.
 
 ## Target Problem
 - Model: One-dimensional reduction of the inviscid generalized Surface Quasi-Geostrophic (1D-gSQG) equation on the upper half-plane at exponent alpha = 1/4, as studied in Hou, Qin, Sire, and Wu, "Self-similar blow-up profile for the one-dimensional reduction of generalized SQG with infinite energy" (arXiv:2603.11301, 2026).
@@ -46,22 +46,23 @@
    - Spectrum & rank-2 Riesz projections: global wind(det S*) in [1.6475, 2.3525] (count = 2; 664 segments), Gamma_1 = {1.0 + 0.35 e^{it}} wind in [0.9865, 1.0135] (76 half-arcs, psi_1* <= 24.7498), Gamma_0 = {0.02 + 0.05 e^{it}} wind in [0.6872, 1.3128] (219 half-arcs, psi_0* <= 67.4698, psi_sum* <= 92.2195).
    - Plancherel-Lyapunov form at beta_lyap = 0.03 (799 segments on [0, 60] + Piece-1 tail): c_P* >= 0.052529 (from D2_inf_ub <= 1.3992 in part2_lyapunov_riesz_cert.json), C_P* <= 327950.85.
 
-6. Five-Panel C^4 Cascade, Level-3 Dissipativity & Codimension-Zero Nonlinear Blowup [Tier: interval_cap_with_part2_auxiliaries; pure 50-digit mpmath.iv consuming Theorem 5.1 constants; assumes standard LWP + H^4_w continuation controlled by H^3_w; see Paper Section 6 TCB]:
+6. Five-Panel C^4 Cascade, Level-3 Dissipativity & Codimension-Zero Nonlinear Blowup Stability [Tier: interval_cap_with_part2_auxiliaries; pure 50-digit mpmath.iv consuming Theorem 5.1 constants and wind(det S*) = 2; assumes Hypothesis 1 (explicit LWP + H^4_w continuation); see Paper Section 6 TCB]:
    - Certificate: certs/part3_nonlinear_blowup_cert.json (Theorem 5.5; status PART3-5PANEL-NONLINEAR-BLOWUP-CAP-PASS)
    - Cross-check report: certs/skeptic_part3_nonlinear_blowup.json (SKEPTIC_PART3_NONLINEAR_BLOWUP_PASS)
    - 50-digit C^4 ball cascade + Level-3 dissipativity: sup |D_2*| <= 0.96270 (sharpening c_P* >= 0.055053), gamma_3* >= 0.352563 > 0.34; subcritical IBP near-band absorption eps_3 <= 0.029651, gamma_3_eff >= 0.322913 > 0.15, C_32_lin <= 863382.48.
    - Bootstrap closure at delta_boot = 3.42164e-29 (kappa in [2.015035e-13, 2.015036e-13]): margin_nl >= 0.007499 > 0, mod_invert_ratio <= 4.0695e-20 < 0.5, blowup_int <= 1.6398e-38 < 0.25.
    - Quantitative 2D IFT on odd H^4_w perturbations: delta_init = 7.49065e-39, r_a = 3.53473e-36, self_map_ratio <= 0.4001 < 1, contraction <= 5.5556e-29 < 0.5, initial energy ratio <= 0.4001 < 1; finite blowup time T* in (0, inf) with profile Theta* and decay exponent p*.
 
-7. Lean 4 Formalization Modules [Tier: Lean 4 v4.29.0]:
+7. Lean 4 Modules [Tier: Lean 4 v4.29.0; rational closure witnesses + abstract ell^1 reduction, not PDE/blowup formalization]:
    - lean/HqswHalfplaneCap/A025Backbone.lean (Mathlib; standard axioms propext, Classical.choice, Quot.sound): radii-polynomial convexity, parameter identities, Neumann/Block-Schur monotonicity, homotopy contraction, Part-III Lyapunov square completion & norm bound, rational closure witnesses for Parts I-IIIb.
    - lean/HqswHalfplaneCap/{NKReductionMain,A025Reduction,ChebTail}.lean: infinite-dimensional ell^1 NK & Chebyshev-Parseval tail reduction modulo hypotheses (E1)-(E6) and (Q1)-(Q4) tracked in lean/REDUCTION_STATUS.md.
    - lean/tail_lemma/ (pure Lean 4 core, zero Mathlib; Audit.lean verifies 35/35 theorems use only [] or [propext]): Mellin-tail inversion, Fubini remainder, block-triangular preconditioner, non-calculus radii convexity.
 
 ## Verification Commands
-- Full deterministic gate: `bash scripts/gate.sh`
-- Zero-import 60-digit verifier: `python3 scripts/verify_all.py`
-- Fast Part-III C^4 + Level-3 check: `python3 scripts/skeptic_part3_nonlinear_blowup.py --check-c4-only`
-- Lean 4 closure backbone: `cd lean && lake build HqswHalfplaneCap.A025Backbone`
+- Fast provenance & closure-inequality consistency gate (~2 s; does not re-derive Part I-IIIb certs): `bash scripts/gate.sh`
+- Zero-import 60-digit provenance & closure-inequality checker: `python3 scripts/verify_all.py`
+- Recompute Part-III C^4 + Level-3 cascade from scratch (~4 min): `python3 scripts/skeptic_part3_nonlinear_blowup.py --check-c4-only`
+- Regenerate Part-IIIb nonlinear blowup cert + cross-check from scratch (~4 min): `python3 scripts/certify_part3_nonlinear_blowup.py && python3 scripts/skeptic_part3_nonlinear_blowup.py`
+- Lean 4 closure witnesses & ell^1 reduction: `cd lean && lake build`
 - Lean 4 pure core audit: `cd lean/tail_lemma && lake build && lake env lean Audit.lean`
 - Manuscript PDF: `paper/hqsw_halfplane_a025_cap.pdf`

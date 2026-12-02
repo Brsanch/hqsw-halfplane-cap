@@ -62,6 +62,7 @@ from part3_c4_ball_5panel_iv import (
 )
 from certify_part3_nonlinear_blowup import (
     _extract_part2_fields,
+    _require_strict_int,
     compute_analytic_nonlinear_constants_iv,
     compute_u3_ibp_bounds_iv,
     run_part3_closure,
@@ -203,7 +204,14 @@ def verify_full_certificate(cert_path: Path) -> dict:
     assert ift["init_energy_sqrt_over_delta_boot_ub"] < 1.0, (
         f"init_energy_sqrt_over_delta_boot_ub >= 1: {ift['init_energy_sqrt_over_delta_boot_ub']}"
     )
-    assert bs["codimension"] == 0 and bs["finite_time_blowup_certified"] is True
+    recomp_n_unstable = _require_strict_int(p2_data["n_unstable_modes"], "p2_data.n_unstable_modes")
+    recomp_n_mod = 2
+    assert p2_data["gamma1_winding"] == 1 and p2_data["gamma0_winding"] == 1
+    recomp_codim = recomp_n_unstable - recomp_n_mod
+    assert _require_strict_int(bs["n_unstable_modes"], "bs.n_unstable_modes") == recomp_n_unstable
+    assert _require_strict_int(bs["n_modulation_params"], "bs.n_modulation_params") == recomp_n_mod
+    assert _require_strict_int(bs["codimension"], "bs.codimension") == recomp_codim == 0
+    assert bs["finite_time_blowup_certified"] is True
 
     # 3. Lossless 50-dps iv algebraic re-verification
     gamma_3_iv = decode(l3["exact_iv"]["gamma_3_lb"])
@@ -343,7 +351,9 @@ def verify_full_certificate(cert_path: Path) -> dict:
             "ift_self_map_ratio_ub": hi(recomp_self_ratio),
             "ift_contraction_ub": hi(recomp_contr),
             "init_energy_sqrt_over_delta_boot_ub": hi(recomp_init_ratio),
-            "codimension": 0,
+            "n_unstable_modes": recomp_n_unstable,
+            "n_modulation_params": recomp_n_mod,
+            "codimension": recomp_codim,
             "zero_magic_constants": True,
         },
         "elapsed_sec": time.time() - t0,
@@ -389,7 +399,11 @@ def main():
         assert archived["verdict"] == "SKEPTIC_PART3_NONLINEAR_BLOWUP_PASS"
         assert archived["input_hashes_verified"] == report["input_hashes_verified"]
         assert archived["reverified_inequalities"]["zero_magic_constants"] is True
-        assert archived["reverified_inequalities"]["codimension"] == 0
+        arch_rv = archived["reverified_inequalities"]
+        rep_rv = report["reverified_inequalities"]
+        assert _require_strict_int(arch_rv["n_unstable_modes"], "archived.n_unstable_modes") == rep_rv["n_unstable_modes"]
+        assert _require_strict_int(arch_rv["n_modulation_params"], "archived.n_modulation_params") == rep_rv["n_modulation_params"]
+        assert _require_strict_int(arch_rv["codimension"], "archived.codimension") == rep_rv["codimension"] == 0
         print(f"[Skeptic Part-IIIb --check] PASS in {report['elapsed_sec']:.2f}s [read-only check]")
     else:
         out_path.write_text(json.dumps(report, indent=2) + "\n")

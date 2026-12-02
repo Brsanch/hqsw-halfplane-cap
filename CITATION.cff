@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use these verified certificates, code, or Lean 4 proofs, please cite this release."
+message: "If you use these certificates, verification scripts, or Lean 4 modules, please cite this release."
 title: "Computer-Assisted Enclosure, Weighted-L2 Stability, and Nonlinear Blowup for Half-Plane 1D-gSQG"
 abstract: "Preprint. Not peer reviewed."
 version: "3.0.0"
@@ -18,4 +18,4 @@ keywords:
   - "radii-polynomial method"
   - "Fredholm spectral stability"
   - "interval arithmetic"
-  - "Lean 4"
+  - "nonlinear stability"

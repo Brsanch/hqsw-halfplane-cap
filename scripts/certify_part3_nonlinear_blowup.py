@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import sys
 import time
@@ -94,6 +95,26 @@ def _pack_iv(x_iv: iv.mpf) -> dict:
     }
 
 
+def _require_strict_int(val, label: str) -> int:
+    """Require an exact Python int (rejecting bool, float, and str coercion)."""
+    if type(val) is not int:
+        raise TypeError(f"{label} must be an exact int, got {type(val).__name__}: {val!r}")
+    return val
+
+
+def _require_iv_pair(pair, label: str) -> tuple[float, float]:
+    """Require a 2-element ordered interval [lo, hi] of finite real numbers (no bools)."""
+    if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+        raise ValueError(f"{label} must be a 2-element [lo, hi] list, got {pair!r}")
+    a, b = pair
+    if isinstance(a, bool) or isinstance(b, bool) or not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+        raise TypeError(f"{label} endpoints must be real numbers, got {pair!r}")
+    fa, fb = float(a), float(b)
+    if not (math.isfinite(fa) and math.isfinite(fb)) or fa > fb:
+        raise ValueError(f"{label} must be finite and ordered lo <= hi, got {pair!r}")
+    return fa, fb
+
+
 def _extract_part2_fields(p2: dict) -> dict:
     """Extract and validate agreed Part-IIIa schema fields from part2_lyapunov_riesz_cert.json."""
     req = ("C_P_ub", "K_nl_op_ub", "psi_sum_riesz_ub", "rho_ball_max", "beta_lyap", "beta_w")
@@ -114,6 +135,28 @@ def _extract_part2_fields(p2: dict) -> dict:
     assert lo(K_nl_op_ub) >= 0.0 and lo(psi_sum_ub) > 0.0
     assert abs(lo(beta_w) - 1.24) < 1e-12 and abs(hi(beta_w) - 1.24) < 1e-12, f"Unexpected beta_w: {beta_w}"
     assert lo(beta_lyap) > 0.0, f"beta_lyap <= 0: {beta_lyap}"
+
+    plw = p2.get("plancherel_lyapunov_and_winding")
+    rc = p2.get("riesz_circles")
+    if not isinstance(plw, dict) or not isinstance(rc, dict):
+        raise KeyError("part2_lyapunov_riesz_cert.json missing winding / riesz_circles blocks")
+    g_count = _require_strict_int(plw["global_halfplane_winding_count"], "global_halfplane_winding_count")
+    g_lo, g_hi = _require_iv_pair(plw["global_halfplane_winding_iv"], "global_halfplane_winding_iv")
+    assert g_count - 0.5 < g_lo <= g_hi < g_count + 0.5, (
+        f"Global half-plane winding interval [{g_lo}, {g_hi}] inconsistent with count {g_count}"
+    )
+    g1 = rc["gamma1_circle"]
+    g0 = rc["gamma0_circle"]
+    w1_count = _require_strict_int(g1["certified_winding"], "gamma1_circle.certified_winding")
+    w0_count = _require_strict_int(g0["certified_winding"], "gamma0_circle.certified_winding")
+    w1_lo, w1_hi = _require_iv_pair(g1["winding_iv"], "gamma1_circle.winding_iv")
+    w0_lo, w0_hi = _require_iv_pair(g0["winding_iv"], "gamma0_circle.winding_iv")
+    assert w1_count - 0.5 < w1_lo <= w1_hi < w1_count + 0.5
+    assert w0_count - 0.5 < w0_lo <= w0_hi < w0_count + 0.5
+    assert g_count == w1_count + w0_count, (
+        f"Unstable mode count mismatch: global={g_count} != gamma1({w1_count}) + gamma0({w0_count})"
+    )
+
     return {
         "C_P_ub": C_P_ub,
         "K_nl_op_ub": K_nl_op_ub,
@@ -121,6 +164,9 @@ def _extract_part2_fields(p2: dict) -> dict:
         "rho_ball_max": rho_ball_max,
         "beta_lyap": beta_lyap,
         "beta_w": beta_w,
+        "n_unstable_modes": g_count,
+        "gamma1_winding": w1_count,
+        "gamma0_winding": w0_count,
     }
 
 
@@ -479,6 +525,14 @@ def run_part3_closure(p1: dict, s1: dict, p2_path: Path | None, check_c4_only: b
     assert hi(ift_contraction) < 0.5, f"2D IFT contraction failed: {ift_contraction}"
     assert hi(init_energy_ratio) < 1.0, f"Initial energy ratio >= 1: {init_energy_ratio}"
 
+    # Derive codimension from verified half-plane unstable multiplicity minus the 2D invertible modulation rank
+    n_unstable_modes = int(p2_data["n_unstable_modes"])
+    assert p2_data["gamma1_winding"] == 1 and p2_data["gamma0_winding"] == 1
+    n_modulation_params = 2  # (mu_theta, mu_ell) / (a, b), strictly invertible via det_T = -1 and M_mod_inv_norm_ub
+    assert hi(M_mod_inv_norm_ub) < float("inf")
+    codimension = n_unstable_modes - n_modulation_params
+    assert codimension == 0, f"Non-zero codimension: n_unstable={n_unstable_modes}, n_mod={n_modulation_params}"
+
     base_out["status"] = "PART3-5PANEL-NONLINEAR-BLOWUP-CAP-PASS"
     base_out["tier"] = "interval_cap_with_part2_auxiliaries"
     base_out["input_hashes"] = {
@@ -527,7 +581,9 @@ def run_part3_closure(p1: dict, s1: dict, p2_path: Path | None, check_c4_only: b
         "margin_nl_lb": lo(margin_nl),
         "mod_invert_ratio_ub": hi(mod_invert_ratio),
         "blowup_int_ub": hi(blowup_int),
-        "codimension": 0,
+        "n_unstable_modes": n_unstable_modes,
+        "n_modulation_params": n_modulation_params,
+        "codimension": codimension,
         "finite_time_blowup_certified": True,
         "exact_iv": {
             "kappa": list(encode(kappa)),

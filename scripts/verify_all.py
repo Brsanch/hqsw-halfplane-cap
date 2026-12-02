@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """
-Standalone End-to-End Verification Script for hqsw-halfplane-cap.
-Independently checks all archived Part-I, Part-II, and Part-III certificates using
+Standalone Consistency & Provenance Verification Script for hqsw-halfplane-cap.
+Checks SHA-256 provenance and re-evaluates the final interval and scalar closure
+inequalities across all archived Part-I, Part-II, and Part-III certificates using
 60-digit mpmath.iv interval arithmetic (zero imports from certification scripts).
+Does not re-derive Part-I, Part-II, Part-IIIa, or Part-IIIb certificates from scratch.
 """
 from __future__ import annotations
 
@@ -35,6 +37,24 @@ def decode_iv_tuple(pair) -> iv.mpf:
         v = mp.ldexp(mp.mpf(m), int(e))
         return -v if s else v
     return iv.mpf([_ft(lo_t), _ft(hi_t)])
+
+
+def require_strict_int(val, label: str) -> int:
+    if type(val) is not int:
+        raise TypeError(f"{label} must be an exact int, got {type(val).__name__}: {val!r}")
+    return val
+
+
+def require_iv_pair(pair, label: str) -> tuple[float, float]:
+    if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+        raise ValueError(f"{label} must be a 2-element [lo, hi] list, got {pair!r}")
+    a, b = pair
+    if isinstance(a, bool) or isinstance(b, bool) or not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+        raise TypeError(f"{label} endpoints must be real numbers, got {pair!r}")
+    fa, fb = float(a), float(b)
+    if not (math.isfinite(fa) and math.isfinite(fb)) or fa > fb:
+        raise ValueError(f"{label} must be finite and ordered lo <= hi, got {pair!r}")
+    return fa, fb
 
 
 def decode_entry(obj: dict) -> iv.mpf:
@@ -180,12 +200,18 @@ def main():
     assert p2lr["R_def_ball_ub"] > 0.0 and p2lr["C_P_ub"] > 0.0 and p2lr["K_nl_op_ub"] >= 0.0
     rc = p2lr["riesz_circles"]
     g1, g0 = rc["gamma1_circle"], rc["gamma0_circle"]
-    assert g1["certified_winding"] == 1 and 0.5 < g1["winding_iv"][0] <= g1["winding_iv"][1] < 1.5
-    assert g0["certified_winding"] == 1 and 0.5 < g0["winding_iv"][0] <= g0["winding_iv"][1] < 1.5
+    w1_c = require_strict_int(g1["certified_winding"], "gamma1_circle.certified_winding")
+    w0_c = require_strict_int(g0["certified_winding"], "gamma0_circle.certified_winding")
+    w1_lo, w1_hi = require_iv_pair(g1["winding_iv"], "gamma1_circle.winding_iv")
+    w0_lo, w0_hi = require_iv_pair(g0["winding_iv"], "gamma0_circle.winding_iv")
+    assert w1_c == 1 and 0.5 < w1_lo <= w1_hi < 1.5
+    assert w0_c == 1 and 0.5 < w0_lo <= w0_hi < 1.5
     assert p2lr["psi_sum_riesz_ub"] >= g1["psi_ub"] + g0["psi_ub"] - 1e-12
     plw = p2lr["plancherel_lyapunov_and_winding"]
-    assert plw["global_halfplane_winding_count"] == 2
-    assert 1.5 < plw["global_halfplane_winding_iv"][0] <= plw["global_halfplane_winding_iv"][1] < 2.5
+    gw_c = require_strict_int(plw["global_halfplane_winding_count"], "global_halfplane_winding_count")
+    gw_lo, gw_hi = require_iv_pair(plw["global_halfplane_winding_iv"], "global_halfplane_winding_iv")
+    assert gw_c == w1_c + w0_c == 2
+    assert 1.5 < gw_lo <= gw_hi < 2.5
     print(
         f"[PASS] Part 2/3a Lyapunov + Woodbury Riesz CAP: tier={p2lr['tier']}, "
         f"R_def<={math.ceil(p2lr['R_def_ball_ub'] * 100) / 100:.2f}, "
@@ -273,7 +299,13 @@ def main():
     assert iv_hi(mod_inv_re) <= iv_hi(mod_inv_cert) * (1.0 + 1e-13)
     assert iv_hi(blow_int_re) < 0.25 and iv_hi(blow_int_cert) <= bs3["blowup_int_ub"]
     assert iv_hi(blow_int_re) <= iv_hi(blow_int_cert) * (1.0 + 1e-13)
-    assert bs3["codimension"] == 0 and bs3["finite_time_blowup_certified"] is True
+    n_un_3 = require_strict_int(bs3["n_unstable_modes"], "bs3.n_unstable_modes")
+    n_mod_3 = require_strict_int(bs3["n_modulation_params"], "bs3.n_modulation_params")
+    codim_3 = require_strict_int(bs3["codimension"], "bs3.codimension")
+    assert n_un_3 == gw_c
+    assert n_mod_3 == 2
+    assert codim_3 == n_un_3 - n_mod_3 == 0
+    assert bs3["finite_time_blowup_certified"] is True
 
     bw_iv = iv.mpf(31) / iv.mpf(25)
     r_a_iv = decode_iv_tuple(ift3["exact_iv"]["r_a"])
@@ -310,8 +342,11 @@ def main():
     sk3 = json.loads((CERT_DIR / "skeptic_part3_nonlinear_blowup.json").read_text())
     assert sk3["verdict"] == "SKEPTIC_PART3_NONLINEAR_BLOWUP_PASS"
     assert sk3["input_hashes_verified"] == p3["input_hashes"]
-    assert sk3["reverified_inequalities"]["zero_magic_constants"] is True
-    assert sk3["reverified_inequalities"]["codimension"] == 0
+    sk3_rv = sk3["reverified_inequalities"]
+    assert sk3_rv["zero_magic_constants"] is True
+    assert require_strict_int(sk3_rv["n_unstable_modes"], "sk3.n_unstable_modes") == n_un_3
+    assert require_strict_int(sk3_rv["n_modulation_params"], "sk3.n_modulation_params") == n_mod_3
+    assert require_strict_int(sk3_rv["codimension"], "sk3.codimension") == codim_3 == 0
     print("[PASS] Part 3b Cross-Check Report: SKEPTIC_PART3_NONLINEAR_BLOWUP_PASS")
 
     # 9. Verify release SHA-256 manifest
