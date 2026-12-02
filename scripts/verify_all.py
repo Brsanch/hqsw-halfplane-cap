@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Standalone End-to-End Verification Script for hqsw-halfplane-cap.
-Independently checks all archived Part-I and Part-II certificates using 60-digit
-mpmath.iv interval arithmetic (zero imports from certification scripts).
+Independently checks all archived Part-I, Part-II, and Part-III certificates using
+60-digit mpmath.iv interval arithmetic (zero imports from certification scripts).
 """
 from __future__ import annotations
 
@@ -13,10 +13,19 @@ import sys
 import time
 from pathlib import Path
 from mpmath import iv, mp
+from mpmath.libmp import to_float, round_ceiling, round_floor
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CERT_DIR = REPO_ROOT / "certs"
 SCRIPTS_DIR = REPO_ROOT / "scripts"
+
+
+def iv_lo(x: iv.mpf) -> float:
+    return to_float(x._mpi_[0], rnd=round_floor)
+
+
+def iv_hi(x: iv.mpf) -> float:
+    return to_float(x._mpi_[1], rnd=round_ceiling)
 
 
 def decode_iv_tuple(pair) -> iv.mpf:
@@ -140,14 +149,172 @@ def main():
     assert float(wu_iv.a) > -0.25 and float(wu_iv.b) < 0.25
     wu_mag = math.ceil(max(abs(float(wu_iv.a)), abs(float(wu_iv.b))) * 1e5) / 1e5
     print(
-        f"[PASS] Part 2 Unconditional Interval-CAP Continuum Morse=0: tier={p2u['tier']}, "
+        f"[PASS] Part 2 Continuum Morse=0 (archived tier={p2u['tier']}; Sec. 6 float64 auxiliaries): "
         f"Phi_W(R_c*)<={math.ceil(p1u['Phi_W_at_Rc_star'] * 1e4) / 1e4:.4f}, "
         f"max_rho_seg<={math.ceil(p2t['max_rho_schur_seg'] * 1e4) / 1e4:.4f}, "
         f"max_seg_c<={math.ceil(csu['max_seg_contraction'] * 1e4) / 1e4:.4f}, "
         f"winding_iv=[-{wu_mag:.3e}, +{wu_mag:.3e}]"
     )
 
-    # 6. Verify release SHA-256 manifest
+    # 6. Part-II/IIIa Unweighted L^2 Plancherel-Lyapunov & Rank-2 Woodbury Riesz Certificate
+    p2lr = json.loads((CERT_DIR / "part2_lyapunov_riesz_cert.json").read_text())
+    assert p2lr["status"] == "PART2-LYAPUNOV-RIESZ-PASS"
+    assert p2lr["tier"] == "interval_cap_with_float64_auxiliaries"
+    assert p2lr["upstream_part2_tier"] == p2u["tier"]
+    p2u_sha = hashlib.sha256((CERT_DIR / "part2_unconditional_morse0_cert.json").read_bytes()).hexdigest()
+    p2lr_py_sha = hashlib.sha256((SCRIPTS_DIR / "certify_part2_lyapunov_riesz.py").read_bytes()).hexdigest()
+    p2lr_sha = hashlib.sha256((CERT_DIR / "part2_lyapunov_riesz_cert.json").read_bytes()).hexdigest()
+    assert p2lr["input_hashes"]["part2_unconditional_morse0_cert.json"] == p2u_sha
+    assert p2lr["input_hashes"]["a025_multipanel_cap.json"] == a025_sha
+    assert p2lr["input_hashes"]["step1_multipanel_newton50.json"] == seed_sha
+    assert p2lr["input_hashes"]["analytic_iv_bounds.py"] == aib_sha
+    assert p2lr["input_hashes"]["certify_part2_unconditional_morse0.py"] == cu_sha
+    assert p2lr["input_hashes"]["certify_part2_lyapunov_riesz.py"] == p2lr_py_sha
+    assert abs(float(p2lr["beta_w"]) - 1.24) < 1e-12
+    assert 0.0 < float(p2lr["beta_lyap"]) < float(p2lr["gamma_sep"])
+    assert p2lr["W0_bounds"]["gap0_lb"] > 0.0 and p2lr["W0_bounds"]["W0_min_lb"] > 0.35
+    assert p2lr["ball_perturbation_iv"]["min_V_bar_lb"] > 0.99999
+    assert p2lr["piece1_ball_closure"]["Phi_W_ball_at_20"] < 1.0
+    assert p2lr["piece2_uniform_resolvent"]["max_seg_contraction"] < 1.0
+    assert p2lr["rho_ball_max"] < 1.0
+    assert p2lr["R_def_ball_ub"] > 0.0 and p2lr["C_P_ub"] > 0.0 and p2lr["K_nl_op_ub"] >= 0.0
+    rc = p2lr["riesz_circles"]
+    g1, g0 = rc["gamma1_circle"], rc["gamma0_circle"]
+    assert g1["certified_winding"] == 1 and 0.5 < g1["winding_iv"][0] <= g1["winding_iv"][1] < 1.5
+    assert g0["certified_winding"] == 1 and 0.5 < g0["winding_iv"][0] <= g0["winding_iv"][1] < 1.5
+    assert p2lr["psi_sum_riesz_ub"] >= g1["psi_ub"] + g0["psi_ub"] - 1e-12
+    plw = p2lr["plancherel_lyapunov_and_winding"]
+    assert plw["global_halfplane_winding_count"] == 2
+    assert 1.5 < plw["global_halfplane_winding_iv"][0] <= plw["global_halfplane_winding_iv"][1] < 2.5
+    print(
+        f"[PASS] Part 2/3a Lyapunov + Woodbury Riesz CAP: tier={p2lr['tier']}, "
+        f"R_def<={math.ceil(p2lr['R_def_ball_ub'] * 100) / 100:.2f}, "
+        f"C_P<={math.ceil(p2lr['C_P_ub'] * 100) / 100:.2f}, "
+        f"psi_sum<={math.ceil(p2lr['psi_sum_riesz_ub'] * 100) / 100:.2f}, "
+        f"wind(det S*)={plw['global_halfplane_winding_count']}"
+    )
+
+    # 7. Part-IIIb 5-Panel C^4 Ball, Nonlinear Blowup Closure & Quantitative 2D IFT
+    mp.dps = 70
+    iv.dps = 60
+    p3 = json.loads((CERT_DIR / "part3_nonlinear_blowup_cert.json").read_text())
+    assert p3["status"] == "PART3-5PANEL-NONLINEAR-BLOWUP-CAP-PASS"
+    assert p3["tier"] == "interval_cap_with_part2_auxiliaries"
+    assert p3["alpha"] == "1/4" and abs(float(p3["beta_w"]) - 1.24) < 1e-12
+    assert p3["iv_dps"] == 50 and p3["zero_magic_constants"] is True
+    c4_py_sha = hashlib.sha256((SCRIPTS_DIR / "part3_c4_ball_5panel_iv.py").read_bytes()).hexdigest()
+    p3_py_sha = hashlib.sha256((SCRIPTS_DIR / "certify_part3_nonlinear_blowup.py").read_bytes()).hexdigest()
+    assert p3["input_hashes"]["a025_multipanel_cap.json"] == a025_sha
+    assert p3["input_hashes"]["step1_multipanel_newton50.json"] == seed_sha
+    assert p3["input_hashes"]["part2_lyapunov_riesz_cert.json"] == p2lr_sha
+    assert p3["input_hashes"]["part3_c4_ball_5panel_iv.py"] == c4_py_sha
+    assert p3["input_hashes"]["certify_part3_nonlinear_blowup.py"] == p3_py_sha
+
+    l3 = p3["level3_dissipativity"]
+    ml3 = p3["modulation_and_lyapunov"]
+    nl3 = p3["analytic_nonlinear_constants"]
+    bs3 = p3["bootstrap_closure"]
+    ift3 = p3["quantitative_2d_ift"]
+
+    gamma_3_iv = decode_iv_tuple(l3["exact_iv"]["gamma_3_lb"])
+    D3_ball_iv = decode_iv_tuple(l3["exact_iv"]["D3_ball_ub"])
+    neg_D2_iv = decode_iv_tuple(l3["exact_iv"]["neg_D2_max_ub"])
+    assert iv_lo(gamma_3_iv) >= l3["gamma_3_lb"] and iv_lo(gamma_3_iv) > 0.34
+    assert iv_hi(gamma_3_iv + D3_ball_iv) <= 1e-40
+    assert iv_hi(neg_D2_iv) <= l3["neg_D2_max_ub"]
+
+    tct_ball = decode_entry(p1["certified_parameters"]["tilde_c_theta"])
+    tcl_ball = decode_entry(p1["certified_parameters"]["tilde_c_l"])
+    det_T = tct_ball - iv.mpf("0.5") * tcl_ball
+    assert abs(iv_lo(det_T) + 1.0) < 1e-10 and abs(iv_hi(det_T) + 1.0) < 1e-10
+    n1_iv = decode_entry(ml3["norm_eta1_pp_iv"])
+    n0_iv = decode_entry(ml3["norm_eta0_pp_iv"])
+    rho_ball_iv = iv.mpf(p2lr["rho_ball_max"])
+    m_base_iv = iv.sqrt((tct_ball / n1_iv) ** 2 + (iv.mpf("0.5") / n0_iv) ** 2 + (tcl_ball / n1_iv) ** 2 + (iv.mpf(1) / n0_iv) ** 2)
+    m_norm_iv = decode_iv_tuple(ml3["exact_iv"]["M_mod_inv_norm_ub"])
+    assert iv_hi(m_base_iv / (iv.mpf(1) - rho_ball_iv)) <= iv_hi(m_norm_iv) + 1e-14
+    assert iv_hi(m_norm_iv) <= ml3["M_mod_inv_norm_ub"]
+
+    K_nl_iv = iv.mpf(p2lr["K_nl_op_ub"])
+    C_P_iv = iv.mpf(p2lr["C_P_ub"])
+    beta_lyap_iv = iv.mpf(p2lr["beta_lyap"])
+    psi_sum_iv = iv.mpf(p2lr["psi_sum_riesz_ub"])
+    c_P_re = iv.mpf(1) / (iv.mpf(2) * (neg_D2_iv + K_nl_iv + beta_lyap_iv))
+    c_P_iv = decode_iv_tuple(ml3["exact_iv"]["c_P_lb"])
+    assert iv_lo(c_P_iv) <= iv_lo(c_P_re) + 1e-15 and iv_lo(c_P_iv) >= ml3["c_P_lb"] and iv_lo(c_P_iv) > 0.0
+
+    eps_3_iv = iv.mpf(nl3["eps_3_cert_ub"])
+    gamma_3_eff_re = gamma_3_iv - eps_3_iv
+    assert iv_lo(gamma_3_eff_re) >= nl3["gamma_3_eff_lb"] - 1e-14 and iv_lo(gamma_3_eff_re) > 0.15
+    beta_lin_iv = iv.mpf(3) / iv.mpf(4) * beta_lyap_iv
+    beta_nl_iv = iv.mpf("0.5") * beta_lyap_iv
+    beta_margin_iv = beta_lin_iv - beta_nl_iv
+    kappa_iv = decode_iv_tuple(bs3["exact_iv"]["kappa"])
+    C_32_iv = iv.mpf(nl3["C_32_lin_ub"])
+    assert iv_lo(iv.mpf(2) * (gamma_3_eff_re - beta_lin_iv) - kappa_iv * (C_32_iv ** 2)) > 0.0
+
+    S_re = iv.mpf(1) / iv.sqrt(c_P_iv) + iv.mpf(1) / iv.sqrt(kappa_iv)
+    C_dM_re = iv.mpf(2) * iv.sqrt(iv.mpf(2)) * psi_sum_iv
+    C_N2_iv = iv.mpf(nl3["C_N2_max_ub"])
+    C_mod_re = C_dM_re * m_norm_iv * C_N2_iv
+    C_R2_re = (iv.mpf(1) + psi_sum_iv) * (C_N2_iv + iv.mpf(2) * C_mod_re)
+    C_N3_iv = iv.mpf(nl3["C_N3_cub_ub"])
+    C_cub_re = iv.mpf(2) * C_P_iv * (iv.mpf(1) / iv.sqrt(c_P_iv)) * C_R2_re * (S_re ** 2) + iv.mpf(2) * kappa_iv * C_N3_iv * (S_re ** 3)
+    delta_boot_iv = decode_iv_tuple(bs3["exact_iv"]["delta_boot"])
+    margin_nl_re = iv.mpf(2) * beta_margin_iv - C_cub_re * delta_boot_iv
+    mod_inv_re = m_norm_iv * C_dM_re * S_re * delta_boot_iv
+    blow_int_re = C_mod_re * (S_re ** 2) * (delta_boot_iv ** 2) / (iv.mpf(2) * beta_nl_iv)
+    margin_nl_cert = decode_iv_tuple(bs3["exact_iv"]["margin_nl_lb"])
+    mod_inv_cert = decode_iv_tuple(bs3["exact_iv"]["mod_invert_ratio_ub"])
+    blow_int_cert = decode_iv_tuple(bs3["exact_iv"]["blowup_int_ub"])
+    assert iv_lo(margin_nl_re) > 0.0 and iv_lo(margin_nl_cert) >= bs3["margin_nl_lb"]
+    assert abs(float(iv_lo(margin_nl_re)) - float(iv_lo(margin_nl_cert))) <= 1e-12
+    assert iv_hi(mod_inv_re) < 0.5 and iv_hi(mod_inv_cert) <= bs3["mod_invert_ratio_ub"]
+    assert iv_hi(mod_inv_re) <= iv_hi(mod_inv_cert) * (1.0 + 1e-13)
+    assert iv_hi(blow_int_re) < 0.25 and iv_hi(blow_int_cert) <= bs3["blowup_int_ub"]
+    assert iv_hi(blow_int_re) <= iv_hi(blow_int_cert) * (1.0 + 1e-13)
+    assert bs3["codimension"] == 0 and bs3["finite_time_blowup_certified"] is True
+
+    bw_iv = iv.mpf(31) / iv.mpf(25)
+    r_a_iv = decode_iv_tuple(ift3["exact_iv"]["r_a"])
+    d_init_iv = decode_iv_tuple(ift3["exact_iv"]["delta_init_H4"])
+    h4w = ml3["H4_weighted_norms"]
+    h4_sum = (
+        iv.mpf(h4w["n_th2_w2_ub"]) + iv.mpf(h4w["n_xth1_pp_w2_ub"])
+        + iv.mpf(h4w["n_th3_w3_ub"]) + iv.mpf(h4w["n_xth1_ppp_w3_ub"]) + iv.mpf(1)
+    )
+    C_J0_re = iv.mpf(4) * psi_sum_iv
+    L_IFT_re = iv.mpf(8) * psi_sum_iv * (h4_sum + iv.mpf(h4w["n_th4_w4_ub"]))
+    C_shift_re = iv.mpf(4) * h4_sum
+    assert iv_hi(iv.exp((bw_iv + iv.mpf("4.5")) * iv.sqrt(iv.mpf(2)) * r_a_iv)) < 1.01
+    self_map_ratio_re = m_norm_iv * (psi_sum_iv * d_init_iv + C_J0_re * d_init_iv * r_a_iv + iv.mpf("0.5") * L_IFT_re * (r_a_iv ** 2)) / r_a_iv
+    contr_re = m_norm_iv * (C_J0_re * d_init_iv + L_IFT_re * r_a_iv)
+    init_e_ratio_re = iv.sqrt(C_P_iv + kappa_iv) * (iv.mpf(2) * d_init_iv + C_shift_re * r_a_iv) / delta_boot_iv
+    self_map_cert = decode_iv_tuple(ift3["exact_iv"]["ift_self_map_ratio_ub"])
+    contr_cert = decode_iv_tuple(ift3["exact_iv"]["ift_contraction_ub"])
+    init_e_cert = decode_iv_tuple(ift3["exact_iv"]["init_energy_sqrt_over_delta_boot_ub"])
+    assert iv_hi(self_map_ratio_re) < 1.0 and iv_hi(self_map_cert) <= ift3["ift_self_map_ratio_ub"]
+    assert iv_hi(self_map_ratio_re) <= iv_hi(self_map_cert) * (1.0 + 1e-13)
+    assert iv_hi(contr_re) < 0.5 and iv_hi(contr_cert) <= ift3["ift_contraction_ub"]
+    assert iv_hi(contr_re) <= iv_hi(contr_cert) * (1.0 + 1e-13)
+    assert iv_hi(init_e_ratio_re) < 1.0 and iv_hi(init_e_cert) <= ift3["init_energy_sqrt_over_delta_boot_ub"]
+    assert iv_hi(init_e_ratio_re) <= iv_hi(init_e_cert) * (1.0 + 1e-12)
+    assert iv_hi(iv.mpf(5) * d_init_iv) <= 1.0
+    print(
+        f"[PASS] Part 3b Nonlinear Blowup & 2D IFT: tier={p3['tier']}, "
+        f"gamma_3>={math.floor(l3['gamma_3_lb'] * 1e6) / 1e6:.6f}, "
+        f"delta_boot={bs3['delta_boot']:.3e}, codim={bs3['codimension']}"
+    )
+
+    # 8. Part-IIIb Cross-Check Report Consistency
+    sk3 = json.loads((CERT_DIR / "skeptic_part3_nonlinear_blowup.json").read_text())
+    assert sk3["verdict"] == "SKEPTIC_PART3_NONLINEAR_BLOWUP_PASS"
+    assert sk3["input_hashes_verified"] == p3["input_hashes"]
+    assert sk3["reverified_inequalities"]["zero_magic_constants"] is True
+    assert sk3["reverified_inequalities"]["codimension"] == 0
+    print("[PASS] Part 3b Cross-Check Report: SKEPTIC_PART3_NONLINEAR_BLOWUP_PASS")
+
+    # 9. Verify release SHA-256 manifest
     manifest = CERT_DIR / "SHA256SUMS.txt"
     assert manifest.exists(), "Missing certs/SHA256SUMS.txt"
     checked = 0
@@ -161,7 +328,7 @@ def main():
         checked += 1
     print(f"[PASS] SHA-256 manifest verified ({checked} files pinned in certs/SHA256SUMS.txt)")
 
-    print(f"\nALL_5_CERTIFICATES_VERIFIED_OK ({time.time() - t0:.2f}s)")
+    print(f"\nALL_CERTIFICATES_VERIFIED_OK ({time.time() - t0:.2f}s)")
 
 
 if __name__ == "__main__":

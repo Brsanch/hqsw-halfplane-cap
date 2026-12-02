@@ -7,6 +7,7 @@ echo "=== hqsw-halfplane-cap deterministic verification gate ==="
 python3 "$REPO_ROOT/scripts/verify_all.py"
 python3 "$REPO_ROOT/scripts/skeptic_part2_continuum_morse0.py" --check
 python3 "$REPO_ROOT/scripts/check_part2_unconditional_morse0.py" --check
+python3 "$REPO_ROOT/scripts/skeptic_part3_nonlinear_blowup.py" --check
 
 # Hygiene check: zero hardcoded local paths or agent chatter across public tree
 python3 - "$REPO_ROOT" <<'PY'
@@ -28,6 +29,9 @@ rx = re.compile("|".join(re.escape(p) for p in patterns))
 scan_paths = [
     root / "README.md",
     root / "llms.txt",
+    root / "CITATION.cff",
+    root / "pyproject.toml",
+    root / "lean" / "REDUCTION_STATUS.md",
     root / "paper" / "hqsw_halfplane_a025_cap.tex",
 ]
 for sub in ("scripts", "lean/HqswHalfplaneCap", "lean/tail_lemma/HQSWTailLemma"):

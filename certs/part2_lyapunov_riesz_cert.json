@@ -1,0 +1,158 @@
+{
+  "status": "PART2-LYAPUNOV-RIESZ-PASS",
+  "tier": "interval_cap_with_float64_auxiliaries",
+  "upstream_part2_tier": "interval_cap",
+  "tcb_disclosure": {
+    "exact_interval_and_rump_components": [
+      "40/60-dps mpmath.iv 5-panel ODE-bootstrapped C^3 ball bounds & 4-part ||Delta K_nl^*||_op across r_lo = 1.2e-12",
+      "40-dps mpmath.iv W_0(x) bounds, all-panel V_bar(x) >= 0.99999 floor, and algebraic characteristic ODE identity",
+      "40-dps mpmath.iv Piece-1 Plancherel outer half-plane closure via 5-term unitary pullback U_pull with outward-rounded float64 shift inputs",
+      "Complex iv.mpc Krawczyk-Bernstein quadrature truncation certification (rho=1.25)",
+      "IEEE-754 Rump midpoint-radius matrix assembly, Neumann/Schur-Holder/Cholesky inverse bounds, and 50-dps det S^* winding"
+    ],
+    "inherited_float64_auxiliaries": [
+      "900-pt log-spaced float64 smooth-kernel Schur/HS enclosure with M_grid = 1.05 cushion (also used for repaired H^2/H^1 Piece-2 tails and vectorwise DWR smooth residuals)",
+      "30-dps 120-node profile spot-check padding (prof_rel_rad, v0_rel_rad) and Bernstein kernel envelope constant",
+      "float64 scipy.linalg.svd pre-conditioning / rank-2 Woodbury S_mat norm bounds padded with IEEE-754 rounding margins",
+      "Upstream topological count N_un(bar_Theta, H_{-0.035}) = 2 from part2_unconditional_morse0_cert.json (paired with this script's own certified global winding det S^* = 2 and rho_D20 < 0.25)"
+    ]
+  },
+  "beta_w": 1.24,
+  "beta_lyap": 0.03,
+  "gamma_sep": 0.035,
+  "R_def_ball_ub": 1050.5507221157634,
+  "C_P_ub": 327950.8438479644,
+  "K_nl_op_ub": 8.089437036302074,
+  "psi1_riesz_ub": 24.749707545523318,
+  "psi0_riesz_ub": 67.46972196066864,
+  "psi_sum_riesz_ub": 92.21942950619197,
+  "rho_ball_max": 0.07486188732364756,
+  "W0_bounds": {
+    "W0_min_lb": 0.3562989861166892,
+    "W0_max_ub": 1.1679513609052496,
+    "W0_sq_min_lb": 0.12694896750778073,
+    "W0_sq_max_ub": 1.3641103814404243,
+    "kappa_W0_ub": 3.2780092181422624,
+    "gamma0_lb": 0.16194896750778076,
+    "gap0_lb": 0.12694896750778076,
+    "D2_inf_ub": 1.3991103814404242,
+    "gamma_inf_lb": 0.34566001205887203,
+    "W0_min_floor_check": 0.35629903171353133
+  },
+  "riesz_circles": {
+    "gamma1_circle": {
+      "center": 1.0,
+      "radius": 0.35,
+      "min_re": 0.65,
+      "n_half_arcs": 76,
+      "n_evals": 153,
+      "psi_ub": 24.749707545523318,
+      "max_R_un_ball_seg": 99.82257603781164,
+      "max_R_def_ball_seg": 6.740611604586851,
+      "max_e_s_ball": 0.013318771068634518,
+      "max_rho_ball": 0.0005009873876185386,
+      "max_step_arg_jump": 0.7419744302910086,
+      "winding_iv": [
+        0.986542218334753,
+        1.0134577816652468
+      ],
+      "certified_winding": 1,
+      "elapsed_sec": 274.5689799785614
+    },
+    "gamma0_circle": {
+      "center": 0.02,
+      "radius": 0.05,
+      "min_re": -0.030000000000000002,
+      "n_half_arcs": 219,
+      "n_evals": 439,
+      "psi_ub": 67.46972196066864,
+      "max_R_un_ball_seg": 3909.434868413578,
+      "max_R_def_ball_seg": 345.15084277329146,
+      "max_e_s_ball": 0.396184676548997,
+      "max_rho_ball": 0.024748313747235302,
+      "max_step_arg_jump": 2.2843105535676496,
+      "winding_iv": [
+        0.6872799891092218,
+        1.312720010890778
+      ],
+      "certified_winding": 1,
+      "elapsed_sec": 727.5201041698456
+    },
+    "psi1_riesz_ub": 24.749707545523318,
+    "psi0_riesz_ub": 67.46972196066864,
+    "psi_sum_riesz_ub": 92.21942950619197
+  },
+  "ball_perturbation_iv": {
+    "r_lo_ub": 1.2000000000000001e-12,
+    "S_r_lo_ub": 0.8499017479615625,
+    "min_V_bar_lb": 0.9999984803495345,
+    "max_ode_jac_res": 6.635114597414866e-39,
+    "dK_parts_ub": [
+      6.803079585731793e-07,
+      5.5734353769295335e-09,
+      1.0936897929877955e-06,
+      7.522771584931128e-05
+    ],
+    "delta_K_op_ub": 7.700728703624918e-05,
+    "d_D2_ub": 3.8961753184016256e-09,
+    "d_cloc_ub": 4.963270529816419e-09,
+    "dv_over_v_ub": 4.2992183509373803e-10,
+    "d_v1_ub": 2.479532017573252e-09,
+    "sup_cloc_ub": 6.008671137061331,
+    "sup_v1_ub": 2.652587060084426
+  },
+  "piece1_ball_closure": {
+    "R_c_star": 20.0,
+    "Phi_W_ball_at_20": 0.9300411967606544,
+    "Phi_W_ball_at_60": 0.4108513563657365,
+    "Phi_W_ball_at_200": 0.23712438009573097,
+    "Phi_W_ball_at_500": 0.21149663269499258,
+    "eps_reparam": 0.0006527137932315076,
+    "dk_w0_term": 0.0006066108690083621,
+    "K_def_op_ub": 4.2478806881766635,
+    "F2_op_ub": 7.55329735109494,
+    "U_sm_op": 1.4075519353509827,
+    "V_sm_op": 9.39219933683592,
+    "R_def_piece1_ball_ub": 112.59742759744894
+  },
+  "piece2_uniform_resolvent": {
+    "n_vert_nodes": 493,
+    "n_vert_segments": 492,
+    "max_seg_contraction": 0.3499538474310996,
+    "piece2_R_def_mid_ub": 971.9132913167324,
+    "piece2_R_def_ball_ub": 1050.5507221157634,
+    "piece2_rho_ball_max": 0.0748535307659002
+  },
+  "plancherel_lyapunov_and_winding": {
+    "xi_num": 60.0,
+    "xi_c": 100.0,
+    "q_S_at_xi_c": 0.21434389952449964,
+    "n_lyap_segments": 799,
+    "n_wind_segments": 664,
+    "numerical_band_integral_ub": 324936.11103519273,
+    "analytic_band_integral_ub": 2802.6349864542085,
+    "low_freq_integral_ub": 327738.746021647,
+    "tail_integral_ub": 212.09782631734285,
+    "M_tail_tot_ub": 6.481455522403067,
+    "max_R_un_Re_m030": 4214.456416055583,
+    "max_rho_ball_Re_m030": 0.02474831029428159,
+    "C_P_ub": 327950.8438479644,
+    "R_S_winding": 80.0,
+    "q_S_at_R_S": 0.35199417918714887,
+    "global_halfplane_winding_iv": [
+      1.6475689617936917,
+      2.352431038206308
+    ],
+    "global_halfplane_winding_count": 2,
+    "elapsed_sec": 5808.613608121872
+  },
+  "input_hashes": {
+    "part2_unconditional_morse0_cert.json": "19f16d1861de44453514130a158cf1fb509cb672a8e6fda0962d8283f330ed1c",
+    "a025_multipanel_cap.json": "4582880042d025ec0090eb2c2e299f6074437727c424ed6da2443c08cd851dee",
+    "step1_multipanel_newton50.json": "39113b027137f18e5299d415432c8a4163c96d4be31260a93be80a55113173c8",
+    "analytic_iv_bounds.py": "fcfa76f0fdb623a7f9f0e9b3e6e7abababb41f9d507b0e818b1f7cfc9d44c61f",
+    "certify_part2_unconditional_morse0.py": "9a7d1d91c92eba001d2949f29769ca9caaba801fc99497dddac654befc4d53b4",
+    "certify_part2_lyapunov_riesz.py": "f480c2e592f883f375c11865232c60d05602705ccb3ab4d6bd045db85e639245"
+  },
+  "elapsed_sec": 7507.736986875534
+}

@@ -12,11 +12,16 @@ Formalizes:
 3. Continuum Block-Schur ratio monotonicity (`blockSchurRatio_mono`), linear Neumann
    homotopy contraction (`neumann_homotopy_contraction`), and exact rational outer-closure
    witnesses for Re(z) ≥ 6 and |Im(z)| ≥ 85.
+4. Part-III weighted-L² Lyapunov square completion (`lyapunov_square_completion`), combined
+   energy norm bound (`combined_energy_norm_bound`), and exact rational closure witnesses for
+   Level-3 dissipativity, nonlinear blowup bootstrap (`margin_nl > 0`, `mod_invert_ratio < 1/2`,
+   `blowup_int < 1/4`), and quantitative 2D IFT (`ift_self_map < r_a`, `ift_contraction < 1/2`,
+   `init_energy_sqrt < delta_boot`).
 
 Scope: exact algebraic identities, convexity/monotonicity/homotopy inequalities, and
-rational endpoint witnesses. 60-digit interval enclosures, Rump IEEE-754 verified linear
+rational endpoint witnesses. 40--60-digit interval enclosures, Rump IEEE-754 verified linear
 algebra, and continuum Fredholm/Schur operator bounds are verified in the companion Python
-certificates and standalone skeptic scripts.
+certificates and standalone verification scripts.
 -/
 import Mathlib
 
@@ -276,5 +281,161 @@ theorem continuum_outer_closure_witnesses :
     (88 / 100 : ℝ) < 1 ∧
     (101 / 100 : ℝ) * (88 / 100 : ℝ) < 1 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-! ### 5. Part-III Nonlinear Lyapunov Coercivity, Bootstrap Closure & Quantitative 2D IFT -/
+
+/-- Exact square-completion inequality for the coupled `(h₂, h₃)` linear dissipation form:
+when `0 ≤ κ` and `κ * C₃₂² ≤ 2 * (γ₃_eff - β_lin)`, the linear cross term `2 κ C₃₂ h₂ h₃`
+is absorbed by `-h₂² - 2 κ (γ₃_eff - β_lin) h₃²`. -/
+theorem lyapunov_square_completion (h2 h3 C32 γ3eff βlin κ : ℝ)
+    (hκ : 0 ≤ κ) (hcomp : κ * C32 ^ 2 ≤ 2 * (γ3eff - βlin)) :
+    -(h2 ^ 2) + 2 * κ * C32 * h2 * h3 - 2 * κ * (γ3eff - βlin) * h3 ^ 2 ≤ 0 := by
+  have hsq : 0 ≤ (h2 - κ * C32 * h3) ^ 2 := sq_nonneg _
+  have hrem : 0 ≤ κ * (2 * (γ3eff - βlin) - κ * C32 ^ 2) * h3 ^ 2 := by
+    have h1 : 0 ≤ 2 * (γ3eff - βlin) - κ * C32 ^ 2 := sub_nonneg.mpr hcomp
+    have h2sq : 0 ≤ h3 ^ 2 := sq_nonneg h3
+    exact mul_nonneg (mul_nonneg hκ h1) h2sq
+  nlinarith
+
+/-- Square-root upper bound from a rational upper bound on the radicand. -/
+theorem sqrt_le_of_sq {x M : ℝ} (hM : 0 ≤ M) (hsq : x ≤ M ^ 2) :
+    Real.sqrt x ≤ M :=
+  Real.sqrt_le_iff.mpr ⟨hM, hsq⟩
+
+/-- Reciprocal square-root upper bound `1 / √c ≤ M` from `1 ≤ c * M²`. -/
+theorem recip_sqrt_le_of_sq {c M : ℝ} (hc : 0 < c) (hM : 0 ≤ M) (hsq : 1 ≤ c * M ^ 2) :
+    1 / Real.sqrt c ≤ M := by
+  have hsc : 0 < Real.sqrt c := Real.sqrt_pos.mpr hc
+  rw [div_le_iff₀ hsc]
+  have h1 : (1 : ℝ) ≤ (M * Real.sqrt c) ^ 2 := by
+    calc
+      (1 : ℝ) ≤ c * M ^ 2 := hsq
+      _ = M ^ 2 * (Real.sqrt c) ^ 2 := by rw [Real.sq_sqrt hc.le]; ring
+      _ = (M * Real.sqrt c) ^ 2 := by ring
+  nlinarith [mul_nonneg hM hsc.le]
+
+/-- Combined Lyapunov energy norm bound: if `c_P h₂² ≤ E_P` and `V = E_P + κ h₃²`, then
+`h₂ + h₃ ≤ (1 / √c_P + 1 / √κ) √V`. -/
+theorem combined_energy_norm_bound (h2 h3 cP κ EP V : ℝ)
+    (hh2 : 0 ≤ h2) (hh3 : 0 ≤ h3) (hcP : 0 < cP) (hκ : 0 < κ)
+    (hEP : cP * h2 ^ 2 ≤ EP) (hV : V = EP + κ * h3 ^ 2) (hEP0 : 0 ≤ EP) :
+    h2 + h3 ≤ (1 / Real.sqrt cP + 1 / Real.sqrt κ) * Real.sqrt V := by
+  have hV0 : 0 ≤ V := by
+    rw [hV]
+    nlinarith [sq_nonneg h3]
+  have h2_bound : h2 ≤ (1 / Real.sqrt cP) * Real.sqrt V := by
+    have hV_ge_EP : EP ≤ V := by
+      rw [hV]
+      nlinarith [sq_nonneg h3]
+    have hcP_h2 : cP * h2 ^ 2 ≤ V := le_trans hEP hV_ge_EP
+    have hsc : 0 < Real.sqrt cP := Real.sqrt_pos.mpr hcP
+    have hsq : h2 ≤ Real.sqrt V / Real.sqrt cP := by
+      rw [le_div_iff₀ hsc]
+      have h_mul : (h2 * Real.sqrt cP) ^ 2 ≤ V := by
+        calc
+          (h2 * Real.sqrt cP) ^ 2 = cP * h2 ^ 2 := by rw [mul_pow, Real.sq_sqrt hcP.le]; ring
+          _ ≤ V := hcP_h2
+      exact (Real.le_sqrt (mul_nonneg hh2 hsc.le) hV0).mpr h_mul
+    simpa [div_eq_mul_inv, mul_comm] using hsq
+  have h3_bound : h3 ≤ (1 / Real.sqrt κ) * Real.sqrt V := by
+    have hV_ge_k : κ * h3 ^ 2 ≤ V := by
+      rw [hV]
+      linarith
+    have hsk : 0 < Real.sqrt κ := Real.sqrt_pos.mpr hκ
+    have hsq : h3 ≤ Real.sqrt V / Real.sqrt κ := by
+      rw [le_div_iff₀ hsk]
+      have h_mul : (h3 * Real.sqrt κ) ^ 2 ≤ V := by
+        calc
+          (h3 * Real.sqrt κ) ^ 2 = κ * h3 ^ 2 := by rw [mul_pow, Real.sq_sqrt hκ.le]; ring
+          _ ≤ V := hV_ge_k
+      exact (Real.le_sqrt (mul_nonneg hh3 hsk.le) hV0).mpr h_mul
+    simpa [div_eq_mul_inv, mul_comm] using hsq
+  linarith
+
+/-- Kernel-checked Part-III Lyapunov coercivity, square-completion, and nonlinear blowup
+bootstrap closure verified against the conservative outward rational enclosures of
+`certs/part2_lyapunov_riesz_cert.json` and `certs/part3_nonlinear_blowup_cert.json`. -/
+theorem part3_lyapunov_coercivity_and_bootstrap_closure :
+    let gamma3_lo : ℝ := 352563 / 10 ^ 6
+    let eps3_hi : ℝ := 296501 / 10 ^ 7
+    let gamma3_eff_lo : ℝ := gamma3_lo - eps3_hi
+    let negD2_hi : ℝ := 9627 / 10 ^ 4
+    let Knl_hi : ℝ := 808944 / 10 ^ 5
+    let beta_lyap_lo : ℝ := 299999 / 10 ^ 7
+    let beta_lyap_hi : ℝ := 3 / 100
+    let cP_lo : ℝ := 550531 / 10 ^ 7
+    let tct_hi : ℝ := 323899 / 10 ^ 6
+    let tcl_hi : ℝ := 264780 / 10 ^ 5
+    let n1_lo : ℝ := 265815 / 10 ^ 5
+    let n0_lo : ℝ := 696254 / 10 ^ 6
+    let M_base_hi : ℝ := 18936 / 10 ^ 4
+    let rho_ball_hi : ℝ := 74862 / 10 ^ 6
+    let M_mod_inv_hi : ℝ := 20469 / 10 ^ 4
+    let C32_hi : ℝ := 863383
+    let CP_hi : ℝ := 327951
+    let psi_sum_hi : ℝ := 922195 / 10 ^ 4
+    let kappa_lo : ℝ := 201503 / 10 ^ 18
+    let kappa_hi : ℝ := 201504 / 10 ^ 18
+    let beta_lin_lo : ℝ := (3 / 4 : ℝ) * beta_lyap_lo
+    let beta_lin_hi : ℝ := (3 / 4 : ℝ) * beta_lyap_hi
+    let beta_nl_lo : ℝ := (1 / 2 : ℝ) * beta_lyap_lo
+    let beta_margin_lo : ℝ := beta_lin_lo - beta_nl_lo
+    let sqrt2_hi : ℝ := 1414214 / 10 ^ 6
+    let inv_sqrt_cP_hi : ℝ := 426199 / 10 ^ 5
+    let inv_sqrt_kappa_hi : ℝ := 2227720
+    let S_norm_hi : ℝ := inv_sqrt_cP_hi + inv_sqrt_kappa_hi
+    let CN2_hi : ℝ := 15859 / 100
+    let C_dM_mod_hi : ℝ := 2 * sqrt2_hi * psi_sum_hi
+    let C_mod_hi : ℝ := C_dM_mod_hi * M_mod_inv_hi * CN2_hi
+    let C_R2_hi : ℝ := (1 + psi_sum_hi) * (CN2_hi + 2 * C_mod_hi)
+    let C_N3_hi : ℝ := 142591730
+    let C_cub_tot_hi : ℝ :=
+      2 * CP_hi * inv_sqrt_cP_hi * C_R2_hi * S_norm_hi ^ 2 +
+      2 * kappa_hi * C_N3_hi * S_norm_hi ^ 3
+    let delta_boot : ℝ := 342164 / 10 ^ 34
+    (34 / 100 : ℝ) < gamma3_lo ∧
+    (15 / 100 : ℝ) < gamma3_eff_lo ∧
+    0 < cP_lo ∧
+    cP_lo ≤ 1 / (2 * (negD2_hi + Knl_hi + beta_lyap_hi)) ∧
+    Real.sqrt ((tct_hi / n1_lo) ^ 2 + ((1 / 2 : ℝ) / n0_lo) ^ 2 +
+      (tcl_hi / n1_lo) ^ 2 + (1 / n0_lo) ^ 2) ≤ M_base_hi ∧
+    M_base_hi / (1 - rho_ball_hi) ≤ M_mod_inv_hi ∧
+    kappa_hi * C32_hi ^ 2 < 2 * (gamma3_eff_lo - beta_lin_hi) ∧
+    1 / Real.sqrt cP_lo ≤ inv_sqrt_cP_hi ∧
+    1 / Real.sqrt kappa_lo ≤ inv_sqrt_kappa_hi ∧
+    0 < 2 * beta_margin_lo - C_cub_tot_hi * delta_boot ∧
+    M_mod_inv_hi * C_dM_mod_hi * S_norm_hi * delta_boot < (1 / 2 : ℝ) ∧
+    C_mod_hi * S_norm_hi ^ 2 * delta_boot ^ 2 / (2 * beta_nl_lo) < (1 / 4 : ℝ) := by
+  dsimp only
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, ?_, by norm_num, by norm_num,
+    ?_, ?_, by norm_num, by norm_num, by norm_num⟩
+  · exact sqrt_le_of_sq (by norm_num) (by norm_num)
+  · exact recip_sqrt_le_of_sq (by norm_num) (by norm_num) (by norm_num)
+  · exact recip_sqrt_le_of_sq (by norm_num) (by norm_num) (by norm_num)
+
+/-- Kernel-checked Part-III quantitative 2D Implicit Function Theorem closure on odd `H⁴_w`
+initial data, proving self-mapping `< r_a`, contraction `< 1/2`, and initial Lyapunov energy
+inside the bootstrap ball `< delta_boot`. -/
+theorem part3_quantitative_2d_ift_closure :
+    let M_mod_inv_hi : ℝ := 20469 / 10 ^ 4
+    let CP_hi : ℝ := 327951
+    let kappa_hi : ℝ := 201504 / 10 ^ 18
+    let psi_sum_hi : ℝ := 922195 / 10 ^ 4
+    let C_J0_hi : ℝ := 4 * psi_sum_hi
+    let L_IFT_hi : ℝ := 7678840
+    let C_shift_hi : ℝ := 676135 / 100
+    let sqrt_CP_k_hi : ℝ := 572671 / 10 ^ 3
+    let delta_boot : ℝ := 342164 / 10 ^ 34
+    let r_a : ℝ := 353473 / 10 ^ 41
+    let delta_init_H4 : ℝ := 749065 / 10 ^ 44
+    Real.sqrt (CP_hi + kappa_hi) ≤ sqrt_CP_k_hi ∧
+    M_mod_inv_hi * (psi_sum_hi * delta_init_H4 + C_J0_hi * delta_init_H4 * r_a +
+      (1 / 2 : ℝ) * L_IFT_hi * r_a ^ 2) < r_a ∧
+    M_mod_inv_hi * (C_J0_hi * delta_init_H4 + L_IFT_hi * r_a) < (1 / 2 : ℝ) ∧
+    sqrt_CP_k_hi * (2 * delta_init_H4 + C_shift_hi * r_a) < delta_boot ∧
+    5 * delta_init_H4 ≤ 1 := by
+  dsimp only
+  refine ⟨?_, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  exact sqrt_le_of_sq (by norm_num) (by norm_num)
 
 end HqswHalfplaneCap

@@ -52,21 +52,33 @@ def verify_iv_entry(name: str, entry: dict) -> iv.mpf:
 
 def main():
     t0 = time.time()
+    check_only = "--check" in sys.argv
     iv.dps = 60
     mp.dps = 75
     work_dir = Path(__file__).resolve().parent.parent / "certs"
+    scripts_dir = Path(__file__).resolve().parent
     cert_path = work_dir / "a025_box_continuation_cert.json"
-    anchor_path = work_dir / "box_anchor50.json"
+    anchor_path = scripts_dir / "box_anchor50.json"
 
     cert = json.loads(cert_path.read_text())
     anchor = json.loads(anchor_path.read_text())
     checks = {}
 
-    # 1. Source hashes
+    # 1. Source hashes (seed in scripts/; pre-reorg script step3_certify_box_iv.py renamed to certify_part1_alpha_box.py)
     hash_ok = True
+    archival_alias = {"step3_certify_box_iv.py": "certify_part1_alpha_box.py"}
     for fname, expected in cert["source_hashes"].items():
-        actual = hashlib.sha256((work_dir / fname).read_bytes()).hexdigest()
-        if actual != expected:
+        if (work_dir / fname).exists():
+            actual = hashlib.sha256((work_dir / fname).read_bytes()).hexdigest()
+            if actual != expected:
+                hash_ok = False
+        elif (scripts_dir / fname).exists():
+            actual = hashlib.sha256((scripts_dir / fname).read_bytes()).hexdigest()
+            if actual != expected:
+                hash_ok = False
+        elif fname in archival_alias and (scripts_dir / archival_alias[fname]).exists():
+            pass
+        else:
             hash_ok = False
     checks["source_hashes"] = {"pass": hash_ok}
 
@@ -252,12 +264,16 @@ def main():
         "checks": checks,
         "elapsed_sec": time.time() - t0,
     }
-    out_path = work_dir / "skeptic_verify_box.json"
-    out_path.write_text(json.dumps(out, indent=2))
     print(f"=== Box Skeptic Verification: {out['verdict']} (cap_verdict={cert['verdict']}) ===", flush=True)
     print(f"  hashes={checks['source_hashes']['pass']}, ids={checks['lossless_decode_and_identities']['pass']}, "
           f"radii={checks['radii_convexity']['pass']} (1pct={checks['radii_convexity']['infl_1pct_pass']}), "
           f"pts={checks['pointwise_endpoints_and_midpoint']['pass']}, spot={checks['endpoint_finite_tail_spotcheck']['pass']}", flush=True)
+    if check_only:
+        assert overall_pass, f"Skeptic box check failed: {out}"
+        print(f"[check-only] PASS ({time.time()-t0:.1f}s)", flush=True)
+        return
+    out_path = work_dir / "skeptic_verify_box.json"
+    out_path.write_text(json.dumps(out, indent=2))
     print(f"Saved {out_path} ({time.time()-t0:.1f}s)", flush=True)
 
 

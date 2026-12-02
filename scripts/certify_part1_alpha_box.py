@@ -1796,7 +1796,8 @@ def compute_box_Z1_iv(cap: MultiPanelBoxIV, A0_iv, info: dict, z_box, alpha_box)
 def main():
     t0 = time.time()
     work_dir = Path(__file__).resolve().parent.parent / "certs"
-    anchor_path = work_dir / "box_anchor50.json"
+    scripts_dir = Path(__file__).resolve().parent
+    anchor_path = scripts_dir / "box_anchor50.json"
     anchor = json.loads(anchor_path.read_text())
 
     edges_frac = [tuple(e) for e in anchor["edges_frac"]]
@@ -1804,9 +1805,9 @@ def main():
     pin_panel = int(anchor["pin_panel"])
     c_pin_num, c_pin_den = anchor["c_pin_frac"]
 
-    # Optional CLI override for half-width h (default: full [2499/10000, 2500/10000], h = 5e-5)
+    # Optional CLI override for half-width h (default: Theorem 3.3 box [0.24994999, 0.24995001], h = 1e-8)
     a0_num, a0_den = anchor["alpha_mid_frac"]
-    h_num, h_den = (5, 100000)
+    h_num, h_den = (1, 100000000)
     if len(sys.argv) == 3:
         h_num, h_den = int(sys.argv[1]), int(sys.argv[2])
 
