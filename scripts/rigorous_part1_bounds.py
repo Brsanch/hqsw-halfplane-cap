@@ -35,10 +35,15 @@ import numpy as np
 
 _ZERO_MPI = (from_int(0), from_int(0))
 _STEP2_SUB_WORKER_FN = None
+_STEP3_P0_BOX_WORKER_FN = None
 
 
 def _step2_pool_entry(idx: int):
     return _STEP2_SUB_WORKER_FN(idx)
+
+
+def _step3_p0_pool_entry(idx: int):
+    return _STEP3_P0_BOX_WORKER_FN(idx)
 
 from rigorous_part1_velocity import (
     BiDualIV,
@@ -1800,14 +1805,15 @@ def compute_rigorous_Z1_iv(
             return BiDualIV(pv_v, dpv_v * eta_d.d1, dpv_v * eta_d.d2, dpv_v * eta_d.d12 + d2pv_v * eta_d.d1 * eta_d.d2)
         return DualIV(pv_v, dpv_v * eta_d.d if need_d else iv.mpf(0))
 
+    J_self_max_by_pm = [26, 10, 8, 8, 8]
     B_poly_tables = [
-        _get_B_antideriv_table(P_cos_panels[pm], 24 if pm == 0 else 8)
+        _get_B_antideriv_table(P_cos_panels[pm], J_self_max_by_pm[pm])
         for pm in range(5)
     ]
 
     B_bin_tables = []
     for pm in range(5):
-        j_max_pm = 24 if pm == 0 else 8
+        j_max_pm = J_self_max_by_pm[pm]
         b0_pm, sparse_pm = B_poly_tables[pm]
         max_m_pm = len(P_cos_panels[pm]) - 1 + j_max_pm
         p_bins_pm = P_cos_tabs[pm][6]
@@ -2703,27 +2709,27 @@ def compute_rigorous_Z1_iv(
     #   - Piece 2B (int_phi^pi G_0(eta, phi) cot(eta/2) F(eta) deta): exact tau = 1 - (1 - s_phi)*sin^2(pi*t/2) substitution;
     #   - Piece 2C (-c_phi * int_phi^pi cot(eta/2) P_invV2(eta) B_{0,j}^-(eta) deta in W_{0,j}): exact division-free
     #     1D antiderivative + FTC derivative!
-    J_cut_0 = 24
+    J_cut_0 = J_self_max_by_pm[0]
     a0_0 = iv.mpf(2) ** (-34)
     q_cut_0 = iv.mpf(1) / 64
     t_pts_0 = (
-        [iv.mpf(k) / 128 for k in range(0, 9)]
-        + [iv.mpf(k) / 64 for k in range(5, 60)]
-        + [iv.mpf(k) / 256 for k in range(240, 257)]
+        [iv.mpf(k) / 192 for k in range(0, 13)]
+        + [iv.mpf(k) / 96 for k in range(7, 90)]
+        + [iv.mpf(k) / 384 for k in range(360, 385)]
     )
     t_segs_0 = [(ta, tb, (ta + tb) * iv.mpf("0.5"), (tb - ta) * iv.mpf("0.5")) for ta, tb in zip(t_pts_0[:-1], t_pts_0[1:])]
 
-    # Dyadic-near-endpoints (1 box/octave below 2^-10, 6 boxes/octave up to 1/64) + 500 uniform interior boxes:
+    # Dyadic-near-endpoints (1 box/octave below 2^-10, 8 boxes/octave up to 1/64) + 850 uniform interior boxes:
     phi_boxes_0 = []
     cur_p0 = a0_0
     while (2 * cur_p0).b < q_cut_0.a:
-        nsub_p0 = 1 if cur_p0.b < (mp.mpf(2) ** (-10)) else 6
+        nsub_p0 = 1 if cur_p0.b < (mp.mpf(2) ** (-10)) else 8
         for k in range(nsub_p0):
             phi_boxes_0.append((cur_p0 * (iv.mpf(1) + iv.mpf(k) / nsub_p0), cur_p0 * (iv.mpf(1) + iv.mpf(k + 1) / nsub_p0)))
         cur_p0 = 2 * cur_p0
-    for k in range(6):
-        phi_boxes_0.append((cur_p0 + (q_cut_0 - cur_p0) * k / 6, cur_p0 + (q_cut_0 - cur_p0) * (k + 1) / 6))
-    n_unif_0 = 500
+    for k in range(8):
+        phi_boxes_0.append((cur_p0 + (q_cut_0 - cur_p0) * k / 8, cur_p0 + (q_cut_0 - cur_p0) * (k + 1) / 8))
+    n_unif_0 = 850
     span_u0 = iv.pi - 2 * q_cut_0
     for k in range(n_unif_0):
         phi_boxes_0.append((q_cut_0 + span_u0 * k / n_unif_0, q_cut_0 + span_u0 * (k + 1) / n_unif_0))
@@ -2735,7 +2741,7 @@ def compute_rigorous_Z1_iv(
     r_pts_0.append(q_cut_0)
     for dhi, dlo in zip(reversed(r_pts_0[1:]), reversed(r_pts_0[:-1])):
         span_d = dhi - dlo
-        nsub_r0 = 1 if dhi.b <= (mp.mpf(2) ** (-10)) else 6
+        nsub_r0 = 1 if dhi.b <= (mp.mpf(2) ** (-10)) else 8
         for k in range(nsub_r0):
             phi_boxes_0.append((iv.pi - dhi + span_d * k / nsub_r0, iv.pi - dhi + span_d * (k + 1) / nsub_r0))
     n_b0 = len(phi_boxes_0)
@@ -3235,14 +3241,18 @@ def compute_rigorous_Z1_iv(
             int_sq += (2 * del_v * (abs_a ** 2) + d3_23 * (abs_b ** 2) + 2 * eps_r * (abs_a * d2 + abs_b * d3_23) + d3_23 * (eps_r ** 2)).b
         return iv.sqrt((iv.mpf(2) / iv.pi) * iv.mpf([0, int_sq])) + iv.sqrt(iv.mpf(2)) * iv.mpf([0, extra_rad.b])
 
-    R0_mids, R0_boxes = [], []
-    W0j_mids = [[] for _ in range(J_cut_0 + 1)]
-    W0j_boxes = [[] for _ in range(J_cut_0 + 1)]
-    for r, (pa, pb) in enumerate(phi_boxes_0):
+    def _eval_p0_box_r(r: int):
+        iv.dps = 28
+        mp.dps = 40
+        pa, pb = phi_boxes_0[r]
         m_iv = mids_0[r]
         del_r = dels_0[r]
         p_box = iv.mpf([pa.a, pb.b])
         mj_box_vals = _eval_Mj_p0_dual(DualIV(p_box, iv.mpf(0)))
+        r0_mid_out = None
+        wj_mid_out = None
+        r0_box_out = None
+        wj_box_out = None
         for is_box, pd in [(False, DualIV(m_iv, iv.mpf(0))), (True, DualIV(p_box, iv.mpf(1)))]:
             r0_acc = _eval_p0_piece2A_dual(pd)
             wj_acc = []
@@ -3267,13 +3277,29 @@ def compute_rigorous_Z1_iv(
                 for j in range(J_cut_0 + 1):
                     wj_acc[j] = wj_acc[j] + bwj_p[j] * wt_t
             if not is_box:
-                R0_mids.append(r0_acc)
-                for j in range(J_cut_0 + 1):
-                    W0j_mids[j].append(wj_acc[j])
+                r0_mid_out = r0_acc.v._mpi_
+                wj_mid_out = [w.v._mpi_ for w in wj_acc]
             else:
-                R0_boxes.append(r0_acc)
-                for j in range(J_cut_0 + 1):
-                    W0j_boxes[j].append(wj_acc[j])
+                r0_box_out = (r0_acc.v._mpi_, r0_acc.d._mpi_)
+                wj_box_out = [(w.v._mpi_, w.d._mpi_) for w in wj_acc]
+        return (r0_mid_out, wj_mid_out, r0_box_out, wj_box_out)
+
+    n_workers_s3 = min(2, int(os.environ.get("HQSW_PART1_WORKERS", "2")))
+    use_fork_s3 = (n_workers_s3 > 1) and ("fork" in mp_proc.get_all_start_methods())
+    global _STEP3_P0_BOX_WORKER_FN
+    _STEP3_P0_BOX_WORKER_FN = _eval_p0_box_r
+    if use_fork_s3:
+        with mp_proc.get_context("fork").Pool(n_workers_s3) as pool_s3:
+            raw_p0 = pool_s3.map(_step3_p0_pool_entry, range(n_b0))
+    else:
+        raw_p0 = [_eval_p0_box_r(r) for r in range(n_b0)]
+
+    iv.dps = 28
+    mp.dps = 40
+    R0_mids = [DualIV(iv.make_mpf(item[0]), iv.mpf(0)) for item in raw_p0]
+    R0_boxes = [DualIV(iv.make_mpf(item[2][0]), iv.make_mpf(item[2][1])) for item in raw_p0]
+    W0j_mids = [[DualIV(iv.make_mpf(item[1][j]), iv.mpf(0)) for item in raw_p0] for j in range(J_cut_0 + 1)]
+    W0j_boxes = [[DualIV(iv.make_mpf(item[3][j][0]), iv.make_mpf(item[3][j][1])) for item in raw_p0] for j in range(J_cut_0 + 1)]
 
     bessel_R0 = (iv.pi * iv.mpf("0.5")) * _bessel_from_var_boxes(
         R0_mids, R0_boxes, phi_boxes_0, mids_0, dels_0, N0, a0_0, col_sup_R0, a0_0, col_sup_R0, bessel_in_r0, extra_unif_R0
@@ -3399,13 +3425,13 @@ def compute_rigorous_Z1_iv(
         H1_fpsi_m = (Phi_inf[m] + 2 * Phip_inf[m]) * H1_dL_m
 
         # Low-mode Bessel adjoints W_tot_m and W_{m,j} (j = 0..8) on [a0_m, pi - a0_m] with dyadic endpoint grading:
-        J_cut_m = 8
-        M_tm = 52
+        J_cut_m = J_self_max_by_pm[m]
+        M_tm = 64 if m == 1 else 52
         dt_m = iv.mpf(1) / (2 * M_tm)
         tmids_m = [(2 * s + 1) * dt_m for s in range(M_tm)]
         a0_m = iv.mpf(2) ** (-34)
         q_cut_m = iv.mpf(1) / 64
-        n_unif_m = 280 if m == 1 else 192
+        n_unif_m = 360 if m == 1 else 192
         phi_boxes_m = []
         cur_pm = a0_m
         while (2 * cur_pm).b < q_cut_m.a:

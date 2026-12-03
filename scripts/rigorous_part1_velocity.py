@@ -4164,6 +4164,10 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
             u4_lo[0], u4_hi[0] = min(u4_lo[0], u_left_col.a), max(u4_hi[0], u_left_col.b)
             u4_lo[63], u4_hi[63] = min(u4_lo[63], u_right_col.a), max(u4_hi[63], u_right_col.b)
 
+        lp_col_l = ((2 * rem_left_L) / (left_edge ** 2)) * col_l_iv2
+        lp_col_r = ((2 * rem_right_L) / (right_edge ** 2)) * col_r_iv2
+        lp_max_tight = max(lp_col_l.b, lp_col_r.b)
+
         half_hx2 = iv.mpf("0.5") * (hx_leg ** 2)
         for rec in sub_records:
             if rec["tb"].b <= col_l_iv2.b or rec["ta"].a >= (iv.pi - col_r_iv2).a:
@@ -4173,6 +4177,7 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
             K_sub = n_g - 1
             wg = rec["wg"]
             vs_ths = rec["vs_ths"]
+            lps_ths = rec["lps"]
             leg_mat = leg_gl_mats[n_g]
             # Exact degree-(n_g - 1) GL Lagrange interpolant remainder:
             # ||L_{n_g-1}(T_k)||_inf <= n_g by GL exactness on Q^2 + Cauchy-Schwarz,
@@ -4181,22 +4186,27 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
             den_leg = (rho - iv.mpf(1)) * (rho ** K_sub)
             rem_iv2_sub = (leg_fac_num * rec["M_invV2"]) / den_leg
             rem_v_sub = (leg_fac_num * rec["M_V"]) / den_leg
+            rem_lp_sub = (leg_fac_num * rec["M_lp"]) / den_leg
 
             iv2_ths = [iv.mpf(1) / (vv ** 2) for vv in vs_ths]
             a_iv2 = []
             a_v = []
+            a_lp = []
             a_u_sub = [] if pm >= 1 else None
             us_ths = rec["us_ths"]
             for m_l in range(K_sub + 1):
                 fac_l = iv.mpf(2 * m_l + 1) * iv.mpf("0.5")
                 s_iv2 = iv.mpf(0)
                 s_v = iv.mpf(0)
+                s_lp = iv.mpf(0)
                 for j_g in range(n_g):
                     w_pm = wg[j_g] * leg_mat[j_g][m_l]
                     s_iv2 += w_pm * iv2_ths[j_g]
                     s_v += w_pm * vs_ths[j_g]
+                    s_lp += w_pm * lps_ths[j_g]
                 a_iv2.append(fac_l * s_iv2)
                 a_v.append(fac_l * s_v)
+                a_lp.append(fac_l * s_lp)
                 if pm >= 1:
                     s_u = sum((wg[j_g] * leg_mat[j_g][m_l] * us_ths[j_g] for j_g in range(n_g)), iv.mpf(0))
                     a_u_sub.append(fac_l * s_u)
@@ -4204,9 +4214,11 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
 
             m2_iv2 = sum((abs(a_iv2[m_l]) * leg_p2_sup[m_l] for m_l in range(2, K_sub + 1)), iv.mpf(0))
             m2_v = sum((abs(a_v[m_l]) * leg_p2_sup[m_l] for m_l in range(2, K_sub + 1)), iv.mpf(0))
+            m2_lp = sum((abs(a_lp[m_l]) * leg_p2_sup[m_l] for m_l in range(2, K_sub + 1)), iv.mpf(0))
             m2_u = sum((abs(a_u_sub[m_l]) * leg_p2_sup[m_l] for m_l in range(2, K_sub + 1)), iv.mpf(0)) if pm >= 1 else iv.mpf(0)
             quad_iv2 = (half_hx2 * (m2_iv2 + (half ** 2) * invv2_k2_sum)).b
             quad_v = (half_hx2 * m2_v).b
+            quad_lp = (half_hx2 * m2_lp).b
             quad_u = (half_hx2 * m2_u).b if pm >= 1 else mp.mpf(0)
 
             for xa_l, xb_l, xm_l, pm_mid, dpm_mid in leg_sub_mids:
@@ -4237,6 +4249,13 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
                 cand_eps = (iv.mpf(diff_m) + hx_leg * iv.mpf(diff_d) + iv.mpf(quad_iv2) + rem_iv2_sub).b
                 if cand_eps > eps_iv2_q:
                     eps_iv2_q = cand_eps
+
+                # Tight L'_q(th_box_s) sup enclosure:
+                sk_lp_m = sum((a_lp[m_l] * pm_mid[m_l] for m_l in range(K_sub + 1)), iv.mpf(0))
+                dsk_lp_m = sum((a_lp[m_l] * dpm_mid[m_l] for m_l in range(1, K_sub + 1)), iv.mpf(0))
+                cand_lp_max = (abs(sk_lp_m) + hx_leg * abs(dsk_lp_m) + iv.mpf(quad_lp) + rem_lp_sub).b
+                if cand_lp_max > lp_max_tight:
+                    lp_max_tight = cand_lp_max
 
                 # Tight V_q(th_box_s) (and u_q(th_box_s)) enclosure:
                 sk_v_m = sum((a_v[m_l] * pm_mid[m_l] for m_l in range(K_sub + 1)), iv.mpf(0))
@@ -4282,6 +4301,25 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
         eps_invV2_panels.append(eps_iv2_box)
         V_boxes_64.append([iv.mpf([vbox_lo[kb], vbox_hi[kb]]) for kb in range(64)])
         V_min_by_panel[pm] = iv.mpf(min(vbox_lo[kb] for kb in range(64)))
+        Lprime_inf_panel[pm] = iv.mpf(min(Lprime_inf_panel[pm].b, lp_max_tight))
+        lp_sup_iv = Lprime_inf_panel[pm]
+        phi_real_sup = max(
+            iv.exp(sub_records[0]["L_ta"] + iv.mpf([0, rem_left_L.b])).b,
+            iv.exp(sub_records[-1]["L_tb"] + iv.mpf([0, rem_right_L.b])).b,
+        )
+        for rec in sub_records:
+            ths_r = rec["ths"]
+            g_node_max = max((gv.b for gv in rec["G_ths"]))
+            gap_r = max(
+                (ths_r[0] - rec["ta"]).b,
+                (rec["tb"] - ths_r[-1]).b,
+                max((((ths_r[i + 1] - ths_r[i]) * iv.mpf("0.5")).b for i in range(len(ths_r) - 1)), default=mp.mpf(0)),
+            )
+            cand_g = (iv.mpf(g_node_max) * iv.exp(iv.mpf(gap_r) * lp_sup_iv)).b
+            if cand_g > phi_real_sup:
+                phi_real_sup = cand_g
+        Phi_inf_panels[pm] = iv.mpf(phi_real_sup)
+        Phip_inf_panels[pm] = Phi_inf_panels[pm] * lp_sup_iv
         if pm in (1, 2, 3):
             u_ranges_zbar[pm] = iv.mpf([
                 max(u_ranges_zbar[pm].a, u_fin_lo_tight),
@@ -4291,7 +4329,9 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
             u4_boxes_64 = [iv.mpf([u4_lo[kb], u4_hi[kb]]) for kb in range(64)]
         print(
             f"  [Step 1] Panel {pm} eps_invV2 <= {float(mp.mpf(eps_iv2_box.b)):.3e}, "
-            f"V_min >= {float(mp.mpf(V_min_by_panel[pm].a)):.6f}",
+            f"V_min >= {float(mp.mpf(V_min_by_panel[pm].a)):.6f}, "
+            f"Phi_inf <= {float(mp.mpf(Phi_inf_panels[pm].b)):.6f}, "
+            f"Lprime_inf <= {float(mp.mpf(Lprime_inf_panel[pm].b)):.6f}",
             flush=True,
         )
 

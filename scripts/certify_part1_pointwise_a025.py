@@ -163,14 +163,14 @@ def choose_lean_rationals(
     r_lo_rat = ceil_decimal_sig(Fraction(3, 1) * (infl * Y_rat) / margin_1pct, sig_digits=2)
     r_hi_cand = min(r_max_lo_f, Fraction(2, 5) * margin_1pct / (infl * Z2_rat))
     r_hi_rat = floor_decimal_sig(r_hi_cand, sig_digits=2)
-    if r_lo_rat >= r_hi_rat:
+    if r_hi_rat < 3 * r_lo_rat:
         disc_f = float(margin_1pct ** 2 - 4 * (infl * Y_rat) * (infl * Z2_rat))
         if disc_f <= 0:
             raise AssertionError("1%-inflated radii polynomial has non-positive discriminant")
         r_minus = (float(margin_1pct) - math.sqrt(disc_f)) / (2.0 * float(infl * Z2_rat))
         r_plus = min(float(r_max_lo_f), (float(margin_1pct) + math.sqrt(disc_f)) / (2.0 * float(infl * Z2_rat)))
-        r_lo_rat = ceil_decimal_sig(Fraction.from_float(r_minus * 1.25), sig_digits=3)
-        r_hi_rat = floor_decimal_sig(Fraction.from_float(r_plus * 0.80), sig_digits=3)
+        r_lo_rat = ceil_decimal_sig(Fraction.from_float(r_minus * 1.30), sig_digits=2)
+        r_hi_rat = floor_decimal_sig(Fraction.from_float(r_plus * 0.78), sig_digits=2)
 
     if not (0 < r_lo_rat < r_hi_rat <= r_max_lo_f):
         raise AssertionError(f"Invalid rational radius bracket: [{r_lo_rat}, {r_hi_rat}] vs r_max={r_max_lo_f}")
