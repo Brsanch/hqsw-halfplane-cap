@@ -44,6 +44,9 @@ if not __debug__:
 
 import numpy as np
 from mpmath import iv, mp
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from a025_center import certified_center_strs
 from numpy.polynomial.legendre import legvander
 from scipy.linalg import lu, svd
 from scipy.special import gamma as Gamma, roots_jacobi, roots_legendre
@@ -109,7 +112,8 @@ def load_a025_certified_profile() -> dict:
     prof_json = json.loads(prof_raw)
     edges = [num / den for num, den in a025["edges_frac"]]
     N_list = [int(n) for n in a025["N_list"]]
-    a_all_mp = [mp.mpf(s) for s in prof_json["a_str"]]
+    # Certified centre z_bar_exact from the Part-I CAP (not the Newton seed; see a025_center.py):
+    a_all_mp = [mp.mpf(s) for s in certified_center_strs(a025)[0]]
     panels_mp = []
     off = 0
     for Nm in N_list:

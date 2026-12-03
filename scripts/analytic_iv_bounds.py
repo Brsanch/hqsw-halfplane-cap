@@ -35,6 +35,10 @@ for _k in ("OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "OMP_NUM_THREADS", 
 
 import numpy as np
 from mpmath import iv, mp
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from a025_center import certified_center_strs
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 A025_CERT_PATH = REPO_ROOT / "certs" / "a025_multipanel_cap.json"
@@ -120,7 +124,8 @@ def load_iv_profile(dps: int = 40) -> dict:
     prof_json = json.loads(prof_raw)
     edges_iv = [iv.mpf(num) / iv.mpf(den) for num, den in a025["edges_frac"]]
     N_list = [int(n) for n in a025["N_list"]]
-    a_all_iv = [iv.mpf(s) for s in prof_json["a_str"]]
+    # Certified centre z_bar_exact from the Part-I CAP (not the Newton seed; see a025_center.py):
+    a_all_iv = [iv.mpf(s) for s in certified_center_strs(a025)[0]]
 
     d_panels_iv = []
     off = 0

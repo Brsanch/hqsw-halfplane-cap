@@ -59,6 +59,7 @@ from certify_coupled_a025 import (
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hqsw_interval import decode, hi, lo
+from a025_center import certified_center_strs
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scan_beta import build_weighted_L2_multipanel, load_step1_profile
@@ -69,7 +70,7 @@ def build_5panel_float_evaluator():
     iv.dps = 60
     mp.dps = 60
     N_list = mp50["N_list"]
-    a_flat = mp50["a_str"]
+    a_flat, p_c_str, lam0_c_str = certified_center_strs(json.loads(CAP_JSON.read_text()))
     a_panels = []
     a_panels_d = []
     off = 0
@@ -81,11 +82,11 @@ def build_5panel_float_evaluator():
         for _ in range(5):
             ds.append(cheb_deriv_coeffs_01_iv(ds[-1]))
         a_panels_d.append(ds)
-    p_iv = mp_to_iv(mp.mpf(mp50["p_str"]), "1e-55")
+    p_iv = mp_to_iv(mp.mpf(p_c_str), "1e-55")
     b_iv = (p_iv - iv.mpf("0.5")) / 2
     tcl_iv = iv.mpf(1) / (2 * b_iv)
     tct_iv = tcl_iv * (1 - p_iv)
-    lam0 = float(mp50["lam0_str"])
+    lam0 = float(lam0_c_str)
     edges_iv = [iv.mpf(num) / iv.mpf(den) for num, den in mp50["edges_frac"]]
     return a_panels, a_panels_d, edges_iv, p_iv, b_iv, tct_iv, lam0
 
