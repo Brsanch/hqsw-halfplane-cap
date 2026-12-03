@@ -65,6 +65,15 @@ def main():
     )
     print(f"[PASS] Part 1 Pointwise alpha=1/4 CAP: S_nom<=({s1[0]:.4f}, {s1[1]:.4f}), S_1pct<=({s1[2]:.4f}, {s1[3]:.4f})")
 
+    # 1b. Exact-rational (Q1)-(Q5) on the stored 215 x 215 finite witness data, including the
+    # check that the constants hard-coded in lean/HqswHalfplaneCap/A025Reduction.lean are the
+    # certified rationals. (Re-checks the finite algebra only; E1-E6 are not re-derived here.)
+    sys.path.insert(0, str(SCRIPTS_DIR))
+    from check_q1_q4_a025 import verify_q1_q4
+    q = verify_q1_q4(REPO_ROOT, verbose=False)
+    assert q["verdict"] == "Q1_Q5_EXACT_RATIONAL_PASS"
+    print(f"[PASS] Part 1 exact-rational (Q1)-(Q5) + Lean constants: Z0+Z1<={q['Z0_plus_Z1_hi']:.6f}, S<=({q['S_r_lo']:.4f}, {q['S_r_hi']:.4f})")
+
     # 2. Part-I First alpha-Interval Continuation Box CAP
     pb = json.loads((CERT_DIR / "a025_box_continuation_cert.json").read_text())
     assert pb["verdict"] == "CERTIFIED_ALPHA_BOX_CAP_PASS"
