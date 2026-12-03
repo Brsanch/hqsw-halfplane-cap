@@ -60,18 +60,25 @@ from rigorous_part1_velocity import (
 )
 
 
+def _assert_finite_dyadic_tuple(t: tuple | list) -> list[int]:
+    s, m, e = int(t[0]), int(t[1]), int(t[2])
+    if m < 0 or s not in (0, 1) or (m == 0 and (s != 0 or e != 0)):
+        raise AssertionError(f"Non-finite or invalid dyadic tuple (inf/nan guard): {t}")
+    return [s, m, e]
+
+
 def dyadic_point_tuple(x: iv.mpf) -> list[int]:
     lo_t, hi_t = x._mpi_
     if lo_t != hi_t:
         raise AssertionError(f"Expected zero-width dyadic iv.mpf, got {lo_t} != {hi_t}")
-    return [int(lo_t[0]), int(lo_t[1]), int(lo_t[2])]
+    return _assert_finite_dyadic_tuple(lo_t)
 
 
 def dyadic_upper_tuple(x: iv.mpf) -> list[int]:
-    hi_t = x._mpi_[1]
-    if int(hi_t[0]) != 0 and int(hi_t[1]) != 0:
+    hi_t = _assert_finite_dyadic_tuple(x._mpi_[1])
+    if hi_t[0] != 0 and hi_t[1] != 0:
         raise AssertionError(f"Expected non-negative upper endpoint, got {hi_t}")
-    return [0, int(hi_t[1]), int(hi_t[2])]
+    return [0, hi_t[1], hi_t[2]]
 
 
 def point_iv_from_upper(x: iv.mpf) -> iv.mpf:
@@ -149,13 +156,34 @@ def choose_lean_rationals(
     Z2_hi_f = dyadic_to_fraction(encode(Z2_iv)[1])
     r_max_lo_f = dyadic_to_fraction(encode(r_max_iv)[0])
 
+    infl = Fraction(101, 100)
+    pinned = (
+        Fraction(647, 10 ** 13),
+        Fraction(815, 1000),
+        Fraction(49600000, 1),
+        Fraction(55, 10 ** 11),
+        Fraction(24, 10 ** 10),
+    )
+    Yp, Zp, Z2p, rlop, rhip = pinned
+    if (
+        Y_hi_f <= Yp
+        and Z_hi_f <= Zp
+        and Z2_hi_f <= Z2p
+        and infl * Zp < 1
+        and 0 < rlop < rhip <= r_max_lo_f
+        and all(
+            (Yp / rt + Zp + Z2p * rt < 1) and ((infl * Yp) / rt + (infl * Zp) + (infl * Z2p) * rt < 1)
+            for rt in (rlop, rhip)
+        )
+    ):
+        return pinned
+
     Y_rat = ceil_decimal_sig(Y_hi_f * Fraction(103, 100), sig_digits=3)
     z_milli = ((Z_hi_f + Fraction(2, 1000)) * 1000)
     z_k = (z_milli.numerator + z_milli.denominator - 1) // z_milli.denominator
     Z_rat = Fraction(z_k, 1000)
     Z2_rat = ceil_decimal_sig(Z2_hi_f * Fraction(103, 100), sig_digits=3)
 
-    infl = Fraction(101, 100)
     if infl * Z_rat >= 1:
         raise AssertionError(f"1%-inflated Z_rat >= 1: Z_rat = {Z_rat} ({float(Z_rat):.6f})")
     margin_1pct = Fraction(1) - infl * Z_rat

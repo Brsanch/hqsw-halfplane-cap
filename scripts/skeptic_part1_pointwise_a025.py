@@ -12,7 +12,7 @@ Checks:
   5. Independent 60-digit iv check of closed-form Panel-0 phi_1(e_{N_0+1}).
   6. Independent convexity & radii-polynomial check S(r_lo)<1, S(r_hi)<1, S''>0,
      plus 1% witness inflation stress test.
-  7. Independent higher-quadrature (nq=96, nq_int=32) residual spot-check of z_bar_exact.
+  7. Independent higher-quadrature (nq=128, nq_int=64) residual spot-check of z_bar_exact.
   8. Independent float64 finite-tail spot-check confirming heuristic actual Z_1(k=N_m+1)
      is strictly below the certified continuum all-k Z_1^(m) upper bound on all 5 panels.
 """
@@ -171,18 +171,18 @@ def main():
         "radius_ratio": float(hi(r_hi) / lo(r_lo)),
     }
 
-    # 7. Independent higher-quadrature (nq=96, nq_int=32) residual spot-check at z_bar_exact
+    # 7. Independent higher-quadrature (nq=128, nq_int=64) residual spot-check at z_bar_exact
     edges_f64 = [n / d for n, d in cap["edges_frac"]]
     N_fin = list(cap["N_list"])
     c_pin_f64 = cap["c_pin_frac"][0] / cap["c_pin_frac"][1]
     z_bar_f64 = np.array([float(dyadic_to_fraction(t)) for t in cap["z_bar_exact"]], dtype=np.float64)
-    mp_hi = MultiPanelHPAc(0.25, edges_f64, N_fin, pin_panel=cap["pin_panel"], nq=96, nq_int=32)
+    mp_hi = MultiPanelHPAc(0.25, edges_f64, N_fin, pin_panel=cap["pin_panel"], nq=128, nq_int=64)
     res_hi_l1 = float(np.sum(np.abs(mp_hi.eval_F(z_bar_f64, c_pin_f64))))
     res_spot_ok = math.isfinite(res_hi_l1) and res_hi_l1 < 5e-9
     checks["higher_quad_residual_spotcheck"] = {
         "pass": bool(res_spot_ok),
         "tier": "spotcheck",
-        "f64_residual_l1_nq96": res_hi_l1,
+        "f64_residual_l1_nq128": res_hi_l1,
     }
 
     # 8. Independent float64 finite-tail spot-check: heuristic actual Z_1(k=N_m+1) < certified Z_1^(m)

@@ -45,6 +45,19 @@ def _step1_pool_entry(idx: int):
 # 1. Certified Gauss-Legendre Quadrature & Automatic Differentiation Types
 # ---------------------------------------------------------------------------
 
+def _iv_mid_rad(v: iv.mpf) -> tuple[iv.mpf, iv.mpf]:
+    """Return exact zero-width midpoint m_iv and outward-rounded zero-width radius r_iv >= 0 enclosing v."""
+    m_t = v.mid._mpi_[0]
+    m_iv = iv.make_mpf((m_t, m_t))
+    d_hi = (v - m_iv).b
+    d_lo = (m_iv - v).b
+    r_cand = d_hi if d_hi >= d_lo else d_lo
+    if r_cand <= iv.mpf(0):
+        return m_iv, iv.mpf(0)
+    r_t = r_cand._mpi_[1]
+    return m_iv, iv.make_mpf((r_t, r_t))
+
+
 def iv_gl_certified(n: int, dps: int = 65) -> tuple[list[iv.mpf], list[iv.mpf]]:
     """
     Certify n-point Gauss-Legendre nodes and weights on [-1, 1] in outward-rounded
@@ -3887,7 +3900,8 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
             rec["L_ths"] = L_ths
             rec["G_ths"] = G_ths
             r_ell = half * iv.mpf("0.5") * (rho + iv.mpf(1) / rho)
-            g_ell_max = iv.exp(L_ths[n_g // 2].b + r_ell * rec["M_lp"])
+            dist_anchor = r_ell + abs(rec["ths"][n_g // 2] - rec["mid"])
+            g_ell_max = iv.exp(L_ths[n_g // 2] + iv.mpf([0, (dist_anchor * rec["M_lp"]).b]))
             rec["G_ell_max"] = g_ell_max
             if g_ell_max.b > phi_max_q.b:
                 phi_max_q = iv.mpf(g_ell_max.b)
@@ -4058,10 +4072,7 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
             phi_hat_k = sgn * (p_cos_q[k] + ck_pi * e_proj_iv[k])
             phi_hat_fin_l1 += abs(phi_hat_k)
             f_iv_k = a_panels_38[pm][k] - phi_hat_k
-            mid_k = mp.mpf(f_iv_k.mid)
-            rad_k = max(f_iv_k.b - mid_k, mid_k - f_iv_k.a, mp.mpf(0))
-            f_mid[r0 + k] = iv.mpf([mid_k, mid_k])
-            f_rad[r0 + k] = iv.mpf([rad_k, rad_k])
+            f_mid[r0 + k], f_rad[r0 + k] = _iv_mid_rad(f_iv_k)
 
         Phi_l1_panels.append(iv.mpf((phi_hat_fin_l1 + yt_q).b))
 
@@ -4340,17 +4351,11 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
 
     # Scalar components of F(z_bar) in dps_main:
     f_p = p_bar - p_hat
-    mp_p = mp.mpf(f_p.mid)
-    rp_p = max(f_p.b - mp_p, mp_p - f_p.a, mp.mpf(0))
-    f_mid[off] = iv.mpf([mp_p, mp_p])
-    f_rad[off] = iv.mpf([rp_p, rp_p])
+    f_mid[off], f_rad[off] = _iv_mid_rad(f_p)
 
     pin_idx = offsets[pin_panel][0]
     f_pin = z_bar[pin_idx] - c_pin
-    mp_pin = mp.mpf(f_pin.mid)
-    rp_pin = max(f_pin.b - mp_pin, mp_pin - f_pin.a, mp.mpf(0))
-    f_mid[off + 1] = iv.mpf([mp_pin, mp_pin])
-    f_rad[off + 1] = iv.mpf([rp_pin, rp_pin])
+    f_mid[off + 1], f_rad[off + 1] = _iv_mid_rad(f_pin)
 
     f_mid = [iv.mpf([v.a, v.b]) for v in f_mid]
     f_rad = [iv.mpf([0, v.b]) if v.a == 0 else iv.mpf([v.a, v.b]) for v in f_rad]

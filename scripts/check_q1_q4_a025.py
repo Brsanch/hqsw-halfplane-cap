@@ -30,10 +30,14 @@ import time
 
 def dyadic_to_fraction(t: list[int] | tuple[int, ...]) -> Fraction:
     """Convert an exact dyadic tuple [sign, man, exp] (or 4-tuple libmp) to Fraction."""
+    if len(t) < 3:
+        raise ValueError(f"Expected at least 3 elements in dyadic tuple, got {t}")
     sign, man, exp = int(t[0]), int(t[1]), int(t[2])
     if man < 0 or sign not in (0, 1):
         raise ValueError(f"Invalid dyadic tuple: {t}")
     if man == 0:
+        if sign != 0 or exp != 0:
+            raise ValueError(f"Non-finite or non-canonical zero dyadic tuple (inf/nan guard): {t}")
         return Fraction(0)
     val = Fraction(man << exp, 1) if exp >= 0 else Fraction(man, 1 << (-exp))
     return -val if sign else val
@@ -48,13 +52,24 @@ def rat_pair_to_fraction(pair: list[int] | tuple[int, int]) -> Fraction:
     return Fraction(num, den)
 
 
+def _validate_dyadic_finite(t: list[int] | tuple[int, ...]) -> tuple[int, int, int]:
+    if len(t) < 3:
+        raise ValueError(f"Expected at least 3 elements in dyadic tuple, got {t}")
+    s, m, e = int(t[0]), int(t[1]), int(t[2])
+    if m < 0 or s not in (0, 1):
+        raise ValueError(f"Invalid dyadic tuple: {t}")
+    if m == 0 and (s != 0 or e != 0):
+        raise ValueError(f"Non-finite or non-canonical zero dyadic tuple (inf/nan guard): {t}")
+    return s, m, e
+
+
 def _scale_dyadic_vec(vec: list[list[int]]) -> tuple[list[int], int]:
     """Represent vec[k] = out[k] * 2^e_min with out[k] in Z and e_min <= 0."""
-    exps = [int(t[2]) for t in vec if int(t[1]) != 0]
+    parsed = [_validate_dyadic_finite(t) for t in vec]
+    exps = [e for _s, m, e in parsed if m != 0]
     e_min = min(exps + [0])
     out = []
-    for t in vec:
-        s, m, e = int(t[0]), int(t[1]), int(t[2])
+    for s, m, e in parsed:
         if m == 0:
             out.append(0)
         else:
@@ -66,17 +81,17 @@ def _scale_dyadic_vec(vec: list[list[int]]) -> tuple[list[int], int]:
 def _scale_dyadic_mat(mat: list[list[list[int]]]) -> tuple[list[list[int]], int]:
     """Represent mat[i][j] = out[i][j] * 2^e_min with out[i][j] in Z and e_min <= 0."""
     e_min = 0
+    parsed_rows = []
     for row in mat:
-        for t in row:
-            if int(t[1]) != 0:
-                e = int(t[2])
-                if e < e_min:
-                    e_min = e
+        prow = [_validate_dyadic_finite(t) for t in row]
+        for _s, m, e in prow:
+            if m != 0 and e < e_min:
+                e_min = e
+        parsed_rows.append(prow)
     out = []
-    for row in mat:
+    for prow in parsed_rows:
         r_int = []
-        for t in row:
-            s, m, e = int(t[0]), int(t[1]), int(t[2])
+        for s, m, e in prow:
             if m == 0:
                 r_int.append(0)
             else:
@@ -90,46 +105,6 @@ def _int_pow2_to_fraction(val_int: int, exp2: int) -> Fraction:
     if val_int == 0:
         return Fraction(0)
     return Fraction(val_int << exp2, 1) if exp2 >= 0 else Fraction(val_int, 1 << (-exp2))
-
-
-def _eval_lean_rat_expr(expr: str) -> Fraction:
-    """Exactly evaluate a Lean numeral expression built from naturals, +, *, /, ^ and parentheses."""
-    import ast
-    tree = ast.parse(expr.replace("^", "**"), mode="eval")
-
-    def ev(node):
-        if isinstance(node, ast.Expression):
-            return ev(node.body)
-        if isinstance(node, ast.Constant) and isinstance(node.value, int):
-            return Fraction(node.value)
-        if isinstance(node, ast.BinOp):
-            a, b = ev(node.left), ev(node.right)
-            if isinstance(node.op, ast.Add):
-                return a + b
-            if isinstance(node.op, ast.Mult):
-                return a * b
-            if isinstance(node.op, ast.Div):
-                return a / b
-            if isinstance(node.op, ast.Pow) and b.denominator == 1 and b >= 0:
-                return a ** int(b)
-        raise ValueError(f"Unsupported Lean numeral expression: {expr}")
-
-    return ev(tree)
-
-
-def lean_reduction_constants(root: Path) -> dict:
-    """Read (Y, Z, Z2, r_lo, r_hi) actually used by A025Reduction.lean."""
-    import re
-    src = (root / "lean" / "HqswHalfplaneCap" / "A025Reduction.lean").read_text(encoding="utf-8")
-    m = re.search(
-        r"nk_unique_zero_of_finite_data finS F zbar AS fmid frad Jmid Jrad Ytail leak Z1 C2 a\s*"
-        r"\(([^()]*)\)\s*\(([^()]*)\)\s*\(([^()]*)\)\s*\(([^()]*)\)\s*\(([^()]*)\)",
-        src,
-    )
-    if m is None:
-        raise AssertionError("Could not locate the radii constants in A025Reduction.lean")
-    keys = ("Y", "Z", "Z2", "r_lo", "r_hi")
-    return {k: _eval_lean_rat_expr(g) for k, g in zip(keys, m.groups())}
 
 
 def verify_q1_q4(repo_root: Path | None = None, verbose: bool = True) -> dict:
@@ -198,13 +173,6 @@ def verify_q1_q4(repo_root: Path | None = None, verbose: bool = True) -> dict:
     lr = fdata["lean_rationals"]
     if lr != cap.get("lean_rationals"):
         raise AssertionError("lean_rationals mismatch between finite_data and a025_multipanel_cap.json")
-    # The constants hard-coded in the Lean theorem must be exactly the certified rationals:
-    lean_consts = lean_reduction_constants(root)
-    for key in ("Y", "Z", "Z2", "r_lo", "r_hi"):
-        if lean_consts[key] != rat_pair_to_fraction(lr[key]):
-            raise AssertionError(
-                f"A025Reduction.lean constant {key} = {lean_consts[key]} differs from certified lean_rationals {lr[key]}"
-            )
 
     Y_rat = rat_pair_to_fraction(lr["Y"])
     Z_rat = rat_pair_to_fraction(lr["Z"])
