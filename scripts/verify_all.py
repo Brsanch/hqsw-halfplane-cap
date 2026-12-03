@@ -19,6 +19,51 @@ CERT_DIR = REPO_ROOT / "certs"
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 
 
+def _eval_lean_rat_expr(expr: str):
+    """Exactly evaluate a Lean numeral expression built from naturals, +, *, /, ^ and parentheses."""
+    import ast
+    from fractions import Fraction
+    tree = ast.parse(expr.replace("^", "**"), mode="eval")
+
+    def ev(node):
+        if isinstance(node, ast.Expression):
+            return ev(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, int):
+            return Fraction(node.value)
+        if isinstance(node, ast.BinOp):
+            a, b = ev(node.left), ev(node.right)
+            if isinstance(node.op, ast.Add):
+                return a + b
+            if isinstance(node.op, ast.Mult):
+                return a * b
+            if isinstance(node.op, ast.Div):
+                return a / b
+            if isinstance(node.op, ast.Pow) and b.denominator == 1 and b >= 0:
+                return a ** int(b)
+        raise ValueError(f"Unsupported Lean numeral expression: {expr}")
+
+    return ev(tree)
+
+
+def check_a025_lean_constants(cap: dict) -> None:
+    """The (Y, Z, Z2, r_lo, r_hi) hard-coded in A025Reduction.lean must equal the certified lean_rationals."""
+    import re
+    from fractions import Fraction
+    src = (REPO_ROOT / "lean" / "HqswHalfplaneCap" / "A025Reduction.lean").read_text(encoding="utf-8")
+    m = re.search(
+        r"nk_unique_zero_of_finite_data finS F zbar AS fmid frad Jmid Jrad Ytail leak Z1 C2 a\s*"
+        r"\(([^()]*)\)\s*\(([^()]*)\)\s*\(([^()]*)\)\s*\(([^()]*)\)\s*\(([^()]*)\)",
+        src,
+    )
+    if m is None:
+        raise AssertionError("Could not locate the radii constants in A025Reduction.lean")
+    lr = cap["lean_rationals"]
+    for key, expr in zip(("Y", "Z", "Z2", "r_lo", "r_hi"), m.groups()):
+        num, den = int(lr[key][0]), int(lr[key][1])
+        if den <= 0 or _eval_lean_rat_expr(expr) != Fraction(num, den):
+            raise AssertionError(f"A025Reduction.lean constant {key} = {expr} differs from certified lean_rationals {lr[key]}")
+
+
 def decode_iv_tuple(pair) -> iv.mpf:
     lo_t, hi_t = pair
     def _ft(t):
@@ -72,6 +117,7 @@ def main():
     from check_q1_q4_a025 import verify_q1_q4
     q = verify_q1_q4(REPO_ROOT, verbose=False)
     assert q["verdict"] == "Q1_Q5_EXACT_RATIONAL_PASS"
+    check_a025_lean_constants(json.loads((CERT_DIR / "a025_multipanel_cap.json").read_text()))
     print(f"[PASS] Part 1 exact-rational (Q1)-(Q5) + Lean constants: Z0+Z1<={q['Z0_plus_Z1_hi']:.6f}, S<=({q['S_r_lo']:.4f}, {q['S_r_hi']:.4f})")
 
     # 2. Part-I First alpha-Interval Continuation Box CAP
