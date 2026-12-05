@@ -2,7 +2,9 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24634322.svg)](https://doi.org/10.5281/zenodo.24634322)
 
-**Preprint. Not peer reviewed.**
+**Preprint.**
+
+**Revision note (2026-12-05):** the Part-I enclosure radius of 1.2e-12 stated in this version is under revision. A later independent check found the true zero lies outside that ball; a rebuilt certificate with a larger ball is in progress, and the downstream parts will be re-verified around it. A corrected version will follow.
 
 Companion code, verified interval-arithmetic certificates, and Lean 4 formalization modules for the manuscript:
 
