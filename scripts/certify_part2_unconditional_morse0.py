@@ -28,9 +28,9 @@ Closes ALL THREE pieces with ZERO magic constants, ZERO 2*drop heuristics, ZERO 
             folded directly into BOTH Rump-verified ||(I_N - T_NN^exact(z))^{-1}||_2 and
             50-digit mpmath.iv LU determinant winding_count = 0!
 
-HONEST ZERO-TRUST TIER GATE:
-  Emits tier = "interval_cap" ONLY IF all 3 pieces close with strict margins; otherwise
-  honestly emits tier = "partial_building_block" with exact quantitative gap.
+Tier:
+  tier = "interval_cap" only if all 3 pieces close with strict margins; otherwise
+  tier = "partial_building_block" with the quantitative gap.
 
 Outputs: unconditional_morse0_cert.json
 """
@@ -212,7 +212,7 @@ def build_graded_tau_system(prof: dict, ivp: dict, eval_prof, tau_breaks: np.nda
     x_breaks = invert_tau_to_x(tau_breaks, prof, eval_prof)
 
     # Verify weighted operator quantities at Q nodes in 30-digit mpmath.iv at midpoint params!
-    # (Parameter-ball uncertainty r_lo = 1.2e-12 is bounded separately in eps_prof.)
+    # (The Part-I ball radius radii_check.r_lo is bounded separately in eps_prof.)
     iv.dps = 30
     mp.dps = 35
     ivp_mid = dict(ivp)
@@ -987,7 +987,7 @@ def main():
         flush=True,
     )
 
-    # Certified profile perturbation bound across a025 r_lo = 1.2e-12
+    # Profile perturbation bound across the Part-I ball (r_lo read from a025_multipanel_cap.json)
     r_lo_ub = float(ivp["r_lo_iv"].b)
     R0_ub = 1.0 / gb["gap0_lb"]
     bw_iv = ivp["bw_iv"]

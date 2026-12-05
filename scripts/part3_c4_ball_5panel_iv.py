@@ -39,6 +39,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPTS_DIR.parent
 sys.path.insert(0, str(SCRIPTS_DIR))
 
+from a025_center import certified_center_strs
 from hqsw_interval import decode, hi, lo, lower, upper
 from step1_multipanel_newton50 import mp_roots_jacobi
 
@@ -291,8 +292,11 @@ def load_5panel_part1_data(p1: dict, s1: dict) -> dict:
     lam0_ball = decode(cp["lam0"]["exact_iv"])
     r_lo_iv = iv.mpf(hi(decode(p1["radii_check"]["r_lo"]["exact_iv"])))
 
-    p_bar = iv.mpf(s1["p_str"])
-    lam0_bar = iv.mpf(s1["lam0_str"])
+    # Certified centre z_bar_exact from the Part-I CAP (not the Newton seed s1; see a025_center.py).
+    # s1 is used only for the panel layout (N_list).
+    a_bar_strs, p_bar_str, lam0_bar_str = certified_center_strs(p1)
+    p_bar = iv.mpf(p_bar_str)
+    lam0_bar = iv.mpf(lam0_bar_str)
     beta_bar = (p_bar - iv.mpf("0.5")) / iv.mpf(2)
     tcl_bar = iv.mpf(1) / (iv.mpf(2) * beta_bar)
     tct_bar = tcl_bar * (iv.mpf(1) - p_bar)
@@ -301,7 +305,7 @@ def load_5panel_part1_data(p1: dict, s1: dict) -> dict:
     assert hi(abs(lam0_bar - lam0_ball)) <= hi(r_lo_iv) + 1e-45
     assert hi(abs(tct_ball - tcl_ball * (iv.mpf(1) - p_ball))) < 1e-10
 
-    a_all = [iv.mpf(s) for s in s1["a_str"]]
+    a_all = [iv.mpf(s) for s in a_bar_strs]
     offsets = []
     off = 0
     for N in N_list:

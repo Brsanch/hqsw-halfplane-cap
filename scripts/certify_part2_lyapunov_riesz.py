@@ -6,10 +6,10 @@ Tau-Coordinate Rank-2 Woodbury Riesz-Contour Certifier at alpha = 1/4, beta_w = 
 Produces certs/part2_lyapunov_riesz_cert.json pinned by SHA-256 to:
   - certs/a025_multipanel_cap.json
   - certs/part2_unconditional_morse0_cert.json
-  - scripts/step1_multipanel_newton50.json
+  - scripts/step1_multipanel_newton50.json (panel layout and SHA-256 provenance; centre = z_bar_exact)
 
 Mathematically establishes across the entire Part-I certified ball B_{r_lo}(z_bar)
-(r_lo = 1.2e-12):
+(r_lo read from certs/a025_multipanel_cap.json radii_check):
   1. 40/60-dps mpmath.iv global bounds on W_0(x) = sqrt(-D_2(x) - 0.035),
      V_bar(x) >= 1, ODE characteristic-Jacobian verification, and exact 4-term
      ||Delta K_nl^*||_{L^2} + ||Delta D_2^*||_inf + ||dv/v||_inf bounds.
@@ -51,6 +51,7 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 
 import analytic_iv_bounds as aib
 import certify_coupled_a025 as cca
+from a025_center import certified_center_strs
 import certify_part2_continuum_morse0 as cm
 import certify_part2_unconditional_morse0 as cu
 
@@ -320,7 +321,8 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
 
     N_list = mp50["N_list"]
     edges_iv = [iv.mpf(num) / iv.mpf(den) for num, den in mp50["edges_frac"]]
-    a_flat_str = mp50["a_str"]
+    # Certified centre z_bar_exact from the Part-I CAP (not the Newton seed; see a025_center.py):
+    a_flat_str, p_bar_str_c, lam0_bar_str_c = certified_center_strs(cap)
     a_panels_iv, a_panels_d_iv = [], []
     off = 0
     for Nm in N_list:
@@ -332,11 +334,11 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
             ds.append(cca.cheb_deriv_coeffs_01_iv(ds[-1]))
         a_panels_d_iv.append(ds)
 
-    p_bar_iv = cca.mp_to_iv(mp.mpf(mp50["p_str"]), "1e-55")
+    p_bar_iv = cca.mp_to_iv(mp.mpf(p_bar_str_c), "1e-55")
     b_bar_iv = (p_bar_iv - iv.mpf("0.5")) / 2
     tcl_bar_iv = iv.mpf(1) / (2 * b_bar_iv)
     tct_bar_iv = tcl_bar_iv * (1 - p_bar_iv)
-    lam0_bar_iv = cca.mp_to_iv(mp.mpf(mp50["lam0_str"]), "1e-55")
+    lam0_bar_iv = cca.mp_to_iv(mp.mpf(lam0_bar_str_c), "1e-55")
 
     gfar_inf_ub = sum((abs(c) for c in a_panels_iv[4]), iv.mpf(0))
     gfar_d1_inf_ub = sum((abs(c) for c in a_panels_d_iv[4][1]), iv.mpf(0))
@@ -2774,7 +2776,7 @@ def main():
         "upstream_part2_tier": p2_ref["tier"],
         "tcb_disclosure": {
             "exact_interval_and_rump_components": [
-                "40/60-dps mpmath.iv 5-panel ODE-bootstrapped C^3 ball bounds & 4-part ||Delta K_nl^*||_op across r_lo = 1.2e-12",
+                "40/60-dps mpmath.iv 5-panel ODE-bootstrapped C^3 ball bounds & 4-part ||Delta K_nl^*||_op across the Part-I r_lo (radii_check.r_lo in a025_multipanel_cap.json)",
                 "40-dps mpmath.iv W_0(x) bounds, all-panel V_bar(x) >= 0.99999 floor, and algebraic characteristic ODE identity",
                 "40-dps mpmath.iv Piece-1 Plancherel outer half-plane closure via 5-term unitary pullback U_pull with outward-rounded float64 shift inputs",
                 "Complex iv.mpc Krawczyk-Bernstein quadrature truncation certification (rho=1.25)",

@@ -4,8 +4,8 @@ HQSW v3 Part-IIIb — Nonlinear Dynamic-Rescaling Blowup Closure & Quantitative 
 at alpha = 1/4, beta_w = 1.24 (5-panel 50-digit mpmath.iv certification).
 
 Consumes:
-  - certs/a025_multipanel_cap.json          (5-panel Part-I ball r_lo = 1.2e-12)
-  - scripts/step1_multipanel_newton50.json  (55-dps Chebyshev multi-panel center)
+  - certs/a025_multipanel_cap.json          (5-panel Part-I ball: centre z_bar_exact, radius radii_check.r_lo)
+  - scripts/step1_multipanel_newton50.json  (panel layout and SHA-256 provenance only; the centre is z_bar_exact)
   - certs/part2_lyapunov_riesz_cert.json    (Part-IIIa Lyapunov C_P, K_nl, Riesz sum;
                                              optional under --check-c4-only)
 

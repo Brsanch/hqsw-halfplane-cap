@@ -19,7 +19,7 @@ Provides ZERO-float64-leak interval enclosures for:
        - Low-x tail Q_lo (x < x_min) via exact causal identity + analytic Schur/HS bound.
        - High-x tail Q_hi (x > x_max) via exact causal propagation through tau_max + analytic Schur/HS bound.
   5. Certified profile perturbation bound ||Delta T(z)||_2 across a025_multipanel_cap.json's
-     certified ball r_lo = 1.2e-12.
+     certified ball of radius radii_check.r_lo about z_bar_exact.
 """
 from __future__ import annotations
 

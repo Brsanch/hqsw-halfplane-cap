@@ -2,9 +2,9 @@
 """
 60-Digit mpmath.iv Coupled Profile + Linearized Stability Certificate at alpha = 1/4.
 
-Bridges Agent 1's unconditional 60-digit multi-panel physical-x profile CAP
+Bridges the 60-digit multi-panel physical-x Part-I profile CAP
   (certs/a025_multipanel_cap.json,
-   r_lo = 1.2e-12, VERDICT = CERTIFIED_NK_CAP_PASS)
+   radius radii_check.r_lo, centre z_bar_exact, verdict CERTIFIED_NK_CAP_PASS)
 into the weighted-L^2((1+x^2)^{1.24} dx) N=400 linearized stability CAP
   (certs/step3_dwr_iv_cert.json).
 
@@ -638,7 +638,7 @@ def main():
     assert sha_mp50 == cap["source_hashes"]["step1_multipanel_newton50.json"], "step1_multipanel_newton50 hash mismatch!"
     assert sha_n96 == step3["input_hashes"]["step1_hp_newton.json"], "step1_hp_newton hash mismatch!"
 
-    # Decode exact lossless 4-int libmp certified parameters from Agent 1's CAP
+    # Decode exact lossless 4-int libmp certified parameters from the Part-I CAP
     p_cert = decode(cap["certified_parameters"]["p"]["exact_iv"])
     b_cert = decode(cap["certified_parameters"]["beta_inf"]["exact_iv"])
     tcl_cert = decode(cap["certified_parameters"]["tilde_c_l"]["exact_iv"])
@@ -661,7 +661,7 @@ def main():
     B_beta_iv = mp_to_iv(B_beta_mp, "1e-75")
     odd_k_const_iv = mp_to_iv(odd_k_const_mp, "1e-75")
 
-    print("=== Step 1: Decoded Agent 1 CAP & Profile-Independent Galerkin Blocks ===", flush=True)
+    print("=== Step 1: Decoded Part-I CAP & Profile-Independent Galerkin Blocks ===", flush=True)
     print(f"  r_lo = {hi(r_lo):.6e}, S(r_lo) <= {hi(S_r_lo):.8f} < 1", flush=True)
     print(f"  p* in [{lo(p_cert):.16f}, {hi(p_cert):.16f}]", flush=True)
     print(f"  lam0* in [{lo(lam0_cert):.16f}, {hi(lam0_cert):.16f}]", flush=True)
