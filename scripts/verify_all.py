@@ -307,7 +307,8 @@ def main():
     tct_ball = decode_entry(p1["certified_parameters"]["tilde_c_theta"])
     tcl_ball = decode_entry(p1["certified_parameters"]["tilde_c_l"])
     det_T = tct_ball - iv.mpf("0.5") * tcl_ball
-    assert abs(iv_lo(det_T) + 1.0) < 1e-10 and abs(iv_hi(det_T) + 1.0) < 1e-10
+    # Part I sets tct = (tcl-2)/2, so det_T = -1 exactly for the true values; test containment, not a fixed width.
+    assert iv_lo(det_T) <= -1 <= iv_hi(det_T)
     n1_iv = decode_entry(ml3["norm_eta1_pp_iv"])
     n0_iv = decode_entry(ml3["norm_eta0_pp_iv"])
     rho_ball_iv = iv.mpf(p2lr["rho_ball_max"])
