@@ -1053,6 +1053,26 @@ def continuum_tail_bounds_at_z(z: complex, bnd: dict, sys_f: dict) -> tuple[floa
 # 5. Main Full-Continuum Certification Driver
 # ---------------------------------------------------------------------------
 
+def profile_pert_bound_from_r_lo(r_lo_ub: float, gap0_lb: float, bw_iv, sigma_0: float, T_c: float, gamma_sep: float) -> dict:
+    """Profile perturbation bound across the certified Part-I ball.
+
+    Mirrors EXACTLY the eps_prof derivation in scripts/certify_part2_unconditional_morse0.py
+    ("Profile perturbation bound across the Part-I ball", ~lines 989-998); re-implemented here
+    rather than imported because that module is heavy. R is the largest |z + gamma_sep| on the
+    marched contour [-gamma_sep, sigma_0] x [-T_c, T_c], rounded up.
+    The x100 / x50 / x10 multipliers are uncited envelope constants (TCB item).
+    """
+    R_pert = float(math.ceil(math.hypot(sigma_0 + gamma_sep, T_c)))
+    R0_ub = 1.0 / gap0_lb
+    C_H1 = float((iv.mpf(2) / (2 * bw_iv - 1)).b)
+    C_H2 = float(((iv.mpf(2) / (3 - 2 * bw_iv)) * (iv.mpf(2) / (2 * bw_iv - 1))).b)
+    C_K_pert = (C_H1 + C_H2 + 20.0) * 100.0
+    C_A0_pert = 50.0 * (1.0 + (R_pert + 2.0) * R0_ub)
+    assert C_A0_pert * r_lo_ub < 1.0
+    eps_prof = R0_ub * (C_K_pert * r_lo_ub) + ((C_A0_pert * r_lo_ub) / (1.0 - C_A0_pert * r_lo_ub)) * 10.0
+    return {"eps_prof": eps_prof, "R_pert": R_pert, "C_K_pert": C_K_pert, "C_A0_pert": C_A0_pert}
+
+
 def main():
     t0 = time.time()
     print("=== HQSW Half-Plane alpha=1/4 Part-II FULL CONTINUUM Morse=0 CAP ===", flush=True)
@@ -1084,9 +1104,7 @@ def main():
     sys_ref = build_tau_fredholm_system(prof, eval_prof, x_of_tau, beta_w, tau_breaks, p_max=p_max, nq=36, nq_sing=36)
     quad_err_0 = float(svd(eval_T(-0.035 + 0j) - sys_ref["eval_T"](-0.035 + 0j), compute_uv=False)[0])
     quad_err_10 = float(svd(eval_T(-0.035 + 10j) - sys_ref["eval_T"](-0.035 + 10j), compute_uv=False)[0])
-    profile_pert_ub = 1.0e-7
-    extra_pert_ub = profile_pert_ub + 10.0 * max(quad_err_0, quad_err_10)
-    print(f"  quad_err(t=0)={quad_err_0:.3e}, quad_err(t=10)={quad_err_10:.3e} => extra_pert_ub={extra_pert_ub:.3e}", flush=True)
+    print(f"  quad_err(t=0)={quad_err_0:.3e}, quad_err(t=10)={quad_err_10:.3e}", flush=True)
     del sys_ref
 
     print("Computing exact local-dissipation continuum bounds & outer half-plane closure...", flush=True)
@@ -1094,6 +1112,15 @@ def main():
     print(f"  gamma_0 >= {bnd['gamma0_lb']:.6f}, gap_0 >= {bnd['gap0_lb']:.6f}", flush=True)
     print(f"  ||W K_nl Q_N||_2 <= {bnd['W_Knl_QN_ub']:.4f} (K2={bnd['W_K2_QN_ub']:.4f}, K134={bnd['W_K134_QN_ub']:.4f}, ext/gap={bnd['ext_R_ub']/bnd['gap0_lb']:.4f})", flush=True)
     print(f"  OUTER CLOSURE: sigma_0={bnd['sigma_0']:.1f} (||T||<={bnd['outer_T_ub_at_sigma0']:.4f}), T_c={bnd['T_c']:.1f} (||T||<={bnd['outer_T_ub_at_Tc']:.4f})", flush=True)
+
+    # Profile perturbation across the certified Part-I ball (r_lo from a025_multipanel_cap.json radii_check.r_lo)
+    r_lo_ub = float(prof["r_lo_iv"].b)
+    pert = profile_pert_bound_from_r_lo(
+        r_lo_ub, bnd["gap0_lb"], iv.mpf(31) / 25, bnd["sigma_0"], bnd["T_c"], bnd["gamma_sep"]
+    )
+    profile_pert_ub = pert["eps_prof"]
+    extra_pert_ub = profile_pert_ub + 10.0 * max(quad_err_0, quad_err_10)
+    print(f"  profile_pert_ub (r_lo={r_lo_ub:.2e}, R={pert['R_pert']:.0f}) = {profile_pert_ub:.3e} => extra_pert_ub={extra_pert_ub:.3e}", flush=True)
 
     # Pre-check t = 0, 2, 5, 10, 20, 40, T_c before full march!
     for t_chk in [0.0, 2.0, 5.0, 10.0, 14.56, 16.0, 20.0, 40.0, bnd["T_c"]]:
@@ -1243,6 +1270,17 @@ def main():
             "quad_err_0": quad_err_0,
             "quad_err_10": quad_err_10,
             "profile_pert_ub": profile_pert_ub,
+            "r_lo_ub": r_lo_ub,
+            "pert_R": pert["R_pert"],
+            "C_K_pert": pert["C_K_pert"],
+            "C_A0_pert": pert["C_A0_pert"],
+            "pert_derivation": (
+                "profile_pert_ub = eps_prof mirroring scripts/certify_part2_unconditional_morse0.py: "
+                "R0_ub*(C_K_pert*r_lo_ub) + (C_A0_pert*r_lo_ub/(1-C_A0_pert*r_lo_ub))*10, R0_ub=1/gap0_lb, "
+                "C_K_pert=(C_H1+C_H2+20)*100, C_A0_pert=50*(1+(R+2)*R0_ub), R=ceil(hypot(sigma_0+gamma_sep,T_c)), "
+                "r_lo_ub = upper endpoint of certified Part-I radii_check.r_lo. The x100/x50/x10 multipliers are "
+                "uncited envelope constants (TCB item)."
+            ),
             "extra_pert_ub": extra_pert_ub,
         },
         "continuum_analytic_bounds": bnd,
