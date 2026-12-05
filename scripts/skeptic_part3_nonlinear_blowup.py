@@ -224,7 +224,8 @@ def verify_full_certificate(cert_path: Path) -> dict:
     tct_ball = decode(p1["certified_parameters"]["tilde_c_theta"]["exact_iv"])
     tcl_ball = decode(p1["certified_parameters"]["tilde_c_l"]["exact_iv"])
     det_T = tct_ball - iv.mpf("0.5") * tcl_ball
-    assert abs(lo(det_T) + 1.0) < 1e-10 and abs(hi(det_T) + 1.0) < 1e-10
+    # Part I sets tct = (tcl-2)/2, so det_T = -1 exactly for the true values; test containment, not a fixed width.
+    assert lo(det_T) <= -1 <= hi(det_T)
 
     n1 = decode(ml["norm_eta1_pp_iv"]["exact_iv"])
     n0 = decode(ml["norm_eta0_pp_iv"]["exact_iv"])

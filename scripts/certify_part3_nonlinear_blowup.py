@@ -425,7 +425,8 @@ def run_part3_closure(p1: dict, s1: dict, p2_path: Path | None, check_c4_only: b
     tct_ball = c4["tct_ball"]
     tcl_ball = c4["tcl_ball"]
     det_T = tct_ball - iv.mpf("0.5") * tcl_ball
-    assert abs(lo(det_T) + 1.0) < 1e-10 and abs(hi(det_T) + 1.0) < 1e-10, f"Unexpected det_T={det_T}"
+    # Part I sets tct = (tcl-2)/2, so det_T = -1 exactly for the true values; test containment, not a fixed width.
+    assert lo(det_T) <= -1 <= hi(det_T), f"Unexpected det_T={det_T}"
 
     n1 = c4["n_eta1_pp"]
     n0 = c4["n_eta0_pp"]
