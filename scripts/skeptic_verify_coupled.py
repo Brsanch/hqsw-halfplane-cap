@@ -6,7 +6,11 @@ Linearized Stability Certificate at alpha = 1/4.
 Checks:
   1. SHA-256 hashes of all 5 upstream/source artifacts and tier/verdict checks.
   2. Lossless 4-int libmp decoding & independent algebraic re-verification of
-     sym_max(A_0), sym_max(A_1), gap, Woodbury Neumann, and Direct Neumann bounds.
+     sym_max(A_0), sym_max(A_1), gap, Woodbury Neumann, and Direct Neumann bounds:
+     closure inequalities (sym_A0 < 0, sym_A1 < 0, gap = -sym_A1 - gamma_sep > 0, Neumann q < 1
+     per route/point) on the recomputed values, and each recomputed bound no worse than the
+     certificate's claim (relative slack 1e-12). (Historical v3.0 pins, removed: sym_A0 < -0.16,
+     sym_A1 < -0.094, gap > 0.05, Woodbury < 222, Direct < 60.)
   3. Direct float64 center-to-center operator difference check: builds L_gal(z_bar)
      using the 5-panel center and L_gal(Theta_ref) using N=96, and verifies
      ||L_gal(z_bar) - L_gal(Theta_ref)||_2 <= dL_total_ub (certified bound strictly
@@ -124,19 +128,95 @@ def main():
     sym_A0_ref = iv.mpf(float(step3["rump_cholesky_dissipativity"]["sym_max_A0_ub"]))
     sym_A1_ref = iv.mpf(float(step3["rump_cholesky_dissipativity"]["sym_max_A1_ub"]))
 
+    # Check 2 = (i) the coupled theorem's closure inequalities evaluated on the skeptic's OWN recomputation,
+    # plus (ii) consistency: each recomputed bound is no worse than the bound the certificate claims.
+    #
+    # Recomputed independently here (60-digit iv) from step3_dwr_iv_cert.json reference values and the
+    # certificate's perturbation budgets dL_total, dA0_sym_D2 (both decoded losslessly):
+    #   A0  = sym_max(A_0_ref)[step3] + dA0_sym
+    #   A1  = sym_max(A_1_ref)[step3] + dL
+    #   gap = -A1 - gamma_sep
+    #   Woodbury at z: W_ref[step3] -> q = W_ref*dL, bound W_ref/(1-q)
+    #   Direct   at z: R_ref[cert direct_ref_rump_ub, NOT recomputed: the Rump inverse is the certifier's]
+    #                  -> q = R_ref*dL, bound R_ref/(1-q)
+    # Read from the certificate (theorem parameters / claims): gamma_sep, z points, dL, dA0_sym,
+    # direct_ref_rump_ub, and the claimed true-profile enclosures / Neumann q's compared against in (ii).
+    #
+    # Slack: the v3.0 check compared against the cert with ABSOLUTE slacks (+1e-15 on sym/gap, +1e-12 on
+    # Woodbury). We keep a slack-style comparison but make it RELATIVE, REL_SLACK = 1e-12, because the
+    # compared values span 0.05..1760 and a fixed width is scale-inconsistent. Both sides come from the
+    # same float64 inputs in 60-digit iv, so honest agreement is at the ~1e-50 level; 1e-12 only absorbs
+    # the float64 rounding of the *_ub/*_q_ub scalars the cert stores (direct_ref_rump_ub, q's).
+    # Historical v3.0 pins (NOT closure conditions, removed): hi(sym_A0_true) < -0.16,
+    # hi(sym_A1_true) < -0.094, lo(gap_true) > 0.05, hi(Woodbury_true) < 222.0, hi(Direct_true) < 60.0
+    # (v3.0 values: sym_A1 ~ -0.09435, Woodbury(t0) ~ 221.9, dL ~ 7.35e-6).
+    REL_SLACK = 1e-12
+
+    def ub_no_worse(recomp_hi, claim_hi):
+        return recomp_hi <= claim_hi + REL_SLACK * abs(claim_hi)
+
+    def lb_no_worse(recomp_lo, claim_lo):
+        return recomp_lo >= claim_lo - REL_SLACK * abs(claim_lo)
+
+    gamma_sep_iv = iv.mpf(cert["gamma_sep"])
+    A0_rc = sym_A0_ref + dA0_sym_iv
+    A1_rc = sym_A1_ref + dL_iv
+    gap_rc = -A1_rc - gamma_sep_iv
     alg_checks = {
-        "sym_A0_consistent": hi(sym_A0_ref + dA0_sym_iv) <= hi(sym_A0_true) + 1e-15 and hi(sym_A0_true) < -0.16,
-        "sym_A1_consistent": hi(sym_A1_ref + dL_iv) <= hi(sym_A1_true) + 1e-15 and hi(sym_A1_true) < -0.094,
-        "gap_consistent": lo(-sym_A1_true - iv.mpf("0.035")) >= lo(gap_true) - 1e-15 and lo(gap_true) > 0.05,
+        "closure_A0_dissipative": hi(A0_rc) < 0,
+        "closure_A1_dissipative": hi(A1_rc) < 0,
+        "closure_gap_positive": lo(gap_rc) > 0,
+        "cert_sym_A0_no_worse": ub_no_worse(hi(A0_rc), hi(sym_A0_true)),
+        "cert_sym_A1_no_worse": ub_no_worse(hi(A1_rc), hi(sym_A1_true)),
+        "cert_gap_no_worse": lb_no_worse(lo(gap_rc), lo(gap_true)),
     }
-    for lbl in ["t0", "t_worst_0.12"]:
-        rec = cert["coupled_stability_certificate"]["resolvent_bounds_true_profile"][lbl]
+    alg_report = {
+        "rel_slack": REL_SLACK,
+        "gamma_sep": cert["gamma_sep"],
+        "sym_A0_recomputed_ub": hi(A0_rc), "sym_A0_cert_ub": hi(sym_A0_true),
+        "sym_A1_recomputed_ub": hi(A1_rc), "sym_A1_cert_ub": hi(sym_A1_true),
+        "gap_recomputed_lb": lo(gap_rc), "gap_cert_lb": lo(gap_true),
+        "resolvents": {},
+    }
+    print("=== Skeptic Check 2: closure inequalities on recomputed bounds + certificate consistency ===", flush=True)
+    print(
+        f"  recomputed: sym_A0<={hi(A0_rc):+.6f}<0, sym_A1<={hi(A1_rc):+.6f}<0, gap>={lo(gap_rc):.6f}>0 "
+        f"(gamma_sep={cert['gamma_sep']}); cert: {hi(sym_A0_true):+.6f}, {hi(sym_A1_true):+.6f}, {lo(gap_true):.6f}",
+        flush=True,
+    )
+    for lbl, rec in cert["coupled_stability_certificate"]["resolvent_bounds_true_profile"].items():
+        # z = -gamma_sep + i t: the resolvent points must sit on the separation line the gap is measured to.
+        alg_checks[f"{lbl}_z_on_gamma_sep_line"] = (iv.mpf(rec["z"][0]) == -gamma_sep_iv)
         W_ref = iv.mpf(float(step3["dwr_iv_60dps"][lbl]["woodbury_resolvent_ub"]))
-        W_true = decode(rec["woodbury_true_profile_iv"])
-        R_true = decode(rec["direct_true_profile_iv"])
-        W_recomp = W_ref / (iv.mpf(1) - W_ref * dL_iv)
-        alg_checks[f"{lbl}_woodbury_consistent"] = (hi(W_recomp) <= hi(W_true) + 1e-12 and hi(W_true) < 222.0)
-        alg_checks[f"{lbl}_direct_lt_60"] = (hi(R_true) < 60.0)
+        alg_checks[f"{lbl}_woodbury_ref_matches_step3"] = ub_no_worse(hi(W_ref), rec["woodbury_ref_ub"])
+        R_ref = iv.mpf(rec["direct_ref_rump_ub"])
+        for route, ref, claim_iv_key, claim_q_key in (
+            ("woodbury", W_ref, "woodbury_true_profile_iv", "woodbury_neumann_q_ub"),
+            ("direct", R_ref, "direct_true_profile_iv", "direct_neumann_q_ub"),
+        ):
+            q = ref * dL_iv
+            q_ok = hi(q) < 1
+            alg_checks[f"{lbl}_{route}_closure_neumann_q_lt_1"] = q_ok
+            alg_checks[f"{lbl}_{route}_cert_q_no_worse"] = ub_no_worse(hi(q), rec[claim_q_key])
+            claim_hi = hi(decode(rec[claim_iv_key]))
+            entry = {"ref_ub": hi(ref), "q_recomputed_ub": hi(q), "q_cert_ub": rec[claim_q_key],
+                     "bound_cert_ub": claim_hi}
+            if q_ok:
+                bound = ref / (iv.mpf(1) - q)
+                entry["bound_recomputed_ub"] = hi(bound)
+                alg_checks[f"{lbl}_{route}_cert_bound_no_worse"] = ub_no_worse(hi(bound), claim_hi)
+            else:
+                alg_checks[f"{lbl}_{route}_cert_bound_no_worse"] = False
+            alg_report["resolvents"][f"{lbl}_{route}"] = entry
+            print(
+                f"  {lbl} {route}: q={hi(q):.6f}<1 pass={q_ok}, bound<={entry.get('bound_recomputed_ub', float('nan')):.4f} "
+                f"(cert {claim_hi:.4f})",
+                flush=True,
+            )
+    alg_report["checks"] = alg_checks
+    alg_report["pass"] = all(alg_checks.values())
+    print(f"  Check 2 pass={alg_report['pass']}" + ("" if alg_report["pass"] else
+          f" FAILED: {[k for k, v in alg_checks.items() if not v]}"), flush=True)
 
     # 3. Direct center-to-center L_gal difference check (5-panel center vs N=96)
     print("=== Skeptic Check 3: Direct center-to-center ||L_gal(z_bar) - L_gal(Theta_ref)||_2 ===", flush=True)
@@ -250,6 +330,7 @@ def main():
         "hash_checks": hash_checks,
         "meta_ok": meta_ok,
         "algebraic_iv_checks": alg_checks,
+        "algebraic_iv_report": alg_report,
         "ode_identity_max_rel_err": max_ode_err,
         "ode_identity_pass": ode_check_pass,
         "integral_bound_ratios": {
