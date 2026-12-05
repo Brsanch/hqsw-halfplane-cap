@@ -15,8 +15,12 @@ Checks:
      int_0^inf K_odd(x,s)/s ds <= odd_k_const / sqrt(x) and Riesz Beta-function bound.
   5. Direct ODE identity check (v*Theta' = tct*Theta, v*Theta'' = (tct-v')*Theta',
      v*Theta''' = (tct-2v')*Theta'' - v''*Theta') at 8 test nodes across [1e-3, 1e4].
-  6. 10% perturbation-budget inflation margin check (1.1 * dL_total_ub still closes
-     sym_max(A_1) < -0.094, Woodbury < 222, Direct < 60.0).
+  6. 10% perturbation-budget inflation margin check: with dL_total and dA0_sym inflated by 1.1,
+     the certifier's closure inequalities still hold, all reference values read from the
+     certificate: sym_max(A_0) < 0, sym_max(A_1) < 0, gap = -sym_max(A_1) - gamma_sep > 0,
+     and Neumann factor ref_ub * 1.1*dL < 1 for the Woodbury and Direct routes at each certified z.
+     (Historical v3.0 form, pinned values not closure conditions: sym_max(A_1) < -0.094,
+     Woodbury < 222, Direct < 60.0.)
 
 Outputs:
   skeptic_verify_coupled.json
@@ -177,13 +181,60 @@ def main():
     integral_checks_pass = (max_odd_ratio <= 1.0001 and max_beta_ratio <= 1.0001)
     print(f"  Integral bound ratios: odd_kernel={max_odd_ratio:.6f} <= 1, riesz_beta={max_beta_ratio:.6f} <= 1", flush=True)
 
-    # 5. 10% perturbation-budget inflation margin check
-    dL_infl = iv.mpf("1.1") * dL_iv
-    W_worst_ref = iv.mpf(float(step3["dwr_iv_60dps"]["t0"]["woodbury_resolvent_ub"]))
-    W_infl = W_worst_ref / (iv.mpf(1) - W_worst_ref * dL_infl)
-    A1_infl = sym_A1_ref + dL_infl
-    inflation_10pct_pass = (hi(A1_infl) < -0.094 and hi(W_infl) < 222.0)
-    print(f"  10% inflation check: sym_A1<={hi(A1_infl):.6f}, Woodbury<={hi(W_infl):.4f}, pass={inflation_10pct_pass}", flush=True)
+    # 5. 10% perturbation-budget inflation margin check.
+    # Re-test the closure inequalities of certify_coupled_a025.py (Step 5) with every perturbation
+    # bound inflated by 10%, reading all reference quantities from the certificate JSON:
+    #   (a) A_0 dissipativity:  sym_max(A_0_ref) + 1.1*dA0_sym < 0
+    #   (b) A_1 dissipativity:  sym_max(A_1_ref) + 1.1*dL      < 0
+    #   (c) spectral gap:       -(sym_max(A_1_ref) + 1.1*dL) - gamma_sep > 0
+    #   (d) Woodbury Neumann:   W_ref(z) * 1.1*dL < 1   at each certified z (t0, t_worst_0.12)
+    #   (e) Direct Neumann:     R_ref(z) * 1.1*dL < 1   at each certified z
+    # The reference values are recovered as true - dL (sym_max) or read as *_ref_ub (resolvents);
+    # sym_true + 0.1*dL is an upper bound for sym_ref + 1.1*dL because sym_true >= sym_ref + dL.
+    # Historical v3.0 version (pinned, not closure conditions): hi(sym_A1_ref + 1.1 dL) < -0.094 and
+    # Woodbury(t0, 1.1 dL) < 222.0, built around old sym_A1 = -0.09435, Woodbury = 221.9, dL = 7.35e-6.
+    infl = iv.mpf("1.1")
+    dL_infl = infl * dL_iv
+    dA0_infl_extra = (infl - 1) * dA0_sym_iv
+    gamma_sep_iv = iv.mpf(cert["gamma_sep"])
+    A0_infl = sym_A0_true + dA0_infl_extra
+    A1_infl = sym_A1_true + (infl - 1) * dL_iv
+    gap_infl = -A1_infl - gamma_sep_iv
+    infl_checks = {
+        "A0_dissipative": hi(A0_infl) < 0,
+        "A1_dissipative": hi(A1_infl) < 0,
+        "gap_positive": lo(gap_infl) > 0,
+    }
+    infl_report = {
+        "inflation_factor": 1.1,
+        "dL_inflated_ub": hi(dL_infl),
+        "sym_A0_ub": hi(A0_infl),
+        "sym_A1_ub": hi(A1_infl),
+        "gamma_sep": cert["gamma_sep"],
+        "gap_lb": lo(gap_infl),
+        "resolvents": {},
+    }
+    print(
+        f"  10% inflation: sym_A0<={hi(A0_infl):+.6f}<0, sym_A1<={hi(A1_infl):+.6f}<0, "
+        f"gap>={lo(gap_infl):.6f}>0 (gamma_sep={cert['gamma_sep']})",
+        flush=True,
+    )
+    for lbl, rec in cert["coupled_stability_certificate"]["resolvent_bounds_true_profile"].items():
+        for route, key in (("woodbury", "woodbury_ref_ub"), ("direct", "direct_ref_rump_ub")):
+            R_ref = iv.mpf(rec[key])
+            q = R_ref * dL_infl
+            ok = hi(q) < 1
+            infl_checks[f"{lbl}_{route}_neumann"] = ok
+            entry = {"ref_ub": hi(R_ref), "q_ub": hi(q), "pass": ok}
+            if ok:
+                entry["true_profile_ub"] = hi(R_ref / (iv.mpf(1) - q))
+            infl_report["resolvents"][f"{lbl}_{route}"] = entry
+            tail = f", bound<={entry['true_profile_ub']:.4f}" if ok else ""
+            print(f"  10% inflation: {lbl} {route}: q={hi(q):.6f}<1 pass={ok}{tail}", flush=True)
+    infl_report["checks"] = infl_checks
+    inflation_10pct_pass = all(infl_checks.values())
+    infl_report["pass"] = inflation_10pct_pass
+    print(f"  10% inflation check pass={inflation_10pct_pass}", flush=True)
 
     all_pass = (
         all(hash_checks.values())
@@ -206,11 +257,7 @@ def main():
             "riesz_beta_max_ratio": max_beta_ratio,
             "pass": integral_checks_pass,
         },
-        "inflation_10pct_check": {
-            "sym_A1_ub": hi(A1_infl),
-            "woodbury_t0_ub": hi(W_infl),
-            "pass": inflation_10pct_pass,
-        },
+        "inflation_10pct_check": infl_report,
         "elapsed_sec": time.time() - t0,
     }
     out_path = OUT_DIR / "skeptic_verify_coupled.json"
