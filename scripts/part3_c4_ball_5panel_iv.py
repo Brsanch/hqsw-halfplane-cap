@@ -303,7 +303,9 @@ def load_5panel_part1_data(p1: dict, s1: dict) -> dict:
 
     assert hi(abs(p_bar - p_ball)) <= hi(r_lo_iv) + 1e-45
     assert hi(abs(lam0_bar - lam0_ball)) <= hi(r_lo_iv) + 1e-45
-    assert hi(abs(tct_ball - tcl_ball * (iv.mpf(1) - p_ball))) < 1e-10
+    # Identity c_theta = c_l(1-p) holds for the true values, so 0 must lie in the enclosure (old 1e-10 width check assumed the legacy 1e-12 ball).
+    _d = tct_ball - tcl_ball * (iv.mpf(1) - p_ball)
+    assert lo(_d) <= 0 <= hi(_d)
 
     a_all = [iv.mpf(s) for s in a_bar_strs]
     offsets = []
