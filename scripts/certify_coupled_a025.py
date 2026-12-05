@@ -66,6 +66,7 @@ STEP3_W2_JSON = Path(__file__).resolve().parent.parent / "certs/step3_dwr_iv_cer
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hqsw_interval import decode, encode, hi, lo, lower, upper
+from a025_center import certified_center_strs
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scan_beta import (
@@ -581,7 +582,8 @@ def main():
     # 2. Parse 5-panel center z_bar and N=96 reference profile into 60-digit mpmath.iv
     N_list = mp50["N_list"]
     edges_iv = [iv.mpf(num) / iv.mpf(den) for num, den in mp50["edges_frac"]]
-    a_flat_str = mp50["a_str"]
+    # Certified centre z_bar_exact from the Part-I CAP (not the Newton seed; see a025_center.py):
+    a_flat_str, p_bar_str_c, lam0_bar_str_c = certified_center_strs(cap)
     a_panels_iv = []
     a_panels_d_iv = []
     off = 0
@@ -594,11 +596,11 @@ def main():
             ds.append(cheb_deriv_coeffs_01_iv(ds[-1]))
         a_panels_d_iv.append(ds)
 
-    p_bar_iv = mp_to_iv(mp.mpf(mp50["p_str"]), "1e-55")
+    p_bar_iv = mp_to_iv(mp.mpf(p_bar_str_c), "1e-55")
     b_bar_iv = (p_bar_iv - iv.mpf("0.5")) / 2
     tcl_bar_iv = iv.mpf(1) / (2 * b_bar_iv)
     tct_bar_iv = tcl_bar_iv * (1 - p_bar_iv)
-    lam0_bar_iv = mp_to_iv(mp.mpf(mp50["lam0_str"]), "1e-55")
+    lam0_bar_iv = mp_to_iv(mp.mpf(lam0_bar_str_c), "1e-55")
 
     a_n96_iv = [mp_to_iv(mp.mpf(s), "1e-55") for s in n96["a_str"]]
     a_n96_d_iv = [a_n96_iv]

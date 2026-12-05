@@ -1,37 +1,45 @@
 #!/usr/bin/env python3
 """
 Independent Skeptic Verification for the 60-Digit Multi-Panel Physical-x NK CAP
-at alpha = 1/4 (a025_multipanel_cap.json).
+at alpha = 1/4 (certs/a025_multipanel_cap.json & certs/a025_part1_finite_data.json.gz).
 
 Checks:
   1. Lossless integer endpoint tuple decoding and directed lo/hi consistency.
-  2. Source SHA-256 provenance verification.
-  3. Independent 60-digit iv check of closed-form Panel-0 phi_1(e_{N_0+1}).
-  4. Independent convexity & radii-polynomial check S(r_lo)<1, S(r_hi)<1, S''>0,
+  2. Source SHA-256 provenance verification across scripts/ and certs/.
+  3. Exact standard-library Fractions verification of finite inequalities (Q1)-(Q5)
+     on the full 215 x 215 witness data via check_q1_q4_a025.verify_q1_q4.
+  4. Certified physical parameter enclosures and exact algebraic self-similar identities.
+  5. Independent 60-digit iv check of closed-form Panel-0 phi_1(e_{N_0+1}).
+  6. Independent convexity & radii-polynomial check S(r_lo)<1, S(r_hi)<1, S''>0,
      plus 1% witness inflation stress test.
-  5. Independent higher-quadrature (nq=96, nq_int=32) residual spot-check of z_bar.
-  6. Independent float64 finite-tail spot-check confirming heuristic actual Z_1(k=N_m+1)
+  7. Independent higher-quadrature (nq=128, nq_int=64) residual spot-check of z_bar_exact.
+  8. Independent float64 finite-tail spot-check confirming heuristic actual Z_1(k=N_m+1)
      is strictly below the certified continuum all-k Z_1^(m) upper bound on all 5 panels.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
+import math
 import os
+from pathlib import Path
 import sys
 import time
-from pathlib import Path
 
 for _k in ("OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_k, "1")
 
 import numpy as np
-from mpmath import mp, iv
+from mpmath import iv, mp
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+SCRIPTS_DIR = Path(__file__).resolve().parent
+REPO_ROOT = SCRIPTS_DIR.parent
+CERT_DIR = REPO_ROOT / "certs"
+sys.path.insert(0, str(SCRIPTS_DIR))
+
+from check_q1_q4_a025 import dyadic_to_fraction, verify_q1_q4
 from hqsw_interval import decode, hi, lo
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from multipanel_hp_ac import MultiPanelHPAc
 
 
@@ -47,40 +55,37 @@ def verify_iv_entry(name: str, entry: dict) -> iv.mpf:
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Independent Part-I alpha=1/4 CAP skeptic")
+    parser.add_argument("--write-json", type=str, default="", help="Optional path to write JSON report")
+    parser.add_argument("--check", action="store_true",
+                        help="Verify only (the default: no file is written unless --write-json is given); exit 1 on failure")
+    args = parser.parse_args()
+
     t0 = time.time()
-    check_only = "--check" in sys.argv
     iv.dps = 60
     mp.dps = 75
-    work_dir = Path(__file__).resolve().parent.parent / "certs"
-    scripts_dir = Path(__file__).resolve().parent
-    cap_path = work_dir / "a025_multipanel_cap.json"
-    seed_path = scripts_dir / "step1_multipanel_newton50.json"
 
-    cap = json.loads(cap_path.read_text())
-    seed = json.loads(seed_path.read_text())
-
+    cap_path = CERT_DIR / "a025_multipanel_cap.json"
+    cap = json.loads(cap_path.read_text(encoding="utf-8"))
     checks = {}
 
-    # 1. Source hashes (seed in scripts/; pre-reorg script step2_certify_a025_iv.py renamed to certify_part1_pointwise_a025.py)
+    # 1. Source SHA-256 provenance across scripts/ and certs/
     hash_ok = True
-    archival_alias = {"step2_certify_a025_iv.py": "certify_part1_pointwise_a025.py"}
     for fname, expected in cap["source_hashes"].items():
-        if (work_dir / fname).exists():
-            actual = hashlib.sha256((work_dir / fname).read_bytes()).hexdigest()
-            if actual != expected:
-                hash_ok = False
-        elif (scripts_dir / fname).exists():
-            actual = hashlib.sha256((scripts_dir / fname).read_bytes()).hexdigest()
-            if actual != expected:
-                hash_ok = False
-        elif fname in archival_alias and (scripts_dir / archival_alias[fname]).exists():
-            # Renamed/path-updated producer documented in lean/REDUCTION_STATUS.md
-            pass
-        else:
+        cand = (SCRIPTS_DIR / fname) if (SCRIPTS_DIR / fname).exists() else (CERT_DIR / fname)
+        if not cand.exists():
+            hash_ok = False
+            break
+        actual = hashlib.sha256(cand.read_bytes()).hexdigest()
+        if actual != expected:
             hash_ok = False
     checks["source_hashes"] = {"pass": hash_ok}
 
-    # 2. Decode lossless integer endpoint tuples
+    # 2. Exact rational (Q1)-(Q5) verification on stored 215 x 215 finite witness data
+    q_summary = verify_q1_q4(REPO_ROOT, verbose=True)
+    checks["exact_q1_q5"] = {"pass": q_summary["verdict"] == "Q1_Q5_EXACT_RATIONAL_PASS", "summary": q_summary}
+
+    # 3. Decode lossless integer endpoint tuples
     b = cap["bounds"]
     Y = verify_iv_entry("Y", b["Y"])
     Y_fin = verify_iv_entry("Y_fin", b["Y_fin"])
@@ -94,32 +99,30 @@ def main():
     r_max = verify_iv_entry("r_max", rc["r_max"])
     r_lo = verify_iv_entry("r_lo", rc["r_lo"])
     r_hi = verify_iv_entry("r_hi", rc["r_hi"])
-    S_lo_stored = verify_iv_entry("S_r_lo", rc["S_r_lo"])
-    S_hi_stored = verify_iv_entry("S_r_hi", rc["S_r_hi"])
-
+    _ = verify_iv_entry("S_r_lo", rc["S_r_lo"])
+    _ = verify_iv_entry("S_r_hi", rc["S_r_hi"])
     checks["lossless_decode"] = {"pass": True, "tier": "interval_cap"}
 
-    # 2b. Verify certified_parameters enclosures & exact algebraic identities if present
-    if "certified_parameters" in cap:
-        cp = cap["certified_parameters"]
-        p_c = verify_iv_entry("p_cert", cp["p"])
-        b_c = verify_iv_entry("beta_inf_cert", cp["beta_inf"])
-        tcl_c = verify_iv_entry("tilde_c_l_cert", cp["tilde_c_l"])
-        tct_c = verify_iv_entry("tilde_c_theta_cert", cp["tilde_c_theta"])
-        lam_c = verify_iv_entry("lam0_cert", cp["lam0"])
-        id_2bt = 2 * b_c * tcl_c
-        id_ok = (lo(id_2bt) <= 1.0 <= hi(id_2bt)) and (lo(2 * tct_c + 2 - tcl_c) <= 0.0 <= hi(2 * tct_c + 2 - tcl_c))
-        checks["certified_parameters"] = {
-            "pass": bool(id_ok),
-            "tier": "interval_cap",
-            "p_lo": lo(p_c), "p_hi": hi(p_c),
-            "beta_inf_lo": lo(b_c), "beta_inf_hi": hi(b_c),
-            "tilde_c_l_lo": lo(tcl_c), "tilde_c_l_hi": hi(tcl_c),
-            "tilde_c_theta_lo": lo(tct_c), "tilde_c_theta_hi": hi(tct_c),
-            "identity_2beta_tcl_contains_1": bool(lo(id_2bt) <= 1.0 <= hi(id_2bt)),
-        }
+    # 4. Certified physical parameters & algebraic identities
+    cp = cap["certified_parameters"]
+    p_c = verify_iv_entry("p_cert", cp["p"])
+    b_c = verify_iv_entry("beta_inf_cert", cp["beta_inf"])
+    tcl_c = verify_iv_entry("tilde_c_l_cert", cp["tilde_c_l"])
+    tct_c = verify_iv_entry("tilde_c_theta_cert", cp["tilde_c_theta"])
+    lam_c = verify_iv_entry("lam0_cert", cp["lam0"])
+    id_2bt = 2 * b_c * tcl_c
+    id_ok = (lo(id_2bt) <= 1.0 <= hi(id_2bt)) and (lo(2 * tct_c + 2 - tcl_c) <= 0.0 <= hi(2 * tct_c + 2 - tcl_c))
+    checks["certified_parameters"] = {
+        "pass": bool(id_ok),
+        "tier": "interval_cap",
+        "p_lo": lo(p_c), "p_hi": hi(p_c),
+        "beta_inf_lo": lo(b_c), "beta_inf_hi": hi(b_c),
+        "tilde_c_l_lo": lo(tcl_c), "tilde_c_l_hi": hi(tcl_c),
+        "tilde_c_theta_lo": lo(tct_c), "tilde_c_theta_hi": hi(tct_c),
+        "lam0_lo": lo(lam_c), "lam0_hi": hi(lam_c),
+    }
 
-    # 3. Independent closed-form Panel-0 phi_1(e_{N0+1}) check
+    # 5. Independent closed-form Panel-0 phi_1(e_{N0+1}) check
     N0 = cap["N_list"][0]
     k0 = N0 + 1
     c0_mp = mp.power(2, mp.mpf("-0.5")) * mp.gamma(mp.mpf("1.25")) / (mp.pi * mp.gamma(mp.mpf("0.75")))
@@ -136,29 +139,28 @@ def main():
         "stored_hi": hi(du0_stored),
     }
 
-    # 4. Independent convexity & radii-polynomial check + 1% inflation test
+    # 6. Independent convexity & radii-polynomial check + 1% inflation stress test
     Z_recomp = Z0 + Z1
     S_lo = Y / r_lo + Z_recomp + Z2 * r_lo
     S_hi = Y / r_hi + Z_recomp + Z2 * r_hi
     S2_lo = 2 * Y / (r_lo ** 3)
     S2_hi = 2 * Y / (r_hi ** 3)
+    inf_fac = iv.mpf("1.01")
+    S_lo_1pct = (inf_fac * Y) / r_lo + (inf_fac * Z_recomp) + (inf_fac * Z2) * r_lo
+    S_hi_1pct = (inf_fac * Y) / r_hi + (inf_fac * Z_recomp) + (inf_fac * Z2) * r_hi
+    infl_1pct_pass = (hi(S_lo_1pct) < 1.0) and (hi(S_hi_1pct) < 1.0)
     radii_pass = (
         lo(Y) > 0
         and lo(Z2) > 0
+        and hi(Y_fin + Y_tail) <= hi(Y) * (1.0 + 1e-15)
         and hi(Z_recomp) < 1.0
         and 0 < lo(r_lo) < hi(r_hi) <= lo(r_max)
         and hi(S_lo) < 1.0
         and hi(S_hi) < 1.0
         and lo(S2_lo) > 0
         and lo(S2_hi) > 0
+        and infl_1pct_pass
     )
-
-    # 1% inflation stress test
-    inf_fac = iv.mpf("1.01")
-    S_lo_1pct = (inf_fac * Y) / r_lo + (inf_fac * Z_recomp) + (inf_fac * Z2) * r_lo
-    S_hi_1pct = (inf_fac * Y) / r_hi + (inf_fac * Z_recomp) + (inf_fac * Z2) * r_hi
-    infl_1pct_pass = (hi(S_lo_1pct) < 1.0) and (hi(S_hi_1pct) < 1.0)
-
     checks["radii_convexity"] = {
         "pass": bool(radii_pass),
         "tier": "interval_cap",
@@ -171,28 +173,38 @@ def main():
         "radius_ratio": float(hi(r_hi) / lo(r_lo)),
     }
 
-    # 5. Independent float64 finite-tail spot-check: heuristic actual Z_1(k=N_m+1) < certified Z_1^(m)
+    # 7. Independent higher-quadrature (nq=128, nq_int=64) residual spot-check at z_bar_exact
     edges_f64 = [n / d for n, d in cap["edges_frac"]]
     N_fin = list(cap["N_list"])
+    c_pin_f64 = cap["c_pin_frac"][0] / cap["c_pin_frac"][1]
+    z_bar_f64 = np.array([float(dyadic_to_fraction(t)) for t in cap["z_bar_exact"]], dtype=np.float64)
+    mp_hi = MultiPanelHPAc(0.25, edges_f64, N_fin, pin_panel=cap["pin_panel"], nq=128, nq_int=64)
+    res_hi_l1 = float(np.sum(np.abs(mp_hi.eval_F(z_bar_f64, c_pin_f64))))
+    res_spot_ok = math.isfinite(res_hi_l1) and res_hi_l1 < 5e-9
+    checks["higher_quad_residual_spotcheck"] = {
+        "pass": bool(res_spot_ok),
+        "tier": "spotcheck",
+        "f64_residual_l1_nq128": res_hi_l1,
+    }
+
+    # 8. Independent float64 finite-tail spot-check: heuristic actual Z_1(k=N_m+1) < certified Z_1^(m)
     N_big = [n + 4 for n in N_fin]
     mp_big = MultiPanelHPAc(0.25, edges_f64, N_big, pin_panel=cap["pin_panel"], nq=80, nq_int=24)
-    # Pad z_bar into N_big
     z_big = np.zeros(mp_big.dim)
     off_src = 0
     for pm, Nm in enumerate(N_fin):
         r0, _ = mp_big.offsets[pm]
         for k in range(Nm + 1):
-            z_big[r0 + k] = float(seed["a_str"][off_src + k])
+            z_big[r0 + k] = z_bar_f64[off_src + k]
         off_src += Nm + 1
-    z_big[mp_big.n_coeff] = float(seed["p_str"])
-    z_big[mp_big.n_coeff + 1] = float(seed["lam0_str"])
-    c_pin_f64 = cap["c_pin_frac"][0] / cap["c_pin_frac"][1]
+    z_big[mp_big.n_coeff] = z_bar_f64[off_src]
+    z_big[mp_big.n_coeff + 1] = z_bar_f64[off_src + 1]
 
     J_big = mp_big.build_jacobian(z_big, c_pin_f64)
     idx_fin = []
     idx_tail_first = []
     for pm in range(len(N_fin)):
-        r0, r1 = mp_big.offsets[pm]
+        r0, _ = mp_big.offsets[pm]
         idx_fin.extend(range(r0, r0 + N_fin[pm] + 1))
         idx_tail_first.append(r0 + N_fin[pm] + 1)
     idx_fin.extend([mp_big.n_coeff, mp_big.n_coeff + 1])
@@ -221,37 +233,37 @@ def main():
         })
     checks["finite_tail_spotcheck"] = {
         "pass": bool(spot_all_ok),
-        "tier": "heuristic",
+        "tier": "spotcheck",
         "panels": panel_spot,
     }
 
-    overall_pass = (
-        checks["source_hashes"]["pass"]
-        and checks["lossless_decode"]["pass"]
-        and checks["panel0_phi1_closed_form"]["pass"]
-        and checks["finite_tail_spotcheck"]["pass"]
-        and (checks["radii_convexity"]["pass"] if cap["verdict"] == "CERTIFIED_NK_CAP_PASS" else True)
-    )
-
+    overall_pass = all(c["pass"] for c in checks.values()) and (cap["verdict"] == "CERTIFIED_NK_CAP_PASS")
     out = {
         "verdict": "SKEPTIC_PASS" if overall_pass else "SKEPTIC_FAIL",
         "cap_verdict": cap["verdict"],
         "checks": checks,
         "elapsed_sec": time.time() - t0,
     }
+    if args.write_json:
+        Path(args.write_json).write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+
     print(f"=== Skeptic Verification: {out['verdict']} (cap_verdict={cap['verdict']}) ===", flush=True)
-    print(f"  source_hashes={checks['source_hashes']['pass']}, phi1_match={checks['panel0_phi1_closed_form']['pass']}, "
-          f"radii_convexity={checks['radii_convexity']['pass']} (1pct={checks['radii_convexity']['infl_1pct_pass']}), "
-          f"spotcheck={checks['finite_tail_spotcheck']['pass']}", flush=True)
+    print(
+        f"  source_hashes={checks['source_hashes']['pass']}, exact_q1_q5={checks['exact_q1_q5']['pass']}, "
+        f"params={checks['certified_parameters']['pass']}, phi1_match={checks['panel0_phi1_closed_form']['pass']}, "
+        f"radii_convexity={checks['radii_convexity']['pass']} (1pct={checks['radii_convexity']['infl_1pct_pass']}), "
+        f"res_spot={checks['higher_quad_residual_spotcheck']['pass']} ({res_hi_l1:.2e}), "
+        f"tail_spot={checks['finite_tail_spotcheck']['pass']}",
+        flush=True,
+    )
     for row in panel_spot:
-        print(f"  Panel {row['panel']} (k={row['k_checked']}): heuristic={row['heuristic_actual']:.5f} < certified={row['certified_upper']:.5f} (ratio={row['ratio_cert_over_actual']:.2f}x)", flush=True)
-    if check_only:
-        assert overall_pass, f"Skeptic pointwise check failed: {out}"
-        print(f"[check-only] PASS ({time.time()-t0:.1f}s)", flush=True)
-        return
-    out_path = work_dir / "skeptic_verify.json"
-    out_path.write_text(json.dumps(out, indent=2))
-    print(f"Saved {out_path} ({time.time()-t0:.1f}s)", flush=True)
+        print(
+            f"  Panel {row['panel']} (k={row['k_checked']}): heuristic={row['heuristic_actual']:.5f} "
+            f"< certified={row['certified_upper']:.5f} (ratio={row['ratio_cert_over_actual']:.2f}x)",
+            flush=True,
+        )
+    if not overall_pass:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
