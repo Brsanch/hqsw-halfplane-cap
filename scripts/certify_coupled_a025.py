@@ -100,6 +100,98 @@ def eval_cheb_01_iv(coeffs_iv: list[iv.mpf], y_iv: iv.mpf) -> iv.mpf:
     return coeffs_iv[0] + u * b1 - b2
 
 
+def f_bar_env_panel_l1_ub(a_panels_iv, edges_iv, q0, gfar_inf_ub):
+    """
+    Rigorous upper bound on sup_{x >= 0} |f_bar(x)| * (1 + x^2)^q0 over the 4 finite panels,
+    combined (max) with the far-panel bound gfar_inf_ub.
+
+    Justification. On finite panel m, x = a_m + (b_m - a_m) t with t in [0, 1] and
+    f_bar(x) = sum_k c_k T_k(2t - 1). For t in [0, 1], u = 2t - 1 lies in [-1, 1], and
+    T_k(u) = cos(k arccos u), so |T_k(u)| <= 1 for every k >= 0 and every such u. Hence
+    |f_bar(x)| <= sum_k |c_k| uniformly on the panel (each c_k enclosed by an iv.mpf, and
+    abs/sum evaluated in outward-rounded interval arithmetic). The weight (1 + x^2)^q0 with
+    q0 > 0 is nondecreasing on x >= 0 (all panels have a_m >= 0), so its max on panel m is
+    attained at the right edge b_m, enclosed as (1 + b_m^2)^q0 in interval arithmetic.
+    The product of the two upper bounds bounds the weighted envelope on the panel.
+    """
+    assert lower(q0) > 0
+    vals = []
+    for m in range(4):
+        assert lower(edges_iv[m]) >= 0
+        S_m = sum((abs(c) for c in a_panels_iv[m]), iv.mpf(0))
+        b_m = edges_iv[m + 1]
+        vals.append(upper(S_m * (iv.mpf(1) + b_m * b_m) ** q0))
+    return max(max(vals), upper(gfar_inf_ub))
+
+
+def f_bar_env_clenshaw_subbox_ub(a_panels_iv, edges_iv, q0, gfar_inf_ub, nsub=8):
+    """Previous method: interval Clenshaw on nsub subboxes per finite panel (rigorous but loose
+    at z_bar_exact). Kept for the regression test and for comparison only."""
+    vals = []
+    for m in range(4):
+        a_e, b_e = edges_iv[m], edges_iv[m + 1]
+        for s_idx in range(nsub):
+            ta = iv.mpf(s_idx) / nsub
+            tb = iv.mpf(s_idx + 1) / nsub
+            t_box = iv.mpf([lower(ta), upper(tb)])
+            x_box = a_e + (b_e - a_e) * t_box
+            f_box = eval_cheb_01_iv(a_panels_iv[m], t_box)
+            w_box = (iv.mpf(1) + x_box * x_box) ** q0
+            vals.append(upper(abs(f_box) * w_box))
+    return max(max(vals), upper(gfar_inf_ub))
+
+
+def f_bar_env_adaptive_clenshaw_ub(a_panels_iv, edges_iv, q0, gfar_inf_ub, rel=1e-2, max_bisections=100000):
+    """
+    Rigorous upper bound on sup |f_bar(x)| * (1 + x^2)^q0 over the 4 finite panels (max with the
+    far-panel bound gfar_inf_ub), by adaptive bisection of interval-Clenshaw boxes.
+
+    Each panel's t-range [0, 1] starts as 8 boxes with exact dyadic endpoints; at every step the
+    box with the largest outward-rounded enclosure upper(|f_bar(t_box)| * (1 + x_box^2)^q0) is
+    bisected (exact dyadic midpoint). The boxes of each panel always partition [0, 1], so the
+    maximum enclosure over the current boxes is a rigorous upper bound at every step, whatever
+    the stopping point. Stopping (for efficiency only, not for rigour): when that maximum is
+    within a factor (1 + rel) of the best point-evaluation lower bound seen, or after
+    max_bisections bisections.
+    Returns (upper_bound, bisections, n_boxes).
+    """
+    import heapq
+
+    def enc_ub(m, t_lo, t_hi):
+        a_e, b_e = edges_iv[m], edges_iv[m + 1]
+        t_box = iv.mpf([t_lo, t_hi])
+        x_box = a_e + (b_e - a_e) * t_box
+        return upper(abs(eval_cheb_01_iv(a_panels_iv[m], t_box)) * (iv.mpf(1) + x_box * x_box) ** q0)
+
+    def pt_lb(m, t_lo, t_hi):
+        a_e, b_e = edges_iv[m], edges_iv[m + 1]
+        t_m = iv.mpf((t_lo + t_hi) / 2)
+        x_m = a_e + (b_e - a_e) * t_m
+        return lower(abs(eval_cheb_01_iv(a_panels_iv[m], t_m)) * (iv.mpf(1) + x_m * x_m) ** q0)
+
+    heap = []
+    best_lb = mp.mpf(0)
+    for m in range(4):
+        for s_idx in range(8):
+            t_lo = mp.mpf(s_idx) / 8
+            t_hi = mp.mpf(s_idx + 1) / 8
+            heapq.heappush(heap, (-enc_ub(m, t_lo, t_hi), m, t_lo, t_hi))
+            best_lb = max(best_lb, pt_lb(m, t_lo, t_hi))
+    n_bis = 0
+    while n_bis < max_bisections:
+        neg_ub, m, t_lo, t_hi = heap[0]
+        if -neg_ub <= (1 + rel) * best_lb:
+            break
+        heapq.heappop(heap)
+        t_mid = (t_lo + t_hi) / 2
+        assert t_lo < t_mid < t_hi
+        for lo_b, hi_b in ((t_lo, t_mid), (t_mid, t_hi)):
+            heapq.heappush(heap, (-enc_ub(m, lo_b, hi_b), m, lo_b, hi_b))
+            best_lb = max(best_lb, pt_lb(m, lo_b, hi_b))
+        n_bis += 1
+    return max(-heap[0][0], upper(gfar_inf_ub)), n_bis, len(heap)
+
+
 def cheb_deriv_coeffs_01_iv(c: list[iv.mpf]) -> list[iv.mpf]:
     """Derivative of sum c_k T_k(2y - 1) w.r.t. y in [0, 1] in mpmath.iv."""
     n = len(c) - 1
@@ -646,19 +738,15 @@ def main():
     dlam0_ball = iv.mpf(upper(abs(lam0_cert - lam0_bar_iv)))
     B_v_over_x = iv.mpf(upper(tct_cert)) * B_V + dtct_ball * c_l_bar
 
-    # Tight per-panel |f_bar(x)| * (1 + x^2)^q0 <= F_bar_env via 8 interval subboxes per finite panel:
-    f_fin_env_vals = []
-    for m in range(4):
-        a_e, b_e = edges_iv[m], edges_iv[m + 1]
-        for s_idx in range(8):
-            ta = iv.mpf(s_idx) / 8
-            tb = iv.mpf(s_idx + 1) / 8
-            t_box = iv.mpf([lower(ta), upper(tb)])
-            x_box = a_e + (b_e - a_e) * t_box
-            f_box = eval_cheb_01_iv(a_panels_iv[m], t_box)
-            w_box = (iv.mpf(1) + x_box * x_box) ** q0
-            f_fin_env_vals.append(upper(abs(f_box) * w_box))
-    F_bar_env = iv.mpf(max(max(f_fin_env_vals), upper(gfar_inf_ub)))
+    # Per-panel |f_bar(x)| * (1 + x^2)^q0 <= F_bar_env by adaptive bisection of the interval-Clenshaw
+    # boxes (f_bar_env_adaptive_clenshaw_ub). The fixed 8-subbox enclosure
+    # (f_bar_env_clenshaw_subbox_ub) is rigorous but loose at z_bar_exact (~9.49e4, from the interval
+    # dependency effect near t = 0); the panel-wise l^1 bound (f_bar_env_panel_l1_ub, ~1.5095) is
+    # rigorous but too coarse to close the A1 margin.
+    F_bar_env_l1_cmp = iv.mpf(f_bar_env_panel_l1_ub(a_panels_iv, edges_iv, q0, gfar_inf_ub))
+    F_bar_env_ub, F_env_nev, F_env_nbox = f_bar_env_adaptive_clenshaw_ub(a_panels_iv, edges_iv, q0, gfar_inf_ub)
+    F_bar_env = iv.mpf(F_bar_env_ub)
+    print(f"  F_bar_env <= {hi(F_bar_env):.10f} (adaptive Clenshaw, {F_env_nbox} boxes); panel-l1 bound {hi(F_bar_env_l1_cmp):.10f}", flush=True)
 
     # |delta Theta'(x)| = |f*/V* - f_bar/V_bar| <= (|delta f| + |f_bar| * B_V / 1) / V_min_lb
     B_Th1 = (B_f + F_bar_env * B_V) / V_min_lb
@@ -974,6 +1062,11 @@ def main():
             "B_V_hi": hi(B_V),
             "V_min_lb": lo(V_min_lb),
             "B_v_over_x_hi": hi(B_v_over_x),
+            "F_bar_env_hi": hi(F_bar_env),
+            "F_bar_env_method": "adaptive_interval_clenshaw_bisection",
+            "F_bar_env_bisections": F_env_nev,
+            "F_bar_env_boxes": F_env_nbox,
+            "F_bar_env_panel_l1_cmp_hi": hi(F_bar_env_l1_cmp),
             "B_Th1_hi": hi(B_Th1),
             "B_v1_hi": hi(B_v1),
             "B_xTh2_hi": hi(B_xTh2),
