@@ -157,27 +157,6 @@ def choose_lean_rationals(
     r_max_lo_f = dyadic_to_fraction(encode(r_max_iv)[0])
 
     infl = Fraction(101, 100)
-    pinned = (
-        Fraction(647, 10 ** 13),
-        Fraction(815, 1000),
-        Fraction(49600000, 1),
-        Fraction(55, 10 ** 11),
-        Fraction(24, 10 ** 10),
-    )
-    Yp, Zp, Z2p, rlop, rhip = pinned
-    if (
-        Y_hi_f <= Yp
-        and Z_hi_f <= Zp
-        and Z2_hi_f <= Z2p
-        and infl * Zp < 1
-        and 0 < rlop < rhip <= r_max_lo_f
-        and all(
-            (Yp / rt + Zp + Z2p * rt < 1) and ((infl * Yp) / rt + (infl * Zp) + (infl * Z2p) * rt < 1)
-            for rt in (rlop, rhip)
-        )
-    ):
-        return pinned
-
     Y_rat = ceil_decimal_sig(Y_hi_f * Fraction(103, 100), sig_digits=3)
     z_milli = ((Z_hi_f + Fraction(2, 1000)) * 1000)
     z_k = (z_milli.numerator + z_milli.denominator - 1) // z_milli.denominator

@@ -138,11 +138,11 @@ def verify_q1_q4(repo_root: Path | None = None, verbose: bool = True) -> dict:
             raise AssertionError(f"SHA-256 mismatch for {fname}: {actual_hex} != {expected_hex}")
 
     N_list = list(fdata["N_list"])
-    if N_list != [64, 32, 32, 48, 32] or N_list != list(cap["N_list"]):
+    if N_list != [64, 32, 32, 48, 48] or N_list != list(cap["N_list"]):
         raise AssertionError(f"Unexpected N_list: {N_list}")
     dim = sum(n + 1 for n in N_list) + 2
-    if dim != 215 or int(fdata["dim"]) != 215:
-        raise AssertionError(f"Expected card(finS) == 215, got {dim}")
+    if dim != 231 or int(fdata["dim"]) != 231:
+        raise AssertionError(f"Expected card(finS) == 231, got {dim}")
 
     z_bar_raw = fdata["z_bar"]
     if z_bar_raw != cap.get("z_bar_exact"):

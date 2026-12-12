@@ -162,6 +162,9 @@ def verify_upstream_inputs() -> dict:
 
     assert cap["verdict"] == "CERTIFIED_NK_CAP_PASS"
     assert cap["tier"] == "interval_cap"
+    # A stage-A certificate lists its UNCERTIFIED(v6-stage-B) inputs and is not an interval CAP (IMPL_A_R1 F2).
+    # Checked first so the failure names its cause (IMPL_A_R2 R2-4).
+    assert not p2.get("uncertified_stage_B"), "upstream Part-II cert is stage A (uncertified inputs listed)"
     assert p2["verdict"] == "UNCONDITIONAL_INTERVAL_CAP_CONTINUUM_MORSE0_PASS"
 
     sha_cap = aib.sha256_file(cap_path)
@@ -223,22 +226,50 @@ def _compute_idiff_iv(p_val: iv.mpf) -> iv.mpf:
 def compute_iv_profile_ball_bounds(up: dict) -> dict:
     """
     Certify W_0 bounds, V_bar >= 1, midpoint ODE characteristic-Jacobian residual,
-    and rigorous 40/60-dps mpmath.iv ball perturbation bounds across B_{r_lo}(z_bar).
+    and rigorous 40/60-dps mpmath.iv ball perturbation bounds for the certified fixed
+    point z* in B_{r_ref}(z_ref) (or B_{r_lo}(z_bar) if raw z_bar is explicitly passed).
     """
     t0 = time.time()
     cap = up["cap"]
-    mp50 = up["mp50"]
+    mp50 = up.get("mp50")
 
-    ivp = aib.load_iv_profile(dps=40)
-    gb = aib.certify_global_profile_bounds_iv(ivp, n_sub=120)
+    # Explicit ivp (S2-3): never silently reload from disk when up supplies ivp (e.g. z_ref).
+    ivp = up.get("ivp")
+    if ivp is None:
+        ivp = aib.load_iv_profile(dps=40)
+    gb = up.get("gb")
+    if gb is None:
+        gb = aib.certify_global_profile_bounds_iv(ivp, n_sub=120)
+
+    # Certified reference ODE defect bounds Delta_0..Delta_3 (D5 §7.1 + v8 §3.2)
+    deltas = up.get("deltas")
+    if deltas is None:
+        if ivp.get("is_c3_zref") and not up.get("allow_zero_deltas", False):
+            import part2_zref_deltas as pzd
+            deltas = pzd.certify_reference_deltas_iv(ivp["zref"], ivp, dps=36, verbose=False)
+        else:
+            deltas = {
+                "D0_ox": 0.0, "D1": 0.0, "D1_0": 0.0,
+                "D1d_05": 0.0, "D1d_10": 0.0, "D1d_15": 0.0,
+                "D2_near_x34": 0.0, "D2_mid": 0.0, "D2_far_w": 0.0,
+                "D3_near_x12": 0.0, "D3_mid": 0.0, "D3_far_w": 0.0,
+            }
 
     # 1. Verify midpoint V_bar(x) >= 1, v_bar(x)/x floor, and characteristic ODE residual
     #    rigorously in 40/60-dps mpmath.iv across ALL 5 panels covering [0, inf)!
     iv.dps = 40
     mp.dps = 45
     ivp_mid = dict(ivp)
-    for _pk in ("p_iv", "beta_inf_iv", "lam0_iv", "tcl_iv", "tct_iv", "pref_iv"):
-        ivp_mid[_pk] = iv.mpf(ivp[_pk].mid)
+    if ivp.get("is_c3_zref"):
+        ivp_mid["p_iv"] = ivp["p_bar_iv"]
+        ivp_mid["beta_inf_iv"] = ivp["beta_bar_iv"]
+        ivp_mid["lam0_iv"] = ivp["lam0_bar_iv"]
+        ivp_mid["tcl_iv"] = ivp["tcl_bar_iv"]
+        ivp_mid["tct_iv"] = ivp["tct_bar_iv"]
+        ivp_mid["pref_iv"] = ivp["pref_bar_iv"]
+    else:
+        for _pk in ("p_iv", "beta_inf_iv", "lam0_iv", "tcl_iv", "tct_iv", "pref_iv"):
+            ivp_mid[_pk] = iv.mpf(ivp[_pk].mid)
     tct_mid_iv = ivp_mid["tct_iv"]
     min_V_bar = math.inf
     v_over_x_min_iv = iv.mpf("1e9")
@@ -319,39 +350,83 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
     B_beta_iv = cca.mp_to_iv(mp.beta(mp.mpf("0.25"), q0.a - mp.mpf("0.25")), "1e-55")
     odd_k_const_iv = cca.mp_to_iv(2 * (mp.sqrt(2) * mp.log(1 + mp.sqrt(2)) + mp.pi / mp.sqrt(2)), "1e-55")
 
-    N_list = mp50["N_list"]
-    edges_iv = [iv.mpf(num) / iv.mpf(den) for num, den in mp50["edges_frac"]]
-    # Certified centre z_bar_exact from the Part-I CAP (not the Newton seed; see a025_center.py):
-    a_flat_str, p_bar_str_c, lam0_bar_str_c = certified_center_strs(cap)
-    a_panels_iv, a_panels_d_iv = [], []
-    off = 0
-    for Nm in N_list:
-        c0 = [cca.mp_to_iv(mp.mpf(s), "1e-55") for s in a_flat_str[off:off + Nm + 1]]
-        off += Nm + 1
-        a_panels_iv.append(c0)
-        ds = [c0]
-        for _ in range(5):
-            ds.append(cca.cheb_deriv_coeffs_01_iv(ds[-1]))
-        a_panels_d_iv.append(ds)
+    N_list = list(cap["N_list"])
+    edges_iv = [iv.mpf(num) / iv.mpf(den) for num, den in cap["edges_frac"]]
+    if ivp.get("is_c3_zref"):
+        zref = ivp["zref"]
+        p_bar_iv = iv.mpf(zref["p_bar_frac"].numerator) / zref["p_bar_frac"].denominator
+        lam0_bar_iv = iv.mpf(zref["lam0_bar_frac"].numerator) / zref["lam0_bar_frac"].denominator
+        kappa17_60 = iv.mpf(17) ** (-p_bar_iv / 2)
+        a_panels_iv, a_panels_d_iv = [], []
+        for q in range(5):
+            if q == 3:
+                c0 = [v.to_iv(kappa17_60) for v in zref["a_ref_exact"][3]]
+            else:
+                c0 = [iv.mpf(v.numerator) / v.denominator for v in zref["a_ref_exact"][q]]
+            a_panels_iv.append(c0)
+            ds = [c0]
+            for _ in range(5):
+                ds.append(cca.cheb_deriv_coeffs_01_iv(ds[-1]))
+            a_panels_d_iv.append(ds)
+        delta_join_l1_iv = iv.mpf(hi(zref["delta_join_l1_iv"]))
+        r_ball = iv.mpf(hi(r_lo)) + delta_join_l1_iv
+    else:
+        # Certified centre z_bar_exact from the Part-I CAP (not the Newton seed; see a025_center.py):
+        a_flat_str, p_bar_str_c, lam0_bar_str_c = certified_center_strs(cap)
+        a_panels_iv, a_panels_d_iv = [], []
+        off = 0
+        for Nm in N_list:
+            c0 = [cca.mp_to_iv(mp.mpf(s), "1e-55") for s in a_flat_str[off:off + Nm + 1]]
+            off += Nm + 1
+            a_panels_iv.append(c0)
+            ds = [c0]
+            for _ in range(5):
+                ds.append(cca.cheb_deriv_coeffs_01_iv(ds[-1]))
+            a_panels_d_iv.append(ds)
+        p_bar_iv = cca.mp_to_iv(mp.mpf(p_bar_str_c), "1e-55")
+        lam0_bar_iv = cca.mp_to_iv(mp.mpf(lam0_bar_str_c), "1e-55")
+        delta_join_l1_iv = iv.mpf(0)
+        r_ball = r_lo
 
-    p_bar_iv = cca.mp_to_iv(mp.mpf(p_bar_str_c), "1e-55")
     b_bar_iv = (p_bar_iv - iv.mpf("0.5")) / 2
     tcl_bar_iv = iv.mpf(1) / (2 * b_bar_iv)
     tct_bar_iv = tcl_bar_iv * (1 - p_bar_iv)
-    lam0_bar_iv = cca.mp_to_iv(mp.mpf(lam0_bar_str_c), "1e-55")
+
+    def _d_iv(key: str) -> iv.mpf:
+        # Prefer strictly outward-rounded float64 deltas[key] over round-to-nearest string
+        if key in deltas:
+            return iv.mpf(float(deltas[key]))
+        s_key = f"{key}_str"
+        if s_key in deltas:
+            return iv.mpf(str(deltas[s_key]))
+        return iv.mpf(0)
+
+    D0_ox_iv = _d_iv("D0_ox")
+    D1_iv = _d_iv("D1")
+    D1_0_iv = _d_iv("D1_0")
+    D1d_05_iv = _d_iv("D1d_05")
+    D1d_10_iv = _d_iv("D1d_10")
+    D1d_15_iv = _d_iv("D1d_15")
+    D2_near_iv = _d_iv("D2_near_x34")
+    D2_mid_iv = _d_iv("D2_mid")
+    D2_far_iv = _d_iv("D2_far_w")
 
     gfar_inf_ub = sum((abs(c) for c in a_panels_iv[4]), iv.mpf(0))
     gfar_d1_inf_ub = sum((abs(c) for c in a_panels_d_iv[4][1]), iv.mpf(0))
     ln_u_ub = iv.mpf(1) / (iv.exp(iv.mpf(1)) * dq)
     B_f = iv.mpf(max(
-        hi((iv.mpf(17) ** q0) * r_lo),
-        hi(r_lo * (1 + ((gfar_inf_ub + r_lo) / 2) * ln_u_ub + ((gfar_d1_inf_ub + r_lo) / 2) * ln_u_ub)),
+        hi((iv.mpf(17) ** q0) * r_ball),
+        hi(r_ball * (1 + ((gfar_inf_ub + r_ball) / 2) * ln_u_ub + ((gfar_d1_inf_ub + r_ball) / 2) * ln_u_ub)),
     ))
     B_Up0 = 4 * c0_iv * B_f * (B_beta_iv / 2)
-    B_u = 2 * C_hp_iv * B_f * B_beta_iv
+    # Exact kernel sup I(x) <= I(0+) = B(1/4, q0 - 1/4)/2 (proved via Gamma/Fourier identity, v8 §3.2)
+    B_u = C_hp_iv * B_f * (B_beta_iv / 2)
     c_l_bar = iv.mpf(1) / (1 - p_bar_iv)
-    u_diff_inf_ub = (c_l_bar - 1) / lam0_bar_iv
-    B_V = iv.mpf(hi(lam0_cert)) * (B_u + B_Up0) + r_lo * u_diff_inf_ub
+    # R2-S1-1: exact V_ref_max, dV_res = (D0_ox + |Delta_1(0)|)/lo(tct_bar), and box-exact F_th1_bar
+    V_ref_max = iv.mpf(max(hi(v_over_x_max_iv / tct_bar_iv), hi(c_l_bar)))
+    dV_res = (D0_ox_iv + D1_0_iv) / iv.mpf(lo(tct_bar_iv))
+    u_diff_inf_ub = (V_ref_max - 1 + dV_res) / iv.mpf(lo(lam0_bar_iv))
+    B_V = iv.mpf(hi(lam0_cert)) * (B_u + B_Up0) + r_ball * u_diff_inf_ub + dV_res
     V_bar_lb_iv = iv.mpf(min_V_bar)
     V_min_lb = V_bar_lb_iv - B_V
     assert lo(V_min_lb) > 0.999995
@@ -359,27 +434,27 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
 
     dtct_ball = iv.mpf(hi(abs(tct_cert - tct_bar_iv)))
     dtcl_ball = iv.mpf(hi(abs(tcl_cert - tcl_bar_iv)))
-    B_v_over_x = iv.mpf(hi(tct_cert)) * B_V + dtct_ball * c_l_bar
+    B_v_over_x = iv.mpf(hi(tct_cert)) * B_V + dtct_ball * V_ref_max
+
+    def _l1_iv(cs: list) -> iv.mpf:
+        return sum((abs(c) for c in cs), iv.mpf(0))
 
     f_fin_env_vals = []
     for m in range(4):
-        a_e, b_e = edges_iv[m], edges_iv[m + 1]
-        for s_idx in range(16):
-            t_box = iv.mpf([s_idx / 16, (s_idx + 1) / 16])
-            x_box = a_e + (b_e - a_e) * t_box
-            f_box = cca.eval_cheb_01_iv(a_panels_iv[m], t_box)
-            f_fin_env_vals.append(hi(abs(f_box) * ((1 + x_box * x_box) ** q0)))
+        b_e = edges_iv[m + 1]
+        f_fin_env_vals.append(hi(_l1_iv(a_panels_iv[m]) * ((1 + b_e * b_e) ** q0)))
     F_bar_env = iv.mpf(max(max(f_fin_env_vals), hi(gfar_inf_ub)))
+    F_th1_bar = F_bar_env / V_bar_lb_iv
 
-    B_Th1 = (B_f + F_bar_env * B_V) / V_min_lb
+    B_Th1 = (B_f + F_th1_bar * B_V) / V_min_lb
     B_Up = C_hp_iv * B_Th1 * B_beta_iv
-    Up_bar_inf_ub = C_hp_iv * F_bar_env * B_beta_iv
+    Up_bar_inf_ub = (iv.mpf(v1_max_ub) + tcl_bar_iv + D1_iv) / (tct_bar_iv * lam0_bar_iv)
     d_tct_lam0_ball = iv.mpf(hi(abs(tct_cert * lam0_cert - tct_bar_iv * lam0_bar_iv)))
-    B_v1 = dtcl_ball + iv.mpf(hi(tct_cert * lam0_cert)) * B_Up + d_tct_lam0_ball * Up_bar_inf_ub
-    V1_gap_ub = tct_bar_iv + tcl_bar_iv + tct_bar_iv * lam0_bar_iv * Up_bar_inf_ub
+    B_v1 = dtcl_ball + iv.mpf(hi(tct_cert * lam0_cert)) * B_Up + d_tct_lam0_ball * Up_bar_inf_ub + D1_iv
+    V1_gap_ub = tct_bar_iv + iv.mpf(v1_max_ub)
     D_lb = iv.mpf(lo(tct_cert)) * V_min_lb
-    B_dN = (dtct_ball + B_v1) * (F_bar_env + B_f) + V1_gap_ub * B_Th1
-    B_xTh2 = (B_dN + (V1_gap_ub * F_bar_env / v_bar_over_x_lb) * B_v_over_x) / D_lb
+    B_dN = (dtct_ball + B_v1) * ((F_bar_env + B_f) / V_min_lb) + V1_gap_ub * B_Th1
+    B_xTh2 = (B_dN + (V1_gap_ub * F_th1_bar / v_bar_over_x_lb) * B_v_over_x) / D_lb
 
     idiff_half = _compute_idiff_iv(iv.mpf("0.5"))
     idiff_one = _compute_idiff_iv(iv.mpf("1.0"))
@@ -388,62 +463,63 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
     c_kodd_far = iv.mpf(2) / (iv.sqrt(iv.mpf("0.5")) * (1 + iv.sqrt(iv.mpf("0.5"))))
 
     th1_bar_near, th2_bar_near, th3_bar_005 = iv.mpf(0), iv.mpf(0), iv.mpf(0)
-    for m, nsub in [(0, 16), (1, 16)]:
+    for m in (0, 1):
         a_e, b_e = edges_iv[m], edges_iv[m + 1]
         sc = iv.mpf(1) / (b_e - a_e)
-        for j in range(nsub):
-            t_box = iv.mpf([j / nsub, (j + 1) / nsub])
-            x_box = a_e + (b_e - a_e) * t_box
-            f_b = cca.eval_cheb_01_iv(a_panels_iv[m], t_box)
-            f1_b = cca.eval_cheb_01_iv(a_panels_d_iv[m][1], t_box) * sc
-            f2_b = cca.eval_cheb_01_iv(a_panels_d_iv[m][2], t_box) * (sc ** 2)
-            f3_b = cca.eval_cheb_01_iv(a_panels_d_iv[m][3], t_box) * (sc ** 3)
-            th1_bar_near = iv.mpf(max(hi(th1_bar_near), hi(abs(f_b + x_box * f1_b))))
-            th2_bar_near = iv.mpf(max(hi(th2_bar_near), hi(abs(2 * f1_b + x_box * f2_b))))
-            if m == 0:
-                th3_bar_005 = iv.mpf(max(hi(th3_bar_005), hi(abs(3 * f2_b + x_box * f3_b))))
+        L0 = _l1_iv(a_panels_iv[m])
+        L1 = _l1_iv(a_panels_d_iv[m][1]) * sc
+        L2 = _l1_iv(a_panels_d_iv[m][2]) * (sc ** 2)
+        L3 = _l1_iv(a_panels_d_iv[m][3]) * (sc ** 3)
+        th1_bar_near = iv.mpf(max(hi(th1_bar_near), hi(L0 + b_e * L1)))
+        th2_bar_near = iv.mpf(max(hi(th2_bar_near), hi(2 * L1 + b_e * L2)))
+        if m == 0:
+            th3_bar_005 = iv.mpf(max(hi(th3_bar_005), hi(3 * L2 + b_e * L3)))
 
     tct_lam0_ub = iv.mpf(hi(tct_cert * lam0_cert))
     pref_ub = iv.mpf(hi(tct_cert * lam0_cert * C_hp_iv))
     pref_bar = tct_bar_iv * lam0_bar_iv * C_hp_iv
     dpref_ball = iv.mpf(hi(abs(tct_cert * lam0_cert * C_hp_iv - pref_bar)))
 
-    # 3-iteration Panel 0 [0, 0.05] fixed-point ODE bootstrap
-    K_slope_bar = iv.mpf(max(hi(th2_bar_near), hi(8 * F_bar_env)))
+    # 3-iteration Panel 0 [0, 0.05] fixed-point ODE bootstrap (with all R1v8 S1-2 Delta_1-diff + R3-note-1 F_th1_bar slots)
+    K_slope_bar = iv.mpf(max(hi(th2_bar_near), hi(8 * F_th1_bar)))
     U1_diff_bar_32 = C_hp_iv * idiff_one * K_slope_bar
-    C_dv1_0 = 8 * C_hp_iv * tct_lam0_ub * B_Th1 + d_tct_lam0_ball * U1_diff_bar_32 * iv.mpf("0.05")
-    N2_bar_over_x_sqrt = iv.mpf(hi(tct_bar_iv * lam0_bar_iv)) * U1_diff_bar_32 * th1_bar_near
+    C_dv1_0 = 8 * C_hp_iv * tct_lam0_ub * B_Th1 + d_tct_lam0_ball * U1_diff_bar_32 * iv.mpf("0.05") + D1d_05_iv
+    N2_bar_over_x_sqrt = (iv.mpf(hi(tct_bar_iv * lam0_bar_iv)) * U1_diff_bar_32 + D1d_15_iv) * th1_bar_near
     M_neg_half = (
         C_dv1_0 * (th1_bar_near + B_Th1)
         + N2_bar_over_x_sqrt * (iv.sqrt(iv.mpf("0.05")) * (B_Th1 / th1_bar_near) + B_v_over_x / v_bar_over_x_lb)
     ) / D_lb
     K_half_glob = iv.mpf(max(hi(2 * M_neg_half), hi(2 * iv.sqrt(20) * B_Th1)))
-    C_dv1_1 = C_hp_iv * tct_lam0_ub * idiff_half * K_half_glob + d_tct_lam0_ball * U1_diff_bar_32 * iv.sqrt(iv.mpf("0.05"))
+    C_dv1_1 = C_hp_iv * tct_lam0_ub * idiff_half * K_half_glob + d_tct_lam0_ball * U1_diff_bar_32 * iv.sqrt(iv.mpf("0.05")) + D1d_10_iv
     M_zero = (
         C_dv1_1 * (th1_bar_near + B_Th1)
-        + iv.mpf(hi(tct_bar_iv * lam0_bar_iv)) * U1_diff_bar_32 * B_Th1 * iv.sqrt(iv.mpf("0.05"))
+        + (iv.mpf(hi(tct_bar_iv * lam0_bar_iv)) * U1_diff_bar_32 * iv.sqrt(iv.mpf("0.05")) + D1d_10_iv) * B_Th1
         + th2_bar_near * B_v_over_x
     ) / D_lb
     K_one_glob = iv.mpf(max(hi(M_zero), hi(40 * B_Th1)))
-    C_dv1_2 = C_hp_iv * tct_lam0_ub * idiff_one * K_one_glob + d_tct_lam0_ball * U1_diff_bar_32
-    Th2_bar_sqrt_coeff = (tct_bar_iv * lam0_bar_iv * U1_diff_bar_32 * th1_bar_near) / v_bar_over_x_lb
-    M_pos_half = (C_dv1_2 * (th1_bar_near + B_Th1) + iv.mpf(hi(tct_bar_iv * lam0_bar_iv)) * U1_diff_bar_32 * B_Th1 + Th2_bar_sqrt_coeff * B_v_over_x) / D_lb
+    C_dv1_2 = C_hp_iv * tct_lam0_ub * idiff_one * K_one_glob + d_tct_lam0_ball * U1_diff_bar_32 + D1d_15_iv
+    Th2_bar_sqrt_coeff = ((tct_bar_iv * lam0_bar_iv * U1_diff_bar_32 + D1d_15_iv) * th1_bar_near) / v_bar_over_x_lb
+    M_pos_half = (
+        C_dv1_2 * (th1_bar_near + B_Th1)
+        + (iv.mpf(hi(tct_bar_iv * lam0_bar_iv)) * U1_diff_bar_32 + D1d_15_iv) * B_Th1
+        + Th2_bar_sqrt_coeff * B_v_over_x
+    ) / D_lb
 
     k_odd_0_to_005_qtr = (iv.mpf("0.05") ** iv.mpf("0.25")) * (kodd_qtr_near + c_kodd_far * 4 * (iv.mpf(2) ** iv.mpf("-0.25")))
     far_005_coeff = (2 * iv.sqrt(20) * (iv.mpf(40) ** iv.mpf("0.75")) + c_kodd_far * (iv.mpf(2) / 3) * (iv.mpf(20) ** iv.mpf("1.5")) * (iv.mpf("0.05") ** iv.mpf("0.25"))) * B_xTh2
     Upp_bar_005_qtr = C_hp_iv * (
         Th2_bar_sqrt_coeff * k_odd_0_to_005_qtr
-        + (2 * iv.sqrt(20) * (iv.mpf(40) ** iv.mpf("0.75")) + c_kodd_far * (iv.mpf(2) / 3) * (iv.mpf(20) ** iv.mpf("1.5")) * (iv.mpf("0.05") ** iv.mpf("0.25"))) * (V1_gap_ub * F_bar_env / v_bar_over_x_lb)
+        + (2 * iv.sqrt(20) * (iv.mpf(40) ** iv.mpf("0.75")) + c_kodd_far * (iv.mpf(2) / 3) * (iv.mpf(20) ** iv.mpf("1.5")) * (iv.mpf("0.05") ** iv.mpf("0.25"))) * (V1_gap_ub * F_th1_bar / v_bar_over_x_lb)
     )
-    C_dv2_3qtr = tct_lam0_ub * C_hp_iv * (M_pos_half * k_odd_0_to_005_qtr + far_005_coeff) + d_tct_lam0_ball * Upp_bar_005_qtr
-    c1_abs = tct_bar_iv + 2 * (tcl_bar_iv + tct_bar_iv * lam0_bar_iv * Up_bar_inf_ub)
+    C_dv2_3qtr = tct_lam0_ub * C_hp_iv * (M_pos_half * k_odd_0_to_005_qtr + far_005_coeff) + d_tct_lam0_ball * Upp_bar_005_qtr + D2_near_iv
+    c1_abs = tct_bar_iv + 2 * iv.mpf(v1_max_ub)
     dc1_b = dtct_ball + 2 * B_v1
     C_xdth3_005 = (
         (dtct_ball + 2 * B_v1) * (Th2_bar_sqrt_coeff + M_pos_half)
         + c1_abs * M_pos_half
         + (C_dv2_3qtr * (iv.mpf("0.05") ** iv.mpf("0.25"))) * (th1_bar_near + B_Th1)
-        + (tct_bar_iv * lam0_bar_iv * Upp_bar_005_qtr * (iv.mpf("0.05") ** iv.mpf("0.25"))) * B_Th1
-        + (c1_abs * Th2_bar_sqrt_coeff + (tct_bar_iv * lam0_bar_iv * Upp_bar_005_qtr * (iv.mpf("0.05") ** iv.mpf("0.25"))) * th1_bar_near) * (B_v_over_x / v_bar_over_x_lb)
+        + ((tct_bar_iv * lam0_bar_iv * Upp_bar_005_qtr + D2_near_iv) * (iv.mpf("0.05") ** iv.mpf("0.25"))) * B_Th1
+        + (c1_abs * Th2_bar_sqrt_coeff + ((tct_bar_iv * lam0_bar_iv * Upp_bar_005_qtr + D2_near_iv) * (iv.mpf("0.05") ** iv.mpf("0.25"))) * th1_bar_near) * (B_v_over_x / v_bar_over_x_lb)
     ) / D_lb
 
     # Global 4-part ||Delta K_nl^*||_{L^2((0,inf), w_2 dx)}
@@ -484,7 +560,7 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
     for k in range(32):
         sub_boxes.append((4, x_grid_4[k], x_grid_4[k + 1]))
 
-    Far_xTh2_bar = V1_gap_ub * F_bar_env / v_bar_over_x_lb
+    Far_xTh2_bar = V1_gap_ub * F_th1_bar / v_bar_over_x_lb
 
     def Upp_bar_far_ub(x_lo_val: iv.mpf) -> iv.mpf:
         y_near = Th2_bar_sqrt_coeff * reg1_pref * (iv.mpf(2) / 5) * (iv.mpf("0.05") ** iv.mpf("2.5")) * (x_lo_val ** iv.mpf("-1.5"))
@@ -508,8 +584,15 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
             v_lb_b = iv.mpf(lo(v0_i))
             v_star_lb_b = v_lb_b - B_v_over_x * xb
             assert lo(v_star_lb_b) > 0
-            # Sharp boxwise |delta Theta''| via exact ODE N_2 = (tct - v') * Theta' / v
-            dv1_diff_b = iv.mpf(min(hi(dtct_ball + B_v1), hi(tct_lam0_ub * 8 * C_hp_iv * B_Th1 * iv.sqrt(xb) + d_tct_lam0_ball * (abs(tct_bar_iv - v1_i) / (tct_bar_iv * lam0_bar_iv)))))
+            # Sharp boxwise |delta Theta''| via exact ODE N_2 = (tct - v') * Theta' / v (R1v8 S1-2: + 2*D1)
+            dv1_diff_b = iv.mpf(min(
+                hi(dtct_ball + B_v1),
+                hi(
+                    tct_lam0_ub * 8 * C_hp_iv * B_Th1 * iv.sqrt(xb)
+                    + d_tct_lam0_ball * ((abs(tct_bar_iv - v1_i) + 2 * D1_iv) / (tct_bar_iv * lam0_bar_iv))
+                    + 2 * D1_iv
+                ),
+            ))
             dth2_box_ode = (dv1_diff_b * (th1_b + dth1_b) + abs(tct_bar_iv - v1_i) * dth1_b + th2_b * B_v_over_x * xb) / v_star_lb_b
             dth2_b = iv.mpf(min(hi((B_xTh2 / xa) * env_lo), hi(dth2_box_ode)))
             c1_box = abs(tct_bar_iv - 2 * v1_i) + dc1_b
@@ -520,16 +603,16 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
             v_lb_b = iv.mpf(lo(far_d["v_over_x"])) * xa
             v_star_lb_b = v_lb_b - B_v_over_x * xb
             assert lo(v_star_lb_b) > 0
-            th1_b = F_bar_env * env_lo
+            th1_b = F_th1_bar * env_lo
             th2_b = (Far_xTh2_bar / xa) * env_lo
-            v2_abs = tct_lam0_ub * Upp_bar_far_ub(xa)
+            v2_abs = tct_lam0_ub * Upp_bar_far_ub(xa) + D2_mid_iv
             th3_b = (c1_abs * th2_b + v2_abs * th1_b) / v_lb_b + iv.mpf("1e-25")
             dth2_b = iv.mpf(min(hi((B_xTh2 / xa) * env_lo), hi((B_dN * env_lo + th2_b * (B_v_over_x * xb)) / v_star_lb_b)))
             c1_box = c1_abs
 
         assert lo(v_lb_b) > 0
         dUpp_b = dUpp_ball_ub(x_box)
-        dv2_b = tct_lam0_ub * dUpp_b + d_tct_lam0_ball * (v2_abs / iv.mpf(lo(tct_bar_iv * lam0_bar_iv)))
+        dv2_b = tct_lam0_ub * dUpp_b + d_tct_lam0_ball * ((v2_abs + D2_mid_iv) / iv.mpf(lo(tct_bar_iv * lam0_bar_iv))) + D2_mid_iv
         dM3_b = dc1_b * (th2_b + dth2_b) + c1_box * dth2_b + dv2_b * (th1_b + dth1_b) + v2_abs * dth1_b
         dth3_b = (dM3_b + th3_b * (B_v_over_x * xb)) / v_star_lb_b
 
@@ -550,14 +633,14 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
         Th2_bar_sqrt_coeff * reg1_pref * (iv.mpf(2) / 5) * (iv.mpf("0.05") ** iv.mpf("2.5")) * (X_T ** (-1 + 2 * q0))
         + Far_xTh2_bar * (reg1_pref * (iv.mpf(2) ** (2 * q0 - 1)) / one_m_2q0 + odd_k_const_iv * (iv.mpf(2) ** (2 * q0)))
     )
-    coeff_dv2_far = tct_lam0_ub * coeff_dUpp_far + d_tct_lam0_ball * coeff_Upp_bar_far
+    coeff_dv2_far = tct_lam0_ub * coeff_dUpp_far + d_tct_lam0_ball * coeff_Upp_bar_far + D2_far_iv
     dK1_sq += (fac_w2 / (2 * bw - 1)) * (coeff_dv2_far ** 2) * (X_T ** (1 - 4 * q0)) / (4 * q0 - 1)
     dK3_sq += (iv.mpf(100) / 3) * fac_w2 * ((2 * (pref_ub * B_xTh2 + dpref_ball * Far_xTh2_bar)) ** 2) * (X_T ** (-exp_k3)) / exp_k3
-    c_xth3_bar_far = (c1_abs * Far_xTh2_bar + iv.mpf(hi(tct_bar_iv * lam0_bar_iv)) * coeff_Upp_bar_far * F_bar_env * (X_T ** (iv.mpf("0.5") - 2 * q0))) / v_bar_over_x_lb
+    c_xth3_bar_far = (c1_abs * Far_xTh2_bar + (iv.mpf(hi(tct_bar_iv * lam0_bar_iv)) * coeff_Upp_bar_far + D2_far_iv) * F_th1_bar * (X_T ** (iv.mpf("0.5") - 2 * q0))) / v_bar_over_x_lb
     c_xdth3_far = (
         dc1_b * (Far_xTh2_bar + B_xTh2)
         + c1_abs * B_xTh2
-        + (coeff_dv2_far * (F_bar_env + B_Th1) + iv.mpf(hi(tct_bar_iv * lam0_bar_iv)) * coeff_Upp_bar_far * B_Th1) * (X_T ** (iv.mpf("0.5") - 2 * q0))
+        + (coeff_dv2_far * (F_th1_bar + B_Th1) + (iv.mpf(hi(tct_bar_iv * lam0_bar_iv)) * coeff_Upp_bar_far + D2_far_iv) * B_Th1) * (X_T ** (iv.mpf("0.5") - 2 * q0))
         + c_xth3_bar_far * B_v_over_x
     ) / D_lb
     dK4_sq += (iv.mpf(200) / 3) * fac_w2 * ((pref_ub * c_xdth3_far + dpref_ball * c_xth3_bar_far) ** 2) * (X_T ** (-exp_k3)) / exp_k3
@@ -570,7 +653,7 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
         p3_m = c_kodd_far * (iv.mpf(2) ** (-(iv.mpf("0.5") + alpha))) / (iv.mpf("0.5") + alpha)
         return p1_m + p2_m + p3_m
 
-    B_pref_th1 = pref_ub * B_Th1 + dpref_ball * F_bar_env
+    B_pref_th1 = pref_ub * B_Th1 + dpref_ball * F_th1_bar
     row_k2_ub = (iv.mpf(2) ** (bw / 2 - q0)) * iv.mpf(max(hi(odd_k_const_iv), hi(_c_mel_ub(bw))))
     col_k2_ub = _c_mel_ub(iv.mpf(0)) + _c_mel_ub(-(bw - 2 * q0))
     dK2_op = B_pref_th1 * iv.sqrt(row_k2_ub * col_k2_ub)
@@ -583,6 +666,7 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
     d_D2_ub = hi(dtct_ball + iv.mpf("1.5") * B_v1 + bw * B_v_over_x)
     d_cloc_ub = hi(dtct_ball + 2 * B_v1)
     d_omega_w_ub = hi(bw * B_v_over_x)
+    delta_c_tot_ub = hi(dtct_ball + 2 * B_v1 + bw * B_v_over_x)
     dv_over_v_ub = hi(B_v_over_x / iv.mpf(min(lo(v_over_x_min_iv), lo(v_bar_over_x_lb), lo(D_lb))))
     d_v1_ub = hi(B_v1)
 
@@ -591,12 +675,12 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
     sq_rho_diff = max(abs(iv.sqrt(1 + dv_v_iv) - 1), abs(iv.sqrt(1 - dv_v_iv) - 1))
     _, _, _, _, v0_005, _, _ = aib.eval_panel_finite_iv(ivp_mid, 0, iv.mpf("0.05"))
     da_loc_0 = pref_ub * B_Th1 * iv.sqrt(abs(v0_005) + B_v_over_x * iv.mpf("0.05")) + dpref_ball * th1_bar_near * iv.sqrt(abs(v0_005)) + sq_rho_diff * iv.mpf(gb["a_loc_ub"])
-    # For x >= 0.05: |th1^*|*(1+x^2)^{q0} <= F_bar_env + B_Th1 and v(x)/x <= v_over_x_max + B_v_over_x
+    # For x >= 0.05: |th1^*|*(1+x^2)^{q0} <= F_th1_bar + B_Th1 and v(x)/x <= v_over_x_max + B_v_over_x
     # Max of sqrt(x)/(1+x^2)^{q0} over all x > 0 occurs at x^2 = 1/(4*q0 - 1)
     u_opt_iv = iv.mpf(1) / (4 * q0 - 1)
     sup_sqx_env = (u_opt_iv ** iv.mpf("0.25")) / ((1 + u_opt_iv) ** q0)
     sup_sqv_env = iv.sqrt(iv.mpf(hi(v_over_x_max_iv)) + B_v_over_x) * sup_sqx_env
-    da_loc_rest = (pref_ub * B_Th1 + dpref_ball * F_bar_env) * sup_sqv_env + sq_rho_diff * iv.mpf(gb["a_loc_ub"])
+    da_loc_rest = (pref_ub * B_Th1 + dpref_ball * F_th1_bar) * sup_sqv_env + sq_rho_diff * iv.mpf(gb["a_loc_ub"])
     da_loc_ub = hi(max(da_loc_0, da_loc_rest))
 
     # Bound ||U_pull^{-1} K_2^{conv,*} U_pull - K_2^{conv}||_op on L^2(R, dtau) (lam = 1.5)
@@ -614,6 +698,7 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
     return {
         "ivp": ivp,
         "gb": gb,
+        "deltas": deltas,
         "W0_bounds": {
             "W0_min_lb": W0_min_lb,
             "W0_max_ub": W0_max_ub,
@@ -627,6 +712,8 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
             "W0_min_floor_check": math.sqrt(0.126949),
         },
         "r_lo_ub": hi(r_lo),
+        "delta_join_l1_ub": hi(delta_join_l1_iv),
+        "r_ref_ub": hi(r_ball),
         "S_r_lo_ub": hi(S_r_lo),
         "min_V_bar_lb": min_V_bar,
         "v_over_x_min_lb": lo(v_over_x_min_iv),
@@ -636,6 +723,7 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
         "d_D2_ub": d_D2_ub,
         "d_cloc_ub": d_cloc_ub,
         "d_omega_w_ub": d_omega_w_ub,
+        "delta_c_tot_ub": delta_c_tot_ub,
         "dv_over_v_ub": dv_over_v_ub,
         "d_v1_ub": d_v1_ub,
         "sup_cloc_ub": sup_cloc_ub,
@@ -1479,9 +1567,16 @@ def make_continuum_tail_helper(sys_d: dict, gb: dict, norms: dict, p1_mid: dict,
         t_pN = min(math.sqrt(int_pN ** 2 + (t_pN_lo * r_ratio) ** 2 + t_pN_hi_z ** 2) if math.isfinite(int_pN) else math.inf, kappa_W0 * phi_W_z)
 
         # For T_{perp,perp} = Q_p T(z) Q_p: split orthogonally on active core I_act = [-24, 17] (h_act <= 0.64) + passive exterior!
+        # The active-core bootstraps are seeded with Q-input seeds (||H^2 PTQ|| <= h_act^2 t_Np, ||H PTQ|| <= h_act t_Np).
+        # TODO(v6): sigma-in-R strip/Schur sups and v6 constants inside _perp_bound_from_norms for Q inputs (DESIGN_v5 §4.5).
+        # NOT v6-grade (IMPL_A_R1 F8): LR still uses the UNPROVED C1_p/C2_p Legendre-Poincare constants (DESIGN_v5_p24
+        # §3: smaller than the proved C1^SL/C2^CS) and the pre-v6 H^2 bootstrap in _perp_bound_from_norms; its d is
+        # not v6-grade until LR adopts the exact-rational constants and the v6 closures.
         act_pp = _perp_bound_from_norms((h_act ** 2) * t_Np, h_act * t_Np, h_act, is_act=True)
         t_pp_split = math.hypot(act_pp, passive_u_safe) if math.isfinite(act_pp) else math.inf
-        t_pp = min(t_pN, t_Np, t_pp_split, kappa_W0 * phi_W_z)
+        # d >= ||QTQ||. t_pN is NOT a candidate: it is seeded with ||H^j PTP|| (H2T_op, HT_op) and bounds QTP only
+        # (QQ finding, reviews/QQ_FINDING_REVIEW.md). t_Np >= ||TQ|| and kappa_W0*Phi_W >= ||T|| remain valid candidates.
+        t_pp = min(t_Np, t_pp_split, kappa_W0 * phi_W_z)
         return t_pN, t_Np, t_pp, phi_W_z, R0_z
 
     return {

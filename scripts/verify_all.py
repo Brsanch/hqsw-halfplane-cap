@@ -202,6 +202,9 @@ def main():
 
     # 5. Part-II Unconditional Interval-CAP Continuum Morse=0 Certificate (v2.0 primary)
     p2u = json.loads((CERT_DIR / "part2_unconditional_morse0_cert.json").read_text())
+    # A stage-A certificate lists its UNCERTIFIED(v6-stage-B) inputs and is not an interval CAP (IMPL_A_R1 F2).
+    # Checked first so the failure names its cause (IMPL_A_R2 R2-4).
+    assert not p2u.get("uncertified_stage_B"), "Part-II unconditional cert is stage A (uncertified inputs listed)"
     assert p2u["tier"] == "interval_cap"
     assert p2u["verdict"] == "UNCONDITIONAL_INTERVAL_CAP_CONTINUUM_MORSE0_PASS"
     assert a025_sha == p2u["input_hashes"]["a025_multipanel_cap.json"]
@@ -216,7 +219,7 @@ def main():
     assert p1u["Phi_W_at_Rc_star"] < 1.0
     assert p2t["all_cont_closed"] is True
     assert p2t["max_rho_schur_seg"] < 1.0
-    assert p2t["max_tpp_seg"] < 1.0
+    assert p2t["max_tQQ_seg"] < 0.90  # d >= ||QTQ|| (DESIGN_v5 §4.5); replaces max_tpp_seg
     assert csu["max_seg_contraction"] < 1.0
     assert csu["max_arc_seg_contraction"] < 1.0
     assert csu["winding_count"] == 0

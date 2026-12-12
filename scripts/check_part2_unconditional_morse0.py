@@ -29,6 +29,7 @@ import math
 import os
 import sys
 import time
+from fractions import Fraction
 from pathlib import Path
 
 for _k in ("OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -42,8 +43,46 @@ from mpmath import iv
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CERT_DIR = REPO_ROOT / "certs"
 SCRIPTS_DIR = REPO_ROOT / "scripts"
-CERT_JSON = CERT_DIR / "part2_unconditional_morse0_cert.json"
-REPORT_JSON = CERT_DIR / "check_part2_unconditional.json"
+# HQSW_CERT_DIR redirects the S certificate read and the report written (v6 stage A development runs);
+# the upstream inputs (A025_CERT, ...) stay in the tracked certs/.
+OUT_DIR = Path(os.environ["HQSW_CERT_DIR"]) if os.environ.get("HQSW_CERT_DIR") else CERT_DIR
+CERT_JSON = OUT_DIR / "part2_unconditional_morse0_cert.json"
+REPORT_JSON = OUT_DIR / "check_part2_unconditional.json"
+
+# Candidate labels each block may take (input-class discipline, DESIGN_v6_hight §4/§6; IMPL_A_R1 F7c).
+# b >= ||PTQ||: route W, kappa*Phi_W, adjoint A1/A2 seeded by ||PTP H^k||. d >= ||QTQ||: those plus t_QQ (seeded by
+# h^2 b) and the Q-input adjoint A1/A2 (seeded by h^k c). A c-only label (H2r, H1) is never a b or d bound.
+ALLOWED_B_BY = {"W", "kPhi", "A1", "A2"}
+ALLOWED_C_BY = {"H2r", "H1", "kPhi"}
+ALLOWED_D_BY = {"W", "kPhi", "tQQ", "A1", "A2"}
+
+
+def v6_stage_a_pins(cert: dict) -> dict:
+    """Stage-A pins: no UNCERTIFIED(v6-stage-B) inputs for an interval_cap tier; exact Legendre-Poincare export;
+    allowed candidate labels per block; Q_hi absolute-functional split."""
+    p2 = cert["piece2_continuum_tail"]
+    out = {"uncertified_stage_B_empty": not cert.get("uncertified_stage_B")}
+    lp = p2.get("legendre_poincare_exact")
+    if lp is None:
+        out["legendre_poincare_exact_present"] = False
+    else:
+        p = int(p2.get("p_deg", cert.get("piece3_interval_quadrature", {}).get("p_deg", -1)))
+        c1_sq = Fraction(1, 4 * (p + 1) * (p + 2))
+        c2_sq = Fraction(lp["r_max_exact"]) / 16
+        ok = (Fraction(lp["C1_sq_exact"]) == c1_sq and Fraction(lp["C2_sq_exact"]) == c2_sq
+              and Fraction(p2["C1_legendre_poincare"]) ** 2 >= c1_sq
+              and Fraction(p2["C2_legendre_poincare"]) ** 2 >= c2_sq
+              and Fraction(lp["tail_majorant_at_J_plus_1"]) <= Fraction(lp["r_max_exact"]))
+        if p == 24:
+            ok = ok and c1_sq == Fraction(1, 2600) and Fraction(lp["r_max_exact"]) == Fraction(41744, 17461150245)
+        out["legendre_poincare_exact_export_upward"] = ok
+    rows = p2.get("vert_nodes_table")
+    out["candidate_labels_allowed"] = rows is not None and all(
+        r["b_by"] in ALLOWED_B_BY and r["c_by"] in ALLOWED_C_BY and r["d_by"] in ALLOWED_D_BY for r in rows)
+    sp = p2.get("Qhi_prop_split")
+    out["Qhi_prop_absolute_split"] = sp is not None and sp.get("functional", "").startswith("absolute") \
+        and abs(sp["sm"] + sp["k2"] - p2["Qhi_prop_ub"]) <= 1e-12 * max(1.0, p2["Qhi_prop_ub"])
+    return out
 CERT_PY = SCRIPTS_DIR / "certify_part2_unconditional_morse0.py"
 AIB_PY = SCRIPTS_DIR / "analytic_iv_bounds.py"
 A025_CERT = CERT_DIR / "a025_multipanel_cap.json"
@@ -66,11 +105,14 @@ def run_fast_check() -> None:
     assert sha256_file(CERT_PY) == cert["input_hashes"]["certify_part2_unconditional_morse0.py"]
 
     # Certificate invariants
+    assert not cert.get("uncertified_stage_B"), "stage-A certificate: UNCERTIFIED(v6-stage-B) inputs listed"
+    assert all(v6_stage_a_pins(cert).values())
     assert cert["tier"] == "interval_cap"
     assert cert["verdict"] == "UNCONDITIONAL_INTERVAL_CAP_CONTINUUM_MORSE0_PASS"
     assert cert["piece2_continuum_tail"]["all_cont_closed"] is True
     assert cert["piece2_continuum_tail"]["max_rho_schur_seg"] < 1.0
-    assert cert["piece2_continuum_tail"]["max_tpp_seg"] < 1.0
+    # d >= ||QTQ|| (DESIGN_v5 §4.5). The former max_tpp_seg (t_pp = min(t_pN, t_Np)) bounded QTP, not QTQ.
+    assert cert["piece2_continuum_tail"]["max_tQQ_seg"] < 0.90
     assert cert["piece1_outer_half_plane"]["Phi_W_at_Rc_star"] < 1.0
     cs = cert["contour_summary"]
     assert cs["max_seg_contraction"] < 1.0
@@ -125,7 +167,10 @@ def run_full_checks() -> None:
     )
     print(f"[C1] SHA-256 provenance: {'PASS' if c1_pass else 'FAIL'}", flush=True)
 
-    # [C2] Tier, uniform segment closure & winding=0 audit
+    # [C2] Tier, uniform segment closure & winding=0 audit, plus the v6 stage-A pins (IMPL_A_R1 F2, F7b-d)
+    v6_pins = v6_stage_a_pins(cert)
+    for k, v in v6_pins.items():
+        print(f"  [C2 pin] {k}: {'PASS' if v else 'FAIL'}", flush=True)
     all_closed = bool(cert["piece2_continuum_tail"]["all_cont_closed"])
     tier = cert.get("tier")
     cs = cert["contour_summary"]
@@ -139,7 +184,9 @@ def run_full_checks() -> None:
         and cs["max_seg_contraction"] < 1.0
         and cs["max_arc_seg_contraction"] < 1.0
         and cert["piece2_continuum_tail"]["max_rho_schur_seg"] < 1.0
+        and cert["piece2_continuum_tail"]["max_tQQ_seg"] < 0.90
         and cert["piece1_outer_half_plane"]["Phi_W_at_Rc_star"] < 0.95
+        and all(v6_pins.values())
     )
     print(f"[C2] Tier, uniform segments & winding=0 audit: {'PASS' if c2_pass else 'FAIL'}", flush=True)
 
@@ -205,10 +252,13 @@ def run_full_checks() -> None:
     T_emb0, _ = sys_emb["eval_T_with_rad"](-0.035 + 0j)
     emb_pN_0 = float(svd(T_emb0[np.ix_(idx_p, idx_c)], compute_uv=False)[0])
     emb_Np_0 = float(svd(T_emb0[np.ix_(idx_c, idx_p)], compute_uv=False)[0])
+    emb_QQ_0 = float(svd(T_emb0[np.ix_(idx_p, idx_p)], compute_uv=False)[0])
     cert_pN_0 = cert["sample_points"][0]["tail_pN_cont"]
     cert_Np_0 = cert["sample_points"][0]["tail_Np_cont"]
-    c5_pass = (cert_pN_0 > emb_pN_0) and (cert_Np_0 > emb_Np_0)
-    print(f"  t=0.0: emb_pN={emb_pN_0:.3e} < {cert_pN_0:.4f}, emb_Np={emb_Np_0:.3e} < {cert_Np_0:.4f} -> {'PASS' if c5_pass else 'FAIL'}", flush=True)
+    cert_QQ_0 = cert["sample_points"][0]["tail_QQ_cont"]
+    # Finite-embedding sanity check only (a compression of each block, not a proof of the bound).
+    c5_pass = (cert_pN_0 > emb_pN_0) and (cert_Np_0 > emb_Np_0) and (cert_QQ_0 > emb_QQ_0)
+    print(f"  t=0.0: emb_pN={emb_pN_0:.3e} < {cert_pN_0:.4f}, emb_Np={emb_Np_0:.3e} < {cert_Np_0:.4f}, emb_QQ={emb_QQ_0:.3e} < {cert_QQ_0:.4f} -> {'PASS' if c5_pass else 'FAIL'}", flush=True)
 
     # [C6] Outer semicircle check at R_c*
     R_c = cs["R_c_star"]
@@ -230,7 +280,8 @@ def run_full_checks() -> None:
         "hashes": hashes,
         "checks": {
             "C1_sha256_provenance": {"pass": c1_pass},
-            "C2_tier_uniform_segments_and_winding0": {"pass": c2_pass, "tier": tier, "all_cont_closed": all_closed},
+            "C2_tier_uniform_segments_and_winding0": {"pass": c2_pass, "tier": tier, "all_cont_closed": all_closed,
+                                                       "v6_pins": v6_pins},
             "C3_piece1_iv50_global_bounds": {
                 "pass": c3_pass,
                 "gap0_lb_50": gb50["gap0_lb"],

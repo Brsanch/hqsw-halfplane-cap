@@ -749,6 +749,8 @@ def _get_far_xlt3_table(p_iv: iv.mpf, Nf: int, gl32, gl18, C_hp: iv.mpf):
     prec = iv.prec
     xg32, wg32 = gl32
     xg18, wg18 = gl18
+    if 2 * len(xg18) - 1 < Nf:
+        raise ValueError(f"Micro-collar GL rule too low for Nf={Nf}: 2*{len(xg18)}-1 < {Nf}")
     key = (prec, p_iv._mpi_, C_hp._mpi_, Nf, len(xg32), xg32[0]._mpi_, len(xg18), xg18[0]._mpi_)
     cached = _FAR_XLT3_CACHE.get(key)
     if cached is not None:
@@ -877,6 +879,8 @@ def far_panel_basis_row_iv(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_iv
     R_mb = R ** (-beta)
     xg32, wg32 = gl32
     xg18, wg18 = gl18
+    if 2 * len(xg18) - 1 < Nf:
+        raise ValueError(f"Micro-collar GL rule too low for Nf={Nf}: 2*{len(xg18)}-1 < {Nf}")
     d0_pow = 12
     d0 = iv.mpf(2) ** (-d0_pow)
     res = [iv.mpf(0)] * (Nf + 1)
@@ -1445,6 +1449,8 @@ def _get_far_dual_p_xlt3_table(p_dual: DualIV, a4_iv: list[iv.mpf], gl32, gl18, 
     prec = iv.prec
     xg32, wg32 = gl32
     xg18, wg18 = gl18
+    if 2 * len(xg18) - 1 < len(a4_iv) - 1:
+        raise ValueError(f"Micro-collar GL rule too low for deg(a4)={len(a4_iv)-1}: 2*{len(xg18)}-1 < {len(a4_iv)-1}")
     key = (
         prec, p_dual.v._mpi_, p_dual.d._mpi_, C_hp._mpi_,
         tuple(c._mpi_ for c in a4_iv), len(xg32), xg32[0]._mpi_, len(xg18), xg18[0]._mpi_,
@@ -1545,6 +1551,8 @@ def eval_u_far_poly_dual_p(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_du
     R_mb = DR.pow_iv(-beta)
     xg32, wg32 = gl32
     xg18, wg18 = gl18
+    if 2 * len(xg18) - 1 < len(a4_iv) - 1:
+        raise ValueError(f"Micro-collar GL rule too low for deg(a4)={len(a4_iv)-1}: 2*{len(xg18)}-1 < {len(a4_iv)-1}")
     d0 = iv.mpf(2) ** (-22)
     a4_l1 = sum((abs(c) for c in a4_iv), iv.mpf(0))
 
@@ -3115,19 +3123,22 @@ def _bound_far_panel_complex_pieces(
 # ---------------------------------------------------------------------------
 
 def refine_center_dyadic(seed: dict, edges: list[iv.mpf], N_list: list[int],
-                         pin_panel: int, c_pin: iv.mpf, J_f64_inv: np.ndarray) -> tuple[list[iv.mpf], float]:
+                         pin_panel: int, c_pin: iv.mpf, J_f64_inv: np.ndarray,
+                         n_passes: int = 2) -> tuple[list[iv.mpf], float]:
     """
-    Starting from step1_multipanel_newton50.json, perform 1 fast 35-digit Lobatto-oversampled
-    Newton correction (resolving the ~9.9e-10 Far-Panel node-1 quadrature error) and snap
-    each coordinate to a zero-width exact dyadic iv.mpf. (~1.5s runtime)
+    Starting from step1_multipanel_newton50.json, perform n_passes (default 2) fast 35-digit
+    Lobatto-oversampled Newton corrections (resolving the Far-Panel node-1 quadrature error down
+    to ~1e-15) and snap each coordinate to a zero-width exact dyadic iv.mpf.
     """
     old_mp, old_iv = mp.dps, iv.dps
     mp.dps = 42
     iv.dps = 34
 
+    n_far_ref = max(28, 40 if N_list[4] > 32 else 28)
+    n_mc_ref = max(18, (N_list[4] // 2) + 2)
     gl68 = {Nm: iv_gl_certified(Nm + 2, dps=34) for Nm in set(N_list[:4])}
-    gl28 = iv_gl_certified(28, dps=34)
-    gl18 = iv_gl_certified(18, dps=34)
+    gl28 = iv_gl_certified(n_far_ref, dps=34)
+    gl18 = iv_gl_certified(n_mc_ref, dps=34)
     c0_mp = mp.power(2, mp.mpf("-0.5")) * mp.gamma(mp.mpf("1.25")) / (mp.pi * mp.gamma(mp.mpf("0.75")))
     C_hp = 4 * iv.mpf([c0_mp - mp.mpf("1e-38"), c0_mp + mp.mpf("1e-38")])
     edges_loc = [iv.mpf([e.a, e.b]) for e in edges]
@@ -3138,14 +3149,6 @@ def refine_center_dyadic(seed: dict, edges: list[iv.mpf], N_list: list[int],
     for Nm in N_list:
         offsets.append((off, off + Nm + 1))
         off += Nm + 1
-    a_panels = [z0[r0:r1] for r0, r1 in offsets]
-    p0, lam0 = z0[off], z0[off + 1]
-
-    Up0 = eval_u_total_iv(None, iv.mpf(0), a_panels, p0, edges_loc, gl68, gl28, gl18, C_hp, certify_rem=False)
-    cl_hat = iv.mpf(1) - lam0 * Up0
-    p_hat = (-lam0 * Up0) / cl_hat
-    beta = (p0 - iv.mpf("0.5")) * iv.mpf("0.5")
-    ib = iv.mpf(1) / beta
     R = iv.mpf(17)
     xg16, wg16 = iv_gl_certified(16, dps=34)
 
@@ -3162,85 +3165,99 @@ def refine_center_dyadic(seed: dict, edges: list[iv.mpf], N_list: list[int],
             out.append(sgn * ck_f * s)
         return out
 
-    a_fp_mid = []
-    log_cur = iv.mpf(0)
-    for pm in range(4):
-        Nov = N_list[pm] + 14
-        aq, bq = edges_loc[pm], edges_loc[pm + 1]
-        hq = bq - aq
-        th_ov = [iv.pi * i / Nov for i in range(Nov + 1)]
-        u_nod = []
-        for i, th in enumerate(th_ov):
-            if pm == 0 and i == 0:
-                u_nod.append(Up0)
-            elif i == 0:
-                u_nod.append(eval_u_total_iv(None, aq, a_panels, p0, edges_loc, gl68, gl28, gl18, C_hp, certify_rem=False))
-            elif i == Nov:
-                u_nod.append(eval_u_total_iv(None, bq, a_panels, p0, edges_loc, gl68, gl28, gl18, C_hp, certify_rem=False))
+    dz_last = 0.0
+    for _pass in range(max(1, int(n_passes))):
+        a_panels = [z0[r0:r1] for r0, r1 in offsets]
+        p0, lam0 = z0[off], z0[off + 1]
+
+        Up0 = eval_u_total_iv(None, iv.mpf(0), a_panels, p0, edges_loc, gl68, gl28, gl18, C_hp, certify_rem=False)
+        cl_hat = iv.mpf(1) - lam0 * Up0
+        p_hat = (-lam0 * Up0) / cl_hat
+        beta = (p0 - iv.mpf("0.5")) * iv.mpf("0.5")
+        ib = iv.mpf(1) / beta
+
+        a_fp_mid = []
+        log_cur = iv.mpf(0)
+        for pm in range(4):
+            Nov = N_list[pm] + 14
+            aq, bq = edges_loc[pm], edges_loc[pm + 1]
+            hq = bq - aq
+            th_ov = [iv.pi * i / Nov for i in range(Nov + 1)]
+            u_nod = []
+            for i, th in enumerate(th_ov):
+                if pm == 0 and i == 0:
+                    u_nod.append(Up0)
+                elif i == 0:
+                    u_nod.append(eval_u_total_iv(None, aq, a_panels, p0, edges_loc, gl68, gl28, gl18, C_hp, certify_rem=False))
+                elif i == Nov:
+                    u_nod.append(eval_u_total_iv(None, bq, a_panels, p0, edges_loc, gl68, gl28, gl18, C_hp, certify_rem=False))
+                else:
+                    xs = aq + hq * (iv.sin(th * iv.mpf("0.5")) ** 2)
+                    u_nod.append(eval_u_total_iv(None, xs, a_panels, p0, edges_loc, gl68, gl28, gl18, C_hp, certify_rem=False))
+            u_c = _dct_lobatto(u_nod)
+            lv = [iv.mpf(0)] * (Nov + 1)
+            lv[0] = log_cur
+            for i in range(Nov):
+                ta, tb = th_ov[i], th_ov[i + 1]
+                mid, half = (ta + tb) * iv.mpf("0.5"), (tb - ta) * iv.mpf("0.5")
+                s_int = iv.mpf(0)
+                for xq, wq in zip(xg16, wg16):
+                    th = mid + half * xq
+                    ts = iv.sin(th * iv.mpf("0.5")) ** 2
+                    xs = aq + hq * ts
+                    us = eval_cheb_clenshaw_iv(u_c, 2 * ts - iv.mpf(1))
+                    vs = iv.mpf(1) + lam0 * (us - Up0)
+                    s_int += half * wq * (lam0 * (us - Up0) / (xs * vs)) * (hq * iv.sin(th) * iv.mpf("0.5"))
+                lv[i + 1] = lv[i] - s_int
+            log_cur = lv[-1]
+            fv = [iv.exp(v) for v in lv]
+            c_full = _dct_lobatto(fv)
+            a_fp_mid.extend(c_full[:N_list[pm] + 1])
+
+        Nov4 = N_list[4] + 14
+        th_ov4 = [iv.pi * i / Nov4 for i in range(Nov4 + 1)]
+        u_nod4 = [iv.mpf(0)]
+        for i in range(1, Nov4 + 1):
+            if i == Nov4:
+                u_nod4.append(eval_u_total_iv(None, iv.mpf(4), a_panels, p0, edges_loc, gl68, gl28, gl18, C_hp, certify_rem=False))
             else:
-                xs = aq + hq * (iv.sin(th * iv.mpf("0.5")) ** 2)
-                u_nod.append(eval_u_total_iv(None, xs, a_panels, p0, edges_loc, gl68, gl28, gl18, C_hp, certify_rem=False))
-        u_c = _dct_lobatto(u_nod)
-        lv = [iv.mpf(0)] * (Nov + 1)
-        lv[0] = log_cur
-        for i in range(Nov):
-            ta, tb = th_ov[i], th_ov[i + 1]
+                ys = iv.sin(th_ov4[i] * iv.mpf("0.5")) ** 2
+                u_nod4.append(eval_u_total_iv(ys, None, a_panels, p0, edges_loc, gl68, gl28, gl18, C_hp, certify_rem=False))
+        u_c4 = _dct_lobatto(u_nod4)
+        lv4 = [iv.mpf(0)] * (Nov4 + 1)
+        lv4[Nov4] = log_cur + (p0 * iv.mpf("0.5")) * iv.log(R)
+        for i in range(Nov4 - 1, -1, -1):
+            ta, tb = th_ov4[i], th_ov4[i + 1]
             mid, half = (ta + tb) * iv.mpf("0.5"), (tb - ta) * iv.mpf("0.5")
             s_int = iv.mpf(0)
             for xq, wq in zip(xg16, wg16):
                 th = mid + half * xq
-                ts = iv.sin(th * iv.mpf("0.5")) ** 2
-                xs = aq + hq * ts
-                us = eval_cheb_clenshaw_iv(u_c, 2 * ts - iv.mpf(1))
-                vs = iv.mpf(1) + lam0 * (us - Up0)
-                s_int += half * wq * (lam0 * (us - Up0) / (xs * vs)) * (hq * iv.sin(th) * iv.mpf("0.5"))
-            lv[i + 1] = lv[i] - s_int
-        log_cur = lv[-1]
-        fv = [iv.exp(v) for v in lv]
-        c_full = _dct_lobatto(fv)
-        a_fp_mid.extend(c_full[:N_list[pm] + 1])
+                ys = iv.sin(th * iv.mpf("0.5")) ** 2
+                us = eval_cheb_clenshaw_iv(u_c4, 2 * ys - iv.mpf(1))
+                vs = cl_hat + lam0 * us
+                ysb_R = (ys ** ib) / R
+                ws_y = us / ys
+                num = lam0 * ws_y / (cl_hat * vs) + p_hat * ((ys ** (ib - iv.mpf(1))) / R)
+                den = 2 * beta * (iv.mpf(1) - ysb_R)
+                s_int += half * wq * (num / den) * (iv.sin(th) * iv.mpf("0.5"))
+            lv4[i] = lv4[i + 1] - s_int
+        c_full4 = _dct_lobatto([iv.exp(v) for v in lv4])
+        a_fp_mid.extend(c_full4[:N_list[4] + 1])
 
-    Nov4 = N_list[4] + 14
-    th_ov4 = [iv.pi * i / Nov4 for i in range(Nov4 + 1)]
-    u_nod4 = [iv.mpf(0)]
-    for i in range(1, Nov4 + 1):
-        if i == Nov4:
-            u_nod4.append(eval_u_total_iv(None, iv.mpf(4), a_panels, p0, edges_loc, gl68, gl28, gl18, C_hp, certify_rem=False))
-        else:
-            ys = iv.sin(th_ov4[i] * iv.mpf("0.5")) ** 2
-            u_nod4.append(eval_u_total_iv(ys, None, a_panels, p0, edges_loc, gl68, gl28, gl18, C_hp, certify_rem=False))
-    u_c4 = _dct_lobatto(u_nod4)
-    lv4 = [iv.mpf(0)] * (Nov4 + 1)
-    lv4[Nov4] = log_cur + (p0 * iv.mpf("0.5")) * iv.log(R)
-    for i in range(Nov4 - 1, -1, -1):
-        ta, tb = th_ov4[i], th_ov4[i + 1]
-        mid, half = (ta + tb) * iv.mpf("0.5"), (tb - ta) * iv.mpf("0.5")
-        s_int = iv.mpf(0)
-        for xq, wq in zip(xg16, wg16):
-            th = mid + half * xq
-            ys = iv.sin(th * iv.mpf("0.5")) ** 2
-            us = eval_cheb_clenshaw_iv(u_c4, 2 * ys - iv.mpf(1))
-            vs = cl_hat + lam0 * us
-            ysb_R = (ys ** ib) / R
-            ws_y = us / ys
-            num = lam0 * ws_y / (cl_hat * vs) + p_hat * ((ys ** (ib - iv.mpf(1))) / R)
-            den = 2 * beta * (iv.mpf(1) - ysb_R)
-            s_int += half * wq * (num / den) * (iv.sin(th) * iv.mpf("0.5"))
-        lv4[i] = lv4[i + 1] - s_int
-    c_full4 = _dct_lobatto([iv.exp(v) for v in lv4])
-    a_fp_mid.extend(c_full4[:N_list[4] + 1])
+        pin_idx = offsets[pin_panel][0]
+        F_f64 = np.zeros(len(z0), dtype=np.float64)
+        for i in range(off):
+            F_f64[i] = float((z0[i] - a_fp_mid[i]).mid)
+        F_f64[off] = float((p0 - p_hat).mid)
+        F_f64[off + 1] = float((z0[pin_idx] - c_pin).mid)
 
-    pin_idx = offsets[pin_panel][0]
-    F_f64 = np.zeros(len(z0), dtype=np.float64)
-    for i in range(off):
-        F_f64[i] = float((z0[i] - a_fp_mid[i]).mid)
-    F_f64[off] = float((p0 - p_hat).mid)
-    F_f64[off + 1] = float((z0[pin_idx] - c_pin).mid)
+        dz_f64 = -(J_f64_inv @ F_f64)
+        dz_last = float(np.max(np.abs(dz_f64)))
+        z1_mp = [mp.mpf(z0[i].mid) + mp.mpf(float(dz_f64[i])) for i in range(len(z0))]
+        z0 = [iv.mpf([v, v]) for v in z1_mp]
 
-    dz_f64 = -(J_f64_inv @ F_f64)
     mp.dps, iv.dps = old_mp, old_iv
-    z1_mp = [mp.mpf(z0[i].mid) + mp.mpf(float(dz_f64[i])) for i in range(len(z0))]
-    return [iv.mpf([v, v]) for v in z1_mp], float(np.max(np.abs(dz_f64)))
+    return [iv.mpf([mp.mpf(v.mid), mp.mpf(v.mid)]) for v in z0], dz_last
 
 
 # ---------------------------------------------------------------------------
@@ -3297,9 +3314,10 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
     ib = iv.mpf(1) / beta
     R = iv.mpf(17)
 
+    n_mc_step1 = max(18, (N_list[4] // 2) + 2)
     gl68_60 = {Nm: iv_gl_certified(Nm + 2, dps=dps_main) for Nm in set(N_list[:4])}
     gl32_60 = iv_gl_certified(42, dps=dps_main)
-    gl18_60 = iv_gl_certified(18, dps=dps_main)
+    gl18_60 = iv_gl_certified(n_mc_step1, dps=dps_main)
 
     # Certified Up0, u_fin(0), c_l_hat, p_hat in 60-digit iv
     Up0 = eval_u_total_iv(None, iv.mpf(0), a_panels, p_bar, edges, gl68_60, gl32_60, gl18_60, C_hp, certify_rem=True)
@@ -3318,7 +3336,7 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
     mp.dps = 50
     gl68_38 = {Nm: iv_gl_certified(Nm + 2, dps=38) for Nm in set(N_list[:4])}
     gl32_38 = iv_gl_certified(42, dps=38)
-    gl18_38 = iv_gl_certified(18, dps=38)
+    gl18_38 = iv_gl_certified(n_mc_step1, dps=38)
     C_hp_38 = iv.mpf([C_hp.a, C_hp.b])
     edges_38 = [iv.mpf([e.a, e.b]) for e in edges]
     a_panels_38 = [[iv.mpf([v.a, v.b]) for v in pan] for pan in a_panels]
@@ -3649,8 +3667,10 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
         Nov = N_list[pm] + 20
         subs = []
         if pm < 4:
-            d_left = 30
-            d_right = 30
+            # Even dyadic depth (40) matches step-2 range(d_left, 8, -2) / range(10, d_right+1, 2)
+            # without leaving any gap at [2^-9, 2^-8] (v8 Option P1-B).
+            d_left = 40
+            d_right = 40
             for j in range(d_left, 8, -2):
                 subs.append((iv.mpf(2) ** (-j), iv.mpf(2) ** (-(j - 2)), "1.9"))
             for j in range(8, 3, -1):
@@ -3667,8 +3687,8 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
         else:
             # On Panel 4, dyadic ladders up to 1/4 = 0.25 use rho = 1.65 (keeping |arg(yc)| <= 21.3 deg
             # so yc^(1/beta) stays in Re > 0), and [0.25, pi - 0.25] uses n_mid = 24 with rho = 2.2.
-            d_left = 30
-            d_right = 30
+            d_left = 40
+            d_right = 40
             for j in range(d_left, 2, -1):
                 subs.append((iv.mpf(2) ** (-j), iv.mpf(2) ** (-(j - 1)), "1.65"))
             a_in = iv.mpf("0.25")
@@ -3704,15 +3724,9 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
             iv.dps = 38
             ta, tb, rho_str = subs[idx_s]
             mid, half = (ta + tb) * iv.mpf("0.5"), (tb - ta) * iv.mpf("0.5")
-            if pm == 4:
-                if tb.b <= (iv.mpf(2) ** (-20)).b or ta.a >= (iv.pi - iv.mpf(2) ** (-22)).a:
-                    xg_u, wg_u, n_gl_u = gl28_38[0], gl28_38[1], 28
-                elif rho_str == "1.65" and tb.b > (iv.mpf(2) ** (-16)).b and ta.a < (iv.pi - iv.mpf(2) ** (-16)).a:
-                    xg_u, wg_u, n_gl_u = gl80_38[0], gl80_38[1], 80
-                else:
-                    xg_u, wg_u, n_gl_u = gl48_38[0], gl48_38[1], 48
-            else:
-                xg_u, wg_u, n_gl_u = gl48_38[0], gl48_38[1], 48
+            # Option P1-B: uniform GL-80 across all step-1 subintervals eliminates the
+            # gl_rem_Ep2 floor on Panel 4 and tightens Y_tail to < 5e-17 across all 5 panels.
+            xg_u, wg_u, n_gl_u = gl80_38[0], gl80_38[1], 80
 
             ts_a = iv.sin(ta * iv.mpf("0.5")) ** 2
             ts_b = iv.sin(tb * iv.mpf("0.5")) ** 2

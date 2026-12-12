@@ -501,18 +501,21 @@ def compute_rigorous_J_and_leak_iv(
     edges_58 = [iv.mpf([e.a, e.b]) for e in edges]
     C_hp_58 = iv.mpf([C_hp.a, C_hp.b])
     Up0_58 = iv.mpf([step1_info["Up0"].a, step1_info["Up0"].b])
+    Nf_4 = N_list[4]
+    n_far_j = max(28, 40 if Nf_4 > 32 else 28)
+    n_mc_j = max(18, (Nf_4 // 2) + 2)
     gl68_58 = {Nm: iv_gl_certified(Nm + 2, dps=58) for Nm in set(N_list[:4])}
-    gl28_58 = iv_gl_certified(28, dps=58)
-    gl18_58 = iv_gl_certified(18, dps=58)
+    gl_far_58 = iv_gl_certified(n_far_j, dps=58)
+    gl_mc_58 = iv_gl_certified(n_mc_j, dps=58)
     du0_58 = [iv.mpf(0)] * dim
     for m in range(4):
         c0, _ = offsets[m]
         for k, v in enumerate(fin_panel_basis_row_iv(m, iv.mpf(0), N_list[m], edges_58, gl68_58, C_hp_58)):
             du0_58[c0 + k] = v
     c4_0, _ = offsets[4]
-    for k, v in enumerate(far_panel_basis_row_iv(None, iv.mpf(0), p_58, N_list[4], gl28_58, gl18_58, C_hp_58, certify_rem=True)):
+    for k, v in enumerate(far_panel_basis_row_iv(None, iv.mpf(0), p_58, N_list[4], gl_far_58, gl_mc_58, C_hp_58, certify_rem=True)):
         du0_58[c4_0 + k] = v
-    du0_58[n_coeff] = eval_u_far_poly_dual_p(None, iv.mpf(0), DualIV(p_58, iv.mpf(1)), ap_58[4], gl28_58, gl18_58, C_hp_58, certify_rem=True).d
+    du0_58[n_coeff] = eval_u_far_poly_dual_p(None, iv.mpf(0), DualIV(p_58, iv.mpf(1)), ap_58[4], gl_far_58, gl_mc_58, C_hp_58, certify_rem=True).d
 
     iv.dps = 32
     mp.dps = 44
@@ -531,6 +534,8 @@ def compute_rigorous_J_and_leak_iv(
     gl28 = iv_gl_certified(28, dps=32)
     gl18 = iv_gl_certified(18, dps=32)
     gl10 = iv_gl_certified(10, dps=32)
+    gl_far = iv_gl_certified(n_far_j, dps=32)
+    gl_mc = iv_gl_certified(n_mc_j, dps=32)
 
     Up0 = iv.mpf([step1_info["Up0"].a, step1_info["Up0"].b])
     cl_hat = iv.mpf([step1_info["c_l_hat"].a, step1_info["c_l_hat"].b])
@@ -598,15 +603,15 @@ def compute_rigorous_J_and_leak_iv(
         _get_far_xlt3_table,
         _get_far_ytarget_ab_table,
     )
-    _ = _get_far_xlt3_table(p_bar, Nf_4, gl28, gl18, C_hp_loc)
-    _ = _get_far_ytarget_ab_table(p_bar, gl28, gl18)
-    _ = _get_far_dual_p_xlt3_table(DualIV(p_bar, iv.mpf(1)), a_panels[4], gl28, gl18, C_hp_loc)
-    _ = _get_far_dual_p_ytarget_ab_table(DualIV(p_bar, iv.mpf(1)), gl28)
+    _ = _get_far_xlt3_table(p_bar, Nf_4, gl_far, gl_mc, C_hp_loc)
+    _ = _get_far_ytarget_ab_table(p_bar, gl_far, gl_mc)
+    _ = _get_far_dual_p_xlt3_table(DualIV(p_bar, iv.mpf(1)), a_panels[4], gl_far, gl_mc, C_hp_loc)
+    _ = _get_far_dual_p_ytarget_ab_table(DualIV(p_bar, iv.mpf(1)), gl_far)
     _ = _get_complex_far_eta_table(p_bar, a_panels[4], C_hp_loc)
     iv.dps = 58
     mp.dps = 70
-    _ = _get_far_xlt3_table(p_58, Nf_4, gl28_58, gl18_58, C_hp_58)
-    _ = _get_far_dual_p_xlt3_table(DualIV(p_58, iv.mpf(1)), ap_58[4], gl28_58, gl18_58, C_hp_58)
+    _ = _get_far_xlt3_table(p_58, Nf_4, gl_far_58, gl_mc_58, C_hp_58)
+    _ = _get_far_dual_p_xlt3_table(DualIV(p_58, iv.mpf(1)), ap_58[4], gl_far_58, gl_mc_58, C_hp_58)
     iv.dps = 32
     mp.dps = 44
 
@@ -667,21 +672,21 @@ def compute_rigorous_J_and_leak_iv(
         rem_pd_diff0_ox2_p0 = None
         if pm < 3:
             xbox_p = iv.mpf([edges_loc[pm].a, edges_loc[pm + 1].b])
-            rem4_panel_le3 = far_panel_basis_row_iv(None, xbox_p, p_bar, Nf_4, gl28, gl18, C_hp_loc, certify_rem=True, only_rem=True)
-            rem_pd_panel_le3 = eval_u_far_poly_dual_p(None, xbox_p, DualIV(p_bar, iv.mpf(1)), a_panels[4], gl28, gl18, C_hp_loc, certify_rem=True, only_rem=True)
+            rem4_panel_le3 = far_panel_basis_row_iv(None, xbox_p, p_bar, Nf_4, gl_far, gl_mc, C_hp_loc, certify_rem=True, only_rem=True)
+            rem_pd_panel_le3 = eval_u_far_poly_dual_p(None, xbox_p, DualIV(p_bar, iv.mpf(1)), a_panels[4], gl_far, gl_mc, C_hp_loc, certify_rem=True, only_rem=True)
             if pm == 0:
                 xbox_diff0 = iv.mpf([0, edges_loc[1].b])
                 rem4_diff0_ox2_p0 = far_panel_basis_diff0_row_iv(
-                    xbox_diff0, p_bar, Nf_4, gl28, gl18, C_hp_loc, certify_rem=True, only_rem_over_x2=True
+                    xbox_diff0, p_bar, Nf_4, gl_far, gl_mc, C_hp_loc, certify_rem=True, only_rem_over_x2=True
                 )
                 rem_pd_diff0_ox2_p0 = eval_u_far_diff0_dual_p(
-                    xbox_diff0, DualIV(p_bar, iv.mpf(1)), a_panels[4], gl28, gl18, C_hp_loc,
+                    xbox_diff0, DualIV(p_bar, iv.mpf(1)), a_panels[4], gl_far, gl_mc, C_hp_loc,
                     certify_rem=True, only_rem_over_x2=True,
                 )
         elif pm == 3:
             xbox_p = iv.mpf([edges_loc[3].a, mp.mpf("3.0")])
-            rem4_panel_le3 = far_panel_basis_row_iv(None, xbox_p, p_bar, Nf_4, gl28, gl18, C_hp_loc, certify_rem=True, only_rem=True)
-            rem_pd_panel_le3 = eval_u_far_poly_dual_p(None, xbox_p, DualIV(p_bar, iv.mpf(1)), a_panels[4], gl28, gl18, C_hp_loc, certify_rem=True, only_rem=True)
+            rem4_panel_le3 = far_panel_basis_row_iv(None, xbox_p, p_bar, Nf_4, gl_far, gl_mc, C_hp_loc, certify_rem=True, only_rem=True)
+            rem_pd_panel_le3 = eval_u_far_poly_dual_p(None, xbox_p, DualIV(p_bar, iv.mpf(1)), a_panels[4], gl_far, gl_mc, C_hp_loc, certify_rem=True, only_rem=True)
 
         def _eval_step2_sub(idx_s: int):
             mp.dps = 44
@@ -720,11 +725,11 @@ def compute_rigorous_J_and_leak_iv(
                     rem4_vec = rem4_panel_le3
                     rem_pd_dual = rem_pd_panel_le3
                 else:
-                    rem4_vec = far_panel_basis_row_iv(None, x_sub_box, p_bar, Nf_4, gl28, gl18, C_hp_loc, certify_rem=True, only_rem=True)
-                    rem_pd_dual = eval_u_far_poly_dual_p(None, x_sub_box, DualIV(p_bar, iv.mpf(1)), a_panels[4], gl28, gl18, C_hp_loc, certify_rem=True, only_rem=True)
+                    rem4_vec = far_panel_basis_row_iv(None, x_sub_box, p_bar, Nf_4, gl_far, gl_mc, C_hp_loc, certify_rem=True, only_rem=True)
+                    rem_pd_dual = eval_u_far_poly_dual_p(None, x_sub_box, DualIV(p_bar, iv.mpf(1)), a_panels[4], gl_far, gl_mc, C_hp_loc, certify_rem=True, only_rem=True)
             else:
-                rem4_vec = far_panel_basis_row_iv(ts_box, None, p_bar, Nf_4, gl28, gl18, C_hp_loc, certify_rem=True, only_rem=True)
-                rem_pd_dual = eval_u_far_poly_dual_p(ts_box, None, DualIV(p_bar, iv.mpf(1)), a_panels[4], gl28, gl18, C_hp_loc, certify_rem=True, only_rem=True)
+                rem4_vec = far_panel_basis_row_iv(ts_box, None, p_bar, Nf_4, gl_far, gl_mc, C_hp_loc, certify_rem=True, only_rem=True)
+                rem_pd_dual = eval_u_far_poly_dual_p(ts_box, None, DualIV(p_bar, iv.mpf(1)), a_panels[4], gl_far, gl_mc, C_hp_loc, certify_rem=True, only_rem=True)
             u4_bar_rem = iv.mpf(max(sum((rem4_vec[k] * abs(a_panels[4][k]) for k in range(Nf_4 + 1)), iv.mpf(0)).b, rem_pd_dual.v.b))
             rem_p_d = rem_pd_dual.d.b
 
@@ -760,7 +765,7 @@ def compute_rigorous_J_and_leak_iv(
                             du_diff_58[c0_s + k_s] = dcol
                             du_tot_58 += dcol * ap_58[m_src][k_s]
                     r4_diff_58 = far_panel_basis_diff0_row_iv(
-                        xs_58, p_58, Nf_4, gl28_58, gl18_58, C_hp_58, certify_rem=False
+                        xs_58, p_58, Nf_4, gl_far_58, gl_mc_58, C_hp_58, certify_rem=False
                     )
                     for k_s in range(Nf_4 + 1):
                         r_pad_4 = (xs2_58 * iv.mpf(rem4_diff0_ox2_p0[k_s].b)).b
@@ -772,7 +777,7 @@ def compute_rigorous_J_and_leak_iv(
                     fac_58 = -(lam_58 / (xs_58 * (vs_58 ** 2))) * jac_58
                     w_58 = [fac_58 * du_diff_58[col] for col in range(n_coeff)]
                     u4_pd_diff_58 = eval_u_far_diff0_dual_p(
-                        xs_58, DualIV(p_58, iv.mpf(1)), ap_58[4], gl28_58, gl18_58, C_hp_58, certify_rem=False
+                        xs_58, DualIV(p_58, iv.mpf(1)), ap_58[4], gl_far_58, gl_mc_58, C_hp_58, certify_rem=False
                     )
                     r_pad_pd = (xs2_58 * iv.mpf(rem_pd_diff0_ox2_p0.d.b)).b
                     w_58.append(fac_58 * (u4_pd_diff_58.d + iv.mpf([-r_pad_pd, r_pad_pd])))
@@ -794,7 +799,7 @@ def compute_rigorous_J_and_leak_iv(
                         for k_s, val_s in enumerate(rm):
                             du_pt[c0_s + k_s] = val_s
                             u_tot += val_s * a_panels[m_src][k_s]
-                    r4 = far_panel_basis_row_iv(None, xs, p_bar, Nf_4, gl28, gl18, C_hp_loc, certify_rem=False)
+                    r4 = far_panel_basis_row_iv(None, xs, p_bar, Nf_4, gl_far, gl_mc, C_hp_loc, certify_rem=False)
                     for k_s in range(Nf_4 + 1):
                         val_4 = r4[k_s] + iv.mpf([-rem4_vec[k_s].b, rem4_vec[k_s].b])
                         du_pt[c4_0 + k_s] = val_4
@@ -806,7 +811,7 @@ def compute_rigorous_J_and_leak_iv(
                     for col in range(n_coeff):
                         w_row[col] = fac_u * (du_pt[col] - du0_cols[col])
 
-                    u4_pd = eval_u_far_poly_dual_p(None, xs, DualIV(p_bar, iv.mpf(1)), a_panels[4], gl28, gl18, C_hp_loc, certify_rem=False)
+                    u4_pd = eval_u_far_poly_dual_p(None, xs, DualIV(p_bar, iv.mpf(1)), a_panels[4], gl_far, gl_mc, C_hp_loc, certify_rem=False)
                     du_dp = u4_pd.d + iv.mpf([-rem_p_d, rem_p_d])
                     w_row[n_coeff] = fac_u * (du_dp - du0_cols[n_coeff])
 
@@ -826,7 +831,7 @@ def compute_rigorous_J_and_leak_iv(
                         for k_s, val_s in enumerate(rm):
                             du_pt[c0_s + k_s] = val_s
                             u_tot += val_s * a_panels[m_src][k_s]
-                    r4 = far_panel_basis_row_iv(ys, None, p_bar, Nf_4, gl28, gl18, C_hp_loc, certify_rem=False)
+                    r4 = far_panel_basis_row_iv(ys, None, p_bar, Nf_4, gl_far, gl_mc, C_hp_loc, certify_rem=False)
                     for k_s in range(Nf_4 + 1):
                         val_4 = r4[k_s] + iv.mpf([-rem4_vec[k_s].b, rem4_vec[k_s].b])
                         du_pt[c4_0 + k_s] = val_4
@@ -852,7 +857,7 @@ def compute_rigorous_J_and_leak_iv(
                         rm_d = fin_panel_basis_row_dual(m_src, x_d, N_list[m_src], edges_loc, gl68, C_hp_loc)
                         for k_s, ck_v in enumerate(a_panels[m_src]):
                             u_fin_d = u_fin_d + rm_d[k_s] * ck_v
-                    u_far_d = eval_u_far_poly_dual_p(ys, None, p_d, a_panels[4], gl28, gl18, C_hp_loc, certify_rem=False)
+                    u_far_d = eval_u_far_poly_dual_p(ys, None, p_d, a_panels[4], gl_far, gl_mc, C_hp_loc, certify_rem=False)
                     u_far_d = DualIV(u_far_d.v + iv.mpf([-u4_bar_rem.b, u4_bar_rem.b]), u_far_d.d + iv.mpf([-rem_p_d, rem_p_d]))
                     u_tot_d = u_fin_d + u_far_d
                     u0_d = DualIV(Up0, du0_cols[n_coeff])

@@ -110,9 +110,9 @@ theorem quadRadiiRatio_mono (Y Y' Z Z' Z2 Z2' r : ℝ)
 /-! ### 2. Part-I Pointwise α = 1/4 & α-Box Continuation CAP Witnesses -/
 
 theorem pointwise_a025_nominal_interval (r : ℝ)
-    (h_lo : (55 / 10 ^ 11 : ℝ) ≤ r) (h_hi : r ≤ (24 / 10 ^ 10 : ℝ)) :
-    quadRadiiRatio (647 / 10 ^ 13) (815 / 1000) (496 * 10 ^ 5) r < 1 := by
-  apply quadRadiiRatio_endpoint_to_interval _ _ _ (55 / 10 ^ 11) (24 / 10 ^ 10) r
+    (h_lo : (31 / 10 ^ 16 : ℝ) ≤ r) (h_hi : r ≤ (18 / 10 ^ 10 : ℝ)) :
+    quadRadiiRatio (232 / 10 ^ 18) (761 / 1000) (496 * 10 ^ 5) r < 1 := by
+  apply quadRadiiRatio_endpoint_to_interval _ _ _ (31 / 10 ^ 16) (18 / 10 ^ 10) r
   · norm_num
   · norm_num
   · exact h_lo
@@ -121,11 +121,11 @@ theorem pointwise_a025_nominal_interval (r : ℝ)
   · unfold quadRadiiRatio; norm_num
 
 theorem pointwise_a025_inflated_1pct_interval (r : ℝ)
-    (h_lo : (55 / 10 ^ 11 : ℝ) ≤ r) (h_hi : r ≤ (24 / 10 ^ 10 : ℝ)) :
-    quadRadiiRatio ((101 / 100) * (647 / 10 ^ 13))
-                   ((101 / 100) * (815 / 1000))
+    (h_lo : (31 / 10 ^ 16 : ℝ) ≤ r) (h_hi : r ≤ (18 / 10 ^ 10 : ℝ)) :
+    quadRadiiRatio ((101 / 100) * (232 / 10 ^ 18))
+                   ((101 / 100) * (761 / 1000))
                    ((101 / 100) * (496 * 10 ^ 5)) r < 1 := by
-  apply quadRadiiRatio_endpoint_to_interval _ _ _ (55 / 10 ^ 11) (24 / 10 ^ 10) r
+  apply quadRadiiRatio_endpoint_to_interval _ _ _ (31 / 10 ^ 16) (18 / 10 ^ 10) r
   · norm_num
   · norm_num
   · exact h_lo
@@ -134,8 +134,8 @@ theorem pointwise_a025_inflated_1pct_interval (r : ℝ)
   · unfold quadRadiiRatio; norm_num
 
 theorem pointwise_a025_radius_ratio :
-    (24 / 10 ^ 10 : ℝ) / (55 / 10 ^ 11 : ℝ) = 48 / 11 ∧
-    (4 : ℝ) < (24 / 10 ^ 10 : ℝ) / (55 / 10 ^ 11 : ℝ) := by
+    (18 / 10 ^ 10 : ℝ) / (31 / 10 ^ 16 : ℝ) = 18000000 / 31 ∧
+    (580000 : ℝ) < (18 / 10 ^ 10 : ℝ) / (31 / 10 ^ 16 : ℝ) := by
   constructor <;> norm_num
 
 theorem box_a025_nominal_interval (r : ℝ)

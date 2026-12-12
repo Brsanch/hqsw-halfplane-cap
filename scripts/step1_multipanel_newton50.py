@@ -588,11 +588,38 @@ class MultiPanelHP50:
         return F
 
 
+def _seed_from_cert_or_clean(mp_f64: MultiPanelHPAc):
+    """Build float64 initial guess from certs/a025_multipanel_cap.json (zero-padding Panel 4 if needed)."""
+    cap_path = Path(__file__).resolve().parent.parent / "certs" / "a025_multipanel_cap.json"
+    if cap_path.exists():
+        cap = json.loads(cap_path.read_text(encoding="utf-8"))
+        c_pin_num, c_pin_den = cap["c_pin_frac"]
+        c_pin_f64 = c_pin_num / c_pin_den
+        old_N = list(cap["N_list"])
+        z_old = []
+        for s, m, e in cap["z_bar_exact"]:
+            val = float(m) * (2.0 ** int(e))
+            z_old.append(-val if s else val)
+        z_f64 = np.zeros(mp_f64.dim, dtype=np.float64)
+        off_old = 0
+        for pm in range(5):
+            r0, _ = mp_f64.offsets[pm]
+            n_copy = min(old_N[pm], mp_f64.N_list[pm]) + 1
+            z_f64[r0:r0 + n_copy] = z_old[off_old:off_old + n_copy]
+            off_old += old_N[pm] + 1
+        z_f64[mp_f64.n_coeff] = z_old[off_old]
+        z_f64[mp_f64.n_coeff + 1] = z_old[off_old + 1]
+        return z_f64, c_pin_f64, int(c_pin_num), int(c_pin_den)
+    z_f64, c_pin_f64, _ = seed_from_clean(mp_f64)
+    c_pin_int = int(round(c_pin_f64 * 10**8))
+    return z_f64, c_pin_int / 10**8, c_pin_int, 10**8
+
+
 def main():
     t0 = time.time()
     edges_frac = [(0, 1), (1, 20), (1, 4), (1, 1), (4, 1)]
     edges_f64 = [num / den for num, den in edges_frac]
-    N_list = [64, 32, 32, 48, 32]
+    N_list = [64, 32, 32, 48, 48]
     pin_panel = 3
     dps = 55
 
@@ -601,7 +628,7 @@ def main():
     # 1. Float64 seed & float64 inverse Jacobian preconditioner A_f64
     tf0 = time.time()
     mp_f64 = MultiPanelHPAc(0.25, edges_f64, N_list, pin_panel=pin_panel, nq=80, nq_int=24)
-    z_f64, c_pin_f64, p_clean = seed_from_clean(mp_f64)
+    z_f64, c_pin_f64, c_pin_int, c_pin_den = _seed_from_cert_or_clean(mp_f64)
     for _ in range(3):
         J_f64 = mp_f64.build_jacobian(z_f64, c_pin_f64)
         F_f64 = mp_f64.eval_F(z_f64, c_pin_f64)
@@ -614,10 +641,9 @@ def main():
     solver = MultiPanelHP50(edges_frac, N_list, pin_panel=pin_panel, nq=80, nq_int=24, dps=dps)
     solver.precompute_fin_fin()
 
-    # Use exact rational c_pin close to c_pin_f64 (e.g. round to 8 decimal places -> exact rational)
-    c_pin_int = int(round(c_pin_f64 * 10**8))
-    c_pin = mp.mpf(c_pin_int) / mp.mpf(10**8)
-    print(f"  Exact rational c_pin = {c_pin_int} / 10^8 = {mp.nstr(c_pin, 15)}", flush=True)
+    # Exact rational c_pin preserved from certified seed
+    c_pin = mp.mpf(c_pin_int) / mp.mpf(c_pin_den)
+    print(f"  Exact rational c_pin = {c_pin_int} / {c_pin_den} = {mp.nstr(c_pin, 15)}", flush=True)
 
     z = [mp.mpf(float(v)) for v in z_f64]
     A_mp = [[mp.mpf(float(A_f64[i, j])) for j in range(solver.dim)] for i in range(solver.dim)]
@@ -666,7 +692,7 @@ def main():
         "edges_frac": edges_frac,
         "N_list": N_list,
         "pin_panel": pin_panel,
-        "c_pin_frac": [c_pin_int, 10**8],
+        "c_pin_frac": [c_pin_int, c_pin_den],
         "dps": dps,
         "nq": 80,
         "nq_int": 24,
@@ -682,8 +708,8 @@ def main():
         "history": history,
         "elapsed_sec": time.time() - t0,
     }
-    out_path = Path(__file__).resolve().parent
-    out_path.write_text(json.dumps(out, indent=2))
+    out_path = Path(__file__).resolve().parent / "step1_multipanel_newton50.json"
+    out_path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(f"\nSaved {out_path} ({time.time()-t0:.1f}s total)", flush=True)
 
 
