@@ -1,4 +1,4 @@
-# Computer-Assisted Profile Enclosure, a Deflated Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG
+# Computer-Assisted Profile Enclosure, a Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24634322.svg)](https://doi.org/10.5281/zenodo.24634322)
 
@@ -8,9 +8,9 @@
 
 This revision accompanies the preprint
 
-> B. Sanchez, *Computer-Assisted Profile Enclosure, a Deflated Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG* (2026, revised preprint).
+> B. Sanchez, *Computer-Assisted Profile Enclosure, a Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG* (2026, revised preprint).
 
-Existence of a finite-time self-similar blowup solution for the half-plane 1D-gSQG reduction, for every $\alpha \in (0, 1/2)$, is due to Hou, Qin, Sire, and Wu (arXiv:2603.11301). At $\alpha = 1/4$ this archive studies an enclosed self-similar profile. The continuum count below applies to one specific deflated operator. The nonlinear stability and blowup calculations depend on the additional hypotheses in items 5–6. Identification with the profile constructed in Hou–Qin–Sire–Wu remains open. The revised manuscript uses the current pointwise certificate. Some downstream Lean witnesses use earlier numerical inputs. See [the reduction and center comparison](lean/REDUCTION_STATUS.md) for the scope of the formal result.
+Existence of a finite-time self-similar blowup solution for the half-plane 1D-gSQG reduction, for every $\alpha \in (0, 1/2)$, is due to Hou, Qin, Sire, and Wu (arXiv:2603.11301). At $\alpha = 1/4$ this archive studies an enclosed self-similar profile. The continuum count gives exactly two simple symmetry eigenvalues, $0$ and $1$, for the original operator in $\operatorname{Re}z\ge-0.035$. The nonlinear stability and blowup calculations depend on the additional hypotheses in items 5–6. Identification with the profile constructed in Hou–Qin–Sire–Wu remains open. The revised manuscript uses the current pointwise certificate. Some downstream Lean witnesses use earlier numerical inputs. See [the reduction and center comparison](lean/REDUCTION_STATUS.md) for the scope of the formal result.
 
 ## Overview of Results
 
@@ -32,7 +32,7 @@ Existence of a finite-time self-similar blowup solution for the half-plane 1D-gS
 
    This calculation uses the smaller test radius from item 1 for $N=400$ and $\beta_w=31/25$. The eigenvector correction is fixed at the finite reference matrix. Assumption G requires the component budgets to cover the raw center’s integral velocity defects through two derivatives and all join errors. They must also absorb additive errors between the decimal $N=96$ reference and its binary64 assembly, including parameter rounding, jet evaluation, mass solves, matrix products and deflation subtraction. Both premises remain open. Under G the perturbation is bounded by $1.405\times10^{-6}$. The respective direct resolvent bounds at $-0.035$ and $-0.035+0.12i$ are 53.971 and 59.898. For the finite transport matrix the manuscript uses the full advection and local perturbation norms, giving a symmetric-part upper bound of $-0.161991$. The verifier reads the archived component bounds, adds the advection and local terms with the Cholesky allowance, and replays the two resolvent transfers. The producers compute the component norms and compare hashes of the four binary64 matrices used for the reference, transport, correction and deflated operator. The change of $D_2$ alone is diagnostic.
 
-4. **Weighted-$L^2$ continuum count for the Stage B deflation** (`certs/part2_unconditional_morse0_cert.json`, `interval_cap`).
+4. **Weighted-$L^2$ continuum counts for Stage B and the original operator** (`certs/part2_unconditional_morse0_cert.json`, `interval_cap`).
 
    The joined reference defines $\tau_{\rm ref}=\log\Theta_{\rm ref}/\bar c_\theta$. The compression has 69 panels of degree 24 on $[-46,22]$, so $N=1725$. Each profile join uses the exact time of its shared spatial endpoint. The Gaussian columns and the compression use reference time. We pull the rank-two operator back to physical space and hold it fixed during transfer. This calculation is independent of assumption G.
 
@@ -41,7 +41,9 @@ Existence of a finite-time self-similar blowup solution for the half-plane 1D-gS
    - The three quadrature orders are 104, 96 and 88. At $\rho=5/4$, 17,664 target arcs and all auxiliary inverse boxes are covered by five convex log-coordinate domains. Positivity of the real part of the coordinate derivative gives a single analytic inverse on each image. The argument principle extends boundary coverage to the filled ellipse.
    - The vertical endpoint error before inflow is at most $1.213\times10^{-5}$. Including inflow gives at most $0.00522423$. A homotopy including this full error transfers the count from the polygon of computed matrices. The determinant perturbation bound is $0.00015617$ and the winding interval lies in $[-0.07293,0.07293]$, giving count zero. The exact finite determinant is holomorphic. The maximum principle bounds the inverse throughout the half-disk at each invertible step of the homotopy, so finitely many Neumann steps give invertibility for the full deflated operator.
 
-   **Resolvent and original spectrum.** Theorem 4.7 and `certs/part2_stageb_resolvent.json` use the same degree-24 columns. In $\operatorname{Re}z\ge-0.035$ the deflated resolvent norm is at most 240.26. For $|z+0.035|\ge23$ in this half-plane, the Woodbury contraction is at most 0.88587 and the original resolvent norm is at most 383. On the line $\operatorname{Re}z=-0.03$, the two-sided Plancherel integral divided by $2\pi$ is bounded by $19238\|h\|^2$ for $|t|\ge23$ and $9.91\|h\|^2$ for $|t|\ge100$. The second range is contained in the first. The vertical winding, Riesz projections and integral on $|t|<23$ remain open for these columns.
+   **Resolvent and original spectrum.** Theorem 4.7 and `certs/part2_stageb_resolvent.json` use the same degree-24 columns. In $\operatorname{Re}z\ge-0.035$ the deflated resolvent norm is at most 240.26. For $|z+0.035|\ge23$ in this half-plane, the Woodbury contraction is at most 0.88587 and the original resolvent norm is at most 383. On the line $\operatorname{Re}z=-0.03$, the two-sided Plancherel integral divided by $2\pi$ is bounded by $19238\|h\|^2$ for $|t|\ge23$ and $9.91\|h\|^2$ for $|t|\ge100$. The second range is contained in the first.
+
+   **The original count.** Theorem 4.8 compares the Stage B determinant with $z(z-1)/(z+1/2)^2$. Whole-line rational trial functions enclose the two resolvent columns on 17 frequency intervals and their reflections. The largest error divided by the lower bound for the comparison matrix's least singular value is at most 0.34970. The outer arc closes by Theorem 4.7. Thus the only spectrum of the original operator in the stated half-plane is the pair of simple symmetry eigenvalues $0,1$. The gate checks the archived comparison inequalities in `certs/part2_stageb_winding.json`. The full command below regenerates the trial solutions and checks the spatial estimates at 251,600 quadrature nodes with analytic remainders for the cells and both infinite tails. The Stage B projection norm bounds and the energy integral for $|t|<23$ remain open.
 
    The earlier hybrid continuum computation is preserved in `certs/part2_continuum_morse0_cert.json`.
 
@@ -51,7 +53,7 @@ Existence of a finite-time self-similar blowup solution for the half-plane 1D-gS
 
 6. **Conditional nonlinear bootstrap and two-parameter implicit function theorem** (`certs/part3_nonlinear_blowup_cert.json`, `interval_cap_with_part2_auxiliaries`).
 
-   Part III carries all four LR conditions into the energy and modulation estimates. Under those conditions the relative count gives two unstable modes. The two modulation parameters then yield codimension zero. The blowup conclusion further uses the manuscript's Hypothesis 1 on local well-posedness and continuation. The arithmetic replay in `certs/skeptic_part3_nonlinear_blowup.json` checks the resulting inequalities with these same inputs.
+   Part III carries all four LR conditions into the energy and modulation estimates. The two modulation parameters account for the two symmetry modes and yield codimension zero under those conditions. The blowup conclusion further uses the manuscript's Hypothesis 1 on local well-posedness and continuation. The arithmetic replay in `certs/skeptic_part3_nonlinear_blowup.json` checks the resulting inequalities with these same inputs.
 
 7. **Lean 4 Modules (`lean/`):**
    - `lean/HqswHalfplaneCap/A025Backbone.lean` (Lean 4 `v4.29.0`, Mathlib, standard axioms `propext`, `Classical.choice`, `Quot.sound`): checks quadratic radii-polynomial convexity, self-similar parameter identities, Neumann/Block-Schur monotonicity, linear homotopy contraction, Part-III Lyapunov square completion and norm bound, and rational closure witnesses for Parts I–IIIb (for Part III, these are rational-arithmetic checks on archived decimal bounds, not a PDE or blowup formalization). Additional modules (`NKReductionMain.lean`, `A025Reduction.lean`, `ChebTail.lean`) formalize the infinite-dimensional $\ell^1$ reduction modulo hypotheses `(E1)`–`(E6)` and `(Q1)`–`(Q4)` in `lean/REDUCTION_STATUS.md`.
@@ -84,6 +86,9 @@ python3 scripts/verify_all.py
 
 # Replay Theorem 4.7 from the degree-24 archive, or print the derived JSON with --emit
 python3 scripts/part2_stageb_resolvent.py
+
+# Regenerate and check all spatial bounds for Theorem 4.8 (about three minutes)
+python3 scripts/certify_part2_winding.py --full
 
 # Recompute Part-III 50-digit 5-panel C^4 cascade and Level-3 dissipativity from scratch (~4 min)
 python3 scripts/skeptic_part3_nonlinear_blowup.py --check-c4-only

@@ -1,0 +1,162 @@
+{
+  "columns": 560,
+  "gamma": "0.035",
+  "input_hashes": {
+    "certify_part2_continuum_morse0.py": "7e61fdaae002722994e05803ac527942d5a3530611fc226a66143986dd6dd67b",
+    "certify_part2_winding.py": "8ed7d992f1afbd966496f90572aad7604fd232da732b8b2debdfa1b2bde4db98",
+    "part2_stageb_resolvent.json": "0c32a96cc03f5704da5cf4ae7a57b5c6bff7fb3b9ea6a5eb3e58d3bd7ecfd17e",
+    "part2_stageb_resolvent.py": "daf233533c949542a9715248aa8b966f3da4b79233be08987073ea30c276ba30",
+    "part2_unconditional_morse0_cert.json": "278aaacdef616b61b016ed6b59eec97ceb93f442836e06b4c66988e4cce42792",
+    "part2_winding_space.py": "d268f0158f104d25146e0a36854833af6b7335f333eb93c2327cf4f9bd20b0c2"
+  },
+  "max_relative_error_ub": "0.34970",
+  "model": "I - [[1.5,1],[0,0.5]]/(z+0.5)",
+  "original_count": 2,
+  "quadrature_nodes": 251600,
+  "radius": 23,
+  "real_space_rule": 80,
+  "segments": [
+    {
+      "left": 0.0,
+      "model_numerator": "0.0034011465",
+      "moment_error": "0.0000000003",
+      "reference_residual": "0.0000017784",
+      "right": 0.125,
+      "trial": "2.9001437792"
+    },
+    {
+      "left": 0.125,
+      "model_numerator": "0.0030258794",
+      "moment_error": "0.0000000003",
+      "reference_residual": "0.0000014881",
+      "right": 0.25,
+      "trial": "2.7716695462"
+    },
+    {
+      "left": 0.25,
+      "model_numerator": "0.0026681392",
+      "moment_error": "0.0000000003",
+      "reference_residual": "0.0000014072",
+      "right": 0.5,
+      "trial": "2.5334793834"
+    },
+    {
+      "left": 0.5,
+      "model_numerator": "0.0017231971",
+      "moment_error": "0.0000000002",
+      "reference_residual": "0.0000011280",
+      "right": 1.0,
+      "trial": "1.8826733531"
+    },
+    {
+      "left": 1.0,
+      "model_numerator": "0.0008006619",
+      "moment_error": "0.0000000001",
+      "reference_residual": "0.0000005618",
+      "right": 1.5,
+      "trial": "1.1235514442"
+    },
+    {
+      "left": 1.5,
+      "model_numerator": "0.0005207928",
+      "moment_error": "0.0000000001",
+      "reference_residual": "0.0000004229",
+      "right": 2.0,
+      "trial": "0.7826155398"
+    },
+    {
+      "left": 2.0,
+      "model_numerator": "0.0004541337",
+      "moment_error": "0.0000000001",
+      "reference_residual": "0.0000004857",
+      "right": 2.5,
+      "trial": "0.5970384403"
+    },
+    {
+      "left": 2.5,
+      "model_numerator": "0.0006836235",
+      "moment_error": "0.0000000002",
+      "reference_residual": "0.0000011313",
+      "right": 3.0,
+      "trial": "0.4815956657"
+    },
+    {
+      "left": 3.0,
+      "model_numerator": "0.0004522839",
+      "moment_error": "0.0000000002",
+      "reference_residual": "0.0000015579",
+      "right": 3.5,
+      "trial": "0.4030927385"
+    },
+    {
+      "left": 3.5,
+      "model_numerator": "0.0001229802",
+      "moment_error": "0.0000000001",
+      "reference_residual": "0.0000006272",
+      "right": 4.0,
+      "trial": "0.3463970470"
+    },
+    {
+      "left": 4.0,
+      "model_numerator": "0.0000643718",
+      "moment_error": "0.0000000001",
+      "reference_residual": "0.0000002404",
+      "right": 5.0,
+      "trial": "0.3037364151"
+    },
+    {
+      "left": 5.0,
+      "model_numerator": "0.0000402497",
+      "moment_error": "0.0000000001",
+      "reference_residual": "0.0000000738",
+      "right": 6.0,
+      "trial": "0.2434994452"
+    },
+    {
+      "left": 6.0,
+      "model_numerator": "0.0000319219",
+      "moment_error": "0.0000000001",
+      "reference_residual": "0.0000000607",
+      "right": 7.0,
+      "trial": "0.2031552479"
+    },
+    {
+      "left": 7.0,
+      "model_numerator": "0.0000269201",
+      "moment_error": "0.0000000001",
+      "reference_residual": "0.0000000566",
+      "right": 8.0,
+      "trial": "0.1742589466"
+    },
+    {
+      "left": 8.0,
+      "model_numerator": "0.0000233966",
+      "moment_error": "0.0000000001",
+      "reference_residual": "0.0000000545",
+      "right": 10.0,
+      "trial": "0.1525586275"
+    },
+    {
+      "left": 10.0,
+      "model_numerator": "0.0000185695",
+      "moment_error": "0.0000000001",
+      "reference_residual": "0.0000000528",
+      "right": 15.0,
+      "trial": "0.1221207550"
+    },
+    {
+      "left": 15.0,
+      "model_numerator": "0.0000122830",
+      "moment_error": "0.0000000001",
+      "reference_residual": "0.0000000520",
+      "right": 23.0,
+      "trial": "0.0814561062"
+    }
+  ],
+  "trial_degree": 11,
+  "worst_segment": 0,
+  "x_powers_of_two": [
+    -160,
+    248
+  ]
+}

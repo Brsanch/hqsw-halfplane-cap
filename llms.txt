@@ -2,7 +2,7 @@
 
 > Preprint. Not peer reviewed.
 >
-> Computer-Assisted Profile Enclosure, a Deflated Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG. Revised preprint, December 2026. The enclosure in v3.0.0 is withdrawn. The present calculation uses a different center.
+> Computer-Assisted Profile Enclosure, a Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG. Revised preprint, December 2026. The enclosure in v3.0.0 is withdrawn. The present calculation uses a different center.
 >
 > Hou, Qin, Sire and Wu proved existence for alpha in (0,1/2). Identification of the enclosed profile with theirs remains open. The nonlinear stability conclusion here is conditional.
 
@@ -23,7 +23,9 @@
 
 4. Deflated continuum count, certs/part2_unconditional_morse0_cert.json. In joined reference time tau_ref = log(Theta_ref)/c_theta_bar, 69 degree-24 panels on [-46,22] give N = 1725. The Gaussian deflation is pulled back from reference time and kept fixed in physical space, independently of G. For this operator, Phi_W(20) <= 0.94050. On 294 vertical and 30 circular upper half-contour segments, contractions are <= 0.64809 and <= 0.15567. The vertical endpoint error including inflow is <= 0.00522423. The winding interval [-0.07293,0.07293] gives count zero in Re z >= -0.035 for this deflation.
 
-   Theorem 4.7, certs/part2_stageb_resolvent.json. In that half-plane the deflated resolvent norm is <= 240.26. For |z + 0.035| >= 23 the original resolvent exists and has norm <= 383. On Re z = -0.03 the two-sided integral of ||R(z) h||^2 dt / (2 pi) is <= 19238 ||h||^2 over |t| >= 23 and <= 9.91 ||h||^2 over |t| >= 100. The degree-24 winding for the original operator, the Riesz projections and the remaining energy integral are open. Replay with python3 scripts/part2_stageb_resolvent.py.
+   Theorem 4.7, certs/part2_stageb_resolvent.json. In that half-plane the deflated resolvent norm is <= 240.26. For |z + 0.035| >= 23 the original resolvent exists and has norm <= 383. On Re z = -0.03 the two-sided integral of ||R(z) h||^2 dt / (2 pi) is <= 19238 ||h||^2 over |t| >= 23 and <= 9.91 ||h||^2 over |t| >= 100. Replay with python3 scripts/part2_stageb_resolvent.py.
+
+   Theorem 4.8, certs/part2_stageb_winding.json. The only spectrum of the original operator for Re z >= -0.035 consists of 0 and 1, each algebraically simple. The comparison with z(z-1)/(z+1/2)^2 on 17 upper intervals gives relative error <= 0.34970. Run python3 scripts/certify_part2_winding.py --full to regenerate and check the continuous estimates. The Stage B projection norm bounds and low-frequency energy integral remain open.
 
 5. Conditional Lyapunov and Riesz estimates, certs/part2_lyapunov_riesz_cert.json. With its own deflation fixed in physical space, the separate degree-20 Woodbury calculation gives wind(det S*) = N_un - N_def,LR in [1.72858,2.27142]. An absolute count of two and the interior estimates require a zero count for the LR deflation, coverage of low-side inflow, valid floating-point and complex quadrature estimates, and a profile transfer covering nonlocal velocity defects and raw join mismatches. Under these conditions R_def_ball <= 500.32, psi_sum <= 71.53 and C_P <= 185829.55.
 

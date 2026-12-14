@@ -499,7 +499,18 @@ def main():
     assert Fraction(wb["two_sided_integral_ub"]) <= 19238
     assert energy["min_abs_t"] == 100 and Fraction(energy["two_sided_integral_ub"]) <= Fraction("9.91")
     print("[PASS] Stage B resolvent <= 240.26, original exterior |z+0.035| >= 23, "
-          "two-sided energy tails <= 19238 (23) and 9.91 (100). Interior count open.")
+          "two-sided energy tails <= 19238 (23) and 9.91 (100).")
+
+    # Replay the continuous determinant comparison with archived spatial bounds.
+    # certify_part2_winding.py --full regenerates those bounds as well.
+    import certify_part2_winding
+    winding = certify_part2_winding.verify(exterior)
+    assert require_strict_int(winding["original_count"], "original_count") == 2
+    assert require_strict_int(winding["quadrature_nodes"], "quadrature_nodes") == 251600
+    assert len(winding["segments"]) == 17 and winding["worst_segment"] == 0
+    assert Fraction(winding["max_relative_error_ub"]) <= Fraction("0.34970")
+    print("[PASS] Original half-plane spectral count 2, Stage B comparison <= 0.34970 "
+          "(archived spatial bounds, 17 upper intervals).")
 
     # 6. Part-II/IIIa Unweighted L^2 Plancherel-Lyapunov & Rank-2 Woodbury Riesz Certificate
     p2lr = json.loads((CERT_DIR / "part2_lyapunov_riesz_cert.json").read_text())
