@@ -45,7 +45,7 @@
 \maketitle
 
 \begin{abstract}
-At $\alpha=1/4$ we enclose a self-similar profile for the half-plane one-dimensional generalized surface quasi-geostrophic reduction studied by Hou, Qin, Sire and Wu~\cite{HQSW2026}. Spectral stability of the original linearization modulo symmetries is conditional on four hypotheses about a separate spectral calculation. Nonlinear blowup for an open set of odd perturbations additionally requires local well-posedness and continuation. A five-panel Chebyshev projection with 231 finite coordinates gives existence and local uniqueness radii of $3.10\times10^{-15}$ and $1.80\times10^{-9}$, respectively. We combine interval bounds, exact rational checks of the finite witness and a Lean~4 reduction with explicit analytic inputs. For one fixed rank-two deflation we exclude weighted-$L^2$ spectrum in $\operatorname{Re}z\ge-0.035$ by a degree-24 compression and continuation of inverses. The conditional calculation uses a different, degree-20 deflation and gives a relative count of two.
+At $\alpha=1/4$ we enclose a self-similar profile for the half-plane one-dimensional generalized surface quasi-geostrophic reduction studied by Hou, Qin, Sire and Wu~\cite{HQSW2026}. Spectral stability of the original linearization modulo symmetries is conditional on four hypotheses about a separate spectral calculation. Nonlinear blowup for an open set of odd perturbations additionally requires local well-posedness and continuation. A five-panel Chebyshev projection with 231 finite coordinates gives existence and local uniqueness radii of $3.10\times10^{-15}$ and $1.80\times10^{-9}$, respectively. We combine interval bounds, exact rational checks of the finite witness and a Lean~4 reduction with explicit analytic inputs. For one fixed rank-two deflation we exclude weighted-$L^2$ spectrum in $\operatorname{Re}z\ge-0.035$ by a degree-24 compression and continuation of inverses. For the original operator we exclude spectrum in the same half-plane outside $|z+0.035|<23$. The conditional calculation uses a different, degree-20 deflation and gives a relative count of two.
 \end{abstract}
 
 \noindent\textbf{Keywords:} 1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, deflated spectral count, nonlinear stability.
@@ -73,7 +73,7 @@ Computer-assisted proofs of self-similar blowup profiles have been developed for
 
 \paragraph{Revision note.} We withdraw the radius-$1.2\times10^{-12}$ enclosure in v3.0.0. Its quadrature failed to enclose far-node velocities. Even after correcting the quadrature, the interpolated and continuum derivatives showed a measured preconditioned discrepancy of about $0.07232$ in column~64. Section~\ref{sec:profile} uses a different center and direct continuum projections. The archived parameter-box experiment on $[0.24994999,0.24995001]$ uses the older collocation method. Its endpoint and midpoint checks are heuristic, and the interval excludes $1/4$.
 
-\paragraph{Scope of the spectral results.} Section~\ref{sec:stability} uses the weight $(1+x^2)^{31/25}$ and a degree-24 compression. Its count applies to the particular deflated operator constructed there. Section~\ref{sec:nonlinear} uses a degree-20 calculation with its own deflation. We state explicitly what is needed to interpret its relative winding, construct the Riesz projections, and apply the nonlinear bootstrap. Section~\ref{sec:tcb} separates the analytic assumptions, numerical certificates and formal checks.
+\paragraph{Scope of the spectral results.} Section~\ref{sec:stability} uses the weight $(1+x^2)^{31/25}$ and a degree-24 compression. Its count applies to the particular deflated operator constructed there. A separate estimate with the same columns excludes spectrum of the original operator for $|z+0.035|\ge23$ in that half-plane. Section~\ref{sec:nonlinear} uses a degree-20 calculation with its own deflation. We state explicitly what is needed to interpret its relative winding, construct the Riesz projections, and apply the nonlinear bootstrap. Section~\ref{sec:tcb} separates the analytic assumptions, numerical certificates and formal checks.
 
 \section{Self-Similar Profile Formulation and Parameter Identities}
 \label{sec:formulation}
@@ -389,6 +389,108 @@ Both are finite by continuity, compactness and the boundary tests on the same pa
 The exterior estimate gives the same invertibility outside $D$. For any $f$, $u=H_1(z)^{-1}R_0(z)f$ satisfies $u=R_0(z)(f+\Kdef u)$, so $u\in\operatorname{Dom}(A_0)$ and $(z-\Ldef)u=f$. Injectivity follows from that of $H_1$. This bounded inverse excludes all spectrum for the specified deflation only.
 \end{proof}
 
+\subsection{Resolvent bounds and spectral exclusion outside a half-disk}
+\label{sec:stageb-resolvent}
+
+Keep the degree-24 construction and put $\gamma=7/200$, $p=z+\gamma$, $W=W_0$. Write $R_d=(z-\Ldef)^{-1}$ and $R=(z-L)^{-1}$ for the true profile. A change of basis in the two columns gives
+\[
+ X=(U_1,U_1+U_0),\qquad Y=(3V_1/2-V_0/2,V_0/2),\qquad F_2=XY^\dagger .
+\]
+Here the subscripts follow the column order of $U_{\rm sm},V_{\rm sm}$ and $\dagger$ denotes the Hilbert space adjoint. The small norm of $U_1+U_0$ helps control the Woodbury matrix.
+
+\begin{theorem}\label{thm:stageb-exterior}
+Under the hypotheses of Theorem~\ref{thm:continuum-morse0}, throughout $\operatorname{Re}p\ge0$ we have $\|R_d\|\le240.26$. In this half-plane with $|p|\ge23$,
+\[
+ \|Y^\dagger R_d X\|\le0.88587,\qquad z\in\rho(L),\qquad \|R\|\le383 .
+\]
+For $R$ on the line $\operatorname{Re}z=-0.03$ define
+\[
+ I_a(h)=\frac1{2\pi}\int_{|t|\ge a}\|R(-0.03+it)h\|_2^2\,dt .
+\]
+Then $I_{23}(h)\le19238\|h\|_2^2$ and $I_{100}(h)\le9.91\|h\|_2^2$. These are nested tails of the same integral.
+\end{theorem}
+
+\begin{proof}
+We use \path{certs/part2_stageb_resolvent.json}. Write $D$ for $D_{2,\rm ref}$ and $D_*$ for the true coefficient, both viewed in reference coordinates. Put $w=0.356$, $\delta=\|D_*-D\|_\infty$ (using its certified upper bound), $k=1-\delta/w^2$. Then
+\[
+ w^2\le W^2=-D-\gamma\le 2,\qquad
+ -D_*-\gamma\ge k W^2,\qquad k>0.999999999 .
+\]
+Taking real parts in the transport equation and applying weighted Cauchy--Schwarz gives $\|W R_0 W\|\le1/k$. Thus $\|R_0\|\le1/(kw^2)$.
+
+\paragraph{Uniform bound for the deflation.}
+At a vertical segment of Theorem~\ref{thm:continuum-morse0} let $K,d,e,r$ denote the same endpoint inverse, difference, total error and interpolation bounds. For unit $u$ and $0\le s\le1$,
+\[
+ \|((1-s)M_a+sM_b)u\|^2
+ =(1-s)\|M_a u\|^2+s\|M_b u\|^2-s(1-s)\|(M_b-M_a)u\|^2 .
+\]
+The exact compression of $I-T$ therefore has least singular value at least $m=(K^{-2}-d^2/4)^{1/2}-e-r$. In particular $e$ includes the inflow error. For block bounds $b,c,d_Q$ on $PTQ,QTP,QTQ$ respectively, $P=P_N$, $Q=I-P$, elimination in the two norm inequalities gives
+\[
+ \|(I-T)^{-1}\|\le
+ \frac{\big((1-d_Q)^2+b^2+c^2+m^2\big)^{1/2}}{m(1-d_Q)-bc}.
+\]
+This is the Frobenius bound for the inverse of the comparison matrix with diagonal $m,1-d_Q$ and off-diagonal entries $-b,-c$. The verifier checks positive diagonal entries and determinant on the first 285 segments. Multiplication by $1/(kw^2)$ gives $\|R_d\|\le228.04$ there. For $|p|\ge19.375$ the exterior calculation at that radius gives $\Phi_W\le0.96716$. The estimate
+$\|R_d\|\le1/(kw^2(1-\Phi_W))$ gives $240.26$ using the unrounded bounds. These regions cover the vertical boundary and the circular arc of radius 20. Conjugation and the scalar maximum principle applied to $R_d$ give the asserted half-plane bound.
+
+\paragraph{Transport of the columns.}
+In reference time set $B=-\partial_\tau-W^2$, $B_*=A_0+\gamma$ for the true transport in these coordinates. On physical space $-v_*\partial_x=(1+m_v)(-v_{\rm ref}\partial_x)$, where $\|m_v\|_\infty\le\mu<2\times10^{-12}$. Conjugating by the fixed unitary gives
+\[
+ B_*=(1+m_v)B+E,\qquad
+ \|E\|_\infty\le e_0=\|\Delta c_{\rm loc}\|_\infty+
+ \mu(\|c_{\rm loc,ref}\|_\infty+\gamma).
+\]
+The domains agree because the velocity ratio and its reciprocal are bounded and the local coefficients are bounded. In true time $B_*^\dagger=2(D_*+\gamma)-B_*$, also on the transport domain. Hence the adjoint has the analogous expansion about $B^\dagger$ with multiplier error at most $\eta=e_0+2\delta+4\mu<2\times10^{-10}$. This avoids differentiating $m_v$.
+
+Take $(F,C,C_*,S)=(X,B,B_*,R_0)$ or $(Y,B^\dagger,B_*^\dagger,R_0^\dagger)$. Use the sum of the two squared column norms under a square root to bound each operator norm. The verifier encloses
+\[
+ \|F\|,\quad\|WF\|,\quad\|CF\|,\quad\|WCF\|,\quad
+ \|W^{-1}C^2F\|,\quad\|W^{-1}F\|.
+\]
+It integrates upper bounds on the joined reference cells using $C=\pm\partial_\tau-W^2$ and $(W^2)'=-D'$. The joined $D$ is continuous with bounded weak derivative, so $CF$ belongs to the transport domain. For each omitted ray, the distance $u$ from every Gaussian center is at least $64+s$ at distance $s$ from the cut. The Gaussian and its first two derivatives are bounded by $(1+u)^2 e^{-2u^2/9}\le e^{-u}$. With 25 translates, coefficients at most $10^4$ before recombination, $|D'|\le100$ and the weight bounds above, each column in these six fields is bounded by $10^9e^{-64-s}$. Both rays and columns thus add at most $2\cdot10^{18}e^{-128}$ to each squared norm. The exact Gaussian Gram entries $(3\sqrt\pi/2)e^{-(i-j)^2/9}$ give $\|Y^\dagger X\|\le1.87083$.
+
+For $|p|\ge r$ let $p_S=p$ or $\bar p$ according to the choice of $S$. Write $p_S SF-F=S(C_*-C)F+SCF$ and expand $p_S SCF=CF+SC_*CF$. With $\|WSW\|\le1/k$, this gives
+\[
+ \|W(p_S SF-F)\|\le
+ E_F(r):=\frac{\mu\|CF\|+\eta\|F\|}{kw}
+ +\frac1r\left(\|WCF\|+
+ \frac{(1+\mu)\|W^{-1}C^2F\|+\eta\|CF\|/w}{k}\right).
+\]
+
+\paragraph{Original operator.}
+Take $r=23$, $\phi=\Phi_W(r)\le0.83500$, $K_d=\|\Kdef\|\le3.956$. Then
+\[
+ \|R_d X\|\le x_r=\frac{\|WX\|+E_X(r)}{rw(1-\phi)},\qquad
+ \|Y^\dagger R_0\|\le y_r=\frac{\|Y\|+E_Y(r)/w}{r}.
+\]
+Use $pR_0 X=X+R_0 B_*X$ and $R_d=R_0+R_0\Kdef R_d$ to obtain
+\[
+ \|Y^\dagger R_d X\|\le q_r=
+ \frac{\|Y^\dagger X\|+y_r((1+\mu)\|BX\|+\eta\|X\|)}{r}
+ +y_r K_d x_r \le0.88587 .
+\]
+All quantities in the computation use interval upper bounds before display rounding. Thus $I-Y^\dagger R_d X$ is invertible. Substituting the resolvent identity into the Woodbury formula
+$R=R_d+R_d X(I-Y^\dagger R_d X)^{-1}Y^\dagger R_d$ gives
+\[
+ \|Rh\|\le A\|W R_0 h\|+B_r\|Y^\dagger R_0 h\|,
+ \quad B_r=\frac{x_r}{1-q_r},\quad A=\frac{1+B_r y_r K_d}{w(1-\phi)} .
+\]
+In particular $\|R\|\le A/(kw)+B_r y_r$.
+
+\paragraph{Energy on the exterior.}
+The shifted transport semigroup generated by $A_0+0.03$ is given by translation along characteristics times the exponential of the integrated coefficient $D_*+0.03$. It decays exponentially. Differentiating its squared norm for domain data gives a derivative bounded above by $-2k$ times the squared $W$-weighted norm. Integration, density and Plancherel give
+\[
+ \frac1{2\pi}\int_\R\|W R_0(-0.03+it)h\|^2\,dt\le\frac{\|h\|^2}{2k}.
+\]
+This yields $I_{23}(h)\le(A+B_r\|W^{-1}Y\|)^2\|h\|^2/(2k)$. For $|t|\ge100$ the full kernel satisfies
+\[
+ \|W R_0 \Knl W^{-1}\|\le\theta=
+ \Phi_W(100)+\frac{(\|WX\|+E_X(100))\|W^{-1}Y\|}{100}\le0.36903 .
+\]
+Hence $I_{100}(h)\le\|h\|^2/(2kw^2(1-\theta)^2)$.
+\end{proof}
+
+On the outer semicircle the determinant of $I-sY^\dagger R_d X$ never vanishes for $0\le s\le1$. Thus the arc can be replaced by the two endpoint paths through $s=0$. To count the spectrum of $L$ one still needs a verified nonvanishing test and winding on the vertical segment $z=-0.035+it$, $|t|\le23$, closed by those paths. The energy estimate also leaves the integral over $|t|<23$ open.
+
 \section{Conditional Lyapunov, Riesz and Nonlinear Estimates}
 \label{sec:nonlinear}
 
@@ -659,7 +761,7 @@ The calculations use the following inputs. Historical file names and certificate
 
 \begin{enumerate}
 \item \emph{Profile.} The pointwise driver uses \texttt{mpmath.iv}~\cite{mpmath} with a 60-digit main precision and separate working precisions for substeps. A floating-point inverse helps choose the center. The resulting dyadics and the finite matrix are checked as data. The validation of (E1)--(E6) depends on the continuum estimates and their implementation. The parameter-box run and its heuristic checks play no role.
-\item \emph{Linear estimates.} The finite estimates in \path{certs/coupled_a025_profile_stability_cert.json} require (G). The original finite dual-weighted residual calculation alone assumes a heuristic profile. For Stage~B we use \path{certs/part2_unconditional_morse0_cert.json}, including its joined reference, whole-line bounds, interval quadrature, error bounds for floating-point matrix operations and winding transfer. The arithmetic model includes NumPy and SciPy~\cite{Harris2020,Virtanen2020}, IEEE-754 rounding~\cite{Higham2002} and the matrix error estimates implemented by the verifier.
+\item \emph{Linear estimates.} The finite estimates in \path{certs/coupled_a025_profile_stability_cert.json} require (G). The original finite dual-weighted residual calculation alone assumes a heuristic profile. For Stage~B we use \path{certs/part2_unconditional_morse0_cert.json}, including its joined reference, whole-line bounds, interval quadrature, error bounds for floating-point matrix operations and winding transfer. The gate recomputes the resolvent and exterior estimates from that archive, including the Gaussian integrals and the joined profile bounds at 50-digit interval precision with directed binary64 cell arithmetic. The arithmetic model includes NumPy and SciPy~\cite{Harris2020,Virtanen2020}, IEEE-754 rounding~\cite{Higham2002} and the matrix error estimates implemented by the verifier.
 \item \emph{Conditional calculations.} The files \path{certs/part2_lyapunov_riesz_cert.json} and \path{certs/part3_nonlinear_blowup_cert.json} list the LR assumptions under \texttt{conditional\_on}. LR uses sampled derivatives, grid estimates, complex quadrature and floating-point matrix norms. The nonlinear interval calculation propagates those assumptions. Hypothesis~\ref{hyp:lwp} is also required for the evolution.
 \item \emph{Replay.} The command \texttt{bash scripts/gate.sh} checks selected hashes, inequalities, finite data and cross-check reports. Reconstructing the analytic enclosures requires the individual certificate producers. In particular the replay cannot discharge (L1)--(L4).
 \item \emph{Formal scope.} In Lean~4~\cite{deMoura2021}, \path{A025Reduction.lean} assumes (E1)--(E6) and finite inequalities checked separately by exact rational arithmetic. In (Q1) we bound the preconditioned finite residual box plus $Y_{\rm tail}$ by $232/10^{18}$. In (Q2) each retained column of the finite defect, including the Jacobian box radii and leakage, is bounded by $761/1000$. In (Q3) $Z_1\le761/1000$ bounds the omitted columns. The maximum of these two column bounds controls the $\ell^1$ operator norm. In (Q4) we bound $\|A_S\|_1$ by $a$ and $\max(a,1)C_2$ by $496\times10^5$. Lean proves (Q5), $S(r)<1$ throughout the stated interval with those rational budgets, and deduces the zero and local uniqueness. The profile interpretation, PDE and nonlinear evolution remain outside that formalization.
@@ -668,7 +770,7 @@ The calculations use the following inputs. Historical file names and certificate
 \section{Concluding Remarks and Higher-\texorpdfstring{$\alpha$}{alpha} Outlook}
 \label{sec:conclusion}
 
-The profile enclosure is local to the specified dyadic center. The spectral calculation gives count zero for the Stage~B deflation. To deduce nonlinear stability we need the separate LR hypotheses (L1)--(L4) and Hypothesis~\ref{hyp:lwp}. A direct count for the LR deflation, or a verified deformation connecting it to Stage~B, would address (L1). The other assumptions concern error bounds and the evolution itself.
+The profile enclosure is local to the specified dyadic center. The spectral calculation gives count zero for the Stage~B deflation. To deduce nonlinear stability we need the separate LR hypotheses (L1)--(L4) and Hypothesis~\ref{hyp:lwp}. An alternative is to complete the vertical winding, Riesz projections and low-frequency energy integral with the Stage~B columns of Theorem~\ref{thm:stageb-exterior} and propagate those new bounds through the nonlinear estimates.
 
 \begin{remark}[Higher-$\alpha$ outlook toward $\alpha \to 1/2^-$]
 \label{rem:a045-xspace}

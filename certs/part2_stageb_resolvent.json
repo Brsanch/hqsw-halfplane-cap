@@ -1,0 +1,50 @@
+{
+  "deflated": {
+    "exterior_phi_ub": "0.96716",
+    "exterior_radius": "19.375",
+    "half_plane_resolvent_ub": "240.25562",
+    "schur_resolvent_ub": "228.03767",
+    "schur_segments": 285,
+    "weighted_route_resolvent_ub": "240.25562"
+  },
+  "energy_tail": {
+    "beta": "0.03",
+    "min_abs_t": 100,
+    "original_weighted_T_ub": "0.36903",
+    "phi_ub": "0.27993",
+    "two_sided_integral_ub": "9.90952"
+  },
+  "gamma": "0.035",
+  "gaussian_norms_ub": {
+    "X": {
+      "BF": "0.45629",
+      "F": "1.02024",
+      "WBF": "0.27220",
+      "WF": "0.57961",
+      "iWB2F": "0.53383",
+      "iWF": "1.97494"
+    },
+    "Y": {
+      "BF": "5.71396",
+      "F": "8.56557",
+      "WBF": "4.39140",
+      "WF": "6.33626",
+      "iWB2F": "8.75246",
+      "iWF": "15.16241"
+    },
+    "Yt_X": "1.87083"
+  },
+  "input_sha256": "278aaacdef616b61b016ed6b59eec97ceb93f442836e06b4c66988e4cce42792",
+  "scope": "deflated half-plane, original exterior and two-sided energy tail",
+  "woodbury": {
+    "R_def_X_ub": "0.45493",
+    "Yt_R0_X_ub": "0.09012",
+    "Yt_R0_ub": "0.44221",
+    "Yt_R_def_X_ub": "0.88587",
+    "beta": "0.03",
+    "original_resolvent_ub": "382.97570",
+    "phi_ub": "0.83500",
+    "radius": 23,
+    "two_sided_integral_ub": "19237.01308"
+  }
+}

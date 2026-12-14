@@ -41,6 +41,8 @@ Existence of a finite-time self-similar blowup solution for the half-plane 1D-gS
    - The three quadrature orders are 104, 96 and 88. At $\rho=5/4$, 17,664 target arcs and all auxiliary inverse boxes are covered by five convex log-coordinate domains. Positivity of the real part of the coordinate derivative gives a single analytic inverse on each image. The argument principle extends boundary coverage to the filled ellipse.
    - The vertical endpoint error before inflow is at most $1.213\times10^{-5}$. Including inflow gives at most $0.00522423$. A homotopy including this full error transfers the count from the polygon of computed matrices. The determinant perturbation bound is $0.00015617$ and the winding interval lies in $[-0.07293,0.07293]$, giving count zero. The exact finite determinant is holomorphic. The maximum principle bounds the inverse throughout the half-disk at each invertible step of the homotopy, so finitely many Neumann steps give invertibility for the full deflated operator.
 
+   **Resolvent and original spectrum.** Theorem 4.7 and `certs/part2_stageb_resolvent.json` use the same degree-24 columns. In $\operatorname{Re}z\ge-0.035$ the deflated resolvent norm is at most 240.26. For $|z+0.035|\ge23$ in this half-plane, the Woodbury contraction is at most 0.88587 and the original resolvent norm is at most 383. On the line $\operatorname{Re}z=-0.03$, the two-sided Plancherel integral divided by $2\pi$ is bounded by $19238\|h\|^2$ for $|t|\ge23$ and $9.91\|h\|^2$ for $|t|\ge100$. The second range is contained in the first. The vertical winding, Riesz projections and integral on $|t|<23$ remain open for these columns.
+
    The earlier hybrid continuum computation is preserved in `certs/part2_continuum_morse0_cert.json`.
 
 5. **Conditional Lyapunov and Riesz bounds** (`certs/part2_lyapunov_riesz_cert.json`, `interval_cap_with_float64_auxiliaries`).
@@ -79,6 +81,9 @@ bash scripts/gate.sh
 
 # Provenance, exact finite witness and closure inequalities
 python3 scripts/verify_all.py
+
+# Replay Theorem 4.7 from the degree-24 archive, or print the derived JSON with --emit
+python3 scripts/part2_stageb_resolvent.py
 
 # Recompute Part-III 50-digit 5-panel C^4 cascade and Level-3 dissipativity from scratch (~4 min)
 python3 scripts/skeptic_part3_nonlinear_blowup.py --check-c4-only

@@ -486,6 +486,21 @@ def main():
         f"winding_iv=[-{wu_mag:.3e}, +{wu_mag:.3e}]"
     )
 
+    # The degree-24 exterior has its own Gaussian factors, independent of LR.
+    import part2_stageb_resolvent
+    exterior = part2_stageb_resolvent.verify()
+    assert exterior["input_sha256"] == p2u_sha and exterior["gamma"] == "0.035"
+    rd, wb, energy = (exterior[key] for key in ("deflated", "woodbury", "energy_tail"))
+    assert rd["schur_segments"] == 285 and rd["exterior_radius"] == "19.375"
+    assert Fraction(rd["half_plane_resolvent_ub"]) <= Fraction("240.26")
+    assert wb["radius"] == 23 and wb["beta"] == energy["beta"] == "0.03"
+    assert Fraction(wb["Yt_R_def_X_ub"]) <= Fraction("0.88587")
+    assert Fraction(wb["original_resolvent_ub"]) <= 383
+    assert Fraction(wb["two_sided_integral_ub"]) <= 19238
+    assert energy["min_abs_t"] == 100 and Fraction(energy["two_sided_integral_ub"]) <= Fraction("9.91")
+    print("[PASS] Stage B resolvent <= 240.26, original exterior |z+0.035| >= 23, "
+          "two-sided energy tails <= 19238 (23) and 9.91 (100). Interior count open.")
+
     # 6. Part-II/IIIa Unweighted L^2 Plancherel-Lyapunov & Rank-2 Woodbury Riesz Certificate
     p2lr = json.loads((CERT_DIR / "part2_lyapunov_riesz_cert.json").read_text())
     assert p2lr["status"] == "PART2-LYAPUNOV-RIESZ-CONDITIONAL-PASS"
