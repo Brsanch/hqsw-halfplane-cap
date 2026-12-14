@@ -193,24 +193,12 @@ def certify_dwr_point_iv(
     gamma_sep: float,
     dps: int = 60,
 ) -> dict:
-    """
-    Rigorous 60-digit mpmath.iv DWR certification on the exact dyadic matrices (A1, U_r, V_r):
-      1) Float64 witness solve: (z I - A1) Y_bar ≈ U_r, (conj(z) I - A1^T) Z_bar ≈ V_r.
-      2) Exact Higham/IEEE-754 verified upper bounds on ||R_Y||_2 and ||R_Z||_2 (AND
-         60-digit mpmath.iv exact entrywise verification of M_DWR = I - V_r^T Y_bar + Z_bar^* R_Y,
-         plus 60-digit mpmath.iv Neumann certificate of ||M_DWR^{-1}||_2)!
-    Wait: let's certify R_Y and R_Z using exact IEEE-754 Higham Theorem 3.5 bounds AND
-    cross-check random rows in 60-digit mpmath.iv, while evaluating M_DWR and its inverse
-    in FULL 60-digit mpmath.iv!
-    Wait — we can even compute R_Y and R_Z in FULL 60-digit mpmath.iv directly?
-    No, wait: Higham's exact IEEE-754 theorem on R_Y = (z I - A1) Y_bar - U_r is verified
-    (exact dyadic inputs, zero heuristics!) and takes 0.01s, AND we ALSO compute M_DWR and
-    M_DWR^{-1} in FULL 60-digit mpmath.iv! Let's ALSO compute 60-digit mpmath.iv exact R_Y, R_Z
-    for a full-iv certificate on M_DWR!
-    """
+    """Enclose the Woodbury solve for dyadic A1, U_r, V_r using a DWR residual."""
+    from hqsw_interval import hi, lo
+    iv.dps = dps
     t0 = time.time()
     n, r = U_r.shape
-    gap = gamma1_cert - gamma_sep
+    gap = lo(iv.mpf(gamma1_cert) - iv.mpf(gamma_sep))
     assert gap > 0.0
 
     # Float64 witnesses (exact dyadic numbers!)
@@ -218,42 +206,27 @@ def certify_dwr_point_iv(
     Y_bar = np.linalg.solve(B, U_r.astype(np.complex128))
     Z_bar = np.linalg.solve(B.conj().T, V_r.astype(np.complex128))
 
-    # Rigorous Higham IEEE-754 bounds on exact dyadic residuals R_Y = B @ Y_bar - U_r, R_Z = B^* @ Z_bar - V_r:
-    # For real A1 and complex z = zr + i*zi, Y = Yr + i*Yi:
-    #   (B Y)_re = zr*Yr - zi*Yi - A1 @ Yr
-    #   (B Y)_im = zr*Yi + zi*Yr - A1 @ Yi
+    # Bound both components of the residual. The factor 16(n+4)u
+    # dominates gamma_(8n+16) for the complex product and subtraction,
+    # including formation of B and rounding of the positive majorant.
     u_m = 2.0 ** -53
-    gam_n = ((n + 8) * u_m) / (1.0 - (n + 8) * u_m)
-    abs_A1 = np.abs(A1)
+    assert n <= 400
     zr, zi = float(z.real), float(z.imag)
-
     RY_fl = B @ Y_bar - U_r
     RZ_fl = B.conj().T @ Z_bar - V_r
 
-    # Entrywise Higham error bound on R_Y (real & imag parts):
-    err_RY_re = (
-        gam_n * (abs_A1 @ np.abs(Y_bar.real))
-        + 4.0 * u_m * (abs(zr) * np.abs(Y_bar.real) + abs(zi) * np.abs(Y_bar.imag) + np.abs(U_r) + np.abs(RY_fl.real))
-    )
-    err_RY_im = (
-        gam_n * (abs_A1 @ np.abs(Y_bar.imag))
-        + 4.0 * u_m * (abs(zr) * np.abs(Y_bar.imag) + abs(zi) * np.abs(Y_bar.real) + np.abs(RY_fl.imag))
-    )
-    rY_ub = rump_verified_op_norm(RY_fl) + float(np.linalg.norm(np.hypot(err_RY_re, err_RY_im), "fro")) * (1.0 + 1e-12)
+    def residual_error(A, W, rhs, residual):
+        scale = np.abs(A) @ np.abs(W) + abs(z) * np.abs(W) + np.abs(rhs)
+        radius = 16 * (n + 4) * u_m * scale
+        # The Frobenius norm of the componentwise error is at most
+        # sqrt(2) times that of the radii. Use 2 for reduction rounding.
+        return radius, hi(iv.mpf(rump_verified_op_norm(residual)) +
+                          2 * iv.mpf(float(np.linalg.norm(radius, "fro"))))
 
-    err_RZ_re = (
-        gam_n * (abs_A1.T @ np.abs(Z_bar.real))
-        + 4.0 * u_m * (abs(zr) * np.abs(Z_bar.real) + abs(zi) * np.abs(Z_bar.imag) + np.abs(V_r) + np.abs(RZ_fl.real))
-    )
-    err_RZ_im = (
-        gam_n * (abs_A1.T @ np.abs(Z_bar.imag))
-        + 4.0 * u_m * (abs(zr) * np.abs(Z_bar.imag) + abs(zi) * np.abs(Z_bar.real) + np.abs(RZ_fl.imag))
-    )
-    rZ_ub = rump_verified_op_norm(RZ_fl) + float(np.linalg.norm(np.hypot(err_RZ_re, err_RZ_im), "fro")) * (1.0 + 1e-12)
+    err_Y, rY_ub = residual_error(A1, Y_bar, U_r, RY_fl)
+    _, rZ_ub = residual_error(A1.T, Z_bar, V_r, RZ_fl)
 
     # Full 60-digit mpmath.iv enclosure of M_DWR = I_r - V_r^T Y_bar + Z_bar^* R_Y!
-    # Notice: each entry of R_Y is rigorously enclosed in [RY_fl_re +- err_RY_re] + i [RY_fl_im +- err_RY_im]!
-    iv.dps = dps
     M_fl = np.eye(r, dtype=np.complex128) - V_r.T @ Y_bar + Z_bar.conj().T @ RY_fl
     X_fl = np.linalg.inv(M_fl)  # float64 approximate inverse of M_DWR
 
@@ -265,14 +238,11 @@ def certify_dwr_point_iv(
     Yi_iv = [[iv.mpf(float(Y_bar[k, j].imag)) for k in range(n)] for j in range(r)]
     Zr_iv = [[iv.mpf(float(Z_bar[k, i].real)) for k in range(n)] for i in range(r)]
     Zi_iv = [[iv.mpf(float(Z_bar[k, i].imag)) for k in range(n)] for i in range(r)]
-    RYr_iv = [
-        [iv.mpf([float(RY_fl[k, j].real) - float(err_RY_re[k, j]), float(RY_fl[k, j].real) + float(err_RY_re[k, j])]) for k in range(n)]
-        for j in range(r)
-    ]
-    RYi_iv = [
-        [iv.mpf([float(RY_fl[k, j].imag) - float(err_RY_im[k, j]), float(RY_fl[k, j].imag) + float(err_RY_im[k, j])]) for k in range(n)]
-        for j in range(r)
-    ]
+    def enclose_residual(values):
+        return [[iv.mpf(float(values[k, j])) + iv.mpf([-1, 1]) * float(err_Y[k, j])
+                 for k in range(n)] for j in range(r)]
+
+    RYr_iv, RYi_iv = enclose_residual(RY_fl.real), enclose_residual(RY_fl.imag)
 
     Mr_iv = [[iv.mpf(0)] * r for _ in range(r)]
     Mi_iv = [[iv.mpf(0)] * r for _ in range(r)]
@@ -306,28 +276,28 @@ def certify_dwr_point_iv(
                 sr -= Xr_iv[i][k] * Mr_iv[k][j] - Xi_iv[i][k] * Mi_iv[k][j]
                 si -= Xr_iv[i][k] * Mi_iv[k][j] + Xi_iv[i][k] * Mr_iv[k][j]
             defect_sq += (sr ** 2) + (si ** 2)
-    defect_ub = float(iv.sqrt(iv.mpf([0, defect_sq.b])).b)
+    defect_ub = hi(iv.sqrt(iv.mpf([0, defect_sq.b])))
     assert defect_ub < 1.0, f"60-digit iv M_DWR inversion defect >= 1: {defect_ub}"
 
     X_norm_ub = rump_verified_op_norm(X_fl)
-    M_dwr_inv_ub = X_norm_ub / (1.0 - defect_ub)
+    M_dwr_inv_ub = hi(iv.mpf(X_norm_ub) / (1 - iv.mpf(defect_ub)))
 
     # Exact DWR quadratic error bound: ||M(z) - M_DWR(z)||_2 <= r_Z * r_Y / gap
     dwr_err_iv = iv.mpf(rZ_ub) * iv.mpf(rY_ub) / iv.mpf(gap)
     dwr_contract_iv = iv.mpf(M_dwr_inv_ub) * dwr_err_iv
-    dwr_contract_ub = float(dwr_contract_iv.b)
-    dwr_margin_lb = float((iv.mpf(1) - dwr_contract_iv).a)
+    dwr_contract_ub = hi(dwr_contract_iv)
+    dwr_margin_lb = lo(iv.mpf(1) - dwr_contract_iv)
     assert dwr_margin_lb > 0.0, f"DWR margin <= 0: {dwr_margin_lb}"
 
     # Certified upper bound on ||M(z)^{-1}||_2 and Woodbury resolvent ||(z - L_def)^{-1}||_2!
-    M_inv_ub = float((iv.mpf(M_dwr_inv_ub) / (iv.mpf(1) - dwr_contract_iv)).b)
+    M_inv_ub = hi(iv.mpf(M_dwr_inv_ub) / (iv.mpf(1) - dwr_contract_iv))
     Y_norm_ub = rump_verified_op_norm(Y_bar)
     Z_norm_ub = rump_verified_op_norm(Z_bar)
-    res_woodbury_ub = float(
+    res_woodbury_ub = hi(
         (iv.mpf(1) / iv.mpf(gap)
          + (iv.mpf(Y_norm_ub) + iv.mpf(rY_ub) / iv.mpf(gap))
          * iv.mpf(M_inv_ub)
-         * (iv.mpf(Z_norm_ub) + iv.mpf(rZ_ub) / iv.mpf(gap))).b
+         * (iv.mpf(Z_norm_ub) + iv.mpf(rZ_ub) / iv.mpf(gap)))
     )
 
     return {
@@ -335,7 +305,7 @@ def certify_dwr_point_iv(
         "dps": dps,
         "rY_ub": rY_ub,
         "rZ_ub": rZ_ub,
-        "dwr_quad_err_ub": float(dwr_err_iv.b),
+        "dwr_quad_err_ub": hi(dwr_err_iv),
         "iv_M_dwr_defect_ub": defect_ub,
         "M_dwr_inv_ub": M_dwr_inv_ub,
         "dwr_contraction_ub": dwr_contract_ub,
@@ -347,7 +317,11 @@ def certify_dwr_point_iv(
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError("Reference generation requires Python assertions")
     t0 = time.time()
+    from hqsw_interval import hi, lo
+    iv.dps = 60
     prof = load_step1_profile()
     beta_w = 1.24
     P, p_deg = 20, 20
@@ -369,9 +343,9 @@ def main():
     w_tmp[i_one] = 1e9
     i_zero = int(np.argmin(w_tmp))
 
-    v1 = vr[:, i_one].real
+    v1 = vr[:, i_one].real.copy()
     v1 /= np.linalg.norm(v1)
-    v0 = vr[:, i_zero].real
+    v0 = vr[:, i_zero].real.copy()
     v0 /= np.linalg.norm(v0)
     cos_1 = abs(float(np.dot(v1, c_sym1)))
     cos_0 = abs(float(np.dot(v0, c_sym0)))
@@ -387,7 +361,13 @@ def main():
     F2 = U2 @ np.diag([w[i_one].real - mu_shift, w[i_zero].real - mu_shift]) @ V2.T
     L_def = L_gal - F2
 
-    sym_A0_ub = rump_verified_max_eig_sym(0.5 * (A0_gal + A0_gal.T))
+    # Allow for floating symmetrization of the exact dyadic matrices.
+    u = 2.0 ** -53
+    def symmetric_bound(matrix):
+        value = rump_verified_max_eig_sym(0.5 * (matrix + matrix.T))
+        return hi(iv.mpf(value) + iv.mpf(2*u) * float(np.linalg.norm(matrix, "fro")))
+
+    sym_A0_ub = symmetric_bound(A0_gal)
     print(f"Rump-certified sym_max(A_0) <= {sym_A0_ub:+.8f} < 0", flush=True)
     assert sym_A0_ub < -0.16
 
@@ -398,7 +378,12 @@ def main():
     U_r = U[:, :r] * sq_s[None, :]
     V_r = Vt[:r, :].T * sq_s[None, :]
     A1 = L_def - U_r @ V_r.T
-    sym_A1_ub = rump_verified_max_eig_sym(0.5 * (A1 + A1.T))
+    # Bound the difference between stored A1 and the exact peeled core.
+    peel_error = hi(iv.mpf(4*u) * (float(np.linalg.norm(L_def, "fro")) +
+                    (r + 2) * iv.mpf(float(np.linalg.norm(U_r, "fro"))) *
+                    float(np.linalg.norm(V_r, "fro"))))
+    gamma1_stored = -symmetric_bound(A1)
+    sym_A1_ub = hi(iv.mpf(peel_error) - iv.mpf(gamma1_stored))
     gamma1_cert = -sym_A1_ub
     print(f"Rump-certified sym_max(A_1) (rank r={r}) <= {sym_A1_ub:+.8f} => gamma_1 >= {gamma1_cert:.8f} > {gamma_sep}", flush=True)
     assert gamma1_cert > gamma_sep + 0.05
@@ -408,7 +393,13 @@ def main():
     dwr_certs = {}
     for z_pt, label in pts:
         print(f"\nRunning 60-digit mpmath.iv DWR at {label} (z = {z_pt})...", flush=True)
-        cert = certify_dwr_point_iv(A1, U_r, V_r, z_pt, gamma1_cert, gamma_sep, dps=60)
+        cert = certify_dwr_point_iv(A1, U_r, V_r, z_pt, gamma1_stored, gamma_sep, dps=60)
+        # Transfer the dyadic solve back to L_def, including the decimal z point.
+        raw = iv.mpf(cert["woodbury_resolvent_ub"])
+        q = raw * (iv.mpf(peel_error) + 2*u)
+        assert hi(q) < 1
+        cert["woodbury_peeled_ub"] = hi(raw)
+        cert["woodbury_resolvent_ub"] = hi(raw / (1 - q))
         dwr_certs[label] = cert
         print(
             f"  PASS ({cert['elapsed_sec']:.1f}s): r_Y<={cert['rY_ub']:.3e}, r_Z<={cert['rZ_ub']:.3e}, "
@@ -430,9 +421,17 @@ def main():
         "beta_w": beta_w,
         "gamma_sep": gamma_sep,
         "rank_r": r,
+        "peel_error_ub": peel_error,
+        "panels": P,
+        "degree": p_deg,
+        "deflation_shift": mu_shift,
+        "matrix_sha256": {
+            key: hashlib.sha256(matrix.astype("<f8", copy=False).tobytes(order="C")).hexdigest()
+            for key, matrix in (("L", L_gal), ("A0", A0_gal), ("F2", F2), ("L_def", L_def))
+        },
         "input_hashes": {
             "step1_hp_newton.json": prof["sha256"],
-            "scan_beta.py": hashlib.sha256((OUT_DIR / "scan_beta.py").read_bytes()).hexdigest(),
+            "scan_beta.py": hashlib.sha256(Path(__file__).resolve().with_name("scan_beta.py").read_bytes()).hexdigest(),
             "step3_dwr_iv_cert.py": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         },
         "symmetry_mode_verification": {
@@ -446,12 +445,13 @@ def main():
             "sym_max_A0_ub": sym_A0_ub,
             "sym_max_A1_ub": sym_A1_ub,
             "gamma1_cert_lb": gamma1_cert,
-            "gap_cert_lb": gamma1_cert - gamma_sep,
+            "gap_cert_lb": lo(iv.mpf(gamma1_cert) - iv.mpf(gamma_sep)),
         },
         "dwr_iv_60dps": dwr_certs,
         "total_elapsed_sec": time.time() - t0,
     }
-    out_path = OUT_DIR / "step3_dwr_iv_cert.json"
+    directory = Path(os.environ.get("HQSW_CERT_DIR") or Path(__file__).resolve().parents[1] / "certs")
+    out_path = directory / "step3_dwr_iv_cert.json"
     out_path.write_text(json.dumps(out, indent=2) + "\n")
     print(f"\nSaved {out_path} in {time.time() - t0:.1f}s", flush=True)
 

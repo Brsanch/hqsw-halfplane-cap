@@ -1,8 +1,13 @@
 {
-  "mission": "60-Digit mpmath.iv Coupled Profile + Linearized Stability Certificate at alpha = 1/4",
-  "tier": "interval_cap",
-  "scope_note": "UNCONDITIONAL on the true certified half-plane self-similar profile z* in B_{r_lo}(z_bar) (removing the heuristic-profile caveat of step3_dwr_iv_cert.json). Stability bounds are certified for the finite-dimensional N=400, beta_w=1.24 multi-panel Galerkin discretization at z_0 = -0.035 and z* = -0.035 + 0.12i; continuum tail and full contour winding remain open for the full continuum stability CAP.",
-  "verdict": "CERTIFIED_COUPLED_PROFILE_STABILITY_PASS",
+  "mission": "Conditional finite Galerkin comparison at alpha = 1/4",
+  "tier": "conditional",
+  "conditional_on": "G",
+  "unverified_transfer_inputs": [
+    "raw_center_integral_velocity_and_joins",
+    "decimal_reference_to_binary64_assembly"
+  ],
+  "scope_note": "Conditional on (G) including the raw center velocity ratio versus the integral velocity through two derivatives, profile transfer and all panel join errors within the stated budgets. The same component budgets must also absorb the additive discrepancy between the N=96 decimal reference and binary64 assembly, including parameter rounding, jet evaluation, mass solves, products and fixed deflation subtraction. Neither premise is verified. N=400, two resolvent points only. No continuum conclusion.",
+  "verdict": "CONDITIONAL_FINITE_GALERKIN_PASS",
   "alpha": "1/4",
   "beta_w": 1.24,
   "N_galerkin": 400,
@@ -11,8 +16,72 @@
     "a025_multipanel_cap.json": "005a7155de09c98e2b7ff183ed40573317827e6aa66f4ab58a77ab1eb714af84",
     "step1_multipanel_newton50.json": "ce767bd976de596545ea9b7ee564b232df1bfc7f6e31d7cdb3411961f19d64bc",
     "step1_hp_newton.json": "edb4b55ef1b697bcd15159ac708e5532710e6ca56a3e89b55a8b903093042031",
-    "step3_dwr_iv_cert.json": "c259f168683cea8f36c67f3c6fcc46a69c1382b224344edbf7c9e7809c5b1d14",
-    "certify_coupled_a025.py": "bd76d5ec9e6d0b626b5c42fae17ade5a8630e76413538767d3073aa8bb966a14"
+    "step3_dwr_iv_cert.json": "dacb910455a34f2eaa2e9064f4caeb83e5611a634b115eb396e8f52930ef9bbe",
+    "certify_coupled_a025.py": "addb880484b38a4f1e29e2866a4e0ebc2e5cd63953b58056a71be198eb63c0fa"
+  },
+  "reference_matrix_sha256": {
+    "L": "1efbaba391c79c840ccd5870ef3e718b221ae642f0cb42a5800370bae65de75b",
+    "A0": "b9d9d23e38a74458f86b29a5176e7bc719c677ab1847344efa22f325b786967d",
+    "F2": "745cead45803dc28980b4793090cc8ccb2969ec47bc97ee0fd8a96afba12af82",
+    "L_def": "f2ac8d18f598c93dd944b0e228a37028b13ee5eda7e9a846cdbef7e040953cbc"
+  },
+  "constant_enclosures": {
+    "c0": [
+      [
+        0,
+        8560941489216893359739225629327080635496007125235251063229353,
+        -205,
+        203
+      ],
+      [
+        0,
+        4280470744608446679869612814663540317748003562617625531614679,
+        -204,
+        202
+      ]
+    ],
+    "C_hp": [
+      [
+        0,
+        8560941489216893359739225629327080635496007125235251063229353,
+        -203,
+        203
+      ],
+      [
+        0,
+        4280470744608446679869612814663540317748003562617625531614679,
+        -202,
+        202
+      ]
+    ],
+    "B_beta": [
+      [
+        0,
+        8558820953720638620123584258272019535085075763965678595962021,
+        -199,
+        203
+      ],
+      [
+        0,
+        8558820953720638620123584258272019535085075763965678595962029,
+        -199,
+        203
+      ]
+    ],
+    "odd_kernel": [
+      [
+        0,
+        11145375013610967829854142929873844093909052451406342237253001,
+        -200,
+        203
+      ],
+      [
+        0,
+        5572687506805483914927071464936922046954526225703171118626503,
+        -199,
+        202
+      ]
+    ]
   },
   "certified_profile_inputs": {
     "r_lo_iv": [
@@ -140,18 +209,21 @@
   "operator_perturbation_bounds": {
     "dA0_adv_ub": 1.235600456876508e-06,
     "dA0_cloc_ub": 6.639471434063678e-09,
-    "dA0_sym_D2_ub": 4.787607198559639e-09,
-    "dA0_sym_D2_iv": [
+    "dD2_diagnostic_ub": 4.787607198080877e-09,
+    "cholesky_pad": "1.0000000001",
+    "dA0_sym_method": "cholesky_pad * (dA0_adv_ub + dA0_cloc_ub)",
+    "dA0_sym_ub": 1.2422399284347957e-06,
+    "dA0_sym_iv": [
       [
         0,
-        8260712623131796934017202681394121698128567773730954964545577,
-        -230,
-        203
+        2093170138650444992881246933103206119332042514232341998642489,
+        -220,
+        201
       ],
       [
         0,
-        8260712623131796934017202681394121698128567773730954964545579,
-        -230,
+        8372680554601779971524987732412824477328170056929367994569959,
+        -222,
         203
       ]
     ],
@@ -176,62 +248,62 @@
     ]
   },
   "coupled_stability_certificate": {
-    "sym_max_A0_true_ub": -0.1619930039681922,
+    "sym_max_A0_true_ub": -0.16199176651513886,
     "sym_max_A0_true_iv": [
       [
         1,
-        8330007071369139512188941791823911202562995482162298668679367,
+        8329943439036679991687015689449158328603658598511145047342207,
         -205,
         203
       ],
       [
         1,
-        4165003535684569756094470895911955601281497741081149334339683,
+        4164971719518339995843507844724579164301829299255572523671103,
         -204,
         202
       ]
     ],
-    "sym_max_A1_true_ub": -0.09435874474275238,
+    "sym_max_A1_true_ub": -0.09435874474031894,
     "sym_max_A1_true_iv": [
       [
         1,
-        9704234031081714807204886551354847739733154333530013135067257,
+        9704234030831449778784281898131039411562124260355571280042105,
         -206,
         203
       ],
       [
         1,
-        1213029253885214350900610818919355967466644291691251641883407,
+        1213029253853931222348035237266379926445265532544446410005263,
         -203,
         200
       ]
     ],
-    "gamma1_true_lb": 0.09435874474275238,
+    "gamma1_true_lb": 0.09435874474031894,
     "gamma1_true_iv": [
       [
         0,
-        1213029253885214350900610818919355967466644291691251641883407,
+        1213029253853931222348035237266379926445265532544446410005263,
         -203,
         200
       ],
       [
         0,
-        9704234031081714807204886551354847739733154333530013135067257,
+        9704234030831449778784281898131039411562124260355571280042105,
         -206,
         203
       ]
     ],
-    "gap_true_lb": 0.05935874474275238,
+    "gap_true_lb": 0.059358744740318936,
     "gap_true_iv": [
       [
         0,
-        12209385623883153179981782929021287020166839254913114367984347,
+        12209385623382623123140573622573670363824779108564230657934043,
         -207,
         203
       ],
       [
         0,
-        6104692811941576589990891464510643510083419627456557183992175,
+        6104692811691311561570286811286835181912389554282115328967023,
         -206,
         202
       ]
@@ -242,38 +314,40 @@
           -0.035,
           0.0
         ],
-        "woodbury_ref_ub": 221.54443009252583,
-        "woodbury_neumann_q_ub": 0.00031110738082543464,
-        "woodbury_true_profile_ub": 221.61337564938,
+        "woodbury_ref_ub": 221.54443197363176,
+        "woodbury_neumann_q_ub": 0.00031110738346700834,
+        "woodbury_true_profile_ub": 221.61337753165694,
         "woodbury_true_profile_iv": [
           [
             0,
-            5564358819494494083332216545554174292583321955428019534032489,
-            -194,
-            202
+            2782179433377734595333644947440819039394680938816313308764399,
+            -193,
+            201
           ],
           [
             0,
-            2782179409747247041666108272777087146291660977714009767016245,
-            -193,
-            201
+            5564358866755469190667289894881638078789361877632626617528799,
+            -194,
+            202
           ]
         ],
-        "direct_ref_rump_ub": 53.9669070425941,
-        "direct_neumann_q_ub": 7.578390977493401e-05,
-        "direct_true_profile_ub": 53.970997175774535,
+        "inverse_norm_ub": 53.96690703088038,
+        "inverse_residual_ub": 6.881370845426265e-09,
+        "direct_ref_rump_ub": 53.96690740224668,
+        "direct_neumann_q_ub": 7.578391027998202e-05,
+        "direct_true_profile_ub": 53.97099753548164,
         "direct_true_profile_iv": [
           [
             0,
-            5420503040521663181892057375874168322681655890781864077719241,
+            5420503076648352315353862344825765641236116655621034352398643,
             -196,
             202
           ],
           [
             0,
-            2710251520260831590946028687937084161340827945390932038859621,
-            -195,
-            201
+            10841006153296704630707724689651531282472233311242068704797289,
+            -197,
+            203
           ]
         ]
       },
@@ -282,42 +356,44 @@
           -0.035,
           0.12
         ],
-        "woodbury_ref_ub": 208.58561797455448,
-        "woodbury_neumann_q_ub": 0.0002929097574640745,
-        "woodbury_true_profile_ub": 208.6467326384073,
+        "woodbury_ref_ub": 208.5856202426231,
+        "woodbury_neumann_q_ub": 0.00029290976064904684,
+        "woodbury_true_profile_ub": 208.64673490780515,
         "woodbury_true_profile_iv": [
           [
             0,
-            10477574140218456549721377729085413810375682914788747962750215,
+            10477574254180387304707667010417665493751513283950468503237597,
             -195,
             203
           ],
           [
             0,
-            10477574140218456549721377729085413810375682914788747962750217,
+            10477574254180387304707667010417665493751513283950468503237599,
             -195,
             203
           ]
         ],
-        "direct_ref_rump_ub": 59.892349577831915,
-        "direct_neumann_q_ub": 8.410480913854953e-05,
-        "direct_true_profile_ub": 59.897387236153314,
+        "inverse_norm_ub": 59.89234956366509,
+        "inverse_residual_ub": 7.505464172474767e-09,
+        "direct_ref_rump_ub": 59.89235001318498,
+        "direct_neumann_q_ub": 8.410480974990117e-05,
+        "direct_true_profile_ub": 59.897387671579615,
         "direct_true_profile_iv": [
           [
             0,
-            3007855946921487667950255539453980035312271607661273502394509,
-            -195,
-            201
+            12031423875148837564856581626354400741178283505577142762113933,
+            -197,
+            203
           ],
           [
             0,
-            12031423787685950671801022157815920141249086430645094009578039,
-            -197,
-            203
+            751963992196802347803536351647150046323642719098571422632121,
+            -193,
+            199
           ]
         ]
       }
     }
   },
-  "elapsed_sec": 234.30676293373108
+  "elapsed_sec": 235.5608949661255
 }

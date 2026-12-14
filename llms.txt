@@ -2,7 +2,7 @@
 
 > Preprint. Not peer reviewed.
 >
-> Computer-Assisted Enclosure, Weighted-L^2 Stability, and Nonlinear Blowup for Half-Plane 1D-gSQG. Revised preprint, December 2026. The enclosure in v3.0.0 is withdrawn. The present calculation uses a different center.
+> Computer-Assisted Profile Enclosure, a Deflated Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG. Revised preprint, December 2026. The enclosure in v3.0.0 is withdrawn. The present calculation uses a different center.
 >
 > Hou, Qin, Sire and Wu proved existence for alpha in (0,1/2). Identification of the enclosed profile with theirs remains open. The nonlinear stability conclusion here is conditional.
 
@@ -15,9 +15,11 @@
 
 1. Pointwise profile at alpha = 1/4, certs/a025_multipanel_cap.json. Degrees (64,32,32,48,48) give 231 finite coordinates. The residual is projected by continuum integration. Y <= 2.248e-16, Z0 + Z1 <= 0.758966, Z2 <= 4.813648e7. The existence and uniqueness radii about z_bar_exact are 3.10e-15 and 1.80e-9. The profile has p in [0.87767257881667,0.87767257881669], tilde_c_l in [2.64779614959918,2.64779614959923] and tilde_c_theta in [0.32389807479959,0.32389807479962]. See lean/REDUCTION_STATUS.md for the analytic inputs and the earlier center error.
 
+   The normalized velocity parameters satisfy lambda_0* in [3.1358625517798,3.1358625517799] and b_* in [1.0156998433576,1.0156998433577].
+
 2. The box [0.24994999,0.24995001] in certs/a025_box_continuation_cert.json is a separate collocation experiment. The heuristic checks do not establish a uniform continuum result.
 
-3. Conditional finite Galerkin transfer, certs/coupled_a025_profile_stability_cert.json. Assumption G requires coverage of raw center nonlocal velocity defects and join errors. The finite deflation uses fixed reference eigenvectors. Under G, at N = 400 and beta_w = 31/25 the perturbation is <= 1.405e-6. The direct resolvent bounds at -0.035 and -0.035 + 0.12i are 53.971 and 59.898. The finite transport symmetric-part bound is -0.161991 using both perturbation terms. The sharper D2-only estimate in the archived run is unused.
+3. Conditional finite Galerkin transfer, certs/coupled_a025_profile_stability_cert.json. Assumption G requires the component budgets to cover raw center nonlocal velocity defects through two derivatives and join errors, plus additive errors between the decimal N=96 reference and binary64 assembly including parameter rounding, jet evaluation, mass solves, products and deflation subtraction. Both premises remain open. The finite deflation uses fixed reference eigenvectors. Under G, at N = 400 and beta_w = 31/25 the perturbation is <= 1.405e-6. The direct resolvent bounds at -0.035 and -0.035 + 0.12i are 53.971 and 59.898. The finite transport symmetric-part bound is -0.161991 using both perturbation terms. The verifier recomputes the full transport change. D2 alone is diagnostic.
 
 4. Deflated continuum count, certs/part2_unconditional_morse0_cert.json. In joined reference time tau_ref = log(Theta_ref)/c_theta_bar, 69 degree-24 panels on [-46,22] give N = 1725. The Gaussian deflation is pulled back from reference time and kept fixed in physical space, independently of G. For this operator, Phi_W(20) <= 0.94050. On 294 vertical and 30 circular upper half-contour segments, contractions are <= 0.64809 and <= 0.15567. The vertical endpoint error including inflow is <= 0.00522423. The winding interval [-0.07293,0.07293] gives count zero in Re z >= -0.035 for this deflation.
 

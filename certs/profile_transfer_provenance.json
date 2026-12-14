@@ -1,0 +1,23 @@
+{
+  "base_commit": "f07076758b91699a2da8f81b35cdee388f47dc9c",
+  "scope": "Only the finite comparison docstring and main function changed. The imported module body and entry guard are byte-identical. Numerical payloads below are original. The input hashes record the revised source tree.",
+  "imported_body_sha256": "4cc88e2087bc4479a0e0e6f05c3b24c1283c3f7b61675a7c2bb54c14fbefb424",
+  "original_sha256": {
+    "certify_coupled_a025.py": "bd76d5ec9e6d0b626b5c42fae17ade5a8630e76413538767d3073aa8bb966a14",
+    "part2_unconditional_morse0_cert.json": "582fbbc31eb1b827f75de85855aaf53b3dab59dcfd867255ee4c6a42a831c701",
+    "part2_lyapunov_riesz_cert.json": "a5d4a8fa6e197cad74fca653b7e6f14c76fb5ff1efd3d4662a46f693abca8c43",
+    "part3_nonlinear_blowup_cert.json": "bb65b99423c55d096670adb3bb55da7570d137e9ab6c175c50517df1527b0641"
+  },
+  "current_sha256": {
+    "certify_coupled_a025.py": "addb880484b38a4f1e29e2866a4e0ebc2e5cd63953b58056a71be198eb63c0fa",
+    "part2_unconditional_morse0_cert.json": "278aaacdef616b61b016ed6b59eec97ceb93f442836e06b4c66988e4cce42792",
+    "part2_lyapunov_riesz_cert.json": "5339fc261622c66b406527dd4e912d8eecc60a6a8e53d8ddbc9025d19c803d78",
+    "part3_nonlinear_blowup_cert.json": "c050b057177658e509c5b9f41fe27961fdeb8b93e82530eac0835900ed9e5704"
+  },
+  "finite_reference": {
+    "name": "step3_dwr_iv_cert.py",
+    "original_sha256": "2b7fcfb353b3a54cc3afc27a2069052a74a6d9416d094a2e7a79769476d9f23c",
+    "current_sha256": "765fcae4c0d3aaaaea54a5a65fe875f7d9ec0be8b58031c7f99178cbc40ee36f",
+    "unchanged_outside_dwr_and_main_sha256": "b5106fea31306091545ce9f9134d0e7468f517f45b4eb94633d26db3de45eae3"
+  }
+}

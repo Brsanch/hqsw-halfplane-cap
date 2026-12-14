@@ -1,5 +1,11 @@
 {
-  "verdict": "SKEPTIC-PASS",
+  "certificate_sha256": "d4916f401f9805497c114c3fd9eeda9a63fb645762ba54f7e98f174d64bf3f62",
+  "conditional_on": "G",
+  "unverified_transfer_inputs": [
+    "raw_center_integral_velocity_and_joins",
+    "decimal_reference_to_binary64_assembly"
+  ],
+  "verdict": "CONDITIONAL_FINITE_CHECK_PASS",
   "hash_checks": {
     "a025_multipanel_cap.json": true,
     "step1_multipanel_newton50.json": true,
@@ -33,42 +39,42 @@
     "t_worst_0.12_direct_cert_bound_no_worse": true
   },
   "algebraic_iv_report": {
-    "rel_slack": 1e-12,
+    "rel_slack": 0,
     "gamma_sep": 0.035,
-    "sym_A0_recomputed_ub": -0.1619930039681922,
-    "sym_A0_cert_ub": -0.1619930039681922,
-    "sym_A1_recomputed_ub": -0.09435874474275238,
-    "sym_A1_cert_ub": -0.09435874474275238,
-    "gap_recomputed_lb": 0.05935874474275238,
-    "gap_cert_lb": 0.05935874474275238,
+    "sym_A0_recomputed_ub": -0.16199176651513886,
+    "sym_A0_cert_ub": -0.16199176651513886,
+    "sym_A1_recomputed_ub": -0.09435874474031894,
+    "sym_A1_cert_ub": -0.09435874474031894,
+    "gap_recomputed_lb": 0.059358744740318936,
+    "gap_cert_lb": 0.059358744740318936,
     "resolvents": {
       "t0_woodbury": {
-        "ref_ub": 221.54443009252583,
-        "q_recomputed_ub": 0.00031110738082543464,
-        "q_cert_ub": 0.00031110738082543464,
-        "bound_cert_ub": 221.61337564938,
-        "bound_recomputed_ub": 221.61337564938
+        "ref_ub": 221.54443197363176,
+        "q_recomputed_ub": 0.00031110738346700834,
+        "q_cert_ub": 0.00031110738346700834,
+        "bound_cert_ub": 221.61337753165694,
+        "bound_recomputed_ub": 221.61337753165694
       },
       "t0_direct": {
-        "ref_ub": 53.9669070425941,
-        "q_recomputed_ub": 7.578390977493402e-05,
-        "q_cert_ub": 7.578390977493401e-05,
-        "bound_cert_ub": 53.970997175774535,
-        "bound_recomputed_ub": 53.970997175774535
+        "ref_ub": 53.96690740224668,
+        "q_recomputed_ub": 7.578391027998202e-05,
+        "q_cert_ub": 7.578391027998202e-05,
+        "bound_cert_ub": 53.97099753548164,
+        "bound_recomputed_ub": 53.97099753548164
       },
       "t_worst_0.12_woodbury": {
-        "ref_ub": 208.58561797455448,
-        "q_recomputed_ub": 0.0002929097574640745,
-        "q_cert_ub": 0.0002929097574640745,
-        "bound_cert_ub": 208.6467326384073,
-        "bound_recomputed_ub": 208.6467326384073
+        "ref_ub": 208.5856202426231,
+        "q_recomputed_ub": 0.00029290976064904684,
+        "q_cert_ub": 0.00029290976064904684,
+        "bound_cert_ub": 208.64673490780515,
+        "bound_recomputed_ub": 208.64673490780515
       },
       "t_worst_0.12_direct": {
-        "ref_ub": 59.892349577831915,
-        "q_recomputed_ub": 8.410480913854953e-05,
-        "q_cert_ub": 8.410480913854953e-05,
-        "bound_cert_ub": 59.897387236153314,
-        "bound_recomputed_ub": 59.897387236153314
+        "ref_ub": 59.89235001318498,
+        "q_recomputed_ub": 8.410480974990117e-05,
+        "q_cert_ub": 8.410480974990117e-05,
+        "bound_cert_ub": 59.897387671579615,
+        "bound_recomputed_ub": 59.897387671579615
       }
     },
     "checks": {
@@ -107,34 +113,34 @@
   "inflation_10pct_check": {
     "inflation_factor": 1.1,
     "dL_inflated_ub": 1.5446929483402227e-06,
-    "sym_A0_ub": -0.16199300348943146,
-    "sym_A1_ub": -0.09435860431612071,
+    "sym_A0_ub": -0.16199164229114602,
+    "sym_A1_ub": -0.09435860431368727,
     "gamma_sep": 0.035,
-    "gap_lb": 0.05935860431612071,
+    "gap_lb": 0.059358604313687266,
     "resolvents": {
       "t0_woodbury": {
-        "ref_ub": 221.54443009252583,
-        "q_ub": 0.0003422181189079781,
+        "ref_ub": 221.54443197363176,
+        "q_ub": 0.00034221812181370917,
         "pass": true,
-        "true_profile_ub": 221.62027256531502
+        "true_profile_ub": 221.6202744477091
       },
       "t0_direct": {
-        "ref_ub": 53.9669070425941,
-        "q_ub": 8.336230075242742e-05,
+        "ref_ub": 53.96690740224668,
+        "q_ub": 8.336230130798023e-05,
         "pass": true,
-        "true_profile_ub": 53.971406223191714
+        "true_profile_ub": 53.971406582904265
       },
       "t_worst_0.12_woodbury": {
-        "ref_ub": 208.58561797455448,
-        "q_ub": 0.00032220073321048194,
+        "ref_ub": 208.5856202426231,
+        "q_ub": 0.00032220073671395153,
         "pass": true,
-        "true_profile_ub": 208.65284607454618
+        "true_profile_ub": 208.65284834407703
       },
       "t_worst_0.12_direct": {
-        "ref_ub": 59.892349577831915,
-        "q_ub": 9.251529005240448e-05,
+        "ref_ub": 59.89235001318498,
+        "q_ub": 9.251529072489128e-05,
         "pass": true,
-        "true_profile_ub": 59.89789104859581
+        "true_profile_ub": 59.89789148402944
       }
     },
     "checks": {
@@ -148,5 +154,5 @@
     },
     "pass": true
   },
-  "elapsed_sec": 2.793123245239258
+  "elapsed_sec": 0.052520751953125
 }

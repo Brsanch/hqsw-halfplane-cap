@@ -14,6 +14,7 @@ import json
 import math
 import sys
 import time
+from fractions import Fraction
 from pathlib import Path
 from mpmath import iv, mp
 from mpmath.libmp import to_float, round_ceiling, round_floor
@@ -34,7 +35,6 @@ def iv_hi(x: iv.mpf) -> float:
 def _eval_lean_rat_expr(expr: str):
     """Exactly evaluate a Lean numeral expression built from naturals, +, *, /, ^ and parentheses."""
     import ast
-    from fractions import Fraction
     tree = ast.parse(expr.replace("^", "**"), mode="eval")
 
     def ev(node):
@@ -60,7 +60,6 @@ def _eval_lean_rat_expr(expr: str):
 def check_a025_lean_constants(cap: dict) -> None:
     """The (Y, Z, Z2, r_lo, r_hi) hard-coded in A025Reduction.lean must equal the certified lean_rationals."""
     import re
-    from fractions import Fraction
     src = (REPO_ROOT / "lean" / "HqswHalfplaneCap" / "A025Reduction.lean").read_text(encoding="utf-8")
     m = re.search(
         r"nk_unique_zero_of_finite_data finS F zbar AS fmid frad Jmid Jrad Ytail leak Z1 C2 a\s*"
@@ -119,6 +118,226 @@ def verify_quad_radii(name: str, Y: iv.mpf, Z: iv.mpf, Z2: iv.mpf, r_lo: iv.mpf,
     return float(S_lo.b), float(S_hi.b), float(S_lo_i.b), float(S_hi_i.b)
 
 
+def verify_profile_endpoints(cap):
+    """Check the far coefficient and velocity parameters in the profile theorem."""
+    from check_q1_q4_a025 import dyadic_to_fraction as exact
+    assert cap["N_list"] == [64, 32, 32, 48, 48]
+    center = cap["z_bar_exact"]
+    assert len(center) == 231
+    far = sum((-1)**j * exact(c) for j, c in enumerate(center[180:229]))
+    radius = exact(cap["radii_check"]["r_lo"]["exact_iv"][1])
+    assert Fraction("0.8239868653512") <= far - radius <= far + radius <= Fraction("0.8239868653513")
+    params = cap["certified_parameters"]
+    l, u = map(exact, params["lam0"]["exact_iv"])
+    a, b = map(exact, params["tilde_c_theta"]["exact_iv"])
+    assert Fraction("3.1358625517798") <= l <= u <= Fraction("3.1358625517799")
+    assert 0 < a <= b and Fraction("1.0156998433576") <= a*l <= b*u <= Fraction("1.0156998433577")
+    assert 0 < exact(cap["bounds"]["C2"]["exact_iv"][1]) <= 1088239
+
+
+def verify_finite_reference(pc, step3):
+    """Bind the direct and Woodbury records to one dyadic reference before transfer."""
+    assert step3["tier"] == "interval_cap_conditional_on_heuristic_profile"
+    assert (step3["alpha"], step3["beta_w"], step3["gamma_sep"]) == (0.25, 1.24, 0.035)
+    assert (step3["N"], step3["panels"], step3["degree"], step3["rank_r"],
+            step3["deflation_shift"]) == (400, 20, 20, 48, -0.5)
+    assert step3["input_hashes"] == {
+        name: hashlib.sha256((SCRIPTS_DIR / name).read_bytes()).hexdigest()
+        for name in ("step1_hp_newton.json", "scan_beta.py", "step3_dwr_iv_cert.py")
+    }
+    assert pc["upstream_hashes"]["step1_hp_newton.json"] == step3["input_hashes"]["step1_hp_newton.json"]
+    matrices = step3["matrix_sha256"]
+    assert matrices == pc["reference_matrix_sha256"] and set(matrices) == {"L", "A0", "F2", "L_def"}
+    assert all(len(value) == 64 and int(value, 16) > 0 for value in matrices.values())
+    assert step3["symmetry_mode_verification"]["pass"] is True
+    assert set(step3["dwr_iv_60dps"]) == {"t0", "t_worst_0.12"}
+    for label, imag in (("t0", 0.0), ("t_worst_0.12", 0.12)):
+        rec = step3["dwr_iv_60dps"][label]
+        assert rec["z"] == [-0.035, imag] and rec["dps"] == 60
+        assert 0 <= rec["iv_M_dwr_defect_ub"] < 1 and 0 < rec["dwr_margin_lb"] <= 1
+        m = iv.mpf(rec["woodbury_peeled_ub"])
+        q = m * (iv.mpf(step3["peel_error_ub"]) + 2**-52)
+        assert 0 < iv_hi(q) < 1 and iv_hi(m / (1 - q)) == rec["woodbury_resolvent_ub"]
+
+
+def verify_kernel_constants(pc):
+    """A higher precision interval must fit inside each archived enclosure."""
+    from hqsw_interval import decode
+    old = iv.dps
+    try:
+        iv.dps = 90
+        c = iv.gamma(iv.mpf(5)/4) / (iv.sqrt(2) * iv.pi * iv.gamma(iv.mpf(3)/4))
+        beta = iv.gamma(iv.mpf(1)/4) * iv.gamma(iv.mpf(14)/100) / iv.gamma(iv.mpf(39)/100)
+        odd = 2 * (iv.sqrt(2) * iv.log(1 + iv.sqrt(2)) + iv.pi / iv.sqrt(2))
+        for name, value in (("c0", c), ("C_hp", 4*c), ("B_beta", beta), ("odd_kernel", odd)):
+            stored = decode(pc["constant_enclosures"][name])
+            assert 0 < stored.a <= value.a < value.b <= stored.b, name
+    finally:
+        iv.dps = old
+
+
+def verify_finite_comparison(pc, step3):
+    """Replay the conditional N=400 bounds from the six discrete components."""
+    from hqsw_interval import encode
+    assert (pc["tier"], pc["verdict"], pc["conditional_on"]) == (
+        "conditional", "CONDITIONAL_FINITE_GALERKIN_PASS", "G")
+    assert pc["unverified_transfer_inputs"] == [
+        "raw_center_integral_velocity_and_joins", "decimal_reference_to_binary64_assembly"]
+    assert pc["scope_note"].startswith("Conditional on (G)") and "UNCONDITIONAL" not in pc["scope_note"].upper()
+    assert (pc["alpha"], pc["N_galerkin"], pc["beta_w"], pc["gamma_sep"]) == ("1/4", 400, 1.24, 0.035)
+    assert iv.dps == 60
+    verify_finite_reference(pc, step3)
+    verify_kernel_constants(pc)
+    b = pc["operator_perturbation_bounds"]
+    cs = pc["coupled_stability_certificate"]
+    assert b["cholesky_pad"] == "1.0000000001"
+    assert b["dA0_sym_method"] == "cholesky_pad * (dA0_adv_ub + dA0_cloc_ub)"
+    keys = ("dA0_adv_ub", "dA0_cloc_ub", "dK_v2_ub", "dK_th1_ub", "dK_th2_ub", "dK_th3_ub")
+    assert all(math.isfinite(b[k]) and b[k] >= 0 for k in keys)
+    assert Fraction(b[keys[0]]) <= Fraction("1.235601e-6")
+    assert Fraction(b[keys[1]]) <= Fraction("6.640e-9")
+    pad = iv.mpf(1) + iv.mpf("1e-10")
+    transport = pad * sum(iv.mpf(b[k]) for k in keys[:2])
+    delta = pad * sum(iv.mpf(b[k]) for k in keys)
+    ref = step3["rump_cholesky_dissipativity"]
+    assert Fraction(ref["sym_max_A0_ub"]) <= Fraction("-0.16199300875")
+    a0 = iv.mpf(ref["sym_max_A0_ub"]) + transport
+    a1 = iv.mpf(ref["sym_max_A1_ub"]) + delta
+    gap = -a1 - iv.mpf("0.035")
+
+    def check_upper(record, name, bound):
+        assert record[name + "_iv"] == encode(bound), name
+        assert record[name + "_ub"] == iv_hi(bound), name
+
+    check_upper(b, "dA0_sym", transport)
+    check_upper(b, "dL_total", delta)
+    check_upper(cs, "sym_max_A0_true", a0)
+    check_upper(cs, "sym_max_A1_true", a1)
+    assert cs["gap_true_iv"] == encode(gap) and cs["gap_true_lb"] == iv_lo(gap)
+    assert cs["gamma1_true_iv"] == encode(-a1) and cs["gamma1_true_lb"] == iv_lo(-a1)
+    assert Fraction(iv_hi(delta)) <= Fraction("1.405e-6")
+    assert Fraction(iv_hi(a0)) <= Fraction("-0.161991")
+    assert Fraction(iv_hi(a1)) <= Fraction("-0.094352") and Fraction(iv_lo(gap)) >= Fraction("0.059352")
+
+    points = {"t0": (0, "53.971", "221.614"), "t_worst_0.12": (0.12, "59.898", "208.647")}
+    records = cs["resolvent_bounds_true_profile"]
+    assert set(records) == set(points)
+    direct = []
+    for name, (t, d_max, w_max) in points.items():
+        rec = records[name]
+        assert rec["z"] == [-0.035, t]
+        assert rec["inverse_norm_ub"] > 0 and 0 <= rec["inverse_residual_ub"] < 1
+        d = iv.mpf(rec["inverse_norm_ub"]) / (1 - iv.mpf(rec["inverse_residual_ub"]))
+        w = iv.mpf(step3["dwr_iv_60dps"][name]["woodbury_resolvent_ub"])
+        assert rec["direct_ref_rump_ub"] == iv_hi(d) and rec["woodbury_ref_ub"] == iv_hi(w)
+        for route, m, limit in (("direct", d, d_max), ("woodbury", w, w_max)):
+            q = m * delta
+            assert 0 < iv_hi(q) == rec[route + "_neumann_q_ub"] < 1
+            bound = m / (1 - q)
+            check_upper(rec, route + "_true_profile", bound)
+            assert Fraction(iv_hi(bound)) <= Fraction(limit)
+        direct.append(math.ceil(Fraction(rec["direct_true_profile_ub"]) * 1000) / 1000)
+    return (math.ceil(Fraction(iv_hi(a0)) * 10**6) / 10**6, *direct)
+
+
+def verify_box_scaling(box):
+    """Use the normalization for variable alpha even on the legacy diagnostic."""
+    from hqsw_interval import decode, encode
+    params = box["estimated_parameters"]
+    alpha = decode(box["alpha_box"]["exact_iv"])
+    c_l = decode(params["tilde_c_l"]["exact_iv"])
+    c_theta = 2 * alpha * c_l - 1
+    assert params["tilde_c_theta"] == {
+        "exact_iv": encode(c_theta), "lo": iv_lo(c_theta), "hi": iv_hi(c_theta)}
+    return c_theta
+
+
+def verify_legacy_box(box, report):
+    """Verify the scope of the diagnostic and identify the available inputs."""
+    assert box["tier"] == report["tier"] == "diagnostic"
+    assert box["verdict"] == report["box_verdict"] == "ALPHA_BOX_DIAGNOSTIC_PASS"
+    assert report["verdict"] == "DIAGNOSTIC_PASS"
+    assert report["input_sha256"] == hashlib.sha256((CERT_DIR / "a025_box_continuation_cert.json").read_bytes()).hexdigest()
+    assert box["alpha_mid_frac"] == [24995, 100000] and box["alpha_halfwidth_frac"] == [1, 100000000]
+    assert iv_hi(decode_entry(box["alpha_box"])) < 0.25
+    theta = verify_box_scaling(box)
+    points = report["checks"]["pointwise_endpoints_and_midpoint"]["points"]
+    assert set(points) == {"alpha_lo", "alpha_mid", "alpha_hi"}
+    for label, alpha in (("alpha_lo", 0.24994999), ("alpha_mid", 0.24995), ("alpha_hi", 0.24995001)):
+        pt = points[label]
+        assert abs(pt["alpha"] - alpha) < 1e-15
+        tct = pt["tilde_c_l_sol"] * (1 - pt["p_sol"])
+        assert abs(tct - (2 * alpha * pt["tilde_c_l_sol"] - 1)) < 1e-14
+        assert iv_lo(theta) <= tct == pt["tilde_c_theta_sol"] <= iv_hi(theta)
+        assert pt["tct_in_box"] is True
+    assert all(check["pass"] is True for check in report["checks"].values())
+    inputs = [SCRIPTS_DIR / "box_anchor50.json"]
+    if "historical_source" in box:
+        assert report["producer_verified"] is False
+        assert box["historical_source"]["name"] == "step3_certify_box_iv.py"
+        assert box["historical_source"]["sha256"] == "71b7430b5816265f00fad078b235403b21530f6693fa81cbb4de026862748092"
+    else:
+        inputs.append(SCRIPTS_DIR / "certify_part1_alpha_box.py")
+        assert report["producer_verified"] is True
+    assert box["source_hashes"] == {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}
+
+
+def verify_transport_domain(cap, stage_b):
+    """Check the kernel, dissipation and search range used in the continuation proof."""
+    ball = stage_b["ball_perturbation_lr"]
+    assert Fraction(ball["gamma0_min_lb"]) >= Fraction("0.161948")
+    assert 0 < Fraction(ball["kappa_K_ub"]) <= Fraction("3.955588")
+    assert 0 < Fraction(ball["delta_K_op_ub"]) <= Fraction("1.194e-6")
+    # The monotone searches in eval_U_jets_real_iv always have admissible
+    # endpoints. The left search only runs at x >= 32. On the right even
+    # the last collar query has an 8*x target below the master grid end.
+    collar = stage_b["reference_deltas_iv"]["y_c_pow"]
+    assert collar == 124
+    beta = decode_entry(cap["certified_parameters"]["beta_inf"])
+    assert 0 < iv_lo(beta) <= iv_hi(beta) < 0.25
+    grid_end = iv.sqrt(17 * iv.mpf(2)**(160 / beta) - 1)
+    query_end = iv.sqrt(17 * iv.mpf(2)**(collar / beta) - 1)
+    assert grid_end.a >= (8 * query_end).b
+    assert Fraction(*cap["edges_frac"][4]) <= Fraction(32, 8)
+
+
+def verify_source_revision():
+    """Reconstruct the three pre-revision byte streams from their original input pins."""
+    import ast
+    proof = json.loads((CERT_DIR / "profile_transfer_provenance.json").read_text())
+    # The coupled script imports two norm routines from the reference
+    # program. The finite-only DWR solve and main are never called on import.
+    reference = proof["finite_reference"]
+    assert reference["name"] == "step3_dwr_iv_cert.py"
+    ref = (SCRIPTS_DIR / reference["name"]).read_bytes()
+    assert hashlib.sha256(ref).hexdigest() == reference["current_sha256"]
+    dwr, driver = ast.parse(ref).body[-3:-1]
+    assert [dwr.name, driver.name] == ["certify_dwr_point_iv", "main"]
+    assert not dwr.decorator_list and not driver.decorator_list
+    lines = ref.splitlines(keepends=True)
+    retained = b"".join(lines[:dwr.lineno-1] + lines[driver.end_lineno:])
+    assert hashlib.sha256(retained).hexdigest() == reference["unchanged_outside_dwr_and_main_sha256"]
+    before, after = proof["original_sha256"], proof["current_sha256"]
+    key = "certify_coupled_a025.py"
+    source = (SCRIPTS_DIR / key).read_bytes()
+    assert hashlib.sha256(source).hexdigest() == after[key]
+    nodes = ast.parse(source).body
+    doc, cli, guard = nodes[0], nodes[-2], nodes[-1]
+    assert isinstance(doc.value.value, str) and isinstance(cli, ast.FunctionDef) and cli.name == "main"
+    assert ast.dump(guard) == ast.dump(ast.parse('if __name__ == "__main__": main()').body[0])
+    lines = source.splitlines(keepends=True)
+    body = b"".join(lines[doc.end_lineno:cli.lineno-1] + lines[cli.end_lineno:])
+    assert hashlib.sha256(body).hexdigest() == proof["imported_body_sha256"]
+    for name in ("part2_unconditional_morse0_cert.json", "part2_lyapunov_riesz_cert.json",
+                 "part3_nonlinear_blowup_cert.json"):
+        raw = (CERT_DIR / name).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == after[name]
+        assert json.loads(raw)["input_hashes"][key] == after[key] and raw.count(after[key].encode()) == 1
+        original = raw.replace(after[key].encode(), before[key].encode())
+        assert hashlib.sha256(original).hexdigest() == before[name]
+        key = name
+
+
 def main():
     if not __debug__:
         raise RuntimeError("verification requires Python assertions")
@@ -149,12 +368,13 @@ def main():
     from check_q1_q4_a025 import verify_q1_q4
     q = verify_q1_q4(REPO_ROOT, verbose=False)
     assert q["verdict"] == "Q1_Q5_EXACT_RATIONAL_PASS"
-    check_a025_lean_constants(json.loads((CERT_DIR / "a025_multipanel_cap.json").read_text()))
+    check_a025_lean_constants(p1)
+    verify_profile_endpoints(p1)
     print(f"[PASS] Part 1 exact-rational (Q1)-(Q5) + Lean constants: Z0+Z1<={q['Z0_plus_Z1_hi']:.6f}, S<=({q['S_r_lo']:.4f}, {q['S_r_hi']:.4f})")
 
-    # 2. Part-I First alpha-Interval Continuation Box CAP
+    # 2. Legacy collocation arithmetic only.
     pb = json.loads((CERT_DIR / "a025_box_continuation_cert.json").read_text())
-    assert pb["verdict"] == "CERTIFIED_ALPHA_BOX_CAP_PASS"
+    verify_legacy_box(pb, json.loads((CERT_DIR / "skeptic_part1_box.json").read_text()))
     sb = verify_quad_radii(
         "Part1-AlphaBox",
         decode_entry(pb["bounds"]["Y"]),
@@ -164,24 +384,26 @@ def main():
         decode_entry(pb["radii_check"]["r_hi"]),
         infl=1.01,
     )
-    print(f"[PASS] Part 1 Alpha-Box [0.24994999, 0.24995001] CAP: S_nom<=({sb[0]:.4f}, {sb[1]:.4f}), S_1pct<=({sb[2]:.4f}, {sb[3]:.4f})")
+    print(f"[DIAGNOSTIC] Legacy alpha-box [0.24994999, 0.24995001], heuristic only: S_nom<=({sb[0]:.4f}, {sb[1]:.4f}), S_1pct<=({sb[2]:.4f}, {sb[3]:.4f})")
 
-    # 3. Part-II Coupled N=400 Profile + Weighted-L^2 Stability Certificate
-    pc = json.loads((CERT_DIR / "coupled_a025_profile_stability_cert.json").read_text())
-    assert pc["verdict"] == "CERTIFIED_COUPLED_PROFILE_STABILITY_PASS"
-    a025_sha = hashlib.sha256((CERT_DIR / "a025_multipanel_cap.json").read_bytes()).hexdigest()
-    assert a025_sha == pc["upstream_hashes"]["a025_multipanel_cap.json"]
-    assert pc["upstream_hashes"]["step1_multipanel_newton50.json"] == seed_sha
+    # 3. Conditional finite Galerkin comparison. No continuum conclusion follows.
+    finite_path = CERT_DIR / "coupled_a025_profile_stability_cert.json"
+    pc = json.loads(finite_path.read_text())
+    step_path = CERT_DIR / "step3_dwr_iv_cert.json"
+    inputs = (CERT_DIR / "a025_multipanel_cap.json", step_path, SCRIPTS_DIR / "step1_hp_newton.json",
+              SCRIPTS_DIR / "step1_multipanel_newton50.json", SCRIPTS_DIR / "certify_coupled_a025.py")
+    assert pc["upstream_hashes"] == {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}
+    a025_sha = pc["upstream_hashes"]["a025_multipanel_cap.json"]
     skc = json.loads((CERT_DIR / "skeptic_verify_coupled.json").read_text())
-    assert skc["verdict"] == "SKEPTIC-PASS" and skc["meta_ok"] is True
-    assert skc["hash_checks"] and all(v is True for v in skc["hash_checks"].values())
-    cs_c = pc["coupled_stability_certificate"]
-    assert cs_c["sym_max_A0_true_ub"] < -0.16
-    assert cs_c["sym_max_A1_true_ub"] < -0.094
-    assert cs_c["gap_true_lb"] > 0.059
-    assert cs_c["resolvent_bounds_true_profile"]["t0"]["direct_true_profile_ub"] < 54.0
-    assert cs_c["resolvent_bounds_true_profile"]["t_worst_0.12"]["direct_true_profile_ub"] < 60.0
-    print(f"[PASS] Part 2 Coupled N=400 Stability: sym(A1)<={math.ceil(cs_c['sym_max_A1_true_ub'] * 1e6) / 1e6:.6f}, ||R||<=53.99 / 59.92")
+    assert skc["certificate_sha256"] == hashlib.sha256(finite_path.read_bytes()).hexdigest()
+    assert skc["verdict"] == "CONDITIONAL_FINITE_CHECK_PASS" and skc["conditional_on"] == "G"
+    assert skc["unverified_transfer_inputs"] == pc["unverified_transfer_inputs"]
+    assert skc["meta_ok"] is True and skc["hash_checks"] == {p.name: True for p in inputs}
+    assert skc["algebraic_iv_report"]["pass"] and skc["inflation_10pct_check"]["pass"]
+    a0, r0, r12 = verify_finite_comparison(pc, json.loads(step_path.read_text()))
+    print(f"[CONDITIONAL PASS] Part 2 N=400 under (G) only: sym(A0)<={a0:.6f}, ||R||<={r0:.3f} / {r12:.3f}")
+    verify_source_revision()
+    print("[PASS] Archived Stage B, LR and Part III numerical payloads match the original SHA-256 pins")
 
     # 4. Part-II Hybrid Continuum Morse=0 Certificate (v1.0 archived baseline)
     p2 = json.loads((CERT_DIR / "part2_continuum_morse0_cert.json").read_text())
@@ -208,7 +430,7 @@ def main():
     assert bnd2["outer_T_ub_at_sigma0"] < 1.0 and bnd2["outer_T_ub_at_Tc"] < 1.0
     w_mag = math.ceil(max(abs(float(w_iv.a)), abs(float(w_iv.b))) * 1e7) / 1e7
     print(
-        f"[PASS] Part 2 Hybrid Continuum Morse=0 (v1.0 baseline): winding_iv=[-{w_mag:.3e}, +{w_mag:.3e}], "
+        f"[DIAGNOSTIC] Part 2 archived v1.0 hybrid baseline: winding_iv=[-{w_mag:.3e}, +{w_mag:.3e}], "
         f"max_rho_Schur<={math.ceil(cs2['max_continuum_rho_schur'] * 1e4) / 1e4:.4f}"
     )
 
@@ -225,13 +447,14 @@ def main():
     cu_sha = hashlib.sha256((SCRIPTS_DIR / "certify_part2_unconditional_morse0.py").read_bytes()).hexdigest()
     assert aib_sha == p2u["input_hashes"]["analytic_iv_bounds.py"]
     assert cu_sha == p2u["input_hashes"]["certify_part2_unconditional_morse0.py"]
+    verify_transport_domain(p1, p2u)
     p1u = p2u["piece1_outer_half_plane"]
     p2t = p2u["piece2_continuum_tail"]
     csu = p2u["contour_summary"]
     from check_part2_unconditional_morse0 import v6_stage_a_pins
     assert all(v6_stage_a_pins(p2u).values()), "incomplete whole-line or contour witnesses"
     assert p1u["R_c_star"] == 20.0
-    assert p1u["Phi_W_at_Rc_star"] < .95
+    assert 0 < Fraction(p1u["Phi_W_at_Rc_star"]) <= Fraction("0.94050")
     assert p2u["piece3_interval_quadrature"]["max_rump_eps_det"] < 1e-3
     assert p2t["all_cont_closed"] is True
     assert p2t["max_rho_schur_seg"] < .95
@@ -256,7 +479,7 @@ def main():
     assert cross["hashes"]["part2_unconditional_morse0_cert.json"] == p2u_sha
     wu_mag = math.ceil(max(abs(float(wu_iv.a)), abs(float(wu_iv.b))) * 1e5) / 1e5
     print(
-        f"[PASS] Part 2 Continuum Morse=0 (tier={p2u['tier']}, polygon transfer checked): "
+        f"[PASS] Part 2 Stage B fixed degree-24 deflation only, Morse=0 (tier={p2u['tier']}, polygon transfer checked): "
         f"Phi_W(R_c*)<={math.ceil(p1u['Phi_W_at_Rc_star'] * 1e4) / 1e4:.4f}, "
         f"max_rho_seg<={math.ceil(p2t['max_rho_schur_seg'] * 1e4) / 1e4:.4f}, "
         f"max_seg_c<={math.ceil(csu['max_seg_contraction'] * 1e4) / 1e4:.4f}, "
@@ -291,7 +514,11 @@ def main():
     assert lr_piece2["n_vert_nodes"] == lr_piece2["n_vert_segments"] + 1
     assert (lr_piece2["p_deg"], lr_piece2["n_panels"]) == (20, 104)
     assert "full_mesh_Q_input" in lr_piece2["QQ_candidates"]
-    from fractions import Fraction
+    # Test the printed coercivity calculation even after outward rounding its inputs.
+    assert Fraction(p2lr["W0_bounds"]["D2_inf_ub"]) <= Fraction("1.399111")
+    assert Fraction(p2lr["K_nl_op_ub"]) <= Fraction("8.089361")
+    assert p2lr["beta_lyap"] == 0.03
+    assert 1 / (2 * (Fraction("1.399111") + Fraction("8.089361") + Fraction("0.03"))) >= Fraction("0.052529")
     lp_lr = lr_piece2["legendre_poincare_exact"]
     assert Fraction(lp_lr["C1"]) ** 2 >= Fraction(1, 4 * 21 * 22) == Fraction(lp_lr["C1_sq_exact"])
     assert Fraction(lp_lr["C2"]) ** 2 >= Fraction(lp_lr["C2_sq_exact"]) == Fraction(lp_lr["r_max_exact"]) / 16
@@ -308,6 +535,8 @@ def main():
     assert w0_c == 1 and 0.5 < w0_lo <= w0_hi < 1.5
     assert p2lr["psi_sum_riesz_ub"] >= g1["psi_ub"] + g0["psi_ub"] - 1e-12
     plw = p2lr["plancherel_lyapunov_and_winding"]
+    assert plw["xi_c"] == 100 and plw["R_S_winding"] == 80
+    assert 0 < Fraction(plw["q_S_at_R_S"]) <= Fraction("0.34417")
     gw_c = require_strict_int(plw["global_halfplane_winding_count"], "global_halfplane_winding_count")
     gw_lo, gw_hi = require_iv_pair(plw["global_halfplane_winding_iv"], "global_halfplane_winding_iv")
     assert gw_c == w1_c + w0_c == 2
@@ -367,8 +596,11 @@ def main():
     C_P_iv = iv.mpf(p2lr["C_P_ub"])
     beta_lyap_iv = iv.mpf(p2lr["beta_lyap"])
     psi_sum_iv = iv.mpf(p2lr["psi_sum_riesz_ub"])
+    assert iv_hi(neg_D2_iv) <= 0.96270
+    assert iv_hi(4 * psi_sum_iv) == ift3["C_J0_ub"] <= 286.089
     c_P_re = iv.mpf(1) / (iv.mpf(2) * (neg_D2_iv + K_nl_iv + beta_lyap_iv))
     c_P_iv = decode_iv_tuple(ml3["exact_iv"]["c_P_lb"])
+    assert Fraction(ml3["c_P_lb"]) >= Fraction("0.055053")
     assert iv_lo(c_P_iv) <= iv_lo(c_P_re) + 1e-15 and iv_lo(c_P_iv) >= ml3["c_P_lb"] and iv_lo(c_P_iv) > 0.0
 
     eps_3_iv = iv.mpf(nl3["eps_3_cert_ub"])

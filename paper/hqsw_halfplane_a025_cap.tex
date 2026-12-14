@@ -7,9 +7,9 @@
 \usepackage[hidelinks]{hyperref}
 
 \hypersetup{
-  pdftitle={Computer-Assisted Enclosure, Weighted-L² Stability, and Nonlinear Blowup for Half-Plane 1D-gSQG},
+  pdftitle={Computer-Assisted Profile Enclosure, a Deflated Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG},
   pdfauthor={Bryan Sanchez},
-  pdfkeywords={1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, Fredholm spectral stability, nonlinear stability}
+  pdfkeywords={1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, deflated spectral count, nonlinear stability}
 }
 
 \newtheorem{theorem}{Theorem}[section]
@@ -37,7 +37,7 @@
 \newcommand{\Knl}{K_{\mathrm{nl}}}
 \newcommand{\Kdef}{K_{\mathrm{def}}}
 
-\title{Computer-Assisted Enclosure, Weighted-\texorpdfstring{$L^2$}{L2} Stability, and Nonlinear Blowup for Half-Plane 1D-gSQG\thanks{Preprint. Not peer reviewed.}}
+\title{Computer-Assisted Profile Enclosure, a Deflated Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG\thanks{Preprint. Not peer reviewed.}}
 \author{Bryan Sanchez\thanks{Independent researcher, Albuquerque, NM, USA.}}
 \date{Revised preprint, December 2026}
 
@@ -45,10 +45,10 @@
 \maketitle
 
 \begin{abstract}
-Hou, Qin, Sire and Wu~\cite{HQSW2026} proved existence of self-similar blowup for the half-plane one-dimensional generalized surface quasi-geostrophic reduction. At $\alpha=1/4$ we study a locally enclosed profile, with nonlinear stability conditional on four spectral and approximation hypotheses, local well-posedness and continuation. The pointwise enclosure uses a new center and continuum estimates independent of the heuristic parameter-box experiment. A five-panel Chebyshev projection with 231 finite coordinates gives existence and uniqueness radii of $3.10\times10^{-15}$ and $1.80\times10^{-9}$, respectively. We combine interval bounds with exact rational checks of the finite witness and a Lean~4 reduction with explicit analytic inputs. For one rank-two deflation we obtain a weighted-$L^2$ spectral count of zero in $\operatorname{Re}z\ge-0.035$. A separate Woodbury calculation gives a relative count of two subject to auxiliary estimates. Under the stated hypotheses, the energy and modulation inequalities yield finite-time blowup for an open set of odd perturbations.
+At $\alpha=1/4$ we enclose a self-similar profile for the half-plane one-dimensional generalized surface quasi-geostrophic reduction studied by Hou, Qin, Sire and Wu~\cite{HQSW2026}. Spectral stability of the original linearization modulo symmetries is conditional on four hypotheses about a separate spectral calculation. Nonlinear blowup for an open set of odd perturbations additionally requires local well-posedness and continuation. A five-panel Chebyshev projection with 231 finite coordinates gives existence and local uniqueness radii of $3.10\times10^{-15}$ and $1.80\times10^{-9}$, respectively. We combine interval bounds, exact rational checks of the finite witness and a Lean~4 reduction with explicit analytic inputs. For one fixed rank-two deflation we exclude weighted-$L^2$ spectrum in $\operatorname{Re}z\ge-0.035$ by a degree-24 compression and continuation of inverses. The conditional calculation uses a different, degree-20 deflation and gives a relative count of two.
 \end{abstract}
 
-\noindent\textbf{Keywords:} 1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, Fredholm spectral stability, nonlinear stability.
+\noindent\textbf{Keywords:} 1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, deflated spectral count, nonlinear stability.
 
 \medskip
 \noindent\textbf{MSC 2020:} 35Q35, 35B44, 65G20, 47A53, 35C06.
@@ -71,7 +71,7 @@ Computer-assisted proofs of self-similar blowup profiles have been developed for
 
 \paragraph{Relation to Hou--Qin--Sire--Wu.} The existence result of~\cite{HQSW2026} holds throughout $\alpha\in(0,1/2)$. Our uniqueness statement at $\alpha=1/4$ is local. Identification with their profile remains open.
 
-\paragraph{Revision of the profile calculation.} We withdraw the earlier enclosure of radius $1.2\times10^{-12}$. The original quadrature did not enclose the velocity at the far nodes. Correcting the quadrature still left a discrepancy between interpolation and continuum projection. Section~\ref{sec:profile} uses a new center and bounds the projected residual and derivative directly. The nearby parameter box remains a separate numerical experiment.
+\paragraph{Revision note.} We withdraw the radius-$1.2\times10^{-12}$ enclosure in v3.0.0. Its quadrature failed to enclose far-node velocities. Even after correcting the quadrature, the interpolated and continuum derivatives showed a measured preconditioned discrepancy of about $0.07232$ in column~64. Section~\ref{sec:profile} uses a different center and direct continuum projections. The archived parameter-box experiment on $[0.24994999,0.24995001]$ uses the older collocation method. Its endpoint and midpoint checks are heuristic, and the interval excludes $1/4$.
 
 \paragraph{Scope of the spectral results.} Section~\ref{sec:stability} uses the weight $(1+x^2)^{31/25}$ and a degree-24 compression. Its count applies to the particular deflated operator constructed there. Section~\ref{sec:nonlinear} uses a degree-20 calculation with its own deflation. We state explicitly what is needed to interpret its relative winding, construct the Riesz projections, and apply the nonlinear bootstrap. Section~\ref{sec:tcb} separates the analytic assumptions, numerical certificates and formal checks.
 
@@ -92,7 +92,7 @@ with $C_{\mathrm{hp}} = \frac{2^{2\alpha-1}\Gamma(1+\alpha)}{\pi\alpha\,\Gamma(1
 
 \begin{proposition}[Exact self-similar parameter identities]
 \label{prop:param-identities}
-Let $\Theta \in C^1([0,\infty))$ be a positive solution of~\eqref{eq:profile-ode} at $\alpha = 1/4$ with $\Theta(0) = 0$ and far-field algebraic asymptotics $\Theta(x) = c_\infty x^{1-p} + O(x^{1-p-2\beinf})$ as $x \to \infty$, where $p \in (1/2, 1)$. Then
+Fix $1/2<p<1$ and write $\beinf=(p-1/2)/2$. Assume $\tcL>0$ and the time normalization $\tcL/2-\tcT=1$. Let $\Theta\in C^1([0,\infty))$ solve~\eqref{eq:profile-ode} at $\alpha=1/4$ with $\Theta(0)=0$, $\Theta(x)>0$ for $x>0$ and $\Theta(x)=c_\infty x^{1-p}+O(x^{1-p-2\beinf})$ as $x\to\infty$, where $c_\infty>0$. Then
 \begin{equation}
 \label{eq:param-identities}
 \beinf = \frac{p - 1/2}{2}, \qquad \tcL = \frac{1}{2\beinf} = \frac{1}{p - 1/2}, \qquad \tcT = \tcL(1 - p) = \frac{\tcL - 2}{2}.
@@ -100,7 +100,11 @@ Let $\Theta \in C^1([0,\infty))$ be a positive solution of~\eqref{eq:profile-ode
 \end{proposition}
 
 \begin{proof}
-Since $\Theta(y) = c_\infty y^{1-p} + o(y^{1-p})$ as $y \to \infty$ with $1/2 < p < 1$ and $\Kodd(x,y)$ is homogeneous of degree $-1/2$, scaling $y = x s$ in~\eqref{eq:U-op} yields $U[\Theta](x) \sim C_U x^{3/2-p} = o(x)$ as $x \to \infty$. Thus $v(x) = \tcL x + O(x^{3/2-p})$, and substituting $\Theta(x) \sim c_\infty x^{1-p}$ into $v(x)\Theta'(x) = \tcT \Theta(x)$ gives $\tcL(1-p) = \tcT$. The subleading velocity ratio $U[\Theta](x)/x \sim C_U x^{-(p-1/2)}$ balances the far-field correction in $v(x)/(\tcL x)$ with exponent $2\beinf = p - 1/2$, fixing $\beinf = (p - 1/2)/2$. Choosing the time-rescaling normalization $2\alpha\,\tcL - \tcT = 1$, which at $\alpha = 1/4$ reads $\tcL/2 - \tcT = 1$ (given $\tcT = \tcL(1-p)$, this is equivalent to $2\beinf \tcL = 1$, matching the unit time-shift eigenvalue $\lambda_1 = 1$ in Section~\ref{sec:stability}) gives $\tcL = (p - 1/2)^{-1} = 1/(2\beinf)$ and $\tcT = \tcL(1 - p) = \tcL(1/2 - 2\beinf) = (\tcL - 2)/2$.
+We have $|\Theta(y)|\le C y^{1-p}$ globally. Scaling $y=xs$ in~\eqref{eq:U-op} gives $U[\Theta](x)=O(x^{3/2-p})$ since $\Kodd(1,s)s^{1-p}$ has an integrable singularity at $1$ and is $O(s^{-1/2-p})$ at infinity. Hence $v(x)/x=\tcL+O(x^{-2\beinf})$ is eventually positive. Integration of
+\[
+ (\log\Theta)'=\tcT/v(x)=\frac{\tcT}{\tcL x}+O(x^{-1-2\beinf})
+\]
+gives $\log\Theta=(\tcT/\tcL)\log x+O(1)$. Comparing with the assumed growth gives $\tcT/\tcL=1-p$. The normalization now gives~\eqref{eq:param-identities}.
 \end{proof}
 
 \section{Five-Panel Profile Enclosure}
@@ -150,18 +154,20 @@ Multiplying $S(r) < 1$ by $r > 0$ yields the equivalent quadratic inequality $Q(
 shows that $Q(r) < 0$ on $[r_{\mathrm{lo}}, r_{\mathrm{hi}}]$ whenever $Q(r_{\mathrm{lo}}) < 0$, $Q(r_{\mathrm{hi}}) < 0$, and $Z_2 \ge 0$. Monotonicity in $(Y, Z, Z_2)$ is immediate from $r > 0$.
 \end{proof}
 
-\subsection{Pointwise Enclosure and the Separate Parameter Box}
+\subsection{Pointwise profile enclosure}
 
-Let $S$ index the retained degrees on each panel and both scalars. For the continuum residual we use the following external inputs to the reduction in \path{lean/REDUCTION_STATUS.md}. The finite residual and derivative must lie in their midpoint--radius boxes (E1, E3). The residual tail and each finite column's leakage must satisfy the stored bounds (E2, E4). The omitted columns of $I-A\,DF(\bar z)$ must have norm at most $Z_1$ (E5), and $DF$ must have Lipschitz constant $C_2$ on the radius-$10^{-6}$ ball (E6).
+Let $S$ index the retained degrees and the two scalars. The continuum inputs are the following bounds at $\bar z$ and on a neighborhood of it. The finite residual lies in its midpoint--radius box (E1), with omitted $\ell^1$ norm at most $Y_{\rm tail}$ (E2). The finite Jacobian lies in its entrywise box (E3), and the omitted output of each retained column has norm at most the leakage bound (E4). Each omitted input column of $I-A\,DF(\bar z)$ has norm at most $Z_1$ (E5). On the radius-$10^{-6}$ ball the derivative varies from its center value by at most $C_2\|z-\bar z\|_X$, with $C_2\le1.088239\times10^6$ (E6). The estimates use cosine integrals with quadrature remainders, Fourier tails after polynomial subtraction and interval differentiation in both scalar and coefficient directions.
 
 \begin{theorem}[Pointwise reduction at $\alpha=1/4$]
 \label{thm:pointwise-cap}
-With these continuum inputs and the verified finite data, $F$ has a zero in the closed ball of radius $r_{\mathrm{lo}}=3.10\times10^{-15}$ about $\bar z$, unique in the closed ball of radius $r_{\mathrm{hi}}=1.80\times10^{-9}$ about the same center. The parameter intervals are
+With these continuum inputs and the verified finite data, $F$ has a zero in the closed ball of radius $r_{\mathrm{lo}}=3.10\times10^{-15}$ about $\bar z$, unique in the closed ball of radius $r_{\mathrm{hi}}=1.80\times10^{-9}$ about the same center. It gives a positive normalized profile on $x>0$ with $\Theta\in C^1([0,\infty))$ and
 \begin{align*}
  p^* &\in [0.87767257881667,\,0.87767257881669],\\
  \beinf^* &\in [0.18883628940833,\,0.18883628940835],\\
  \tcL^* &\in [2.64779614959918,\,2.64779614959923],\\
- \tcT^* &\in [0.32389807479959,\,0.32389807479962].
+ \tcT^* &\in [0.32389807479959,\,0.32389807479962],\\
+ \lambda_0^* &\in [3.1358625517798,\,3.1358625517799],\\
+ b_* &\in [1.0156998433576,\,1.0156998433577].
 \end{align*}
 \end{theorem}
 
@@ -174,15 +180,19 @@ Z_0+Z_1&\le 0.758966, & \|A_S\|_1&\le44.233394, &
 Z_2&\le4.813648\times10^7 .
 \end{aligned}
 \]
-Here $Y$ includes the residual tail, $Z_0$ includes finite-column leakage and $Z_2=\max(1,\|A_S\|_1)C_2$ may use an upper bound for the matrix norm. The sum uses the unrounded inputs. Thus $S(r_{\mathrm{lo}})\le0.831483$ and $S(r_{\mathrm{hi}})\le0.845612$. Convexity bounds the full interval. On each ball the derivative of $T_{\rm NK}$ has norm at most $Z+Z_2r<1$, and $Y+(Z+Z_2r)r<r$ gives invariance. The finite block of $A\,DF(\bar z)$ on $S$ is within distance one of the identity. This makes $A_S$ surjective and hence invertible, so a fixed point is a zero of $F$. Applying Proposition~\ref{prop:param-identities} to the smaller ball gives the stated intervals.
+Here $Y$ includes the residual tail, $Z_0$ includes finite-column leakage and $Z_2=\max(1,\|A_S\|_1)C_2$ may use an upper bound for the matrix norm. The sum uses the unrounded inputs. Thus $S(r_{\mathrm{lo}})\le0.831483$ and $S(r_{\mathrm{hi}})\le0.845612$. Convexity bounds the full interval. On each ball the derivative of $T_{\rm NK}$ has norm at most $Z+Z_2r<1$, and $Y+(Z+Z_2r)r<r$ gives invariance. The finite block of $A\,DF(\bar z)$ on $S$ is within distance one of the identity. This makes $A_S$ surjective and hence invertible, so a fixed point is a zero of $F$. Uniqueness on the larger ball identifies its zero with that on the smaller one.
+
+We explain how this zero gives a classical profile. Absolute summability gives bounded continuous panel functions. The interval lower bounds in \path{scripts/rigorous_part1_bounds.py} used for (E6) check $\widehat c>0$ and $V>0$ on all panels throughout the radius-$10^{-6}$ ball. For positive $x$, the integral defining $u$ is continuous across joins. Indeed the contribution within distance $\epsilon$ of the diagonal is locally $O(\sqrt\epsilon)$ and the far tail is dominated by $C y^{-1/2-p}$. At zero,
+\[
+ u(0)=-C_{\mathrm{hp}}\int_0^\infty y^{-3/2}\Theta(y)\,dy,\qquad
+ u(x)-u(0)=O(\sqrt{x}).
+\]
+On $[0,2x]$ both contributions are $O(\sqrt{x})$ since $\Theta(y)=O(y)$. For $y>2x$ Taylor's formula gives $\Kodd(x,y)/x=y^{-3/2}+O(x^2 y^{-7/2})$, with the same integrated error. Thus $V(0)=1$ and $(1/V-1)/x$ is integrable at zero. The finite exponential gives $f(0)=1$ and is positive. Matching to the far exponential preserves positivity. At the zero, $\Theta'=f/V$ holds on each open panel, so the one-sided derivatives agree at the joins and extend to $\Theta'(0)=1$.
+
+On the far panel bounded $g$ gives $u=O(x^{1/2-p})=O(y)$ by the same kernel scaling as in Proposition~\ref{prop:param-identities}. The displayed logarithmic derivative of $g$ is bounded near zero since $V\to\widehat c>0$. Thus $g(y)=g(0)+O(y)$. Evaluating $\sum_{k=0}^{48}(-1)^k\bar a_{4,k}$ in exact dyadics and widening by $r_{\rm lo}$ gives
+$g(0)\in[0.8239868653512,0.8239868653513]$.
+Consequently the required far asymptotic holds with $c_\infty=g(0)$. We choose the time normalization in Proposition~\ref{prop:param-identities}. Its formulas give $\tcL^*/\tcT^*=\widehat c$ as required in~\eqref{eq:profile-ode}. Enclosing the two scalar coordinates on the smaller ball and evaluating the formulas and $b_*=\tcT^*\lambda_0^*$ before display rounding gives the stated intervals.
 \end{proof}
-
-The external estimates use continuum cosine integrals with quadrature remainders, derivative bounds on Fourier tails after polynomial subtraction, and interval differentiation including both scalar directions. The historical collocation experiment gave a measured preconditioned derivative discrepancy of about $0.07232$ in column~64. It had no remainder enclosure. The replacement uses no bound inferred from that measurement.
-
-\begin{remark}[Parameter-box experiment]
-\label{thm:box-cap}
-The interval $[0.24994999,0.24995001]$ excludes $1/4$. The archived continuation run uses the older collocation method. Its endpoint and midpoint diagnostics are heuristic. A uniform continuum theorem would require new enclosures over the full parameter box.
-\end{remark}
 
 \section{Finite Galerkin Estimates and the Deflated Continuum Count}
 \label{sec:stability}
@@ -227,31 +237,20 @@ where $v'(x) = \tcL + \tcT \lambda_0 U'[\Theta](x)$ and $v''(x) = \tcT \lambda_0
 Differentiating $v\Theta' = \tcT\Theta$ once and twice gives $v\Theta'' + v'\Theta' = \tcT\Theta'$ and $v\Theta''' + 2v'\Theta'' + v''\Theta' = \tcT\Theta''$. Dividing by $v(x) > 0$ yields the stated identities.
 \end{proof}
 
-The finite Galerkin calculation combines verified Cholesky bounds~\cite{Rump2006} with a dual-weighted residual estimate. Its reference matrix uses the left and right eigenvectors near $1$ and $0$ to form a fixed rank-two correction shifting the selected reference eigenvalues to $-1/2$. In the next theorem only, $\Ldef$ denotes this finite deflation.
+\begin{remark}[Conditional finite Galerkin comparison]\label{thm:coupled-galerkin}
+At $N=400$ and $\bw=31/25$, the finite calculation fixes a rank-two correction from the left and right reference eigenvectors near $1$ and $0$, with target eigenvalue $-1/2$ for both modes. This comparison is separate from the continuum proof.
 
-\paragraph{Finite transfer assumption (G).} At the raw center the calculation forms $v_{\rm ode}=\bar c_\theta\bar\Theta/\bar\Theta'$ and differentiates this ratio. Assume the reported perturbation budgets cover the difference between these values and the nonlocal velocity $\bar c_\ell x+\bar c_\theta\bar\lambda_0 U[\bar\Theta]$ through the required derivatives, including all join errors. Proposition~\ref{prop:c3-bootstrap} gives the identities only on the exact solution. Comparing the two numerical centers does not bound these defects. The continuum calculation below is independent of (G).
+\emph{Finite transfer assumption (G).} At the raw center the calculation differentiates $v_{\rm ode}=\bar c_\theta\bar\Theta/\bar\Theta'$. Assume the profile transfer budgets include its discrepancy from $\bar c_\ell x+\bar c_\theta\bar\lambda_0 U[\bar\Theta]$ through two derivatives and all panel join defects. Proposition~\ref{prop:c3-bootstrap} applies to the exact solution. Substituting the ratio back into the identities cannot verify this premise.
 
-\begin{theorem}[Conditional finite Galerkin bounds]
-\label{thm:coupled-galerkin}
-Assuming (G), the $N=400$, $\bw=31/25$ Galerkin operator at the profile of Theorem~\ref{thm:pointwise-cap} satisfies
-\[
-\|\delta L_{\mathrm{gal}}(z^*)\|_2 \le 1.405 \times 10^{-6}, \qquad \operatorname{sym}_{\max}(A_0(z^*)) \le -0.161991, \qquad \operatorname{sym}_{\max}(A_1(z^*)) \le -0.094352,
-\]
-where $A_1 = \Ldef - U_{48} V_{48}^T$ is the rank-48 peeled dissipative core (spectral gap $\gamma_1 - 0.035 \ge 0.059352$). By Neumann transfer, the deflated Galerkin resolvent satisfies
-\begin{align*}
-\|(z_0 - \Ldef(z^*))^{-1}\|_2 &\le 53.971 \qquad (z_0 = -0.035), \\
-\|(z_* - \Ldef(z^*))^{-1}\|_2 &\le 59.898 \qquad (z_* = -0.035 + 0.12i)
-\end{align*}
-with corresponding Woodbury upper bounds $221.614$ and $208.647$.
-\end{theorem}
-\begin{proof}
-Under (G) the finite transfer record bounds the matrix perturbation by $\delta=1.405\times10^{-6}$. For $A_0$ the advection matrix is assembled by quadrature. We bound the change of symmetric part by the norm of the whole transport perturbation. The reference upper bound, the two component norms and the Cholesky allowance give
+There is a second premise in (G). The nodewise comparisons use the decimal $N=96$ profile parameters, whereas the reference solves use stored binary64 matrices. Assume the same component budgets also absorb the additive errors from rounding these parameters, evaluating the jets, solving with the mass matrix, forming products and subtracting the fixed deflation. This must hold for the transport terms separately and for the full matrix. Matching matrix hashes identifies the reference used in both solves. It does not bound the assembly error, nor does the multiplicative Cholesky allowance. Neither premise of (G) is established here.
+
+Under (G) the matrix perturbation is bounded by $\delta=1.405\times10^{-6}$. To bound the largest eigenvalue of the symmetric part of $A_0$, add the full discrete advection and local perturbations with the Cholesky allowance~\cite{Rump2006} to the reference bound. This gives
 \[
  -0.16199300875+(1+10^{-10})
- (1.235601\times10^{-6}+6.640\times10^{-9})<-0.161991.
+ (1.235601\times10^{-6}+6.640\times10^{-9})<-0.161991 .
 \]
-This avoids relying on a discrete integration-by-parts identity. The sharper symmetric estimate in the archived finite record uses only the change of $D_2$ and is not used here. For $A_1$ the fixed corrections cancel, so its reference upper bound increases by at most $\delta$. For a reference inverse norm bounded by $M$, the Neumann series gives $M/(1-M\delta)$ when $M\delta<1$. The direct and Woodbury entries in the record give the displayed bounds using the unrounded perturbation.
-\end{proof}
+The change of $D_2$ alone is a diagnostic. For the deflated matrix minus the fixed rank-48 correction, $A_1$, the perturbation is bounded by $\delta$, giving $\operatorname{sym}_{\max}(A_1)\le-0.094352$ and a gap of at least $0.059352$ to the line $\operatorname{Re}z=-0.035$. At $z=-0.035$ and $z=-0.035+0.12i$ the direct deflated resolvent bounds are $53.971$ and $59.898$, respectively. The Woodbury bounds are $221.614$ and $208.647$. Both use $M/(1-M\delta)$ for reference bound $M$ with $M\delta<1$, using the unrounded perturbation.
+\end{remark}
 
 \subsection{Unitary Characteristic Coordinates and Closed-Form Nonlocal Kernels}
 
@@ -273,7 +272,7 @@ maps $(0,\infty)$ diffeomorphically onto $\R$. Setting $\psi(\tau) := \sqrt{v(x(
 W_{\sigma_r}(\tau, \sigma) &:= \exp\!\left(\int_\sigma^\tau (D_2(u) - \sigma_r)\,du\right),
 \end{aligned}
 \end{equation}
-where $z = \sigma_r + i t$. Because $D_2(u) \le -\gamma_0$, the positive kernel $W_{-0.035}(\tau,\sigma)$ majorizes $|(z - A_0)^{-1}|$ uniformly on $\{\operatorname{Re} z \ge -0.035\}$ and captures the stronger core dissipation $D_2 \approx -0.95$ near $x \sim 1$ (yielding a $3.8\times$--$4.0\times$ sharper local-dissipation factor than the global bound $1/\gamma_0' \approx 7.88$).
+where $z=\sigma_r+it$. For $D_2\le-\gamma_0<-0.035$ the kernel at $\sigma_r=-0.035$ majorizes the absolute kernel throughout the half-plane.
 
 \begin{proposition}[Exact single-integral nonlocal kernels and resolvent-derivative identity]
 \label{prop:kernels-and-deriv}
@@ -312,14 +311,14 @@ The integration uses the exact joins of $\Theta_{\rm ref}$. The distance to the 
 
 \begin{lemma}[Continuum Block-Schur and Neumann homotopy]
 \label{lem:block-schur}
-Let $z \in \C$ with $\operatorname{Re} z \ge -0.035$, and decompose $T(z)$ on $V_N \oplus V_N^\perp$ into blocks $T_{NN}, T_{N\perp}, T_{\perp N}, T_{\perp\perp}$.
+Let $z \in \C$ with $\operatorname{Re} z \ge -0.035$, and decompose $T(z)$ in the reference coordinates on $V_N \oplus V_N^\perp$ into blocks $T_{NN}, T_{N\perp}, T_{\perp N}, T_{\perp\perp}$.
 \begin{enumerate}
 \item Suppose $\|T\|_{W_0}<1$ and $\|P_N T P_N\|_{W_0}<1$, where $\|B\|_{W_0}=\|W_0 B W_0^{-1}\|$ for the same boundedly invertible positive weight $W_0$. Then $I-sT-(1-s)P_N T P_N$ is invertible for $0\le s\le1$.
 \item If $I_N - T_{NN}(z)$ is invertible with $\|(I_N - T_{NN}(z))^{-1}\|_2 \le M$, $\|T_{\perp\perp}(z)\| \le c < 1$, and
 \[
 \rho_{\mathrm{Schur}}^{\mathrm{cont}}(z) := \frac{M\,\|T_{\perp N}(z)\|\,\|T_{N\perp}(z)\|}{1 - c} < 1,
 \]
-then $I - T(z)$ is invertible on $L^2(\R, d\tau)$ and homotopic through invertible Fredholm operators of index $0$ to $\operatorname{diag}(I_N - T_{NN}(z), I_\perp)$.
+then $I - T(z)$ is invertible on $L^2(\R,d\tau_{\rm ref})$ and homotopic through invertible operators to $\operatorname{diag}(I_N - T_{NN}(z), I_\perp)$.
 \end{enumerate}
 \end{lemma}
 
@@ -333,7 +332,11 @@ For the profile of Theorem~\ref{thm:pointwise-cap}, with the numerical enclosure
 \end{theorem}
 
 \begin{proof}
-The exterior bound uses $W_0=\sqrt{-D_{2,\rm ref}-0.035}$ in the reference coordinates. Splitting the singular part of $K_2$ into an exponential convolution and a remainder permits a Plancherel estimate for the convolution. Cell enclosures and analytic estimates at both ends of the real line bound the other terms. Including the profile transfer gives $\|T\|_{W_0}\le\Phi_W(20)\le0.94050$ for $|z+0.035|\ge20$ in the indicated half-plane.
+Work on the fixed reference Hilbert space. In true characteristic coordinates $A_0=-\partial_\tau+D_2$ has domain $H^1(\R)$, transported unitarily to the reference space. The profile transfer gives $D_2\le-0.161948$. Hence for $\operatorname{Re}z>-0.161948$ the Volterra kernel is dominated by a one-sided decaying exponential. Convolution bounds the inverse on $L^2$, and the equation puts its output in $H^1$. The homogeneous equation has no nonzero $L^2$ solution by the real-part estimate. Thus $R_0(z)=(z-A_0)^{-1}$ exists and is holomorphic there by the local Neumann series.
+
+The kernel estimates give bounded $\Kdef$. On the reference window the square integral for $K_1+K_3+K_4-F_2$ bounds its norm by Cauchy--Schwarz. For $K_2$ we use the square root of the product of the absolute row and column integral bounds (Schur's test). Adding the input and output tails at both ends gives the reference bound $3.955588$. The profile transfer adds at most $1.194\times10^{-6}$ in operator norm. Thus $T(z)=R_0(z)\Kdef$ is holomorphic on a neighborhood of the closed half-plane of interest.
+
+The exterior bound uses $W_0=\sqrt{-D_{2,\rm ref}-0.035}$ in the reference coordinates. The reference dissipation and boundedness of $D_{2,\rm ref}$ bound $W_0$ away from zero and infinity. Splitting the singular part of $K_2$ into an exponential convolution and a remainder permits a Plancherel estimate for the convolution. Cell enclosures and analytic estimates at both ends of the real line bound the other terms. Including the profile transfer gives $\|T\|_{W_0}\le\Phi_W(20)\le0.94050$ for $|z+0.035|\ge20$ in the indicated half-plane.
 
 Let $\Gamma$ enclose the remaining half-disk. For the complementary blocks the panelwise projection bounds on intervals of length $h$ use
 \[
@@ -370,7 +373,20 @@ Winding interval & $[-0.07293,0.07293]$\\
 \end{tabular}
 \end{table}
 
-Reflecting by conjugation closes the contour. Table~\ref{tab:part2-summary} gives the bounds. The only integer in the winding interval is zero. The analytic Fredholm count is invariant under these boundary-invertible homotopies, and the transport resolvent has no poles in the half-plane. Thus the deflated count vanishes. This calculation supplies no absolute count for a different rank-two perturbation.
+Reflecting by conjugation closes the contour. Let $D$ be the closed half-disk bounded by $\Gamma$ and put
+\[
+ H_s(z)=I-sT(z)-(1-s)P_N T(z)P_N,\qquad 0\le s\le1.
+\]
+The polygon transfer and Table~\ref{tab:part2-summary} give winding zero for the exact finite determinant $\det(I_N-T_{NN}(z))$, since zero is the only integer in the interval. This determinant is holomorphic near $D$ and nonzero on $\Gamma$. The argument principle gives no zeros in the interior. On the complement $H_0$ is the identity, so $H_0$ is invertible throughout $D$.
+
+To propagate invertibility, let
+\[
+ M=\sup_{s\in[0,1],\,z\in\Gamma}\|H_s(z)^{-1}\|,\qquad
+ C=\sup_{z\in D}\|T(z)-P_NT(z)P_N\|.
+\]
+Both are finite by continuity, compactness and the boundary tests on the same path. Whenever $H_s$ is invertible throughout $D$, its inverse is holomorphic in the interior and continuous up to the boundary. Apply the scalar maximum principle to $\langle H_s(z)^{-1}u,v\rangle$ for each pair of unit vectors and then take the supremum over the pair. This gives $\sup_D\|H_s^{-1}\|\le M$. Choose an integer $n>MC$. From $s=j/n$ to $(j+1)/n$ the change multiplied by the inverse has norm at most $MC/n<1$ throughout $D$. Induction by Neumann series reaches $s=1$. This argument requires no compactness of $T$.
+
+The exterior estimate gives the same invertibility outside $D$. For any $f$, $u=H_1(z)^{-1}R_0(z)f$ satisfies $u=R_0(z)(f+\Kdef u)$, so $u\in\operatorname{Dom}(A_0)$ and $(z-\Ldef)u=f$. Injectivity follows from that of $H_1$. This bounded inverse excludes all spectrum for the specified deflation only.
 \end{proof}
 
 \section{Conditional Lyapunov, Riesz and Nonlinear Estimates}
@@ -409,7 +425,7 @@ Because $R_{\mathrm{def}}^*(z)$ is holomorphic on $\{\operatorname{Re} z \ge -0.
 \[
 P_j^* = \frac{1}{2\pi i}\int_{\Gamma_j} R_{\mathrm{def}}^*(z)\,U_{\mathrm{sm}}\,S^*(z)^{-1}\,V_{\mathrm{sm}}^T\,R_{\mathrm{def}}^*(z)\,dz \qquad (j \in \{0, 1\}),
 \]
-and the stable spectral projection is $P_s^* := I - P_1^* - P_0^*$ onto $E_s^* := \operatorname{Ran}(P_s^*)$. Moreover, on $|z + 0.035| \ge \xi_c$ the algebraic identity $R_{\mathrm{un}}^*(z)\Knl^* = (I + R_{\mathrm{def}}^*(z) U_{\mathrm{sm}} S^*(z)^{-1} V_{\mathrm{sm}}^T) R_{\mathrm{def}}^*(z)\Kdef^* + R_{\mathrm{def}}^*(z) U_{\mathrm{sm}} S^*(z)^{-1} V_{\mathrm{sm}}^T$ yields a decaying tail operator norm for the frequency-split Plancherel--Lyapunov form
+and we set $P_{\rm sym}^*=P_1^*+P_0^*$. Write $\psi_{\rm sum}^*$ for the sum of the two individual projection norm bounds, before display rounding. This bounds both $\|P_{\rm sym}^*\|$ and the norm of the pair of projected components. The stable spectral projection is $P_s^*:=I-P_{\rm sym}^*$ onto $E_s^* := \operatorname{Ran}(P_s^*)$. Set $\xi_c=100$. On $z=-0.03+it$ with $|t|\ge\xi_c$ the algebraic identity $R_{\mathrm{un}}^*(z)\Knl^* = (I + R_{\mathrm{def}}^*(z) U_{\mathrm{sm}} S^*(z)^{-1} V_{\mathrm{sm}}^T) R_{\mathrm{def}}^*(z)\Kdef^* + R_{\mathrm{def}}^*(z) U_{\mathrm{sm}} S^*(z)^{-1} V_{\mathrm{sm}}^T$ yields a decaying tail operator norm for the frequency-split Plancherel--Lyapunov form
 \begin{equation}
 \label{eq:plancherel-lyapunov}
 E_P(h) := \int_0^\infty e^{2\beta_{\mathrm{lyap}} s}\,\|e^{s L^*} h\|_{L^2}^2\,ds
@@ -417,13 +433,15 @@ E_P(h) := \int_0^\infty e^{2\beta_{\mathrm{lyap}} s}\,\|e^{s L^*} h\|_{L^2}^2\,d
 \end{equation}
 at $\beta_{\rm lyap}=0.03$. On $E_s^*$ the two projected poles are removed. The remaining uniform half-plane resolvent bound gives exponential stability after shifting by $0.03$ by the Hilbert-space resolvent criterion. Plancherel then gives~\eqref{eq:plancherel-lyapunov}. Differentiating the time integral on the generator domain gives $\operatorname{Re}\langle L^*h,h\rangle_{E_P}=-\beta_{\rm lyap}E_P(h)-\|h\|_2^2/2$.
 
-\begin{theorem}[Unweighted-$L^2$ Woodbury Riesz projections and Plancherel--Lyapunov coercivity]
+The bounds below use \path{certs/part2_lyapunov_riesz_cert.json}. The $L^2$ norm is that of $h=w_2^{1/2}\eta''$, equivalently of its unitary characteristic transform $\psi$, without the additional multiplier $W_0$.
+
+\begin{theorem}[Conditional Riesz projections and Lyapunov coercivity]
 \label{thm:lyapunov-riesz}
 For the profile in Theorem~\ref{thm:pointwise-cap}, assume (L1)--(L4) and the computational inputs of Section~\ref{sec:tcb}. Then the following estimates hold.
 \begin{enumerate}
 \item The relative half-plane winding of $\det S^*$ lies in $[1.72858,2.27142]$. The two circle windings lie in $[0.98570,1.01430]$ and $[0.77782,1.22218]$. With the deflated count zero these give exactly the two simple symmetry eigenvalues $1$ and $0$ in the half-plane.
 \item Integration over 75 half-arcs on $\Gamma_1$ and 154 on $\Gamma_0$ gives $\|P_1^*\|\le24.464$, $\|P_0^*\|\le47.059$, and $\|P_1^*+P_0^*\|\le71.53$. Consequently $\|P_s^*\|\le72.53$.
-\item \emph{Plancherel--Lyapunov equivalence:} With $\beta_{\mathrm{lyap}} = 0.03$, $\|\Knl^*\|_{L^2\to L^2} \le 8.089438$, and the coarse bound $\sup |D_2^*| \le 1.3992$ verified in the Plancherel--Lyapunov certificate (\path{certs/part2_lyapunov_riesz_cert.json}), the energy $E_P$ satisfies $c_P^* \|h\|_{L^2}^2 \le E_P(h) \le C_P^* \|h\|_{L^2}^2$ for all $h \in E_s^*$, where
+\item \emph{Plancherel--Lyapunov equivalence.} With $\beta_{\mathrm{lyap}} = 0.03$, $\|\Knl^*\|_{L^2\to L^2} \le 8.089361$, and $\sup |D_2^*| \le 1.399111$, the energy $E_P$ satisfies $c_P^* \|h\|_{L^2}^2 \le E_P(h) \le C_P^* \|h\|_{L^2}^2$ for all $h \in E_s^*$, where
 \[
 c_P^* := \frac{1}{2\bigl(\sup |D_2^*| + \|\Knl^*\|_{L^2\to L^2} + \beta_{\mathrm{lyap}}\bigr)} \ge 0.052529, \qquad C_P^* \le 185829.55.
 \]
@@ -431,7 +449,8 @@ c_P^* := \frac{1}{2\bigl(\sup |D_2^*| + \|\Knl^*\|_{L^2\to L^2} + \beta_{\mathrm
 \end{theorem}
 
 \begin{proof}
-The global winding uses 552 segments with $q_S(80)\le0.34417<1$, so the exterior contributes no further zeros. The relative count identity and (L1)--(L4) give the absolute count. Each symmetry eigenvalue lies in its respective circle, exhausting the total multiplicity. The holomorphic deflated term integrates to zero, leaving the Woodbury correction. The circle calculations bound this correction by midpoint and Lipschitz estimates on each arc.
+Write $q_S(R)$ for the exterior upper bound on
+$\|D_{\rm sh}V_{\rm sm}^T R_{\rm def}^*(z)U_{\rm sm}\|$ for $\operatorname{Re}z\ge-0.035$ and $|z+0.035|\ge R$. This is the Neumann test for $D_{\rm sh}S^*(z)$. The global winding uses 552 segments with $q_S(80)\le0.34417<1$, so the exterior contributes no further zeros. The relative count identity and (L1)--(L4) give the absolute count. Each symmetry eigenvalue lies in its respective circle, exhausting the total multiplicity. The holomorphic deflated term integrates to zero, leaving the Woodbury correction. The circle calculations bound this correction by midpoint and Lipschitz estimates on each arc.
 
 For the upper energy bound split~\eqref{eq:plancherel-lyapunov} at $|t|=60,100$. The first band uses 662 segments. Its contribution is at most $183029.124$. The second band contributes at most $2604.494$ and the tail at most $195.926$, giving the stated sum. For the lower bound put $u(s)=e^{s(L^*+\beta_{\rm lyap})}h$. The derivative of $\|u\|_2^2$ is bounded below by $-2(\sup|D_2^*|+\|\Knl^*\|+\beta_{\rm lyap})\|u\|_2^2$. Integrate to infinity and extend from the generator domain by density.
 \end{proof}
@@ -566,9 +585,11 @@ For the odd half-plane 1D-gSQG dynamic-rescaling system associated with~\eqref{e
 Existing local well-posedness results cited in~\cite{HQSW2026} apply to two-dimensional generalized SQG rather than to this one-dimensional half-plane reduction in the weighted space $H^4_w$ around an infinite-energy profile with algebraic far-field tail $\Theta^*(x) \sim c_\infty x^{1-p}$. Accordingly, local well-posedness and $H^4_w$ continuation are stated explicitly as Hypothesis~\ref{hyp:lwp} rather than invoked as an off-the-shelf result.
 \end{remark*}
 
+The following radii and estimates are recorded in \path{certs/part3_nonlinear_blowup_cert.json}. We use $C_{J_0}=4\psi_{\rm sum}^*$ as the coefficient bounding the initial Jacobian perturbation per unit of initial $H^4_w$ norm.
+
 \begin{theorem}[Conditional codimension-zero stability and finite-time blowup]
 \label{thm:nonlinear-blowup}
-Take the profile in Theorem~\ref{thm:pointwise-cap}. Assume (L1)--(L4), the computational inputs in Section~\ref{sec:tcb} and Hypothesis~\ref{hyp:lwp}. Use the certified radii in \path{certs/part3_nonlinear_blowup_cert.json}, for which
+Take the profile in Theorem~\ref{thm:pointwise-cap}. Assume (L1)--(L4), the computational inputs in Section~\ref{sec:tcb} and Hypothesis~\ref{hyp:lwp}. Use the radii
 \[
 \delta_{\rm init}\ge4.36323\times10^{-38},\qquad
 r_a\ge1.47851\times10^{-35},\qquad
@@ -640,14 +661,14 @@ The calculations use the following inputs. Historical file names and certificate
 \item \emph{Profile.} The pointwise driver uses \texttt{mpmath.iv}~\cite{mpmath} with a 60-digit main precision and separate working precisions for substeps. A floating-point inverse helps choose the center. The resulting dyadics and the finite matrix are checked as data. The validation of (E1)--(E6) depends on the continuum estimates and their implementation. The parameter-box run and its heuristic checks play no role.
 \item \emph{Linear estimates.} The finite estimates in \path{certs/coupled_a025_profile_stability_cert.json} require (G). The original finite dual-weighted residual calculation alone assumes a heuristic profile. For Stage~B we use \path{certs/part2_unconditional_morse0_cert.json}, including its joined reference, whole-line bounds, interval quadrature, error bounds for floating-point matrix operations and winding transfer. The arithmetic model includes NumPy and SciPy~\cite{Harris2020,Virtanen2020}, IEEE-754 rounding~\cite{Higham2002} and the matrix error estimates implemented by the verifier.
 \item \emph{Conditional calculations.} The files \path{certs/part2_lyapunov_riesz_cert.json} and \path{certs/part3_nonlinear_blowup_cert.json} list the LR assumptions under \texttt{conditional\_on}. LR uses sampled derivatives, grid estimates, complex quadrature and floating-point matrix norms. The nonlinear interval calculation propagates those assumptions. Hypothesis~\ref{hyp:lwp} is also required for the evolution.
-\item \emph{Replay.} The command \path{bash scripts/gate.sh} checks selected hashes, inequalities, finite data and cross-check reports. Reconstructing the analytic enclosures requires the individual certificate producers. In particular the replay cannot discharge (L1)--(L4).
-\item \emph{Formal scope.} In Lean~4~\cite{deMoura2021}, \path{A025Reduction.lean} reduces existence and local uniqueness to (E1)--(E6) and (Q1)--(Q4), proving (Q5) for slightly wider rational budgets. The exact Python checker verifies the finite inequalities. Older downstream Lean witnesses concern earlier numerical inputs. The PDE and the nonlinear evolution remain outside this formalization.
+\item \emph{Replay.} The command \texttt{bash scripts/gate.sh} checks selected hashes, inequalities, finite data and cross-check reports. Reconstructing the analytic enclosures requires the individual certificate producers. In particular the replay cannot discharge (L1)--(L4).
+\item \emph{Formal scope.} In Lean~4~\cite{deMoura2021}, \path{A025Reduction.lean} assumes (E1)--(E6) and finite inequalities checked separately by exact rational arithmetic. In (Q1) we bound the preconditioned finite residual box plus $Y_{\rm tail}$ by $232/10^{18}$. In (Q2) each retained column of the finite defect, including the Jacobian box radii and leakage, is bounded by $761/1000$. In (Q3) $Z_1\le761/1000$ bounds the omitted columns. The maximum of these two column bounds controls the $\ell^1$ operator norm. In (Q4) we bound $\|A_S\|_1$ by $a$ and $\max(a,1)C_2$ by $496\times10^5$. Lean proves (Q5), $S(r)<1$ throughout the stated interval with those rational budgets, and deduces the zero and local uniqueness. The profile interpretation, PDE and nonlinear evolution remain outside that formalization.
 \end{enumerate}
 
 \section{Concluding Remarks and Higher-\texorpdfstring{$\alpha$}{alpha} Outlook}
 \label{sec:conclusion}
 
-The pointwise calculation uses a new center and continuum projections. The spectral calculation gives count zero for the Stage~B deflation. To deduce nonlinear stability we need the separate LR hypotheses (L1)--(L4) and Hypothesis~\ref{hyp:lwp}. A direct count for the LR deflation, or a verified deformation connecting it to Stage~B, would address (L1). The other assumptions concern error bounds and the evolution itself.
+The profile enclosure is local to the specified dyadic center. The spectral calculation gives count zero for the Stage~B deflation. To deduce nonlinear stability we need the separate LR hypotheses (L1)--(L4) and Hypothesis~\ref{hyp:lwp}. A direct count for the LR deflation, or a verified deformation connecting it to Stage~B, would address (L1). The other assumptions concern error bounds and the evolution itself.
 
 \begin{remark}[Higher-$\alpha$ outlook toward $\alpha \to 1/2^-$]
 \label{rem:a045-xspace}
@@ -664,7 +685,7 @@ Other open problems include a uniform continuum proof for the nearby parameter b
 \noindent\textbf{Competing Interests.} The author declares no competing interests.
 
 \medskip
-\noindent\textbf{Data Availability.} The revised certificates and verification scripts accompany this manuscript. The \href{https://github.com/Brsanch/hqsw-halfplane-cap}{project repository} and \href{https://doi.org/10.5281/zenodo.24634322}{Zenodo record} also identify the earlier \texttt{v3.0.0} release. That release predates the corrections described here.
+\noindent\textbf{Data Availability.} The revised certificates and scripts accompany this manuscript. The project repository is \url{https://github.com/Brsanch/hqsw-halfplane-cap}. The Zenodo concept DOI is \url{https://doi.org/10.5281/zenodo.24634322}. The archived v3.0.0 release predates these corrections.
 
 \medskip
 \noindent\textbf{Use of AI-Assisted Tools.} AI coding assistants were used during software development, numerical exploration and manuscript drafting. The scope of the computational and formal checks is specified in Section~\ref{sec:tcb}.

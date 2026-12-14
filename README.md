@@ -1,4 +1,4 @@
-# Computer-Assisted Enclosure, Weighted-$L^2$ Stability, and Nonlinear Blowup for Half-Plane 1D-gSQG
+# Computer-Assisted Profile Enclosure, a Deflated Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24634322.svg)](https://doi.org/10.5281/zenodo.24634322)
 
@@ -8,7 +8,7 @@
 
 This revision accompanies the preprint
 
-> B. Sanchez, *Computer-Assisted Enclosure, Weighted-$L^2$ Stability, and Nonlinear Blowup for Half-Plane 1D-gSQG* (2026, revised preprint).
+> B. Sanchez, *Computer-Assisted Profile Enclosure, a Deflated Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG* (2026, revised preprint).
 
 Existence of a finite-time self-similar blowup solution for the half-plane 1D-gSQG reduction, for every $\alpha \in (0, 1/2)$, is due to Hou, Qin, Sire, and Wu (arXiv:2603.11301). At $\alpha = 1/4$ this archive studies an enclosed self-similar profile. The continuum count below applies to one specific deflated operator. The nonlinear stability and blowup calculations depend on the additional hypotheses in items 5–6. Identification with the profile constructed in Hou–Qin–Sire–Wu remains open. The revised manuscript uses the current pointwise certificate. Some downstream Lean witnesses use earlier numerical inputs. See [the reduction and center comparison](lean/REDUCTION_STATUS.md) for the scope of the formal result.
 
@@ -20,15 +20,17 @@ Existence of a finite-time self-similar blowup solution for the half-plane 1D-gS
 
    - $p^* \in [0.87767257881667,\,0.87767257881669]$,
    - $\tilde c_\ell^* \in [2.64779614959918,\,2.64779614959923]$,
-   - $\tilde c_\theta^* \in [0.32389807479959,\,0.32389807479962]$.
+   - $\tilde c_\theta^* \in [0.32389807479959,\,0.32389807479962]$,
+   - $\lambda_0^* \in [3.1358625517798,3.1358625517799]$,
+   - $b_* \in [1.0156998433576,1.0156998433577]$.
 
 2. **Separate parameter-box experiment** (`certs/a025_box_continuation_cert.json`).
 
-   The box $[0.24994999,0.24995001]$ excludes $1/4$. This older collocation calculation has heuristic endpoint and midpoint checks. It supplies no uniform continuum enclosure.
+   The box $[0.24994999,0.24995001]$ excludes $1/4$. The revised diagnostic evaluates $\tilde c_\theta=2\alpha\tilde c_\ell-1$ from the archived inputs, giving $[0.32386417,0.32386457]$ after outward rounding. The endpoint and midpoint checks are heuristic. It supplies no uniform continuum enclosure.
 
 3. **Conditional finite Galerkin transfer** (`certs/coupled_a025_profile_stability_cert.json`).
 
-   This calculation uses the smaller test radius from item 1 for $N=400$ and $\beta_w=31/25$. The eigenvector correction is fixed at the finite reference matrix. Applying the reported bounds to the true profile assumes the budgets cover both the raw center’s nonlocal velocity defects and its join errors (assumption G). Under this assumption the perturbation is bounded by $1.405\times10^{-6}$. The respective direct resolvent bounds at $-0.035$ and $-0.035+0.12i$ are 53.971 and 59.898. For the finite transport matrix the manuscript uses the full advection and local perturbation norms, giving a symmetric-part upper bound of $-0.161991$. The sharper value in the archived record would require a discrete integration-by-parts estimate.
+   This calculation uses the smaller test radius from item 1 for $N=400$ and $\beta_w=31/25$. The eigenvector correction is fixed at the finite reference matrix. Assumption G requires the component budgets to cover the raw center’s integral velocity defects through two derivatives and all join errors. They must also absorb additive errors between the decimal $N=96$ reference and its binary64 assembly, including parameter rounding, jet evaluation, mass solves, matrix products and deflation subtraction. Both premises remain open. Under G the perturbation is bounded by $1.405\times10^{-6}$. The respective direct resolvent bounds at $-0.035$ and $-0.035+0.12i$ are 53.971 and 59.898. For the finite transport matrix the manuscript uses the full advection and local perturbation norms, giving a symmetric-part upper bound of $-0.161991$. The verifier reads the archived component bounds, adds the advection and local terms with the Cholesky allowance, and replays the two resolvent transfers. The producers compute the component norms and compare hashes of the four binary64 matrices used for the reference, transport, correction and deflated operator. The change of $D_2$ alone is diagnostic.
 
 4. **Weighted-$L^2$ continuum count for the Stage B deflation** (`certs/part2_unconditional_morse0_cert.json`, `interval_cap`).
 
@@ -37,7 +39,7 @@ Existence of a finite-time self-similar blowup solution for the half-plane 1D-gS
    - The whole-line estimate gives $\Phi_W(20)\le 0.94050$ in the exterior of the half-disk centered at $-0.035$. Interval bounds on cells and analytic bounds on both infinite tails enter the kernel and derivative estimates.
    - The upper half-contour has 294 vertical and 30 circular segments. The corresponding contractions are at most 0.64809 and 0.15567. The vertical inverse bound is 32.433. The maximum Schur ratio and complementary-block bound on the Schur segments are at most 0.93378 and 0.69422.
    - The three quadrature orders are 104, 96 and 88. At $\rho=5/4$, 17,664 target arcs and all auxiliary inverse boxes are covered by five convex log-coordinate domains. Positivity of the real part of the coordinate derivative gives a single analytic inverse on each image. The argument principle extends boundary coverage to the filled ellipse.
-   - The vertical endpoint error before inflow is at most $1.213\times10^{-5}$. Including inflow gives at most $0.00522423$. A homotopy including this full error transfers the count from the polygon of computed matrices. The determinant perturbation bound is $0.00015617$ and the winding interval lies in $[-0.07293,0.07293]$, giving count zero.
+   - The vertical endpoint error before inflow is at most $1.213\times10^{-5}$. Including inflow gives at most $0.00522423$. A homotopy including this full error transfers the count from the polygon of computed matrices. The determinant perturbation bound is $0.00015617$ and the winding interval lies in $[-0.07293,0.07293]$, giving count zero. The exact finite determinant is holomorphic. The maximum principle bounds the inverse throughout the half-disk at each invertible step of the homotopy, so finitely many Neumann steps give invertibility for the full deflated operator.
 
    The earlier hybrid continuum computation is preserved in `certs/part2_continuum_morse0_cert.json`.
 
@@ -65,7 +67,11 @@ Existence of a finite-time self-similar blowup solution for the half-plane 1D-gS
 
 Requires Python 3.11+ with `numpy`, `scipy`, and `mpmath`.
 
-Note on verification scope: `bash scripts/gate.sh` and `python3 scripts/verify_all.py` run a fast **SHA-256 provenance and closure-inequality consistency check** directly against the archived JSON certificates; they do **not** re-derive the Part-I, Part-II, Part-IIIa, or Part-IIIb certificates from scratch. Full regeneration from scratch is performed by the individual `certify_*.py` scripts below.
+The gate checks archived hashes, arithmetic and witness data. The certificate producers perform the numerical enclosures. The alpha-box calculation is a historical diagnostic. Its original producer is unavailable, so the diagnostic report identifies the seed hash it can verify and records the missing producer separately.
+
+**Provenance of this revision.** The finite reference, comparison and cross-check were regenerated. Stage B imports three helpers from its producer. Relative to `f070767`, only the module description and the body of `main` changed in that file. Its imported code is byte-identical. The reference program also retains the same norm helpers. Its changes to the Woodbury solve apply only to the separate finite calculation. The Stage B, Lyapunov–Riesz and Part III numerical data retain their original values and timings. Each of those three JSON files changes one input hash. The gate uses [the provenance record](certs/profile_transfer_provenance.json) to reconstruct and hash the original files, then checks all current pins. The large `D3_far_w` value is an unused diagnostic. The Stage B transfer consumes defects through order two.
+
+For an isolated finite comparison set `HQSW_CERT_DIR` to the same output directory for the three finite scripts below, starting with `step3_dwr_iv_cert.py`. The Step 1 inputs and pointwise enclosure come from the repository. Use a separate copy for full regeneration. Timings and hashes in a fresh run differ from this archived snapshot.
 
 ```bash
 # Fast provenance & closure-inequality consistency gate on archived certificates
@@ -79,7 +85,9 @@ python3 scripts/skeptic_part3_nonlinear_blowup.py --check-c4-only
 
 # Upstream certificates. The continuum stages take several hours.
 python3 scripts/certify_part1_pointwise_a025.py
-python3 scripts/certify_part1_alpha_box.py 1 100000000
+python3 scripts/step3_dwr_iv_cert.py
+python3 scripts/certify_coupled_a025.py
+python3 scripts/skeptic_verify_coupled.py
 python3 scripts/certify_part2_unconditional_morse0.py
 python3 scripts/check_part2_unconditional_morse0.py
 python3 scripts/certify_part2_lyapunov_riesz.py
@@ -87,6 +95,10 @@ python3 scripts/certify_part2_lyapunov_riesz.py
 # Full regeneration of Part IIIb nonlinear blowup certificate + cross-check (~4 min)
 python3 scripts/certify_part3_nonlinear_blowup.py
 python3 scripts/skeptic_part3_nonlinear_blowup.py
+
+# Optional historical collocation diagnostic only
+python3 scripts/certify_part1_alpha_box.py 1 100000000
+python3 scripts/skeptic_part1_alpha_box.py
 
 # Build all Lean 4 modules (rational closure witnesses + ell^1 NK reduction; Mathlib v4.29.0)
 (cd lean && lake build)

@@ -1,19 +1,5 @@
 #!/usr/bin/env python3
-"""
-Independent Skeptic Verification for the 60-Digit Alpha-Interval Continuation Box CAP
-(a025_box_continuation_cert.json).
-
-Checks:
-  1. Source SHA-256 provenance verification.
-  2. Lossless 4-int libmp endpoint tuple decoding and directed lo/hi consistency.
-  3. Certified uniform parameter algebraic identities (2*beta_inf*tilde_c_l ni 1, etc.).
-  4. Independent convexity & radii-polynomial check S(r_lo)<1, S(r_hi)<1, S''>0,
-     plus 1% witness inflation stress test.
-  5. Independent pointwise verification at alpha_lo, alpha_mid, and alpha_hi:
-     - Pointwise true (p, beta_inf, tilde_c_l, tilde_c_theta) lie inside uniform certified box.
-     - Pointwise predictor residual ||A_0 F(z_bar(alpha); alpha)||_1 < certified Y_fin.
-     - Pointwise finite-tail Z_1(k=N_m+1) < certified Z_1^(m) on all 5 panels at both endpoints.
-"""
+"""Replay scalar identities and heuristic spot checks for the legacy alpha box."""
 from __future__ import annotations
 
 import hashlib
@@ -25,6 +11,9 @@ from pathlib import Path
 
 for _k in ("OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_k, "1")
+
+if not __debug__:
+    raise RuntimeError("Diagnostic checks require Python assertions")
 
 import numpy as np
 from mpmath import mp, iv
@@ -55,7 +44,7 @@ def main():
     check_only = "--check" in sys.argv
     iv.dps = 60
     mp.dps = 75
-    work_dir = Path(__file__).resolve().parent.parent / "certs"
+    work_dir = Path(os.environ.get("HQSW_CERT_DIR") or Path(__file__).resolve().parent.parent / "certs")
     scripts_dir = Path(__file__).resolve().parent
     cert_path = work_dir / "a025_box_continuation_cert.json"
     anchor_path = scripts_dir / "box_anchor50.json"
@@ -64,25 +53,22 @@ def main():
     anchor = json.loads(anchor_path.read_text())
     checks = {}
 
-    # 1. Source hashes (seed in scripts/; pre-reorg script step3_certify_box_iv.py renamed to certify_part1_alpha_box.py)
-    hash_ok = True
-    archival_alias = {"step3_certify_box_iv.py": "certify_part1_alpha_box.py"}
-    for fname, expected in cert["source_hashes"].items():
-        if (work_dir / fname).exists():
-            actual = hashlib.sha256((work_dir / fname).read_bytes()).hexdigest()
-            if actual != expected:
-                hash_ok = False
-        elif (scripts_dir / fname).exists():
-            actual = hashlib.sha256((scripts_dir / fname).read_bytes()).hexdigest()
-            if actual != expected:
-                hash_ok = False
-        elif fname in archival_alias and (scripts_dir / archival_alias[fname]).exists():
-            pass
-        else:
-            hash_ok = False
-    checks["source_hashes"] = {"pass": hash_ok}
+    # 1. The pre-reorganization producer is unavailable. Never treat the
+    # existence of a different program under a new name as a hash match.
+    assert cert["tier"] == "diagnostic"
+    assert cert["verdict"] == "ALPHA_BOX_DIAGNOSTIC_PASS"
+    expected = [anchor_path]
+    historical = cert.get("historical_source")
+    if historical is None:
+        expected.append(scripts_dir / "certify_part1_alpha_box.py")
+    else:
+        assert historical["name"] == "step3_certify_box_iv.py"
+        assert historical["sha256"] == "71b7430b5816265f00fad078b235403b21530f6693fa81cbb4de026862748092"
+    live = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in expected}
+    assert live == cert["source_hashes"]
+    checks["available_source_hashes"] = {"pass": True, "verified": sorted(live)}
 
-    # 2. Lossless decode of bounds & uniform certified parameters
+    # 2. Lossless decode of the stored estimates
     alpha_box = verify_iv_entry("alpha_box", cert["alpha_box"])
     b = cert["bounds"]
     Y = verify_iv_entry("Y", b["Y"])
@@ -100,7 +86,7 @@ def main():
     verify_iv_entry("S_r_lo", rc["S_r_lo"])
     verify_iv_entry("S_r_hi", rc["S_r_hi"])
 
-    up = cert["certified_uniform_parameters"]
+    up = cert["estimated_parameters"]
     p_u = verify_iv_entry("p_unif", up["p"])
     beta_u = verify_iv_entry("beta_unif", up["beta_inf"])
     tcl_u = verify_iv_entry("tcl_unif", up["tilde_c_l"])
@@ -108,8 +94,10 @@ def main():
     lam_u = verify_iv_entry("lam0_unif", up["lam0"])
 
     id_2bt = 2 * beta_u * tcl_u
-    id_ok = (lo(id_2bt) <= 1.0 <= hi(id_2bt)) and (lo(2 * tct_u + 2 - tcl_u) <= 0.0 <= hi(2 * tct_u + 2 - tcl_u))
-    checks["lossless_decode_and_identities"] = {"pass": bool(id_ok), "tier": "interval_cap"}
+    predicted = 2 * alpha_box * tcl_u - 1
+    id_ok = (lo(id_2bt) <= 1 <= hi(id_2bt) and predicted in tct_u
+             and 0 in tct_u - tcl_u * (1 - p_u))
+    checks["lossless_decode_and_identities"] = {"pass": bool(id_ok), "tier": "scalar_arithmetic"}
 
     # 3. Independent convexity & radii-polynomial check + 1% inflation
     Z_recomp = Z0 + Z1
@@ -129,7 +117,7 @@ def main():
     infl_1pct_pass = (hi(S_lo_1pct) < 1.0) and (hi(S_hi_1pct) < 1.0)
     checks["radii_convexity"] = {
         "pass": bool(radii_pass),
-        "tier": "interval_cap",
+        "tier": "scalar_arithmetic",
         "Z0_plus_Z1_hi": hi(Z_recomp),
         "S_r_lo_hi": hi(S_lo),
         "S_r_hi_hi": hi(S_hi),
@@ -191,7 +179,7 @@ def main():
         p_s = float(z_sol[-2])
         b_s = 0.5 * (p_s + 2.0 * a_val - 1.0)
         tcl_s = 1.0 / (2.0 * b_s)
-        tct_s = 0.5 * (tcl_s - 2.0)
+        tct_s = tcl_s * (1.0 - p_s)
 
         p_in = lo(p_u) <= p_s <= hi(p_u)
         b_in = lo(beta_u) <= b_s <= hi(beta_u)
@@ -203,9 +191,10 @@ def main():
         pt_results[label] = {
             "alpha": a_val,
             "AF_pred_l1_hp50": AF_pred_l1,
-            "Y_fin_cert_hi": hi(Y_fin),
+            "Y_fin_estimate_hi": hi(Y_fin),
             "p_sol": p_s, "p_in_box": bool(p_in),
             "tilde_c_l_sol": tcl_s, "tcl_in_box": bool(tcl_in),
+            "tilde_c_theta_sol": tct_s, "tct_in_box": bool(tct_in),
             "y_ok": bool(y_ok),
         }
     mp.dps = 75
@@ -246,34 +235,38 @@ def main():
             cv = hi(verify_iv_entry(f"Z1_p{pm}", cert["Z1_by_panel"][pm]["total"]))
             if not (hv < cv):
                 spot_ok = False
-            p_rows.append({"panel": pm, "heuristic": hv, "certified": cv, "pass": bool(hv < cv)})
+            p_rows.append({"panel": pm, "heuristic": hv, "estimate": cv, "pass": bool(hv < cv)})
         spot_data[label] = p_rows
     checks["endpoint_finite_tail_spotcheck"] = {"pass": bool(spot_ok), "tier": "heuristic", "endpoints": spot_data}
 
     overall_pass = (
-        checks["source_hashes"]["pass"]
+        checks["available_source_hashes"]["pass"]
         and checks["lossless_decode_and_identities"]["pass"]
         and checks["pointwise_endpoints_and_midpoint"]["pass"]
         and checks["endpoint_finite_tail_spotcheck"]["pass"]
-        and (checks["radii_convexity"]["pass"] if cert["verdict"] == "CERTIFIED_ALPHA_BOX_CAP_PASS" else True)
+        and checks["radii_convexity"]["pass"]
     )
 
     out = {
-        "verdict": "SKEPTIC_PASS" if overall_pass else "SKEPTIC_FAIL",
-        "cap_verdict": cert["verdict"],
+        "tier": "diagnostic",
+        "producer_verified": historical is None,
+        "input_sha256": hashlib.sha256(cert_path.read_bytes()).hexdigest(),
+        "verdict": "DIAGNOSTIC_PASS" if overall_pass else "DIAGNOSTIC_FAIL",
+        "box_verdict": cert["verdict"],
         "checks": checks,
         "elapsed_sec": time.time() - t0,
     }
-    print(f"=== Box Skeptic Verification: {out['verdict']} (cap_verdict={cert['verdict']}) ===", flush=True)
-    print(f"  hashes={checks['source_hashes']['pass']}, ids={checks['lossless_decode_and_identities']['pass']}, "
+    print(f"=== Box Skeptic Verification: {out['verdict']} (box_verdict={cert['verdict']}) ===", flush=True)
+    print(f"  hashes={checks['available_source_hashes']['pass']}, ids={checks['lossless_decode_and_identities']['pass']}, "
           f"radii={checks['radii_convexity']['pass']} (1pct={checks['radii_convexity']['infl_1pct_pass']}), "
           f"pts={checks['pointwise_endpoints_and_midpoint']['pass']}, spot={checks['endpoint_finite_tail_spotcheck']['pass']}", flush=True)
     if check_only:
         assert overall_pass, f"Skeptic box check failed: {out}"
         print(f"[check-only] PASS ({time.time()-t0:.1f}s)", flush=True)
         return
-    out_path = work_dir / "skeptic_verify_box.json"
+    out_path = work_dir / "skeptic_part1_box.json"
     out_path.write_text(json.dumps(out, indent=2))
+    assert overall_pass, "Legacy alpha-box diagnostics failed"
     print(f"Saved {out_path} ({time.time()-t0:.1f}s)", flush=True)
 
 

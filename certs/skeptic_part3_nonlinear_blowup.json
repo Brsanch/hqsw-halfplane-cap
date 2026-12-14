@@ -10,7 +10,7 @@
   "input_hashes_verified": {
     "a025_multipanel_cap.json": "005a7155de09c98e2b7ff183ed40573317827e6aa66f4ab58a77ab1eb714af84",
     "step1_multipanel_newton50.json": "ce767bd976de596545ea9b7ee564b232df1bfc7f6e31d7cdb3411961f19d64bc",
-    "part2_lyapunov_riesz_cert.json": "a5d4a8fa6e197cad74fca653b7e6f14c76fb5ff1efd3d4662a46f693abca8c43",
+    "part2_lyapunov_riesz_cert.json": "5339fc261622c66b406527dd4e912d8eecc60a6a8e53d8ddbc9025d19c803d78",
     "part3_c4_ball_5panel_iv.py": "c7dd626dba79b240749050cc0984b466b01b8a127535b5b2461327756d044245",
     "certify_part3_nonlinear_blowup.py": "9263935ffa6122685bba55baaa50793b5ed27ddf1322237d92d58ba661b03da6"
   },
@@ -34,5 +34,5 @@
     "codimension": 0,
     "zero_magic_constants": true
   },
-  "elapsed_sec": 1.8001830577850342
+  "elapsed_sec": 1.810776948928833
 }

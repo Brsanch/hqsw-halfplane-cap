@@ -1,7 +1,8 @@
 {
-  "mission": "Rigorous 60-Digit Multi-Panel Physical-x Alpha-Interval Continuation Box CAP",
-  "tier": "interval_cap",
-  "verdict": "CERTIFIED_ALPHA_BOX_CAP_PASS",
+  "mission": "Legacy alpha-box collocation diagnostic",
+  "tier": "diagnostic",
+  "scope_note": "Heuristic collocation experiment. No uniform continuum enclosure.",
+  "verdict": "ALPHA_BOX_DIAGNOSTIC_PASS",
   "alpha_box": {
     "exact_iv": [
       [
@@ -63,7 +64,7 @@
     100000000
   ],
   "dps": 60,
-  "certified_uniform_parameters": {
+  "estimated_parameters": {
     "p": {
       "exact_iv": [
         [
@@ -122,19 +123,19 @@
       "exact_iv": [
         [
           0,
-          1041710626828101411709418047539860240507415093510805843961129,
+          1040859339261563581473580867359726514530886907221747322602555,
           -201,
           200
         ],
         [
           0,
-          2083423084572915350477039335660896361886691891724577068122053,
+          2081721189967604039541568463915399453554167669971360592670125,
           -202,
           201
         ]
       ],
-      "lo": 0.32412905729307906,
-      "hi": 0.32412934213864597
+      "lo": 0.32386417851645816,
+      "hi": 0.3238645692353919
     },
     "lam0": {
       "exact_iv": [
@@ -1116,10 +1117,14 @@
       "lo": 0.9453734410107197,
       "hi": 0.9511513483176907
     },
-    "convexity_note": "S(r) = Y/r + Z + Z2*r satisfies S''(r) = 2*Y/r^3 > 0 on (0, r_max]; S(r_lo)<1 and S(r_hi)<1 certify S(r)<1 uniformly for all r in [r_lo, r_hi] and all alpha in alpha_box."
+    "convexity_note": "Convexity checks the stored scalar polynomial only. The collocation inputs lack continuum error bounds."
+  },
+  "historical_source": {
+    "name": "step3_certify_box_iv.py",
+    "sha256": "71b7430b5816265f00fad078b235403b21530f6693fa81cbb4de026862748092",
+    "status": "Original producer unavailable. These are historical collocation data only. The revised tilde_c_theta interval was recalculated from the archived alpha and tilde_c_l intervals using 2*alpha*tilde_c_l - 1."
   },
   "source_hashes": {
-    "step3_certify_box_iv.py": "71b7430b5816265f00fad078b235403b21530f6693fa81cbb4de026862748092",
     "box_anchor50.json": "d96657dc850d47200eb3f23853b68517c1bb2ba00b48ecc0dc666b0de694d1e1"
   },
   "elapsed_sec": 2054.295149087906

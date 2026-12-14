@@ -1,40 +1,12 @@
 #!/usr/bin/env python3
-"""
-60-Digit mpmath.iv Coupled Profile + Linearized Stability Certificate at alpha = 1/4.
+"""Finite N=400 comparison at alpha = 1/4, conditional on (G).
 
-Bridges the 60-digit multi-panel physical-x Part-I profile CAP
-  (certs/a025_multipanel_cap.json,
-   radius radii_check.r_lo, centre z_bar_exact, verdict CERTIFIED_NK_CAP_PASS)
-into the weighted-L^2((1+x^2)^{1.24} dx) N=400 linearized stability CAP
-  (certs/step3_dwr_iv_cert.json).
-
-Methodology (verified 60-digit mpmath.iv + Rump IEEE-754 verified op-norms):
-  1. Decode lossless 4-int libmp certified enclosures of (p*, beta_inf*, tilde_c_l*,
-     tilde_c_theta*, lam0*, r_lo) from a025_multipanel_cap.json and verify SHA-256
-     hashes of ALL upstream artifacts.
-  2. ODE-bootstrapped C^3 transfer bound across the certified ball B_{r_lo}(z_bar):
-     Uses the exact self-similar identities at alpha = 1/4:
-       v(x) = tilde_c_l * x + tilde_c_theta * lam0 * U(x),
-       v'(x) = tilde_c_l + tilde_c_theta * lam0 * U'(x),
-       v''(x) = tilde_c_theta * lam0 * U''(x),
-       Theta'(x) = f(x) / V(x),
-       Theta''(x) = ((tilde_c_theta - v'(x)) * Theta'(x)) / v(x),
-       Theta'''(x) = ((tilde_c_theta - 2*v'(x)) * Theta''(x) - v''(x) * Theta'(x)) / v(x),
-     together with exact Riesz rearrangement Beta-function bounds on U, U' and the
-     elementary odd-kernel bound int_0^inf K_odd(x,s)/s ds <= 7/sqrt(x) on U''.
-  3. Center-mismatch enclosure (5-panel z_bar vs N=96 Theta_ref) evaluated directly
-     in 60-digit mpmath.iv at all Q = 480 Galerkin quadrature nodes.
-  4. Exact L^2 operator-norm propagation ||L_gal(z*) - L_gal(Theta_ref)||_2 via
-     Rump-verified IEEE-754 operator norms of the profile-independent Galerkin
-     basis/integral matrices (mass matrix G = R^T R, advection, E_1, U[g2], U[eta'], U[eta]).
-  5. 60-digit mpmath.iv closure of:
-     - Global dissipativity: sym_max(A_0(z*)) < -0.161 < 0
-     - Peeled-core dissipativity (fixed F_2, U_r, V_r): sym_max(A_1(z*)) < -0.094 < 0
-     - Deflated resolvent at z_0 = -0.035 and z* = -0.035 + 0.12i via Neumann transfer
-       on BOTH the certified Woodbury bound (<= 222) and Rump-certified direct inverse (<= 60.0).
-
-Outputs:
-  coupled_a025_profile_stability_cert.json
+The nodewise ODE jets use a velocity reconstructed from a polynomial ratio.
+Their agreement with the integral velocity through two derivatives, including
+all panel join errors in the transfer budgets, is an assumption. The budgets
+must also cover additive errors between the decimal reference jets and the
+assembled binary64 matrices, including the fixed deflation subtraction.
+It proves neither (G) nor a continuum spectral statement.
 """
 from __future__ import annotations
 
@@ -627,14 +599,16 @@ def main():
     cap = json.loads(CAP_JSON.read_text())
     mp50 = json.loads(STEP1_MP_JSON.read_text())
     n96 = json.loads(STEP1_N96_JSON.read_text())["results"]["96"]
-    step3 = json.loads(STEP3_W2_JSON.read_text())
+    cert_dir = Path(os.environ.get("HQSW_CERT_DIR") or CAP_JSON.parent)
+    step3_path = cert_dir / STEP3_W2_JSON.name
+    step3 = json.loads(step3_path.read_text())
 
     assert cap["verdict"] == "CERTIFIED_NK_CAP_PASS"
     assert cap["tier"] == "interval_cap"
     sha_cap = sha256_file(CAP_JSON)
     sha_mp50 = sha256_file(STEP1_MP_JSON)
     sha_n96 = sha256_file(STEP1_N96_JSON)
-    sha_step3 = sha256_file(STEP3_W2_JSON)
+    sha_step3 = sha256_file(step3_path)
     assert sha_mp50 == cap["source_hashes"]["step1_multipanel_newton50.json"], "step1_multipanel_newton50 hash mismatch!"
     assert sha_n96 == step3["input_hashes"]["step1_hp_newton.json"], "step1_hp_newton hash mismatch!"
 
@@ -648,18 +622,14 @@ def main():
     S_r_lo = decode(cap["radii_check"]["S_r_lo"]["exact_iv"])
     assert hi(S_r_lo) < 1.0
 
-    # Constants at alpha = 1/4 in 60-digit iv
-    mp.dps = 100
-    c0_mp = mp.power(2, mp.mpf("-0.5")) * mp.gamma(mp.mpf("1.25")) / (mp.pi * mp.gamma(mp.mpf("0.75")))
-    C_hp_mp = 4 * c0_mp
-    B_beta_mp = mp.beta(mp.mpf("0.25"), mp.mpf("0.14"))  # B(1/4, 0.39 - 1/4)
-    odd_k_const_mp = 2 * (mp.sqrt(2) * mp.log(1 + mp.sqrt(2)) + mp.pi / mp.sqrt(2))
-    mp.dps = 60
-
-    c0_iv = mp_to_iv(c0_mp, "1e-75")
-    C_hp_iv = mp_to_iv(C_hp_mp, "1e-75")
-    B_beta_iv = mp_to_iv(B_beta_mp, "1e-75")
-    odd_k_const_iv = mp_to_iv(odd_k_const_mp, "1e-75")
+    # Form interval endpoints directly. A sub-ulp pad after rounding can
+    # collapse a transcendental constant to a single binary value.
+    c0_iv = iv.gamma(iv.mpf("1.25")) / (iv.sqrt(2) * iv.pi * iv.gamma(iv.mpf("0.75")))
+    C_hp_iv = 4 * c0_iv
+    B_beta_iv = iv.gamma(iv.mpf("0.25")) * iv.gamma(iv.mpf("0.14")) / iv.gamma(iv.mpf("0.39"))
+    odd_k_const_iv = 2 * (iv.sqrt(2) * iv.log(1 + iv.sqrt(2)) + iv.pi / iv.sqrt(2))
+    constants = {"c0": c0_iv, "C_hp": C_hp_iv, "B_beta": B_beta_iv, "odd_kernel": odd_k_const_iv}
+    assert all(0 < value.a < value.b for value in constants.values())
 
     print("=== Step 1: Decoded Part-I CAP & Profile-Independent Galerkin Blocks ===", flush=True)
     print(f"  r_lo = {hi(r_lo):.6e}, S(r_lo) <= {hi(S_r_lo):.8f} < 1", flush=True)
@@ -667,6 +637,34 @@ def main():
     print(f"  lam0* in [{lo(lam0_cert):.16f}, {hi(lam0_cert):.16f}]", flush=True)
 
     beta_w = 1.24
+    # Bind the two direct inversions to the same reference and correction
+    # used for the rank-48 Woodbury bounds, down to the binary64 matrices.
+    assert step3["input_hashes"] == {name: sha256_file(OUT_DIR / name) for name in
+                                    ("scan_beta.py", "step3_dwr_iv_cert.py", "step1_hp_newton.json")}
+    assert (step3["alpha"], step3["N"], step3["panels"], step3["degree"],
+            step3["beta_w"], step3["rank_r"], step3["deflation_shift"],
+            step3["gamma_sep"]) == (0.25, 400, 20, 20, beta_w, 48, -0.5, 0.035)
+    prof_ref = load_step1_profile()
+    L_ref, A0_ref, _, _ = build_weighted_L2_multipanel(prof_ref, beta_w=beta_w, P=20, p_deg=20)
+    w, vl, vr = eig(L_ref, left=True, right=True)
+    idx = np.argsort(-w.real)
+    w, vl, vr = w[idx], vl[:, idx], vr[:, idx]
+    i_one = int(np.argmin(np.abs(w - 1.0)))
+    w_tmp = np.abs(w - 0.0)
+    w_tmp[i_one] = 1e9
+    i_zero = int(np.argmin(w_tmp))
+    U2 = np.column_stack([vr[:, i_one].real, vr[:, i_zero].real])
+    V2 = np.column_stack([vl[:, i_one].real, vl[:, i_zero].real])
+    V2 = V2 @ np.linalg.inv(V2.T @ U2).T
+    F2_fixed = U2 @ np.diag([w[i_one].real - (-0.50), w[i_zero].real - (-0.50)]) @ V2.T
+    L_ref_def = L_ref - F2_fixed
+
+    matrix_hashes = {
+        key: hashlib.sha256(matrix.astype("<f8", copy=False).tobytes(order="C")).hexdigest()
+        for key, matrix in (("L", L_ref), ("A0", A0_ref), ("F2", F2_fixed), ("L_def", L_ref_def))
+    }
+    assert matrix_hashes == step3["matrix_sha256"], "inconsistent finite reference or deflation"
+
     blocks = build_profile_independent_galerkin_blocks(beta_w=beta_w, P=20, p_deg=20)
     x_all = blocks["x_all"]
     Q = len(x_all)
@@ -927,13 +925,14 @@ def main():
     n_th2 = 2.0 * rump_verified_op_norm(b_dpref_th2[:, None] * blocks["Ue1_raw_Rinv"], pad=1e-12)
     n_th3 = rump_verified_op_norm(b_dpref_th3[:, None] * blocks["Ue0_raw_Rinv"], pad=1e-12)
 
-    dA0_sym_ub_iv = chol_pad * iv.mpf(n_D2_sym)
+    # The continuum D2 multiplier misses the discrete advection term.
+    dA0_sym_ub_iv = chol_pad * (iv.mpf(n_adv) + iv.mpf(n_cloc))
     dL_ub_iv = chol_pad * (
         iv.mpf(n_adv) + iv.mpf(n_cloc) + iv.mpf(n_v2) + iv.mpf(n_th1) + iv.mpf(n_th2) + iv.mpf(n_th3)
     )
 
     print(f"  ||dA0_adv||_2  <= {n_adv:.4e}", flush=True)
-    print(f"  ||dA0_cloc||_2 <= {n_cloc:.4e} (sym ||dD2|| <= {n_D2_sym:.4e})", flush=True)
+    print(f"  ||dA0_cloc||_2 <= {n_cloc:.4e} (diagnostic ||dD2|| <= {n_D2_sym:.4e})", flush=True)
     print(f"  ||dK_v2||_2    <= {n_v2:.4e}", flush=True)
     print(f"  ||dK_th1||_2   <= {n_th1:.4e}", flush=True)
     print(f"  ||dK_th2||_2   <= {n_th2:.4e}", flush=True)
@@ -941,7 +940,7 @@ def main():
     print(f"  TOTAL ||delta L_gal(z*)||_2 <= {hi(dL_ub_iv):.6e}", flush=True)
 
     # 6. Coupled 60-digit mpmath.iv Stability Closure!
-    print("\n=== Step 5: 60-digit mpmath.iv Coupled Stability Theorem Closure ===", flush=True)
+    print("\n=== Step 5: 60-digit mpmath.iv Finite comparison conditional on (G) ===", flush=True)
     sym_A0_ref_ub = iv.mpf(float(step3["rump_cholesky_dissipativity"]["sym_max_A0_ub"]))
     sym_A1_ref_ub = iv.mpf(float(step3["rump_cholesky_dissipativity"]["sym_max_A1_ub"]))
     gamma_sep_iv = iv.mpf("0.035")
@@ -956,25 +955,9 @@ def main():
     assert hi(sym_A1_true_ub) < -0.09, f"A1 dissipativity failed: {hi(sym_A1_true_ub)}"
     assert lo(gap_true_lb) > 0.05, f"Spectral gap failed: {lo(gap_true_lb)}"
 
-    # Also compute Rump-certified direct resolvent upper bound for L_def(Theta_ref) at z_0 and z*
-    # so we certify BOTH Woodbury (< 222) and tight direct (< 60.0) bounds for the TRUE profile z*!
-    prof_ref = load_step1_profile()
-    L_ref, _, _, _ = build_weighted_L2_multipanel(prof_ref, beta_w=beta_w, P=20, p_deg=20)
-    w, vl, vr = eig(L_ref, left=True, right=True)
-    idx = np.argsort(-w.real)
-    w, vl, vr = w[idx], vl[:, idx], vr[:, idx]
-    i_one = int(np.argmin(np.abs(w - 1.0)))
-    w_tmp = np.abs(w - 0.0)
-    w_tmp[i_one] = 1e9
-    i_zero = int(np.argmin(w_tmp))
-    U2 = np.column_stack([vr[:, i_one].real, vr[:, i_zero].real])
-    V2 = np.column_stack([vl[:, i_one].real, vl[:, i_zero].real])
-    V2 = V2 @ np.linalg.inv(V2.T @ U2).T
-    F2_fixed = U2 @ np.diag([w[i_one].real - (-0.50), w[i_zero].real - (-0.50)]) @ V2.T
-    L_ref_def = L_ref - F2_fixed
-
     resolvent_certs = {}
     for label, z_pt in [("t0", -0.035 + 0.0j), ("t_worst_0.12", -0.035 + 0.12j)]:
+        assert step3["dwr_iv_60dps"][label]["z"] == [z_pt.real, z_pt.imag]
         # (a) From step3 certified Woodbury bound
         W_ref_ub = iv.mpf(float(step3["dwr_iv_60dps"][label]["woodbury_resolvent_ub"]))
         q_wood = W_ref_ub * dL_ub_iv
@@ -986,13 +969,19 @@ def main():
         n = L_ref_def.shape[0]
         B_mat = z_pt * np.eye(n, dtype=np.complex128) - L_ref_def.astype(np.complex128)
         X_mat = np.linalg.inv(B_mat)
-        # Rigorous Higham bound on residual I - B @ X
+        # Bound formation of zI-L_def and the complex matrix product.
+        # For n=400 the factor dominates gamma_(8n+16), rounding of the
+        # nonnegative majorant, and the decimal-to-binary point error.
         u_m = 2.0 ** -53
-        gam_n = ((n + 8) * u_m) / (1.0 - (n + 8) * u_m)
+        assert n == 400
         Res_fl = np.eye(n, dtype=np.complex128) - B_mat @ X_mat
-        err_B = gam_n * (np.abs(B_mat) @ np.abs(X_mat)) + 4.0 * u_m * (np.eye(n) + np.abs(Res_fl))
-        def_ub = rump_verified_op_norm(Res_fl, pad=1e-12) + float(np.linalg.norm(err_B, "fro")) * (1.0 + 1e-12)
+        scale = np.abs(L_ref_def) @ np.abs(X_mat) + (1 + abs(z_pt)) * np.abs(X_mat) + np.eye(n)
+        err_B = 16 * (n + 4) * u_m * scale
+        # Account for both real and imaginary components by 2 >= sqrt(2).
+        def_ub = hi(iv.mpf(rump_verified_op_norm(Res_fl, pad=1e-12)) +
+                    2 * iv.mpf(float(np.linalg.norm(err_B, "fro"))))
         X_ub = rump_verified_op_norm(X_mat, pad=1e-6)
+        assert 0 <= def_ub < 1 and X_ub > 0
         R_ref_direct_ub = iv.mpf(X_ub) / (iv.mpf(1) - iv.mpf(def_ub))
         q_direct = R_ref_direct_ub * dL_ub_iv
         assert hi(q_direct) < 1.0
@@ -1004,6 +993,8 @@ def main():
             "woodbury_neumann_q_ub": hi(q_wood),
             "woodbury_true_profile_ub": hi(W_true_ub),
             "woodbury_true_profile_iv": encode(W_true_ub),
+            "inverse_norm_ub": X_ub,
+            "inverse_residual_ub": def_ub,
             "direct_ref_rump_ub": hi(R_ref_direct_ub),
             "direct_neumann_q_ub": hi(q_direct),
             "direct_true_profile_ub": hi(R_true_direct_ub),
@@ -1022,16 +1013,23 @@ def main():
     )
 
     payload = {
-        "mission": "60-Digit mpmath.iv Coupled Profile + Linearized Stability Certificate at alpha = 1/4",
-        "tier": "interval_cap",
+        "mission": "Conditional finite Galerkin comparison at alpha = 1/4",
+        "tier": "conditional",
+        "conditional_on": "G",
+        "unverified_transfer_inputs": [
+            "raw_center_integral_velocity_and_joins",
+            "decimal_reference_to_binary64_assembly",
+        ],
         "scope_note": (
-            "UNCONDITIONAL on the true certified half-plane self-similar profile z* in B_{r_lo}(z_bar) "
-            "(removing the heuristic-profile caveat of step3_dwr_iv_cert.json). Stability bounds are "
-            "certified for the finite-dimensional N=400, beta_w=1.24 multi-panel Galerkin discretization "
-            "at z_0 = -0.035 and z* = -0.035 + 0.12i; continuum tail and full contour winding remain "
-            "open for the full continuum stability CAP."
+            "Conditional on (G) including the raw center velocity ratio versus the integral "
+            "velocity through two derivatives, profile transfer and all panel join errors "
+            "within the stated budgets. The same component budgets must also absorb "
+            "the additive discrepancy between the N=96 decimal reference and binary64 "
+            "assembly, including parameter rounding, jet evaluation, mass solves, "
+            "products and fixed deflation subtraction. Neither premise is verified. "
+            "N=400, two resolvent points only. No continuum conclusion."
         ),
-        "verdict": "CERTIFIED_COUPLED_PROFILE_STABILITY_PASS",
+        "verdict": "CONDITIONAL_FINITE_GALERKIN_PASS",
         "alpha": "1/4",
         "beta_w": beta_w,
         "N_galerkin": 400,
@@ -1043,6 +1041,8 @@ def main():
             "step3_dwr_iv_cert.json": sha_step3,
             Path(__file__).name: sha256_file(Path(__file__)),
         },
+        "reference_matrix_sha256": matrix_hashes,
+        "constant_enclosures": {key: encode(value) for key, value in constants.items()},
         "certified_profile_inputs": {
             "r_lo_iv": encode(r_lo),
             "r_lo_hi": hi(r_lo),
@@ -1078,8 +1078,11 @@ def main():
         "operator_perturbation_bounds": {
             "dA0_adv_ub": n_adv,
             "dA0_cloc_ub": n_cloc,
-            "dA0_sym_D2_ub": hi(dA0_sym_ub_iv),
-            "dA0_sym_D2_iv": encode(dA0_sym_ub_iv),
+            "dD2_diagnostic_ub": n_D2_sym,
+            "cholesky_pad": "1.0000000001",
+            "dA0_sym_method": "cholesky_pad * (dA0_adv_ub + dA0_cloc_ub)",
+            "dA0_sym_ub": hi(dA0_sym_ub_iv),
+            "dA0_sym_iv": encode(dA0_sym_ub_iv),
             "dK_v2_ub": n_v2,
             "dK_th1_ub": n_th1,
             "dK_th2_ub": n_th2,
@@ -1101,7 +1104,7 @@ def main():
         "elapsed_sec": time.time() - t0,
     }
 
-    out_path = OUT_DIR / "coupled_a025_profile_stability_cert.json"
+    out_path = cert_dir / "coupled_a025_profile_stability_cert.json"
     out_path.write_text(json.dumps(payload, indent=2) + "\n")
     print(f"\nSaved {out_path} in {time.time()-t0:.1f}s", flush=True)
 

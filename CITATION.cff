@@ -1,10 +1,8 @@
 cff-version: 1.2.0
-message: "If you use these certificates, verification scripts, or Lean 4 modules, please cite this release."
-title: "Computer-Assisted Enclosure, Weighted-L2 Stability, and Nonlinear Blowup for Half-Plane 1D-gSQG"
+message: "Cite this revised preprint by commit. The concept DOI also covers the earlier v3.0.0 release, whose profile enclosure is withdrawn."
+title: "Computer-Assisted Profile Enclosure, a Deflated Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG"
 abstract: "Preprint. Not peer reviewed."
-version: "3.0.0"
 doi: "10.5281/zenodo.24634322"
-date-released: "2026-12-02"
 license: "MIT"
 repository-code: "https://github.com/Brsanch/hqsw-halfplane-cap"
 authors:
@@ -16,6 +14,6 @@ keywords:
   - "self-similar blowup"
   - "computer-assisted proof"
   - "radii-polynomial method"
-  - "Fredholm spectral stability"
+  - "deflated spectral count"
   - "interval arithmetic"
   - "nonlinear stability"

@@ -1,21 +1,8 @@
 #!/usr/bin/env python3
-"""
-Step 3: Rigorous 60-digit mpmath.iv alpha-interval continuation box CAP
-for the 5-panel physical-x + far-field y_far HQSW half-plane profile!
+"""Legacy alpha-box experiment using a first-order tangent predictor.
 
-Certifies a continuous curve of exact solutions (p(alpha), beta_inf(alpha),
-tilde_c_l(alpha), tilde_c_theta(alpha), f_alpha) for ALL alpha in [alpha_lo, alpha_hi]
-simultaneously in unweighted ell^1(N_0)^5 x R^2:
-  1. 1st-order tangent predictor z_bar(alpha) = z_0 + (alpha - alpha_0) * z_1.
-  2. Exact forward-mode IVDual differentiation in alpha for 1st-order Mean Value Form:
-       Y_fin(box) <= ||A_0 F(z_0; alpha_0)||_1 + h * ||A_0 d/dalpha F(z_bar(box); box)||_1
-     and exact dF/dp column of J_FF(box) with zero finite-difference blowup.
-  3. Alpha-independent tau = h * u^4 desingularization with rigorous [0, u_0] tail enclosure.
-  4. Orthogonal-projection Bessel L^2 tail (zero interval subtraction cancellation!)
-     and phi-IBP H^1 -> ell^1 continuum all-k (k > N_m) Z_1 bounds across the entire alpha-box.
-  5. Tightened panel-wise Z_2(box) and strict convexity endpoint check S(r_lo) < 1, S(r_hi) < 1.
-
-Saves lossless 4-int libmp endpoint tuples to a025_box_continuation_cert.json.
+Interval arithmetic controls selected operations in the collocation calculation.
+The projection errors needed for a uniform continuum theorem remain open.
 """
 from __future__ import annotations
 
@@ -35,19 +22,186 @@ from mpmath import mp, iv
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hqsw_interval import hi, lo, upper, lower, encode, l1
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from certify_part1_pointwise_a025 import (
-    iv_roots_jacobi,
-    iv_cheb_T_vec_fast,
-    iv_cheb_T_vec_nowrap,
-    iv_cheb_eval,
-    iv_lobatto_01,
-    iv_dct_lobatto_mat,
-    iv_matvec,
-    iv_gl_subpanels,
-    invert_J_mid_mp,
-    make_bj_evaluator,
-)
+from step1_multipanel_newton50 import mp_roots_jacobi
+
+
+# Collocation helpers from the earlier profile calculation (7497b75).
+# Kept local so this diagnostic is independent of the continuum projection.
+def iv_roots_jacobi(n: int, a_frac: tuple[int, int], b_frac: tuple[int, int]):
+    """Compute Gauss-Jacobi nodes & weights in 75-digit mp, padded for this diagnostic."""
+    old_dps = mp.dps
+    mp.dps = 75
+    a_mp = mp.mpf(a_frac[0]) / a_frac[1]
+    b_mp = mp.mpf(b_frac[0]) / b_frac[1]
+    nodes_mp, weights_mp = mp_roots_jacobi(n, a_mp, b_mp)
+    mp.dps = old_dps
+    nodes_iv = [iv.mpf([x - mp.mpf("1e-62"), x + mp.mpf("1e-62")]) for x in nodes_mp]
+    weights_iv = [iv.mpf([w - mp.mpf("1e-62"), w + mp.mpf("1e-62")]) for w in weights_mp]
+    return nodes_iv, weights_iv
+
+
+def iv_cheb_T_vec_fast(N: int, u):
+    """Fast 3-term Chebyshev recurrence for tight point-like u (width ~1e-62)."""
+    res = [iv.mpf(1)]
+    if N == 0:
+        return res
+    res.append(u)
+    two_u = 2 * u
+    for _ in range(2, N + 1):
+        res.append(two_u * res[-1] - res[-2])
+    return res
+
+
+def iv_acos_monotone(u):
+    """Rigorous outward-rounded acos(u) via strict decreasing monotonicity on [-1, 1]."""
+    u_a = lower(u)
+    u_b = upper(u)
+    if u_a < -1:
+        u_a = mp.mpf(-1)
+    if u_b > 1:
+        u_b = mp.mpf(1)
+    old_dps = mp.dps
+    mp.dps = 75
+    th_lo = mp.acos(u_b) - mp.mpf("1e-65")
+    th_hi = mp.acos(u_a) + mp.mpf("1e-65")
+    mp.dps = old_dps
+    if th_lo < 0:
+        th_lo = mp.mpf(0)
+    return iv.mpf([th_lo, th_hi])
+
+
+def iv_cheb_T_vec_nowrap(N: int, u):
+    """Zero-wrapping Chebyshev evaluation T_k(u) = cos(k * acos(u)) in iv."""
+    th = iv_acos_monotone(u)
+    return [iv.mpf(1)] + [iv.cos(k * th) for k in range(1, N + 1)]
+
+
+def iv_cheb_eval(a_vec, t):
+    """Zero-wrapping shifted Chebyshev evaluation sum_{k=0}^N a_k T*_k(t) in iv."""
+    Tv = iv_cheb_T_vec_nowrap(len(a_vec) - 1, 2 * t - 1)
+    return sum((a_vec[k] * Tv[k] for k in range(len(a_vec))), iv.mpf(0))
+
+
+def iv_lobatto_01(N: int):
+    return [(1 - iv.cos(iv.pi * i / N)) / 2 for i in range(N + 1)]
+
+
+def iv_dct_lobatto_mat(N: int):
+    w = [iv.mpf(1)] * (N + 1)
+    w[0] = iv.mpf(1) / 2
+    w[N] = iv.mpf(1) / 2
+    M = [[iv.mpf(0)] * (N + 1) for _ in range(N + 1)]
+    two_over_N = iv.mpf(2) / N
+    for j in range(N + 1):
+        sgn = iv.mpf(1) if (j % 2 == 0) else iv.mpf(-1)
+        fac = two_over_N * w[j] * sgn
+        for i in range(N + 1):
+            M[j][i] = fac * iv.cos(iv.pi * j * i / N) * w[i]
+    return M
+
+
+def iv_matvec(M, v):
+    return [sum((row[j] * v[j] for j in range(len(v))), iv.mpf(0)) for row in M]
+
+
+def iv_gl_subpanels(a, b, x):
+    """Geometric split of [a, b] toward endpoint closest to x."""
+    af, bf, xf = float(a.mid), float(b.mid), float(x.mid)
+    h = bf - af
+    if xf < af:
+        d = af - xf
+        if d >= 0.5 * h:
+            return [(a, b)]
+        pts = [a]
+        cur = af + max(d, 1e-12 * h)
+        while cur < bf - 1e-14 * h:
+            pts.append(iv.mpf(cur))
+            cur = af + 3.0 * (cur - af)
+        pts.append(b)
+        return list(zip(pts[:-1], pts[1:]))
+    else:
+        d = xf - bf
+        if d >= 0.5 * h:
+            return [(a, b)]
+        pts = [b]
+        cur = bf - max(d, 1e-12 * h)
+        while cur > af + 1e-14 * h:
+            pts.append(iv.mpf(cur))
+            cur = bf - 3.0 * (bf - cur)
+        pts.append(a)
+        pts.reverse()
+        return list(zip(pts[:-1], pts[1:]))
+
+
+def invert_J_mid_mp(J_iv, dps=55):
+    """Compute 55-digit approximate inverse A_F via float64 LU + 2 Newton-Schulz steps."""
+    n = len(J_iv)
+    J_f64 = np.array([[float(J_iv[i][j].mid) for j in range(n)] for i in range(n)], dtype=np.float64)
+    A_f64 = np.linalg.inv(J_f64)
+    old_dps = mp.dps
+    mp.dps = dps
+    J_m = mp.matrix([[mp.mpf(J_iv[i][j].mid) for j in range(n)] for i in range(n)])
+    A_m = mp.matrix([[mp.mpf(float(A_f64[i, j])) for j in range(n)] for i in range(n)])
+    I_m = mp.eye(n)
+    for _ in range(2):
+        R_m = I_m - J_m * A_m
+        A_m = A_m + A_m * R_m
+    mp.dps = old_dps
+    return [[iv.mpf(A_m[i, j]) for j in range(n)] for i in range(n)]
+
+
+# ---------------------------------------------------------------------------
+# Fast trig antiderivative helper for Bessel adjoints
+# ---------------------------------------------------------------------------
+
+def make_bj_evaluator(a_fp_panel, j_max: int, from_zero: bool):
+    """
+    Return fast evaluator for:
+      - from_zero=True:  b_j(eta) = int_0^eta f_fp(th) cos(j*th) dth
+      - from_zero=False: b_j(eta) = int_eta^pi f_fp(th) cos(j*th) dth
+    Pre-filters negligible |a_l| < 1e-18 and computes sin(m*eta) ONCE per eta!
+    """
+    active = []
+    max_l = 0
+    for l, val in enumerate(a_fp_panel):
+        al_s = val * (iv.mpf(1) if l % 2 == 0 else iv.mpf(-1))
+        if hi(abs(al_s)) >= 1e-18:
+            active.append((l, al_s))
+            max_l = l
+    max_m = max_l + j_max
+
+    def eval_bj(eta):
+        # Precompute sin(m*eta) for m = 0..max_m via 1 cos/sin + Chebyshev-2 recurrence?
+        # Even simpler and zero-wrapping: direct iv.sin(m*eta) for m = 1..max_m (~35 calls instead of 1100!)
+        sins = [iv.mpf(0)] + [iv.sin(m * eta) for m in range(1, max_m + 1)]
+        out = [iv.mpf(0)] * (j_max + 1)
+        if from_zero:
+            half_eta = eta / 2
+            for l, al_s in active:
+                for j in range(j_max + 1):
+                    val = half_eta if (l + j == 0) else sins[l + j] / (2 * (l + j))
+                    if l == j:
+                        val += half_eta
+                    elif l > j:
+                        val += sins[l - j] / (2 * (l - j))
+                    else:
+                        val += -sins[j - l] / (2 * (l - j))
+                    out[j] += al_s * val
+        else:
+            half_rem = (iv.pi - eta) / 2
+            for l, al_s in active:
+                for j in range(j_max + 1):
+                    val = half_rem if (l + j == 0) else -sins[l + j] / (2 * (l + j))
+                    if l == j:
+                        val += half_rem
+                    elif l > j:
+                        val += -sins[l - j] / (2 * (l - j))
+                    else:
+                        val += sins[j - l] / (2 * (l - j))
+                    out[j] += al_s * val
+        return out
+
+    return eval_bj
 
 
 # ---------------------------------------------------------------------------
@@ -1790,12 +1944,12 @@ def compute_box_Z1_iv(cap: MultiPanelBoxIV, A0_iv, info: dict, z_box, alpha_box)
 
 
 # ---------------------------------------------------------------------------
-# Main alpha-box certification driver
+# Legacy alpha-box diagnostic
 # ---------------------------------------------------------------------------
 
 def main():
     t0 = time.time()
-    work_dir = Path(__file__).resolve().parent.parent / "certs"
+    work_dir = Path(os.environ.get("HQSW_CERT_DIR") or Path(__file__).resolve().parent.parent / "certs")
     scripts_dir = Path(__file__).resolve().parent
     anchor_path = scripts_dir / "box_anchor50.json"
     anchor = json.loads(anchor_path.read_text())
@@ -1805,7 +1959,7 @@ def main():
     pin_panel = int(anchor["pin_panel"])
     c_pin_num, c_pin_den = anchor["c_pin_frac"]
 
-    # Optional CLI override for half-width h (default: Theorem 3.3 box [0.24994999, 0.24995001], h = 1e-8)
+    # Optional CLI override for half-width h (default: diagnostic box [0.24994999, 0.24995001], h = 1e-8)
     a0_num, a0_den = anchor["alpha_mid_frac"]
     h_num, h_den = (1, 100000000)
     if len(sys.argv) == 3:
@@ -1820,7 +1974,7 @@ def main():
     alpha_box = iv.mpf([lower(alpha_lo), upper(alpha_hi)])
     da_box = iv.mpf([-upper(h_iv), upper(h_iv)])
 
-    print(f"=== Step 3: 60-Digit mpmath.iv Alpha-Box Continuation CAP ===", flush=True)
+    print(f"=== Step 3: 60-Digit mpmath.iv Alpha-Box Diagnostic ===", flush=True)
     print(f"  alpha in [{lo(alpha_lo):.7f}, {hi(alpha_hi):.7f}] (h={hi(h_iv):.2e}), N_list={N_list}", flush=True)
 
     cap = MultiPanelBoxIV(edges_frac, N_list, pin_panel=pin_panel, nq_smooth=40, nq_int=20, dps=60)
@@ -1951,7 +2105,7 @@ def main():
     Y_tail_da = _eval_oversampled_tail(state_dual_box, z_dual_box[cap.n_coeff + 1], z_dual_box[cap.n_coeff], alpha_dual_box, is_dual_mode=True)
     Y_tail_box = Y_tail_0 + h_iv * Y_tail_da
     Y_box = Y_fin_box + Y_tail_box
-    print(f"  Certified Y_tail(0) <= {hi(Y_tail_0):.3e}, Y'_tail(box) <= {hi(Y_tail_da):.3e} => Y_tail(box) <= {hi(Y_tail_box):.3e}, Y(box) <= {hi(Y_box):.3e}", flush=True)
+    print(f"  Estimated Y_tail(0) <= {hi(Y_tail_0):.3e}, Y'_tail(box) <= {hi(Y_tail_da):.3e} => Y_tail(box) <= {hi(Y_tail_box):.3e}, Y(box) <= {hi(Y_box):.3e}", flush=True)
 
     # 5. Z0_leak(box) via min(H^1, H^2) tail across the box
     Z0_leak = iv.mpf(0)
@@ -2003,7 +2157,7 @@ def main():
             Z0_leak = col_leak
 
     Z0_box = Z0_fin + Z0_leak
-    print(f"  Certified Z0_leak(box) <= {hi(Z0_leak):.5f}, Z0(box) <= {hi(Z0_box):.5f}", flush=True)
+    print(f"  Estimated Z0_leak(box) <= {hi(Z0_leak):.5f}, Z0(box) <= {hi(Z0_box):.5f}", flush=True)
 
     # 6. Continuum all-k Z1(box) across ALL 5 panels and ALL alpha in alpha_box!
     Z1_box, Z1_breakdown = compute_box_Z1_iv(cap, A0_iv, info_box, z_box, alpha_box)
@@ -2035,11 +2189,11 @@ def main():
 
     C2_a = sum(f_l1_panel, iv.mpf(0)) * (C_L1_tot * C_L1_tot + C_L2_tot)
     Z2_box = (A0_l1 + 1) * (C2_a + C2_p)
-    print(f"  Certified tightened Z2(box) <= {hi(Z2_box):.3e} on B_{{r_max}} (r_max = {hi(r_max):.1e})", flush=True)
+    print(f"  Estimated tightened Z2(box) <= {hi(Z2_box):.3e} on B_{{r_max}} (r_max = {hi(r_max):.1e})", flush=True)
 
     # 8. Strict convexity endpoint check S(r_lo) < 1, S(r_hi) < 1
-    verdict = "CERTIFIED_ALPHA_BOX_CAP_PASS" if hi(Z_box) < 1.0 else "BLOCKED_Z1_EXCEEDS_1"
-    if verdict == "CERTIFIED_ALPHA_BOX_CAP_PASS":
+    verdict = "ALPHA_BOX_DIAGNOSTIC_PASS" if hi(Z_box) < 1.0 else "BLOCKED_Z1_EXCEEDS_1"
+    if verdict == "ALPHA_BOX_DIAGNOSTIC_PASS":
         margin = 1.0 - hi(Z_box)
         disc = margin * margin - 4.0 * hi(Y_box) * hi(Z2_box)
         if disc <= 0.0:
@@ -2070,19 +2224,21 @@ def main():
     print(f"  r_hi = {hi(r_hi):.3e} -> S(r_hi) <= {hi(S_hi):.6f}", flush=True)
     print(f"  VERDICT: {verdict} (elapsed {time.time()-t0:.1f}s)", flush=True)
 
-    # 9. Uniform certified physical parameter enclosures across ALL alpha in [alpha_lo, alpha_hi]
+    # 9. Parameter estimates for the collocation model
     p_unif = z_box[cap.n_coeff] + iv.mpf([-upper(r_lo), upper(r_lo)])
     beta_unif = (p_unif + 2 * alpha_box - 1) / 2
     tcl_unif = 1 / (2 * beta_unif)
-    tct_unif = (tcl_unif - 2) / 2
+    # The factor 2*alpha varies over the box (which excludes 1/4).
+    tct_unif = 2 * alpha_box * tcl_unif - 1
     lam0_unif = z_box[cap.n_coeff + 1] + iv.mpf([-upper(r_lo), upper(r_lo)])
 
     def pack_iv(x):
         return {"exact_iv": encode(x), "lo": lo(x), "hi": hi(x)}
 
     out = {
-        "mission": "Rigorous 60-Digit Multi-Panel Physical-x Alpha-Interval Continuation Box CAP",
-        "tier": "interval_cap",
+        "mission": "Legacy alpha-box collocation diagnostic",
+        "tier": "diagnostic",
+        "scope_note": "Heuristic collocation experiment. No uniform continuum enclosure.",
         "verdict": verdict,
         "alpha_box": pack_iv(alpha_box),
         "alpha_mid_frac": [a0_num, a0_den],
@@ -2092,7 +2248,7 @@ def main():
         "pin_panel": pin_panel,
         "c_pin_frac": [c_pin_num, c_pin_den],
         "dps": 60,
-        "certified_uniform_parameters": {
+        "estimated_parameters": {
             "p": pack_iv(p_unif),
             "beta_inf": pack_iv(beta_unif),
             "tilde_c_l": pack_iv(tcl_unif),
@@ -2123,10 +2279,10 @@ def main():
             "r_hi": pack_iv(r_hi),
             "S_r_lo": pack_iv(S_lo),
             "S_r_hi": pack_iv(S_hi),
-            "convexity_note": "S(r) = Y/r + Z + Z2*r satisfies S''(r) = 2*Y/r^3 > 0 on (0, r_max]; S(r_lo)<1 and S(r_hi)<1 certify S(r)<1 uniformly for all r in [r_lo, r_hi] and all alpha in alpha_box.",
+            "convexity_note": "Convexity checks the stored scalar polynomial only. The collocation inputs lack continuum error bounds.",
         },
         "source_hashes": {
-            "step3_certify_box_iv.py": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            Path(__file__).name: hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "box_anchor50.json": hashlib.sha256(anchor_path.read_bytes()).hexdigest(),
         },
         "elapsed_sec": time.time() - t0,

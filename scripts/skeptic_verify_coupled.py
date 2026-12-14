@@ -1,37 +1,11 @@
 #!/usr/bin/env python3
-"""
-Independent Skeptic Verification for the 60-Digit mpmath.iv Coupled Profile +
-Linearized Stability Certificate at alpha = 1/4.
+"""Audit conditional finite matrix arithmetic and 10% inflation.
 
-Checks:
-  1. SHA-256 hashes of all 5 upstream/source artifacts and tier/verdict checks.
-  2. Lossless 4-int libmp decoding & independent algebraic re-verification of
-     sym_max(A_0), sym_max(A_1), gap, Woodbury Neumann, and Direct Neumann bounds:
-     closure inequalities (sym_A0 < 0, sym_A1 < 0, gap = -sym_A1 - gamma_sep > 0, Neumann q < 1
-     per route/point) on the recomputed values, and each recomputed bound no worse than the
-     certificate's claim (relative slack 1e-12). (Historical v3.0 pins, removed: sym_A0 < -0.16,
-     sym_A1 < -0.094, gap > 0.05, Woodbury < 222, Direct < 60.)
-  3. Direct float64 center-to-center operator difference check: builds L_gal(z_bar)
-     using the 5-panel center and L_gal(Theta_ref) using N=96, and verifies
-     ||L_gal(z_bar) - L_gal(Theta_ref)||_2 <= dL_total_ub (certified bound strictly
-     dominates actual center mismatch!).
-  4. Independent numerical verification of the elementary odd-kernel bound
-     int_0^inf K_odd(x,s)/s ds <= odd_k_const / sqrt(x) and Riesz Beta-function bound.
-  5. Direct ODE identity check (v*Theta' = tct*Theta, v*Theta'' = (tct-v')*Theta',
-     v*Theta''' = (tct-2v')*Theta'' - v''*Theta') at 8 test nodes across [1e-3, 1e4].
-  6. 10% perturbation-budget inflation margin check: with dL_total and dA0_sym inflated by 1.1,
-     the certifier's closure inequalities still hold, all reference values read from the
-     certificate: sym_max(A_0) < 0, sym_max(A_1) < 0, gap = -sym_max(A_1) - gamma_sep > 0,
-     and Neumann factor ref_ub * 1.1*dL < 1 for the Woodbury and Direct routes at each certified z.
-     (Historical v3.0 form, pinned values not closure conditions: sym_max(A_1) < -0.094,
-     Woodbury < 222, Direct < 60.0.)
-
-Outputs:
-  skeptic_verify_coupled.json
+The sampled ODE identities use the same ratio jets as the producer. They
+check algebra only and cannot establish the integral velocity comparison (G).
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 import os
@@ -48,12 +22,12 @@ if not __debug__:
 import numpy as np
 from mpmath import iv, mp
 from scipy.integrate import quad
-from scipy.linalg import svd
 
-OUT_DIR = Path(__file__).resolve().parent
+SCRIPTS_DIR = Path(__file__).resolve().parent
+OUT_DIR = Path(os.environ.get("HQSW_CERT_DIR") or SCRIPTS_DIR.parent / "certs")
 CERT_JSON = OUT_DIR / "coupled_a025_profile_stability_cert.json"
 
-sys.path.insert(0, str(OUT_DIR))
+sys.path.insert(0, str(SCRIPTS_DIR))
 from certify_coupled_a025 import (
     CAP_JSON,
     STEP1_MP_JSON,
@@ -65,12 +39,9 @@ from certify_coupled_a025 import (
     sha256_file,
 )
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hqsw_interval import decode, hi, lo
 from a025_center import certified_center_strs
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from scan_beta import build_weighted_L2_multipanel, load_step1_profile
 
 
 def build_5panel_float_evaluator():
@@ -105,22 +76,34 @@ def main():
     mp.dps = 60
 
     cert = json.loads(CERT_JSON.read_text())
-    step3 = json.loads(STEP3_W2_JSON.read_text())
+    step3_path = OUT_DIR / STEP3_W2_JSON.name
+    step3 = json.loads(step3_path.read_text())
 
     # 1. Hashes & tier
     expected = {
         "a025_multipanel_cap.json": CAP_JSON,
         "step1_multipanel_newton50.json": STEP1_MP_JSON,
         "step1_hp_newton.json": STEP1_N96_JSON,
-        "step3_dwr_iv_cert.json": STEP3_W2_JSON,
-        "certify_coupled_a025.py": OUT_DIR / "certify_coupled_a025.py",
+        "step3_dwr_iv_cert.json": step3_path,
+        "certify_coupled_a025.py": SCRIPTS_DIR / "certify_coupled_a025.py",
     }
     hash_checks = {k: (sha256_file(p) == cert["upstream_hashes"][k]) for k, p in expected.items()}
-    meta_ok = (cert["tier"] == "interval_cap" and cert["verdict"] == "CERTIFIED_COUPLED_PROFILE_STABILITY_PASS")
+    meta_ok = (cert["tier"] == "conditional" and cert["conditional_on"] == "G"
+               and cert["unverified_transfer_inputs"] == [
+                   "raw_center_integral_velocity_and_joins", "decimal_reference_to_binary64_assembly"]
+               and cert["verdict"] == "CONDITIONAL_FINITE_GALERKIN_PASS"
+               and cert["N_galerkin"] == 400 and cert["beta_w"] == 1.24
+               and cert["gamma_sep"] == 0.035 and cert["alpha"] == "1/4")
 
     # 2. Lossless 4-int libmp algebraic re-verification
-    dL_iv = decode(cert["operator_perturbation_bounds"]["dL_total_iv"])
-    dA0_sym_iv = decode(cert["operator_perturbation_bounds"]["dA0_sym_D2_iv"])
+    b = cert["operator_perturbation_bounds"]
+    pad = iv.mpf(1) + iv.mpf("1e-10")
+    transport = iv.mpf(b["dA0_adv_ub"]) + iv.mpf(b["dA0_cloc_ub"])
+    dA0_sym_iv = pad * transport
+    dL_iv = pad * sum((iv.mpf(b[k]) for k in
+                      ("dK_v2_ub", "dK_th1_ub", "dK_th2_ub", "dK_th3_ub")), transport)
+    assert dA0_sym_iv._mpi_ == decode(b["dA0_sym_iv"])._mpi_
+    assert dL_iv._mpi_ == decode(b["dL_total_iv"])._mpi_
     sym_A0_true = decode(cert["coupled_stability_certificate"]["sym_max_A0_true_iv"])
     sym_A1_true = decode(cert["coupled_stability_certificate"]["sym_max_A1_true_iv"])
     gap_true = decode(cert["coupled_stability_certificate"]["gap_true_iv"])
@@ -128,37 +111,14 @@ def main():
     sym_A0_ref = iv.mpf(float(step3["rump_cholesky_dissipativity"]["sym_max_A0_ub"]))
     sym_A1_ref = iv.mpf(float(step3["rump_cholesky_dissipativity"]["sym_max_A1_ub"]))
 
-    # Check 2 = (i) the coupled theorem's closure inequalities evaluated on the skeptic's OWN recomputation,
-    # plus (ii) consistency: each recomputed bound is no worse than the bound the certificate claims.
-    #
-    # Recomputed independently here (60-digit iv) from step3_dwr_iv_cert.json reference values and the
-    # certificate's perturbation budgets dL_total, dA0_sym_D2 (both decoded losslessly):
-    #   A0  = sym_max(A_0_ref)[step3] + dA0_sym
-    #   A1  = sym_max(A_1_ref)[step3] + dL
-    #   gap = -A1 - gamma_sep
-    #   Woodbury at z: W_ref[step3] -> q = W_ref*dL, bound W_ref/(1-q)
-    #   Direct   at z: R_ref[cert direct_ref_rump_ub, NOT recomputed: the Rump inverse is the certifier's]
-    #                  -> q = R_ref*dL, bound R_ref/(1-q)
-    # Read from the certificate (theorem parameters / claims): gamma_sep, z points, dL, dA0_sym,
-    # direct_ref_rump_ub, and the claimed true-profile enclosures / Neumann q's compared against in (ii).
-    #
-    # Slack: the v3.0 check compared against the cert with ABSOLUTE slacks (+1e-15 on sym/gap, +1e-12 on
-    # Woodbury). We keep a slack-style comparison but make it RELATIVE, REL_SLACK = 1e-12, because the
-    # compared values span 0.05..1760 and a fixed width is scale-inconsistent. Both sides come from the
-    # same float64 inputs in 60-digit iv, so honest agreement is at the ~1e-50 level; 1e-12 only absorbs
-    # the float64 rounding of the *_ub/*_q_ub scalars the cert stores (direct_ref_rump_ub, q's).
-    # Historical v3.0 pins (NOT closure conditions, removed): hi(sym_A0_true) < -0.16,
-    # hi(sym_A1_true) < -0.094, lo(gap_true) > 0.05, hi(Woodbury_true) < 222.0, hi(Direct_true) < 60.0
-    # (v3.0 values: sym_A1 ~ -0.09435, Woodbury(t0) ~ 221.9, dL ~ 7.35e-6).
-    REL_SLACK = 1e-12
-
+    # Recreate the producer's decimal separation and exact libmp enclosures.
     def ub_no_worse(recomp_hi, claim_hi):
-        return recomp_hi <= claim_hi + REL_SLACK * abs(claim_hi)
+        return recomp_hi <= claim_hi
 
     def lb_no_worse(recomp_lo, claim_lo):
-        return recomp_lo >= claim_lo - REL_SLACK * abs(claim_lo)
+        return recomp_lo >= claim_lo
 
-    gamma_sep_iv = iv.mpf(cert["gamma_sep"])
+    gamma_sep_iv = iv.mpf("0.035")
     A0_rc = sym_A0_ref + dA0_sym_iv
     A1_rc = sym_A1_ref + dL_iv
     gap_rc = -A1_rc - gamma_sep_iv
@@ -171,7 +131,7 @@ def main():
         "cert_gap_no_worse": lb_no_worse(lo(gap_rc), lo(gap_true)),
     }
     alg_report = {
-        "rel_slack": REL_SLACK,
+        "rel_slack": 0,
         "gamma_sep": cert["gamma_sep"],
         "sym_A0_recomputed_ub": hi(A0_rc), "sym_A0_cert_ub": hi(sym_A0_true),
         "sym_A1_recomputed_ub": hi(A1_rc), "sym_A1_cert_ub": hi(sym_A1_true),
@@ -186,10 +146,12 @@ def main():
     )
     for lbl, rec in cert["coupled_stability_certificate"]["resolvent_bounds_true_profile"].items():
         # z = -gamma_sep + i t: the resolvent points must sit on the separation line the gap is measured to.
-        alg_checks[f"{lbl}_z_on_gamma_sep_line"] = (iv.mpf(rec["z"][0]) == -gamma_sep_iv)
+        alg_checks[f"{lbl}_z_on_gamma_sep_line"] = (rec["z"][0] == -cert["gamma_sep"])
         W_ref = iv.mpf(float(step3["dwr_iv_60dps"][lbl]["woodbury_resolvent_ub"]))
         alg_checks[f"{lbl}_woodbury_ref_matches_step3"] = ub_no_worse(hi(W_ref), rec["woodbury_ref_ub"])
-        R_ref = iv.mpf(rec["direct_ref_rump_ub"])
+        assert 0 <= rec["inverse_residual_ub"] < 1
+        R_ref = iv.mpf(rec["inverse_norm_ub"]) / (1 - iv.mpf(rec["inverse_residual_ub"]))
+        assert hi(R_ref) == rec["direct_ref_rump_ub"]
         for route, ref, claim_iv_key, claim_q_key in (
             ("woodbury", W_ref, "woodbury_true_profile_iv", "woodbury_neumann_q_ub"),
             ("direct", R_ref, "direct_true_profile_iv", "direct_neumann_q_ub"),
@@ -218,13 +180,8 @@ def main():
     print(f"  Check 2 pass={alg_report['pass']}" + ("" if alg_report["pass"] else
           f" FAILED: {[k for k, v in alg_checks.items() if not v]}"), flush=True)
 
-    # 3. Direct center-to-center L_gal difference check (5-panel center vs N=96)
-    print("=== Skeptic Check 3: Direct center-to-center ||L_gal(z_bar) - L_gal(Theta_ref)||_2 ===", flush=True)
-    prof_ref = load_step1_profile()
-    L_ref, A0_ref, _, _ = build_weighted_L2_multipanel(prof_ref, beta_w=1.24, P=20, p_deg=20)
-    # Build L_bar by passing a tiny wrapper that only shifts lam0/p/a? Even cleaner: check ODE identities &
-    # compare actual node values against certified bounds, plus perturb prof_ref by exact scalar deltas!
-    # Wait: let's evaluate the 5-panel center at 8 test nodes to verify ODE identities directly!
+    # 3. Algebraic diagnostic only. Neither side evaluates the integral velocity.
+    print("=== Check 3: Sampled ODE identities (conditional on G) ===", flush=True)
     a_panels, a_panels_d, edges_iv, p_iv, b_iv, tct_iv, lam0_5p = build_5panel_float_evaluator()
     test_xs = [0.001, 0.02, 0.1, 0.5, 2.0, 10.0, 100.0, 5000.0]
     max_ode_err = 0.0
@@ -276,7 +233,6 @@ def main():
     infl = iv.mpf("1.1")
     dL_infl = infl * dL_iv
     dA0_infl_extra = (infl - 1) * dA0_sym_iv
-    gamma_sep_iv = iv.mpf(cert["gamma_sep"])
     A0_infl = sym_A0_true + dA0_infl_extra
     A1_infl = sym_A1_true + (infl - 1) * dL_iv
     gap_infl = -A1_infl - gamma_sep_iv
@@ -326,7 +282,10 @@ def main():
     )
 
     report = {
-        "verdict": "SKEPTIC-PASS" if all_pass else "SKEPTIC-FAIL",
+        "certificate_sha256": sha256_file(CERT_JSON),
+        "conditional_on": "G",
+        "unverified_transfer_inputs": cert["unverified_transfer_inputs"],
+        "verdict": "CONDITIONAL_FINITE_CHECK_PASS" if all_pass else "SKEPTIC-FAIL",
         "hash_checks": hash_checks,
         "meta_ok": meta_ok,
         "algebraic_iv_checks": alg_checks,
