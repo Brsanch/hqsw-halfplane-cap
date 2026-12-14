@@ -1,32 +1,38 @@
 {
-  "verdict": "SKEPTIC_PART3_NONLINEAR_BLOWUP_PASS",
+  "conditional_on": {
+    "lr_deflated_count_zero": "The LR midpoint deflation has no spectrum in Re z >= -0.035. Boundary invertibility and Kato transfer alone do not establish the initial count.",
+    "lr_low_side_inflow": "The reported LR error bounds remain valid after including low-side inflow in every compression, including circle solves and the energy integral.",
+    "lr_profile_transfer": "The raw z_bar LR transfer bounds must cover nonlocal velocity defects and all raw join mismatches. The calculation omits both contributions. The sampled characteristic identity is algebraic.",
+    "lr_auxiliary_bounds": "The separate LR floating point and complex quadrature estimates hold on their full domains."
+  },
+  "verdict": "SKEPTIC_PART3_NONLINEAR_BLOWUP_CONDITIONAL_PASS",
   "iv_dps": 50,
   "input_hashes_verified": {
-    "a025_multipanel_cap.json": "4582880042d025ec0090eb2c2e299f6074437727c424ed6da2443c08cd851dee",
-    "step1_multipanel_newton50.json": "39113b027137f18e5299d415432c8a4163c96d4be31260a93be80a55113173c8",
-    "part2_lyapunov_riesz_cert.json": "7d88c52075ca024167b5684a48d41c401be56353144740ca4c92c3b1d18582a8",
-    "part3_c4_ball_5panel_iv.py": "10a6b910bb85b2d57377a6b580585bf84a5db4e819493dc981f70a6bb930a54e",
-    "certify_part3_nonlinear_blowup.py": "e8265c868db1f2ff7b0cbc046a35d099bba07e0102fa78e05cb1d8ef5253fa2d"
+    "a025_multipanel_cap.json": "005a7155de09c98e2b7ff183ed40573317827e6aa66f4ab58a77ab1eb714af84",
+    "step1_multipanel_newton50.json": "ce767bd976de596545ea9b7ee564b232df1bfc7f6e31d7cdb3411961f19d64bc",
+    "part2_lyapunov_riesz_cert.json": "a5d4a8fa6e197cad74fca653b7e6f14c76fb5ff1efd3d4662a46f693abca8c43",
+    "part3_c4_ball_5panel_iv.py": "c7dd626dba79b240749050cc0984b466b01b8a127535b5b2461327756d044245",
+    "certify_part3_nonlinear_blowup.py": "9263935ffa6122685bba55baaa50793b5ed27ddf1322237d92d58ba661b03da6"
   },
   "spot_checks": {
-    "center_D3_max_spot_ub": -0.36085196171146633,
+    "center_D3_max_spot_ub": -0.3608522545611588,
     "ibp_lin_near_schur_ub": 0.043821570959071306,
     "ibp_lin_far_h2_ub": 4647.868371398584,
     "ibp_nl_near_schur_ub": 9.107197986021653,
     "ibp_nl_far_h2_ub": 91.31480243189073
   },
   "reverified_inequalities": {
-    "gamma_3_lb": 0.35256339134967235,
-    "margin_nl_lb": 0.0075,
-    "mod_invert_ratio_ub": 4.069455579744002e-20,
-    "blowup_int_ub": 1.6397731285694064e-38,
+    "gamma_3_lb": 0.3525648570566004,
+    "margin_nl_lb": 0.007500000000000001,
+    "mod_invert_ratio_ub": 9.218128133269386e-20,
+    "blowup_int_ub": 1.1716982874122186e-37,
     "ift_self_map_ratio_ub": 0.39999999999999997,
-    "ift_contraction_ub": 5.555555642394666e-29,
-    "init_energy_sqrt_over_delta_boot_ub": 0.40000025073758844,
+    "ift_contraction_ub": 1.6694309037453626e-28,
+    "init_energy_sqrt_over_delta_boot_ub": 0.40000034890003433,
     "n_unstable_modes": 2,
     "n_modulation_params": 2,
     "codimension": 0,
     "zero_magic_constants": true
   },
-  "elapsed_sec": 1.3359448909759521
+  "elapsed_sec": 1.8001830577850342
 }

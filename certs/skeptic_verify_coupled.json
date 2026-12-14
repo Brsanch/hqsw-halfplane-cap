@@ -35,40 +35,40 @@
   "algebraic_iv_report": {
     "rel_slack": 1e-12,
     "gamma_sep": 0.035,
-    "sym_A0_recomputed_ub": -0.16199078698218822,
-    "sym_A0_cert_ub": -0.16199078698218822,
-    "sym_A1_recomputed_ub": -0.09041441682560025,
-    "sym_A1_cert_ub": -0.09041441682560025,
-    "gap_recomputed_lb": 0.055414416825600256,
-    "gap_cert_lb": 0.055414416825600256,
+    "sym_A0_recomputed_ub": -0.1619930039681922,
+    "sym_A0_cert_ub": -0.1619930039681922,
+    "sym_A1_recomputed_ub": -0.09435874474275238,
+    "sym_A1_cert_ub": -0.09435874474275238,
+    "gap_recomputed_lb": 0.05935874474275238,
+    "gap_cert_lb": 0.05935874474275238,
     "resolvents": {
       "t0_woodbury": {
         "ref_ub": 221.54443009252583,
-        "q_recomputed_ub": 0.874154987884332,
-        "q_cert_ub": 0.874154987884332,
-        "bound_cert_ub": 1760.4545970316049,
-        "bound_recomputed_ub": 1760.4545970316049
+        "q_recomputed_ub": 0.00031110738082543464,
+        "q_cert_ub": 0.00031110738082543464,
+        "bound_cert_ub": 221.61337564938,
+        "bound_recomputed_ub": 221.61337564938
       },
       "t0_direct": {
-        "ref_ub": 53.96690704256897,
-        "q_recomputed_ub": 0.2129389619601332,
-        "q_cert_ub": 0.21293896196013318,
-        "bound_cert_ub": 68.56762618687192,
-        "bound_recomputed_ub": 68.56762618687193
+        "ref_ub": 53.9669070425941,
+        "q_recomputed_ub": 7.578390977493402e-05,
+        "q_cert_ub": 7.578390977493401e-05,
+        "bound_cert_ub": 53.970997175774535,
+        "bound_recomputed_ub": 53.970997175774535
       },
       "t_worst_0.12_woodbury": {
         "ref_ub": 208.58561797455448,
-        "q_recomputed_ub": 0.823022985850927,
-        "q_cert_ub": 0.823022985850927,
-        "bound_cert_ub": 1178.6028766360391,
-        "bound_recomputed_ub": 1178.6028766360391
+        "q_recomputed_ub": 0.0002929097574640745,
+        "q_cert_ub": 0.0002929097574640745,
+        "bound_cert_ub": 208.6467326384073,
+        "bound_recomputed_ub": 208.6467326384073
       },
       "t_worst_0.12_direct": {
-        "ref_ub": 59.892349577806314,
-        "q_recomputed_ub": 0.23631917127271412,
-        "q_cert_ub": 0.2363191712727141,
-        "bound_cert_ub": 78.42589119019794,
-        "bound_recomputed_ub": 78.42589119019794
+        "ref_ub": 59.892349577831915,
+        "q_recomputed_ub": 8.410480913854953e-05,
+        "q_cert_ub": 8.410480913854953e-05,
+        "bound_cert_ub": 59.897387236153314,
+        "bound_recomputed_ub": 59.897387236153314
       }
     },
     "checks": {
@@ -97,7 +97,7 @@
     },
     "pass": true
   },
-  "ode_identity_max_rel_err": 8.59203937970524e-26,
+  "ode_identity_max_rel_err": 8.592039379767666e-26,
   "ode_identity_pass": true,
   "integral_bound_ratios": {
     "odd_kernel_max_ratio": 0.4529542297548035,
@@ -106,35 +106,35 @@
   },
   "inflation_10pct_check": {
     "inflation_factor": 1.1,
-    "dL_inflated_ub": 0.004340305401815676,
-    "sym_A0_ub": -0.1619905648048271,
-    "sym_A1_ub": -0.09001984360725337,
+    "dL_inflated_ub": 1.5446929483402227e-06,
+    "sym_A0_ub": -0.16199300348943146,
+    "sym_A1_ub": -0.09435860431612071,
     "gamma_sep": 0.035,
-    "gap_lb": 0.05501984360725337,
+    "gap_lb": 0.05935860431612071,
     "resolvents": {
       "t0_woodbury": {
         "ref_ub": 221.54443009252583,
-        "q_ub": 0.9615704866727652,
+        "q_ub": 0.0003422181189079781,
         "pass": true,
-        "true_profile_ub": 5764.955392643967
+        "true_profile_ub": 221.62027256531502
       },
       "t0_direct": {
-        "ref_ub": 53.96690704256897,
-        "q_ub": 0.23423285815614653,
+        "ref_ub": 53.9669070425941,
+        "q_ub": 8.336230075242742e-05,
         "pass": true,
-        "true_profile_ub": 70.47430490765728
+        "true_profile_ub": 53.971406223191714
       },
       "t_worst_0.12_woodbury": {
         "ref_ub": 208.58561797455448,
-        "q_ub": 0.9053252844360197,
+        "q_ub": 0.00032220073321048194,
         "pass": true,
-        "true_profile_ub": 2203.1818815826723
+        "true_profile_ub": 208.65284607454618
       },
       "t_worst_0.12_direct": {
-        "ref_ub": 59.892349577806314,
-        "q_ub": 0.25995108839998554,
+        "ref_ub": 59.892349577831915,
+        "q_ub": 9.251529005240448e-05,
         "pass": true,
-        "true_profile_ub": 80.93025830997675
+        "true_profile_ub": 59.89789104859581
       }
     },
     "checks": {
@@ -148,5 +148,5 @@
     },
     "pass": true
   },
-  "elapsed_sec": 6.23416805267334
+  "elapsed_sec": 2.793123245239258
 }

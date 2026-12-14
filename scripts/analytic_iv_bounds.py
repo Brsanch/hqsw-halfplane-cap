@@ -778,14 +778,14 @@ def _sup_plancherel_iv(R_val: float, lam_val: float, gs_val: float, dps: int = 4
     return fl_up(worst.b)
 
 
-def certify_outer_bound_piece1_plancherel_iv(gb: dict, norms_smooth: dict, dps: int = 40) -> dict:
+def certify_outer_bound_piece1_plancherel_iv(gb: dict, norms_smooth: dict, dps: int = 40, *, ball=None) -> dict:
     """
     Piece 1 upgraded via EXACT Plancherel oscillatory bound on K_2^conv + 2nd-order smooth resolvent!
     Works in W_0-similarity T_W(z) = W_0 T(z) W_0^{-1} where ||W_0 (z - A_0)^{-1} W_0||_2 <= 1:
       K_def = K_2^conv + R_2 + K_sm
       1. W_0 (z - A_0)^{-1} K_2^conv W_0^{-1}
          = (W_0 + [W_0 (z - A_0)^{-1} W_0] (D_2 + gs)/W_0) (z - A_*)^{-1} H_lam (a_signed W_0^{-1})
-         => norm <= (||W_0||_inf + ||(D_2 + gs)/W_0||_inf) * sup_plancherel_iv(R, lam, gs) * a_W0_ub
+         => norm <= (gs - 7/200)/W_min * sup_plancherel_iv(R, lam, gs) * a_W0_ub
       2. W_0 (z - A_0)^{-1} R_2 W_0^{-1} (1st-order resolvent identity, O(1/|z|))
       3. W_0 (z - A_0)^{-1} K_sm W_0^{-1} (2nd-order resolvent identity on smooth HS part, O(1/|z|) + O(1/|z|^2))
     Certifies R_c* <= 20.0 in 40/50-digit mpmath.iv!
@@ -800,43 +800,82 @@ def certify_outer_bound_piece1_plancherel_iv(gb: dict, norms_smooth: dict, dps: 
     u_lo = iv.mpf(gb["gap0_lb"])
     u_hi = iv.mpf(gb["D2_inf_ub"]) - iv.mpf(7) / iv.mpf(200)
     g_iv = iv.mpf(gs) - iv.mpf(7) / iv.mpf(200)
-    W0_max_iv = iv.sqrt(u_hi)
-    # |g - u| / sqrt(u) is convex on (0, inf), so max on [u_lo, u_hi] is at the endpoints!
-    c_D_W_iv = max(abs(g_iv - u_lo) / iv.sqrt(u_lo), abs(g_iv - u_hi) / iv.sqrt(u_hi))
-    pref_k2_W = fl_up((W0_max_iv + c_D_W_iv) * iv.mpf(gb["a_W0_ub"]))
+    # B = W R W satisfies Re <Bf,f> >= ||Bf||^2 by dissipativity.
+    # Hence 2B-I is contractive. Write W+B(g/W-W) as
+    # (W+g/W)/2 + (2B-I)(g/W-W)/2. When W^2 <= g both multiplier
+    # suprema occur at W_min, giving g/W_min, with no commutation.
+    if u_lo.a <= 0 or u_hi.b > g_iv.a:
+        raise ValueError("invalid weight range for the contraction estimate")
+    pref_k2_W = fl_up(g_iv / iv.sqrt(u_lo) * iv.mpf(gb["a_W0_ub"]))
 
-    c1_num = (
-        norms_smooth["W0_R2_W0inv_schur_ub"]
+    c1_num = fl_up(
+        iv.mpf(norms_smooth["W0_R2_W0inv_schur_ub"])
         + norms_smooth["W0inv_A0R2_W0inv_schur_ub"]
         + norms_smooth["W0_Ksm_W0inv_hs_ub"]
         + norms_smooth["W0inv_A0K1_W0inv_ub"]
         + norms_smooth["W0inv_A0K3_W0inv_ub"]
     )
-    c2_num = (
-        norms_smooth["W0_A0Ksm_W0inv_hs_ub"]
+    c2_num = fl_up(
+        iv.mpf(norms_smooth["W0_A0Ksm_W0inv_hs_ub"])
         + norms_smooth["W0inv_A02Ksm_W0inv_hs_ub"]
     )
 
+    transfer = {}
+    fixed_error = 0.
+    if ball is not None:
+        # Common x space, fixed deflation. Under either unitary
+        # characteristic transform W is still multiplication in x.
+        # A* = (1+m) A + E, |E| <= dc + mu ||c_ref||.
+        mu = iv.mpf(ball["dv_over_v_ub"])
+        err = iv.mpf(ball["delta_c_tot_ub"])+mu*ball["sup_cloc_ub"]
+        delta = iv.mpf(ball["d_D2_ub"])
+        k = 1-delta/u_lo
+        if not (0<=mu.a and mu.b<1 and 0<k.a<=1 and (u_hi+delta).b<=g_iv.a):
+            raise ArithmeticError("exterior transfer violates energy hypotheses")
+        # W*^2/W^2 lies in [k, 2-k]. Bound the convolution in W*,
+        # then return to W. Its coefficient remains a_ref pulled to
+        # true time. Both inverse weights cost 1/sqrt(k) apiece.
+        weight = iv.sqrt((2-k)/k)
+        pref_k2_W = fl_up(pref_k2_W*weight/k)
+        # The transported convolution kernel has Jacobian factor
+        # sqrt(phi'(t)phi'(s)), l<=phi'<=u. Monotonicity of h bounds
+        # the absolute difference by u h(l r)-l h(u r) on each side.
+        l,u = 1/(1+mu),1/(1-mu)
+        change = (u/l-l/u)*2*iv.sqrt(iv.pi/lam)*gb["a_loc_ub"]
+        fixed_error = fl_up((change+ball["delta_K_op_ub"])/(k*u_lo))
+        # Apply the first resolvent identity to F=R2+K_sm. Of A F
+        # only the regular term B receives a second step. Bound m B
+        # directly so no derivative of m is required. Each Dirac
+        # trace acquires sqrt(1+m) from its coefficient and change of
+        # measure, then 1/sqrt(k) from the energy integral. The same
+        # (1+mu)/k factor covers the bulk, multiplication and traces.
+        f = iv.mpf(norms_smooth["W0_R2_W0inv_schur_ub"])+norms_smooth["W0_Ksm_W0inv_hs_ub"]
+        b = iv.mpf(norms_smooth["W0_A0Ksm_W0inv_hs_ub"])
+        c1_num = fl_up((1+mu)*c1_num/k+(err*f+mu*b)/(k*u_lo))
+        c2_num = fl_up((1+mu)*c2_num/k+err*b/(k*u_lo))
+        transfer = dict(mu=float(mu),E_ub=fl_up(err),k_lb=fl_dn(k),
+                        convolution_error=fl_up(change),fixed_error=fixed_error)
     _cache = {}
 
     def eval_Phi_W(R_rad: float) -> tuple[float, float]:
-        # R_rad = |z + 0.035| (so |z| >= max(1e-6, R_rad - 0.035))
-        key = round(float(R_rad), 6)
+        # R_rad = |z + 0.035| (so |z| >= R_rad - 0.035)
+        key = float(R_rad)
         if key not in _cache:
             if R_rad <= 0.1:
                 _cache[key] = (1e6, 1e6)
             else:
                 sp = _sup_plancherel_iv(float(R_rad), lam, gs, dps=dps)
-                k2_term = fl_up(pref_k2_W * sp)
-                az_lb = max(1e-6, float(R_rad) - 0.035)
-                phi = fl_up(k2_term + c1_num / az_lb + c2_num / (az_lb * az_lb))
+                k2_term = fl_up(iv.mpf(pref_k2_W) * sp)
+                az_lb = iv.mpf(float(R_rad)) - iv.mpf(7)/200
+                phi = fl_up(iv.mpf(k2_term) + fixed_error + c1_num / az_lb + c2_num / (az_lb * az_lb))
                 _cache[key] = (phi, k2_term)
         return _cache[key]
 
     R_c_star = None
     phi_at_Rc = None
     k2_at_Rc = None
-    for R_cand in [12.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 22.0, 25.0, 30.0]:
+    # The contour and B1 truncation are specified at exactly 20.
+    for R_cand in [20.0]:
         val, k2_v = eval_Phi_W(R_cand)
         if val < 0.95:
             R_c_star = float(R_cand)
@@ -849,6 +888,7 @@ def certify_outer_bound_piece1_plancherel_iv(gb: dict, norms_smooth: dict, dps: 
         "method": "plancherel_exact_iv_plus_2nd_order_smooth",
         "plancherel_lam": lam,
         "plancherel_gs": gs,
+        "exterior_transfer": transfer,
         "pref_k2_W": pref_k2_W,
         "c1_num_O1_over_z": c1_num,
         "c2_num_O1_over_z2": c2_num,

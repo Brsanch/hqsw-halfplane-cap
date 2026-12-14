@@ -3,6 +3,9 @@
 HQSW v3 Part-IIIb — Nonlinear Dynamic-Rescaling Blowup Closure & Quantitative 2D IFT
 at alpha = 1/4, beta_w = 1.24 (5-panel 50-digit mpmath.iv certification).
 
+All conclusions using LR constants and the absolute unstable count
+are conditional on the LR premises carried in the certificate.
+
 Consumes:
   - certs/a025_multipanel_cap.json          (5-panel Part-I ball: centre z_bar_exact, radius radii_check.r_lo)
   - scripts/step1_multipanel_newton50.json  (panel layout and SHA-256 provenance only; the centre is z_bar_exact)
@@ -140,6 +143,10 @@ def _extract_part2_fields(p2: dict) -> dict:
     rc = p2.get("riesz_circles")
     if not isinstance(plw, dict) or not isinstance(rc, dict):
         raise KeyError("part2_lyapunov_riesz_cert.json missing winding / riesz_circles blocks")
+    if (p2["status"]!="PART2-LYAPUNOV-RIESZ-CONDITIONAL-PASS"
+            or set(p2["conditional_on"])!={"lr_deflated_count_zero","lr_low_side_inflow","lr_auxiliary_bounds","lr_profile_transfer"}
+            or not all(p2["conditional_on"].values())):
+        raise ValueError("missing Lyapunov/Riesz premises")
     g_count = _require_strict_int(plw["global_halfplane_winding_count"], "global_halfplane_winding_count")
     g_lo, g_hi = _require_iv_pair(plw["global_halfplane_winding_iv"], "global_halfplane_winding_iv")
     assert g_count - 0.5 < g_lo <= g_hi < g_count + 0.5, (
@@ -164,6 +171,7 @@ def _extract_part2_fields(p2: dict) -> dict:
         "rho_ball_max": rho_ball_max,
         "beta_lyap": beta_lyap,
         "beta_w": beta_w,
+        "conditional_on": p2["conditional_on"],
         "n_unstable_modes": g_count,
         "gamma1_winding": w1_count,
         "gamma0_winding": w0_count,
@@ -526,7 +534,7 @@ def run_part3_closure(p1: dict, s1: dict, p2_path: Path | None, check_c4_only: b
     assert hi(ift_contraction) < 0.5, f"2D IFT contraction failed: {ift_contraction}"
     assert hi(init_energy_ratio) < 1.0, f"Initial energy ratio >= 1: {init_energy_ratio}"
 
-    # Derive codimension from verified half-plane unstable multiplicity minus the 2D invertible modulation rank
+    # Derive codimension from conditional half-plane unstable multiplicity minus the 2D invertible modulation rank
     n_unstable_modes = int(p2_data["n_unstable_modes"])
     assert p2_data["gamma1_winding"] == 1 and p2_data["gamma0_winding"] == 1
     n_modulation_params = 2  # (mu_theta, mu_ell) / (a, b), strictly invertible via det_T = -1 and M_mod_inv_norm_ub
@@ -534,8 +542,9 @@ def run_part3_closure(p1: dict, s1: dict, p2_path: Path | None, check_c4_only: b
     codimension = n_unstable_modes - n_modulation_params
     assert codimension == 0, f"Non-zero codimension: n_unstable={n_unstable_modes}, n_mod={n_modulation_params}"
 
-    base_out["status"] = "PART3-5PANEL-NONLINEAR-BLOWUP-CAP-PASS"
+    base_out["status"] = "PART3-5PANEL-NONLINEAR-BLOWUP-CONDITIONAL-PASS"
     base_out["tier"] = "interval_cap_with_part2_auxiliaries"
+    base_out["conditional_on"] = p2_data["conditional_on"]
     base_out["input_hashes"] = {
         "a025_multipanel_cap.json": sha256_file(CERT_DIR / "a025_multipanel_cap.json"),
         "step1_multipanel_newton50.json": sha256_file(SCRIPTS_DIR / "step1_multipanel_newton50.json"),
@@ -644,7 +653,7 @@ def main():
     else:
         out_path = CERT_DIR / "part3_nonlinear_blowup_cert.json"
         out_path.write_text(json.dumps(res, indent=2) + "\n")
-        print(f"[Part-IIIb FULL] PASS -> {out_path} in {res['elapsed_sec']:.2f}s")
+        print(f"[Part-IIIb FULL] CONDITIONAL PASS -> {out_path} in {res['elapsed_sec']:.2f}s")
         print(f"  gamma_3_lb      = {res['level3_dissipativity']['gamma_3_lb']:.6f}")
         print(f"  delta_boot      = {res['bootstrap_closure']['delta_boot']:.6e}")
         print(f"  margin_nl_lb    = {res['bootstrap_closure']['margin_nl_lb']:.6e} > 0")

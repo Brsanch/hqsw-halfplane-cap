@@ -517,11 +517,7 @@ def build_ivp_from_zref(
     tcl_iv = aib.decode_exact_iv(cap["certified_parameters"]["tilde_c_l"])
     tct_iv = aib.decode_exact_iv(cap["certified_parameters"]["tilde_c_theta"])
 
-    mp.dps = dps + 20
-    c0_mp = mp.power(2, mp.mpf("-0.5")) * mp.gamma(mp.mpf("1.25")) / (mp.pi * mp.gamma(mp.mpf("0.75")))
-    C_hp_mp = c0_mp * 4
-    eps_mp = mp.power(10, -(dps + 5))
-    C_hp_iv = iv.mpf([C_hp_mp - eps_mp, C_hp_mp + eps_mp])
+    C_hp_iv = 4*iv.gamma(iv.mpf("1.25"))/(iv.sqrt(2)*iv.pi*iv.gamma(iv.mpf("0.75")))
     pref_iv = -tct_iv * lam0_iv * C_hp_iv
     bw_iv = iv.mpf(31) / iv.mpf(25)
     R_far_iv = iv.mpf(1) + edges_iv[-1] ** 2  # exact 17
@@ -743,6 +739,27 @@ def _dct_cheb_lobatto_iv(vals: list[iv.mpf]) -> list[iv.mpf]:
     return out
 
 
+def _jouk_iv_ub(u_box):
+    """Upper radius of a Bernstein ellipse containing a complex rectangle.
+
+    The sum of the two focal distances is convex and even in each
+    coordinate, so its maximum occurs at the largest absolute real
+    and imaginary coordinates. Enclose both distances at that corner.
+    """
+    z = iv.mpc(abs(u_box.real).b,abs(u_box.imag).b)
+    a = iv.mpf(((abs(z-1)+abs(z+1))/2).b)
+    if a.a<1:
+        raise ArithmeticError("invalid focal distance")
+    return iv.mpf((a+iv.sqrt((a-1)*(a+1))).b)
+
+
+def _self_ellipse_radius(zc,left,right):
+    # Normalization maps the real endpoints to -1 and 1. The filled
+    # ellipse is convex, so it contains both quadratic substitution
+    # paths, including all paths for the panel-zero FTC at w in [0,z].
+    return _jouk_iv_ub(2*(zc-left)/(right-left)-1)
+
+
 def certify_reference_deltas_iv(
     zref: dict,
     ivp_ref: dict,
@@ -785,8 +802,7 @@ def certify_reference_deltas_iv(
     R = iv.mpf(17)
     q0 = iv.mpf(q0_str)
 
-    c0_mp = mp.power(2, mp.mpf("-0.5")) * mp.gamma(mp.mpf("1.25")) / (mp.pi * mp.gamma(mp.mpf("0.75")))
-    C_hp = 4 * iv.mpf([c0_mp - mp.power(10, -(dps + 6)), c0_mp + mp.power(10, -(dps + 6))])
+    C_hp = 4*iv.gamma(iv.mpf("1.25"))/(iv.sqrt(2)*iv.pi*iv.gamma(iv.mpf("0.75")))
 
     # Derivative tables in x-scaling for panels 0..3 and y-scaling for panel 4
     d_pan = []
@@ -818,12 +834,6 @@ def certify_reference_deltas_iv(
         return gl_cache[n_pts]
 
     gl_sing_by_q = [_get_gl(max(18, N_list[q] + 2)) for q in range(4)]
-
-    def _jouk_iv_ub(u_box: iv.mpc) -> iv.mpf:
-        a_j = (abs(u_box + 1) + abs(u_box - 1)) * iv.mpf("0.5")
-        a_ub = max(mp.mpf(1), a_j.b)
-        a_iv = iv.mpf(a_ub)
-        return a_iv + iv.sqrt(iv.mpf(max(mp.mpf(0), (a_iv * a_iv - 1).b)))
 
     def _cheb_bound_jouk(cs: list[iv.mpf], J_ub: iv.mpf) -> iv.mpf:
         s = iv.mpf(0)
@@ -1868,11 +1878,9 @@ def certify_reference_deltas_iv(
             # Segment box enclosing z - (z-a)*s^2 for s in [0,1] is contained in convex hull of {z, a_s},
             # i.e. Re in [a_s, re_hi], Im in [-im_hi, im_hi]; similarly right segment in [re_lo, b_s] x [-im_hi, im_hi].
             seg_box = iv.mpc(iv.mpf([a_s.a, b_s.b]), iv.mpf([-im_hi.b, im_hi.b]))
-            # Bound |Theta_ref^(k)| on seg_box using Joukowski ellipse radius for Chebyshev polynomial on [a_s, b_s]!
-            h_s = b_s - a_s
-            # For u in [-1, 1] + i[-B, B], Joukowski param <= B + sqrt(1 + B^2)
-            B_u = (2 * im_hi / h_s).b
-            J_u = iv.mpf(B_u) + iv.sqrt(1 + iv.mpf(B_u) ** 2)
+            # The rectangle above bounds |x|. For the polynomials we
+            # only need the convex hull of zc and the two endpoints.
+            J_u = _self_ellipse_radius(zc,a_s,b_s)
             x_abs_max = abs(seg_box).b
             f_c_sup = []
             for j in range(4):

@@ -169,6 +169,7 @@ def verify_full_certificate(cert_path: Path) -> dict:
     s1 = json.loads(s1_path.read_text())
     p2 = json.loads(p2_path.read_text())
     p2_data = _extract_part2_fields(p2)
+    assert cert["conditional_on"] == p2_data["conditional_on"]
 
     # 1. Exact SHA-256 provenance verification
     expected_hashes = {
@@ -183,7 +184,7 @@ def verify_full_certificate(cert_path: Path) -> dict:
         assert p1["source_hashes"]["step1_multipanel_newton50.json"] == expected_hashes["step1_multipanel_newton50.json"]
 
     # 2. Required acceptance flags & scalar bounds
-    assert cert["status"] == "PART3-5PANEL-NONLINEAR-BLOWUP-CAP-PASS"
+    assert cert["status"] == "PART3-5PANEL-NONLINEAR-BLOWUP-CONDITIONAL-PASS"
     assert cert["alpha"] == "1/4"
     assert abs(float(cert["beta_w"]) - 1.24) < 1e-12
     assert cert["iv_dps"] == 50
@@ -340,7 +341,8 @@ def verify_full_certificate(cert_path: Path) -> dict:
     spot = verify_c4_spot_checks(p1, s1, bw)
 
     return {
-        "verdict": "SKEPTIC_PART3_NONLINEAR_BLOWUP_PASS",
+        "conditional_on": p2_data["conditional_on"],
+        "verdict": "SKEPTIC_PART3_NONLINEAR_BLOWUP_CONDITIONAL_PASS",
         "iv_dps": 50,
         "input_hashes_verified": expected_hashes,
         "spot_checks": spot,
@@ -397,7 +399,8 @@ def main():
     if args.check:
         assert out_path.exists(), f"Missing {out_path}"
         archived = json.loads(out_path.read_text())
-        assert archived["verdict"] == "SKEPTIC_PART3_NONLINEAR_BLOWUP_PASS"
+        assert archived["conditional_on"] == report["conditional_on"]
+        assert archived["verdict"] == "SKEPTIC_PART3_NONLINEAR_BLOWUP_CONDITIONAL_PASS"
         assert archived["input_hashes_verified"] == report["input_hashes_verified"]
         assert archived["reverified_inequalities"]["zero_magic_constants"] is True
         arch_rv = archived["reverified_inequalities"]

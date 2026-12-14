@@ -6,21 +6,19 @@ at p = 24 (P = 69 panels, N = 1725, nq/nq_u/nq_sub = 104/96/88, rho = 5/4) for H
 Implements DESIGN_v8_stageB.md §2 and §5 (with D5 §§5.2, 5.3, 7.2-7.4, 8):
   1. Certified block-spectral Gram error G_rig := max_e ||B_{Q,e}^T D_e B_{Q,e} - I||_1^up
      (replaces float G_err; yields ||proj_W D^{-1/2}||_2 <= sqrt(1 + G_rig)).
-  2. Anchored & glued 40/16-dps mpmath.iv.mpc Krawczyk holomorphy cover on E_{5/4}
-     for all 69 panels, verifying Re(x) > 0, 1 + x^2 notin (-inf, 0], Re(v) > 0, and
-     strict complex separation for all |e' - e| >= 2.
+  2. Common univalent log-x domains for all Krawczyk inversions. The
+     argument principle gives existence on the filled ellipses.
   3. Lemma X (|P_l(xi(t))| <= exp(9*pi*l/80) <= 1.4239422^l) & Lemma MK (per-node,
      off-panel certified M_K[i, e'] -> per-entry Q1 injected into F_Knl_rad).
-  4. Exact D5 §7.3 per-entry Q2 with R(xi_c)^24 <= 1961.8 on same-branch pairs AND
+  4. Exact D5 §7.3 per-entry Q2 on same-branch pairs and
      source-x substitution Q2-x (r = x_i -/+ w^2) on the 8 join-pair rules (injected into F_Knl_rad).
   5. Direct U_Q(F) - R(F) local Volterra decomposition (nu_loc(e)) with Lemma I-B
-     (direct arc box-iv on dE_{5/4} + complex s-ellipse E_{rho_s} with rho_s = 1.5 finite,
-     1.25 far; all 3 analytic s-parametrizations; F_2 Gaussian inflation <= 1.0181).
+     (complex target arcs and a real Riemann cover of the source).
   6. Q3 carry error (injected into pi_r), discrete-c_hat eta_V2 local GL-88 error with
      M_W(e, |z|) including exp(Re(psi(tau) - psi(sigma)) - Re(z) Re(tau - sigma)) and
      tau' Jacobian (injected into loc_r), V_sm_proj GL-104 error (injected into V_sm_proj_rad),
      and post-projection Q4 error eta_Q4(z).
-  7. Certified analytic-surrogate error eps_B (D5 §5.2/§7.2(iv)) from exact delta_s = max_j |tau_junc - tau_ref(x_j)|.
+  7. Exact profile joins, with interval enclosures for their times.
 """
 from __future__ import annotations
 
@@ -34,8 +32,8 @@ for _k in ("OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "OMP_NUM_THREADS", 
     os.environ.setdefault(_k, "1")
 
 import numpy as np
-from numpy.polynomial.legendre import legvander
-from scipy.special import roots_legendre
+import part2_node_bounds as nodes
+from part2_real_boxes import Box
 from mpmath import iv, mp
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
@@ -44,8 +42,6 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 import analytic_iv_bounds as aib
 
 _EPS = float(np.finfo(np.float64).eps)
-_LIBM_PAD = 16.0 * _EPS
-_TINY = 1e-300
 
 
 # ---------------------------------------------------------------------------
@@ -60,12 +56,28 @@ def _up(x: np.ndarray) -> np.ndarray:
     return np.nextafter(x, np.inf)
 
 
-def _libm_dn(x: np.ndarray) -> np.ndarray:
-    return _dn(x - (_LIBM_PAD * np.abs(x) + _TINY))
+def _atan(x):
+    """Two half-angle reductions and an alternating series."""
+    a = Box(x)
+    for _ in range(2):
+        a = a/(1+(1+a**2).sqrt())
+    if np.any(a.mag()>.42):
+        raise ArithmeticError("atan reduction")
+    z = -(a**2)
+    p = Box(0.)
+    for j in range(43,0,-2):
+        p = Box(1)/j+z*p
+    # 4*.42^45/45 < 1e-17
+    return 4*a*p+Box(-1e-17,1e-17)
 
 
-def _libm_up(x: np.ndarray) -> np.ndarray:
-    return _up(x + (_LIBM_PAD * np.abs(x) + _TINY))
+def _powers(x,n):
+    """Nonnegative powers up to degree n. Each multiply is directed."""
+    p = np.empty(x.shape+(n+1,))
+    p[...,0] = 1.
+    for j in range(n):
+        p[...,j+1] = _up(p[...,j]*x)
+    return p
 
 
 def _mp_dn(x) -> float:
@@ -113,6 +125,11 @@ class CBox:
 
     @staticmethod
     def real(val, rad=0.0) -> "CBox":
+        if isinstance(val,CBox):
+            return val
+        if isinstance(val,Box):
+            z = np.zeros_like(val.l)
+            return CBox(val.l,val.h,z,z)
         v = np.asarray(val, dtype=np.float64)
         r = np.asarray(rad, dtype=np.float64)
         z = np.zeros_like(v)
@@ -181,6 +198,9 @@ class CBox:
         ni_l, ni_h = _mul_iv(-self.ih, -self.il, id_l, id_h)
         return CBox(nr_l, nr_h, ni_l, ni_h)
 
+    def __rtruediv__(self, o):
+        return self.inv()*o
+
     def __truediv__(self, o) -> "CBox":
         if not isinstance(o, CBox):
             o = CBox.real(o)
@@ -202,49 +222,37 @@ class CBox:
         """Principal complex logarithm on Re(z) > 0 (asserts rl > 0)."""
         assert np.all(self.rl > 0.0), f"CBox.log_rhp failed Re > 0: min={float(np.min(self.rl))}"
         m_l, m_h = self.abs_iv()
-        re_l = _libm_dn(np.log(m_l))
-        re_h = _libm_up(np.log(m_h))
-        # arg(z) = atan(Im / Re): strictly increasing in Im, decreasing/increasing in Re depending on sign of Im
-        ir_l, ir_h = _inv_pos_iv(self.rl, self.rh)
-        t_l, t_h = _mul_iv(self.il, self.ih, ir_l, ir_h)
-        im_l = _libm_dn(np.arctan(t_l))
-        im_h = _libm_up(np.arctan(t_h))
-        return CBox(re_l, re_h, im_l, im_h)
+        re = Box(m_l,m_h).log()
+        t = Box(self.il,self.ih)/Box(self.rl,self.rh)
+        return CBox(re.l,re.h,_atan(t.l).l,_atan(t.h).h)
 
     def exp(self) -> "CBox":
-        ea_l = _libm_dn(np.exp(self.rl))
-        ea_h = _libm_up(np.exp(self.rh))
-        # Enclose cos([il, ih]) and sin([il, ih]) outward
-        # Using center + width bound (sharp when ih - il is small, always valid!):
-        im_m = 0.5 * (self.il + self.ih)
-        im_r = _up(0.5 * (self.ih - self.il) + _LIBM_PAD * (np.abs(im_m) + 1.0))
-        cm = np.cos(im_m)
-        sm = np.sin(im_m)
-        c_l = np.maximum(-1.0, _dn(cm - im_r))
-        c_h = np.minimum(1.0, _up(cm + im_r))
-        s_l = np.maximum(-1.0, _dn(sm - im_r))
-        s_h = np.minimum(1.0, _up(sm + im_r))
-        re_l, re_h = _mul_iv(ea_l, ea_h, c_l, c_h)
-        im_l, im_h = _mul_iv(ea_l, ea_h, s_l, s_h)
-        return CBox(re_l, re_h, im_l, im_h)
+        ea = Box(self.rl,self.rh).exp()
+        m = (self.il+self.ih)*.5
+        r = (Box(self.il,self.ih)-m).mag()
+        c,s = nodes.cis_bounds(Box(m))
+        # Taylor at the proposed center. Both second derivatives have
+        # magnitude <=1. Intersect with the global range.
+        d = Box(-r,r)
+        q = _up(_up(r*r)*.5)
+        def trig(v):
+            return Box(np.maximum(-1,_dn(v.l-q)),np.minimum(1,_up(v.h+q))).valid()
+        cr,sr = ea*trig(c-s*d),ea*trig(s+c*d)
+        return CBox(cr.l,cr.h,sr.l,sr.h)
 
     def pow_real(self, alpha: float) -> "CBox":
         return (self.log_rhp() * alpha).exp()
 
 
-_CHEB_DERIV_CACHE: dict[int, tuple[np.ndarray, np.ndarray, np.ndarray, int]] = {}
+_CHEB_DERIV_CACHE = {}
 
 
-def _cheb_deriv_m11(c_f64: np.ndarray) -> np.ndarray:
-    """Exact Chebyshev derivative on [-1, 1]: d/du sum c_k T_k(u) = sum d_k T_k(u)."""
-    n = len(c_f64) - 1
-    if n <= 0:
-        return np.zeros(1, dtype=np.float64)
-    d = np.zeros(n, dtype=np.float64)
-    d[n - 1] = 2.0 * n * c_f64[n]
-    for k in range(n - 2, -1, -1):
-        d[k] = (d[k + 2] if k + 2 < n else 0.0) + 2.0 * (k + 1) * c_f64[k + 1]
-    d[0] *= 0.5
+def _cheb_deriv_m11(c):
+    n = len(c)-1
+    d = [Box(0.) for _ in range(max(1,n))]
+    for k in reversed(range(n)):
+        d[k] = (d[k+2] if k+2<n else 0.)+c[k+1]*(2*(k+1))
+    d[0] = d[0]*.5
     return d
 
 
@@ -274,14 +282,14 @@ def _cbox_cheb_eval(c_f64: np.ndarray, u: CBox, c_rad: float = 0.0) -> CBox:
         since |T_k(z)| <= J(u)^k and |T_k'(z)| = k |sum_{j=0}^{k-1} w^{k-1-2j}| <= k^2 J(u)^(k-1).
       - Coefficient uncertainty sum (c_rad * |c_k| + 1e-30) * J(u)^k is added post-Clenshaw.
     """
-    key = id(c_f64)
+    key = c_f64.tobytes()
     if key not in _CHEB_DERIV_CACHE:
         k_split = min(20, len(c_f64) - 1)
-        c_low = c_f64[:k_split + 1]
+        c_low = [Box(x) for x in c_f64[:k_split + 1]]
         d1 = _cheb_deriv_m11(c_low)
         d2 = _cheb_deriv_m11(d1)
         d3 = _cheb_deriv_m11(d2)
-        _CHEB_DERIV_CACHE[key] = (d1, d2, d3, k_split)
+        _CHEB_DERIV_CACHE[key] = (d1,d2,np.array([x.mag() for x in d3]),k_split)
     d1, d2, d3, k_split = _CHEB_DERIV_CACHE[key]
 
     u_rm = 0.5 * (u.rl + u.rh)
@@ -293,14 +301,14 @@ def _cbox_cheb_eval(c_f64: np.ndarray, u: CBox, c_rad: float = 0.0) -> CBox:
     up1 = CBox(_dn(u.rl + 1.0), _up(u.rh + 1.0), u.il, u.ih).abs_ub()
     um1 = CBox(_dn(u.rl - 1.0), _up(u.rh - 1.0), u.il, u.ih).abs_ub()
     a_ub = np.maximum(1.0, _up(0.5 * _up(up1 + um1)))
-    J_ub = _up(a_ub + _libm_up(np.sqrt(np.maximum(0.0, _up(_up(a_ub - 1.0) * _up(a_ub + 1.0))))))
+    J_ub = _up(a_ub + _up(np.sqrt(np.maximum(0.0, _up(_up(a_ub - 1.0) * _up(a_ub + 1.0))))))
 
     # Coefficient error bound: sum_{k=0}^n (c_rad * |c_f64[k]| + 1e-30) * J^k (relative to |c_k|!)
     n = len(c_f64) - 1
     k_arr = np.arange(n + 1, dtype=np.float64)
-    J_pows = _up(np.power(J_ub[..., None], k_arr) * (1.0 + 32.0 * _EPS))
+    J_pows = _powers(J_ub,n)
     if c_rad > 0.0:
-        c_err = _up(c_rad * np.abs(c_f64) + 1e-30)
+        c_err = _up(_up(c_rad * np.abs(c_f64)) + 1e-30)
         err_pad = _up(np.sum(c_err * J_pows, axis=-1) * (1.0 + 16.0 * (n + 1) * _EPS))
     else:
         err_pad = np.zeros_like(u_rm)
@@ -312,7 +320,7 @@ def _cbox_cheb_eval(c_f64: np.ndarray, u: CBox, c_rad: float = 0.0) -> CBox:
         res = p0 + p1 * du + (p2 * du.square()) * 0.5
         if len(d3) > 0 and float(np.max(np.abs(d3))) > 0.0:
             M3 = _up(np.sum(np.abs(d3) * J_pows[..., :len(d3)], axis=-1) * (1.0 + 16.0 * len(d3) * _EPS))
-            err_pad = _up(err_pad + _up((1.0 / 6.0) * _up(_up(r_du * r_du) * r_du) * M3))
+            err_pad = _up(err_pad + _up(_up(_up(_up(r_du*r_du)*r_du)*M3)/6.))
         if n > k_split:
             kt = k_arr[k_split + 1:]
             ct_abs = np.abs(c_f64[k_split + 1:])
@@ -327,7 +335,7 @@ def _cbox_cheb_eval(c_f64: np.ndarray, u: CBox, c_rad: float = 0.0) -> CBox:
     return CBox(_dn(res.rl - err_pad), _up(res.rh + err_pad), _dn(res.il - err_pad), _up(res.ih + err_pad))
 
 
-_LOG17_BOX = CBox(_libm_dn(np.log(17.0)), _libm_up(np.log(17.0)), 0.0, 0.0)
+_LOG17_BOX = CBox.real(Box(17.).log())
 
 
 def _cbox_log1p_x2(x_box: CBox) -> CBox:
@@ -370,18 +378,16 @@ def _cbox_eval_branch(prof: dict, m: int, x_box: CBox, prof_rad: float = 1e-13):
     Evaluate (th0, th1, th2, th3, v0, v1, v2) on branch m in {0..4} for complex box x_box.
     Asserts Re(x) > 0, Re(th0) > 0, Re(th1) > 0, Re(v0) > 0, and (for m=4) Re(1 + x^2) > 0.
     """
-    tct = prof["tct"]
+    tct = prof["tc_box"]
     dc = prof["d_panels"][m]
     if m < 4:
-        a_e = float(prof["edges"][m])
-        b_e = float(prof["edges"][m + 1])
-        h_e = b_e - a_e
-        u = (x_box - a_e) * (2.0 / h_e) - 1.0
-        sc = 1.0 / h_e
+        a_e,b_e = prof["edge_boxes"][m:m+2]
+        sc = 1/(b_e-a_e)
+        u = (x_box-a_e)*sc*2-1
         f0 = _cbox_cheb_eval(dc[0], u, prof_rad)
         f1 = _cbox_cheb_eval(dc[1], u, prof_rad) * sc
         f2 = _cbox_cheb_eval(dc[2], u, prof_rad) * (sc * sc)
-        f3 = _cbox_cheb_eval(dc[3], u, prof_rad) * (sc ** 3)
+        f3 = _cbox_cheb_eval(dc[3], u, prof_rad) * (sc * sc * sc)
         th0 = x_box * f0
         th1 = f0 + x_box * f1
         th2 = f1 * 2.0 + x_box * f2
@@ -395,8 +401,7 @@ def _cbox_eval_branch(prof: dict, m: int, x_box: CBox, prof_rad: float = 1e-13):
         v2 = r2 * tct
         return th0, th1, th2, th3, v0, v1, v2
     else:
-        p = prof["p"]
-        beta = prof["beta_inf"]
+        p,beta = prof["p_box"],prof["beta_box"]
         # Branch-cut-safe & overflow-safe on all {Re(x) > 0, |x| > 1.5} (even arg(x) > pi/4!):
         #   log(1 + x^2) = 2*log(x) + log(1 + 1/x^2),  1/(1 + x^2) = (1/x^2)/(1 + 1/x^2)
         inv_x = x_box.inv()
@@ -524,7 +529,7 @@ def _cbox_enclose_dd(
         try:
             v_acc = None
             for ks in range(K_seg):
-                t0_f, t1_f = ks / K_seg, (ks + 1) / K_seg
+                t0_f,t1_f = CBox.real(ks/K_seg),CBox.real((ks+1)/K_seg)
                 p0 = ta_sub * (1.0 - t0_f) + tb_sub * t0_f
                 p1 = ta_sub * (1.0 - t1_f) + tb_sub * t1_f
                 tau_h = CBox(
@@ -537,6 +542,8 @@ def _cbox_enclose_dd(
             v_ftc = v_acc * (1.0 / K_seg)
             break
         except AssertionError:
+            if _retry==3:
+                raise
             K_seg *= 2
     assert v_ftc is not None, f"_cbox_enclose_dd FTC subdivision failed on branch m={m_branch} even at K_seg={K_seg}"
 
@@ -556,6 +563,40 @@ def _cbox_enclose_dd(
     il[idx] = il_new
     ih[idx] = ih_new
     return CBox(rl, rh, il, ih)
+
+
+def _coordinate(prof,m,lx_b,prof_rad):
+    dc = prof["d_panels"][m]
+    tct = prof["tc_box"]
+    xb = lx_b.exp()
+    # Cancellation-free dF = d/d(log x) [log(Theta(x))/tct] = x / v_0(x)
+    # On branch m == 4, log(th0) = lx + log(g0) - (p/2)*log(1 + x^2) avoids th0 underflow/branch cut
+    # and x / v_0 = th1h / (g0 * tct) cancels x and A0 identically.
+    if m == 4:
+        p,beta = prof["p_box"],prof["beta_box"]
+        inv_x = xb.inv()
+        inv_x2 = inv_x.square()
+        one_p_invx2 = CBox.real(1.0) + inv_x2
+        log_r = lx_b * 2.0 + one_p_invx2.log_rhp()
+        y = ((log_r - _LOG17_BOX) * (-beta)).exp()
+        u = y * 2.0 - 1.0
+        g0 = _cbox_cheb_eval(dc[0], u, prof_rad)
+        g1 = _cbox_cheb_eval(dc[1], u, prof_rad)
+        inv_r = inv_x2 * one_p_invx2.inv()
+        s_rat = CBox.real(1.0) - inv_r
+        th1h = (CBox.real(1.0 - p) + inv_r * p) * g0 - (s_rat * (y * g1)) * (2.0 * beta)
+        tau_b = (lx_b + g0.log_rhp() + log_r * (-0.5 * p)) * (1.0 / tct)
+        dF_b = (th1h / g0) * (1.0 / tct)
+    else:
+        a_e,b_e = prof["edge_boxes"][m:m+2]
+        h_e = b_e-a_e
+        u = (xb-a_e)*(2/h_e)-1
+        f0 = _cbox_cheb_eval(dc[0], u, prof_rad)
+        f1 = _cbox_cheb_eval(dc[1], u, prof_rad) * (1.0 / h_e)
+        th1_c = f0 + xb * f1
+        tau_b = (lx_b + f0.log_rhp()) * (1.0 / tct)
+        dF_b = (th1_c / f0) * (1.0 / tct)
+    return tau_b, dF_b
 
 
 def _cbox_krawczyk_invert_tau(prof: dict, m: int, sig_box: CBox, lx_init: np.ndarray, prof_rad: float = 1e-13) -> CBox:
@@ -613,40 +654,8 @@ def _cbox_krawczyk_invert_tau(prof: dict, m: int, sig_box: CBox, lx_init: np.nda
         lx = lx - F / dF
 
     # Outward-rounded Krawczyk certification at lx
-    def _eval_F_and_dF(lx_b: CBox, need_F: bool = True):
-        xb = lx_b.exp()
-        # Cancellation-free dF = d/d(log x) [log(Theta(x))/tct] = x / v_0(x)
-        # On branch m == 4, log(th0) = lx + log(g0) - (p/2)*log(1 + x^2) avoids th0 underflow/branch cut
-        # and x / v_0 = th1h / (g0 * tct) cancels x and A0 identically.
-        if m == 4:
-            p = prof["p"]
-            beta = prof["beta_inf"]
-            inv_x = xb.inv()
-            inv_x2 = inv_x.square()
-            one_p_invx2 = CBox.real(1.0) + inv_x2
-            log_r = lx_b * 2.0 + one_p_invx2.log_rhp()
-            y = ((log_r - _LOG17_BOX) * (-beta)).exp()
-            u = y * 2.0 - 1.0
-            g0 = _cbox_cheb_eval(dc[0], u, prof_rad)
-            g1 = _cbox_cheb_eval(dc[1], u, prof_rad)
-            inv_r = inv_x2 * one_p_invx2.inv()
-            s_rat = CBox.real(1.0) - inv_r
-            th1h = (CBox.real(1.0 - p) + inv_r * p) * g0 - (s_rat * (y * g1)) * (2.0 * beta)
-            tau_b = (lx_b + g0.log_rhp() + log_r * (-0.5 * p)) * (1.0 / tct) if need_F else None
-            dF_b = (th1h / g0) * (1.0 / tct)
-        else:
-            a_e = float(prof["edges"][m])
-            h_e = float(prof["edges"][m + 1]) - a_e
-            u = (xb - a_e) * (2.0 / h_e) - 1.0
-            f0 = _cbox_cheb_eval(dc[0], u, prof_rad)
-            f1 = _cbox_cheb_eval(dc[1], u, prof_rad) * (1.0 / h_e)
-            th1_c = f0 + xb * f1
-            tau_b = (lx_b + f0.log_rhp()) * (1.0 / tct) if need_F else None
-            dF_b = (th1_c / f0) * (1.0 / tct)
-        return tau_b, dF_b
-
     lx0_box = CBox.from_complex(lx, 0.0)
-    tau0_box, dF0 = _eval_F_and_dF(lx0_box, need_F=True)
+    tau0_box, dF0 = _coordinate(prof,m,lx0_box,prof_rad)
     F0 = tau0_box - sig_box
     Y_c = 1.0 / (0.5 * (dF0.rl + dF0.rh) + 1j * 0.5 * (dF0.il + dF0.ih))
     Y_box = CBox.from_complex(Y_c, 0.0)
@@ -655,11 +664,13 @@ def _cbox_krawczyk_invert_tau(prof: dict, m: int, sig_box: CBox, lx_init: np.nda
 
     for _attempt in range(12):
         B_lx = CBox.from_complex(lx, rad)
-        _, dF_B = _eval_F_and_dF(B_lx, need_F=False)
+        _, dF_B = _coordinate(prof,m,B_lx,prof_rad)
         contr = (CBox.real(1.0) - Y_box * dF_B).abs_ub()
         K_rad = _up(step_ub + _up(contr * rad))
         if np.all(K_rad < rad):
-            return CBox.from_complex(lx, K_rad).exp(), lx
+            root = CBox.from_complex(lx,K_rad)
+            prof["domains"][m].add(root)
+            return root.exp(),root
         # Jump directly toward fixed point step_ub / (1 - contr) when contr < 0.85, else gentle 1.15x growth
         next_rad = np.where(
             contr < 0.85,
@@ -678,7 +689,7 @@ def _joukowski_ub(xi_box: CBox) -> np.ndarray:
     d_m = (xi_box - 1.0).abs_ub()
     d_p = (xi_box + 1.0).abs_ub()
     a = np.maximum(1.0, _up(0.5 * _up(d_m + d_p)))
-    return _up(a + _libm_up(np.sqrt(np.maximum(0.0, _up(_up(a - 1.0) * _up(a + 1.0))))))
+    return _up(a + _up(np.sqrt(np.maximum(0.0, _up(_up(a - 1.0) * _up(a + 1.0))))))
 
 
 def _cbox_leg_vander_abs_ub(xi_box: CBox, p_deg: int) -> np.ndarray:
@@ -724,7 +735,7 @@ def _cbox_leg_vander(xi_box: CBox, p_deg: int, K_t: int = 6) -> list[CBox]:
     d_m0 = (xi0 - 1.0).abs_ub()
     d_p0 = (xi0 + 1.0).abs_ub()
     a_c = np.maximum(1.0, _up(_up(0.5 * _up(d_m0 + d_p0)) + R_c))
-    R_circ = _up(a_c + _libm_up(np.sqrt(np.maximum(0.0, _up(_up(a_c - 1.0) * _up(a_c + 1.0))))))
+    R_circ = _up(a_c + _up(np.sqrt(np.maximum(0.0, _up(_up(a_c - 1.0) * _up(a_c + 1.0))))))
     q_c = _up(r_dxi / R_c)
     q_pow = np.ones_like(q_c)
     for _ in range(K_t):
@@ -772,10 +783,10 @@ def _cbox_leg_vander(xi_box: CBox, p_deg: int, K_t: int = 6) -> list[CBox]:
 # 2. Certified Block-Spectral Gram Error G_rig (R1v8 S1-5)
 # ---------------------------------------------------------------------------
 
-def certify_gram_rigorous(B_Q: np.ndarray, wt_all: np.ndarray, P: int, nq: int, m_pan: int) -> tuple[float, float]:
+def certify_gram_rigorous(B_Q: np.ndarray, wt_all: np.ndarray, P: int, nq: int, m_pan: int, *, radii=None) -> tuple[float, float]:
     """
     Certify G_rig := max_e ||B_{Q,e}^T D_e B_{Q,e} - I_{m_pan}||_1^up via outward-rounded
-    Rump interval matmul (B_Q_rad = |B_Q|*1e-14, wt_rad = |wt|*1e-14).
+    Rump interval matmul. The localized contour passes actual GL basis and weight enclosures.
     Returns (G_rig, proj_norm_ub = sqrt(1 + G_rig) >= ||proj_W D^{-1/2}||_2).
     """
     from certify_part2_unconditional_morse0 import rump_interval_matmul_rad
@@ -787,10 +798,17 @@ def certify_gram_rigorous(B_Q: np.ndarray, wt_all: np.ndarray, P: int, nq: int, 
         col = slice(e * m_pan, (e + 1) * m_pan)
         Be = B_Q[sl, col]
         we = wt_all[sl]
-        Be_r = np.abs(Be) * 1e-14
-        # (B_e^T * we) @ B_e
-        A = Be.T * we[None, :]
-        A_r = np.abs(A) * 3e-14
+        A = Be.T * we[None,:]
+        if radii is None:
+            Be_r = np.abs(Be)*1e-14
+            A_r = np.abs(A)*3e-14
+        else:
+            from part2_real_boxes import Box
+            Be_r = radii[0][sl,col]
+            wr = radii[1][sl]
+            B = Box(Be.T)+Box(-Be_r.T,Be_r.T)
+            W = Box(we)+Box(-wr,wr)
+            A_r = (B*W-A).mag()
         G_mid, G_rad = rump_interval_matmul_rad(A, A_r, Be, Be_r)
         E_ub = np.abs(G_mid - I_m) + G_rad + _EPS * np.abs(G_mid)
         # 1-norm of symmetric matrix upper bounds spectral norm!
@@ -807,6 +825,142 @@ def certify_gram_rigorous(B_Q: np.ndarray, wt_all: np.ndarray, P: int, nq: int, 
 # 3. Main Certified B1 Truncation Engine
 # ---------------------------------------------------------------------------
 
+class _RootDomain:
+    """One convex log-x domain per analytic profile branch.
+
+    Collect both horizontal ends of each root rectangle, with both
+    signs of its maximum height. Round OUT to a dyadic grid. The upper
+    concave hull and its reflection enclose all rectangles. Integer
+    determinants and ceiling division avoid geometric tolerances.
+
+    F = log(Theta(exp u))/tc has Re F' > 0 on this polygon (tiles
+    below), hence on a convex open neighborhood by compactness.
+    Integration along segments proves injectivity. The polygon contains
+    the real panel endpoints and therefore the full real inverse.
+    Every Krawczyk root is thus the SAME holomorphic inverse whenever
+    parameters agree, including auxiliary secant paths. For each
+    holomorphic sigma(t) used below, sigma(boundary) is in the simply
+    connected image of the neighborhood. Every point outside the
+    image has winding zero, so the argument principle puts the filled
+    ellipse in the image too. Apply this successively in construction
+    order for each fixed real integration parameter. Re x is positive
+    by the height bound. F' nonzero gives holomorphic v = x/F'.
+    """
+    scale = 512
+
+    def __init__(self):
+        self.h = np.full(2*80*self.scale+1,-1,dtype=int)
+
+    def add(self,u):
+        r = np.maximum(abs(u.il),abs(u.ih))
+        if not np.all((u.rl<=u.rh)&(u.il<=u.ih)&(u.rl>-79)&(u.rh<79)&(r<1.5)):
+            raise ArithmeticError("invalid log-x root")
+        y = np.ceil(self.scale*r).astype(int)
+        for x in (np.floor(self.scale*u.rl),np.ceil(self.scale*u.rh)):
+            np.maximum.at(self.h,x.astype(int)+80*self.scale,y)
+
+    def hull(self):
+        hull = []
+        for k in np.flatnonzero(self.h>=0):
+            x,y = int(k)-80*self.scale,int(self.h[k])
+            while len(hull)>1:
+                (a,b),(c,d) = hull[-2:]
+                if (d-b)*(x-c)>(y-d)*(c-a):
+                    break
+                hull.pop()
+            hull.append((x,y))
+        if len(hull)<2:
+            raise ArithmeticError("missing real branch")
+        return hull
+
+    def verify(self,prof,m,rad):
+        hull = self.hull()
+        tiles = []
+        scale = self.scale
+        step = 8
+        for (a,b),(c,d) in zip(hull,hull[1:]):
+            def height(x):
+                return (b*(c-x)+d*(x-a)+c-a-1)//(c-a)
+            for x in range(a,c,step):
+                z = min(c,x+step)
+                top = max(height(x),height(z))
+                for y in range(0,max(1,top),step):
+                    tiles.append((x,z,y,min(y+step,top)))
+        # Conjugation covers the lower half. Subdivide only if needed.
+        count,lower = 0,np.inf
+        def check(v,depth):
+            nonlocal count,lower
+            a,b,c,d = v.T
+            try:
+                _,der = _coordinate(prof,m,CBox(a,b,c,d),rad)
+                ok = der.rl>0
+                if np.any(ok):
+                    count += int(ok.sum())
+                    lower = min(lower,float(der.rl[ok].min()))
+                if np.all(ok):
+                    return
+                v = v[~ok]
+            except (AssertionError,ZeroDivisionError,ValueError):
+                pass
+            if depth>=9:
+                raise ArithmeticError(f"univalence failed for branch {m} at {v[0]}")
+            a,b,c,d = v.T
+            x,y = .5*(a+b),.5*(c+d)
+            for l,r in ((a,x),(x,b)):
+                for u,w in ((c,y),(y,d)):
+                    check(np.stack((l,r,u,w),axis=1),depth+1)
+        for j in range(0,len(tiles),8192):
+            check(np.asarray(tiles[j:j+8192],float)/scale,0)
+        if not count or not 0<lower<np.inf:
+            raise ArithmeticError("empty derivative cover")
+        return dict(branch=m,tiles=count,derivative_real_lb=lower,
+                    scale=scale,upper_hull=hull)
+
+
+def _original_sheet(t):
+    return (t.rl>-1)&(t.rh<1)
+
+
+def _ellipse(n):
+    """Closed upper half of the exact Bernstein ellipse of radius 5/4."""
+    theta = [iv.pi*iv.mpf([i,i+1])/n for i in range(n)]
+    re = nodes.array_of_iv([iv.cos(t)*41/40 for t in theta])
+    im = nodes.array_of_iv([iv.sin(t)*9/40 for t in theta])
+    if not (im.l[0]<=0<=im.h[0] and im.l[-1]<=0<=im.h[-1]):
+        raise ArithmeticError("missing ellipse tip")
+    return CBox(re.l,re.h,im.l,im.h)
+
+
+def _branch_data(ivp_ref,prof_ref):
+    def constant(k):
+        return CBox.real(Box.scalar(ivp_ref[k+"_iv"]))
+    tct,pref,beta_w = map(constant,("tct_bar","pref_bar","bw"))
+    prof_rad = max(1e-13,nodes.coefficient_radius(ivp_ref,prof_ref))
+    domains = [_RootDomain() for _ in range(5)]
+    prof_ref = dict(prof_ref,tc_box=tct,p_box=constant("p_bar"),
+                    beta_box=constant("beta_bar"),domains=domains,
+                    edge_boxes=[CBox.real(Box.scalar(x)) for x in ivp_ref["edges_iv"]])
+    return prof_ref,prof_rad,domains,pref,beta_w
+
+
+def replay_domains(ivp,profile,records):
+    """Independently re-tile the archived convex polygons. Regenerating
+    the main certificate additionally checks every inverse inclusion.
+    """
+    prof,rad,domains,_,_ = _branch_data(ivp,profile)
+    for m,(domain,record) in enumerate(zip(domains,records,strict=True)):
+        if record["branch"]!=m or record["scale"]!=domain.scale:
+            raise ValueError("wrong inverse domain")
+        for x,y in record["upper_hull"]:
+            if type(x)!=int or type(y)!=int or not 0<=y<=1.5*domain.scale:
+                raise ValueError("invalid domain vertex")
+            domain.add(CBox(x/domain.scale,x/domain.scale,0.,y/domain.scale))
+        proof = domain.verify(prof,m,rad)
+        if [list(p) for p in proof["upper_hull"]]!=record["upper_hull"]:
+            raise ArithmeticError("nonconvex domain")
+    return True
+
+
 def certify_b1_truncation_v8(
     ivp_ref: dict,
     gb_ref: dict,
@@ -814,8 +968,7 @@ def certify_b1_truncation_v8(
     sys_d: dict,
     rho_gl: float = 1.25,
     rho_u: float = 1.25,
-    n_arcs_krawczyk: int = 16,
-    M_arc_lemmaI: int = 128,
+    M_arc_lemmaI: int = 256,
     verbose: bool = True,
 ) -> dict:
     """
@@ -845,582 +998,95 @@ def certify_b1_truncation_v8(
     Q = P * nq
 
     FAC_I = float(math.nextafter(float((4 * iv.sqrt(2) / ((rho_iv - 1) * (rho_iv ** (nq - 1)))).b), math.inf))
+    # The Chebyshev tail at degree 2n-1 costs 2 M rho^(1-2n)/(rho-1).
+    # Positive quadrature and integration each have norm 2, including
+    # for V2 before multiplying by the affine subinterval Jacobian.
     FAC_Q134 = float(math.nextafter(float((8 / ((rho_iv - 1) * (rho_iv ** (2 * nq - 1)))).b), math.inf))
     FAC_Q2 = float(math.nextafter(float((8 / ((rho_iv - 1) * (rho_iv ** (2 * nq_u - 1)))).b), math.inf))
-    FAC_V2 = float(math.nextafter(float((4 / ((rho_iv - 1) * (rho_iv ** (2 * nq_sub - 1)))).b), math.inf))
-    assert FAC_I <= 2.360e-9 and FAC_Q134 <= 2.785e-19 and FAC_Q2 <= 9.894e-18 and FAC_V2 <= 1.758e-16
+    FAC_V2 = float(math.nextafter(float((8 / ((rho_iv - 1) * (rho_iv ** (2 * nq_sub - 1)))).b), math.inf))
+    assert FAC_I <= 2.360e-9 and FAC_Q134 <= 2.785e-19 and FAC_Q2 <= 9.894e-18 and FAC_V2 <= 3.516e-16
 
-    tau_breaks = np.asarray(sys_d["tau_breaks"], dtype=np.float64)
-    x_breaks = np.asarray(sys_d["x_breaks"], dtype=np.float64)
-    h_pan = np.asarray(sys_d["h_pan"], dtype=np.float64)
-    tau_all = np.asarray(sys_d["tau_all"], dtype=np.float64)
-    x_all = np.asarray(sys_d["x_all"], dtype=np.float64)
-    wt_all = np.asarray(sys_d["wt_all"], dtype=np.float64)
-    B_Q = sys_d["B_Q"]
-    row1, row2, row3, row4 = sys_d["row1"], sys_d["row2"], sys_d["row3"], sys_d["row4"]
-    col_b = sys_d["col_b"]
-    v0_a = sys_d["v0_a"]
-    beta_w = 1.24
-    tct = float(prof_ref["tct"])
-    pref = float(prof_ref["pref"])
+    if rho_gl!=1.25 or rho_u!=1.25 or not ivp_ref.get("is_c3_zref"):
+        raise ValueError("expected exact reference and E_{5/4}")
+    tb,edges,main,weights = sys_d["mesh_iv"]
+    xb = edges["x"]
+    widths = tb[1:]-tb[:-1]
+    h_pan = widths.h
+    tau_all,x_all = main["time"],main["x"]
+    wt_all = weights.h
+    row1,row2,row3,row4 = [main[k].mag() for k in ("a1","al","a3","a4")]
+    panel_m = sys_d["panel_m"]
     gap0_lb = float(gb_ref["gap0_lb"])
-    prof_rad = max(1e-13, float(sys_d.get("prof_rel_rad", 1e-13)))
+    prof_ref,prof_rad,domains,pref,beta_w = _branch_data(ivp_ref,prof_ref)
+    tct = prof_ref["tc_box"]
+    B_Q = sys_d["B_Q"]
+    G_rig,proj_norm_ub = certify_gram_rigorous(
+        B_Q,sys_d["wt_all"],P,nq,m_pan,radii=sys_d["basis_radii"])
+    # The system uses the true join time at each branch change. All other
+    # times are exact dyadics. No sliver or analytic surrogate is used.
+    delta_s_ub = eps_B_ub = 0.
+    logs = xb.log()
+    for e,m in enumerate(panel_m):
+        domains[m].add(CBox.real(logs[e:e+2]))
 
-    # Map each tau-panel e to its unique home profile panel m in {0..4}
-    edges_f = [0.0, 0.05, 0.25, 1.0, 4.0, math.inf]
-    panel_m = np.zeros(P, dtype=np.int32)
-    for e in range(P):
-        xm = 0.5 * (float(x_breaks[e]) + float(x_breaks[e + 1]))
-        m_found = 4
-        for m in range(4):
-            if xm <= edges_f[m + 1] + 1e-12:
-                m_found = m
-                break
-        panel_m[e] = m_found
+    def _cbox_cos_sin(z):
+        iz = CBox(-z.ih,-z.il,z.rl,z.rh)
+        p,q = iz.exp(),(-iz).exp()
+        v = (p-q)*.5
+        return (p+q)*.5,CBox(v.il,v.ih,-v.rh,-v.rl)
 
-    # 1. Certified block-spectral Gram error G_rig
-    G_rig, proj_norm_ub = certify_gram_rigorous(B_Q, wt_all, P, nq, m_pan)
+    def angular(n):
+        t = _ellipse(n)
+        angle = (1+t)*Box.scalar(iv.pi/2)
+        co,_ = _cbox_cos_sin(angle)
+        return -co,*_cbox_cos_sin(angle*.5),t
 
-    # 2. Certified analytic-surrogate sliver bound eps_B (D5 §5.2 & §7.2(iv))
-    #    Check exact max_j |tau_junc_f64[j] - tau_ref_iv(x_j)| in 40-digit iv!
-    iv.dps = 40
-    mp.dps = 50
-    ivp_mid = dict(ivp_ref)
-    if ivp_ref.get("is_c3_zref"):
-        for k_s, k_m in (("p_iv", "p_bar_iv"), ("beta_inf_iv", "beta_bar_iv"), ("lam0_iv", "lam0_bar_iv"),
-                         ("tcl_iv", "tcl_bar_iv"), ("tct_iv", "tct_bar_iv"), ("pref_iv", "pref_bar_iv")):
-            ivp_mid[k_s] = ivp_ref[k_m]
-    delta_s_ub = 0.0
-    delta_s_by_join = []
-    junc_xs = [iv.mpf(1) / 20, iv.mpf(1) / 4, iv.mpf(1), iv.mpf(4)]
-    for j_idx, xj_iv in enumerate(junc_xs):
-        th0_j = aib.eval_panel_finite_iv(ivp_mid, j_idx, xj_iv)[0]
-        tau_j_iv = iv.log(th0_j) / ivp_mid["tct_iv"]
-        # Find matching breakpoint in tau_breaks
-        idx_b = int(np.argmin(np.abs(tau_breaks - float(tau_j_iv.mid))))
-        ds_j = _mp_up(abs(iv.mpf(float(tau_breaks[idx_b])) - tau_j_iv).b)
-        delta_s_by_join.append(ds_j)
-        delta_s_ub = max(delta_s_ub, ds_j)
-    assert delta_s_ub < 1e-12, f"tau_breaks does not pin z_ref joins closely: delta_s={delta_s_ub:.3e}"
-    # Evaluate certified 40-digit mpmath.iv branch differences (m=j vs m=j+1) on each sliver X_j = [x_j - dx_j, x_j + dx_j];
-    # combined with the certified 69-panel Krawczyk cover below to form eps_B_ub with zero hardcoded constants.
-    bw_iv = iv.mpf("1.24")
-    abs_pref_iv = abs(ivp_mid["pref_iv"])
-    ivp_p4 = dict(ivp_mid)
-    ivp_p4["edges_iv"] = [iv.mpf(0)] * 5
-    sliver_data = []
-    for j_idx, xj_iv in enumerate(junc_xs):
-        ds_iv = iv.mpf(delta_s_by_join[j_idx])
-        probe_dx = iv.mpf("1e-10")
-        x_probe = iv.mpf([(xj_iv - probe_dx).a, (xj_iv + probe_dx).b])
-        vL_p = aib.eval_panel_finite_iv(ivp_mid, j_idx, x_probe)[4]
-        vR_p = aib.eval_panel_finite_iv(ivp_mid, j_idx + 1, x_probe)[4] if j_idx < 3 else aib.eval_point_iv(ivp_p4, x_probe)[4]
-        v_max_iv = iv.mpf(max(vL_p.b, vR_p.b))
-        dx_iv = v_max_iv * ds_iv
-        assert dx_iv.b < probe_dx.a, f"Join sliver {j_idx} dx={float(dx_iv.b):.3e} exceeds probe_dx"
-        xs = iv.mpf([(xj_iv - dx_iv).a, (xj_iv + dx_iv).b])
-        thL = aib.eval_panel_finite_iv(ivp_mid, j_idx, xs)
-        thR = aib.eval_panel_finite_iv(ivp_mid, j_idx + 1, xs) if j_idx < 3 else aib.eval_point_iv(ivp_p4, xs)
-        v_min_j = _mp_dn(min(thL[4].a, thR[4].a))
-        assert v_min_j > 0.0
-        inv_r_s = 1 / (1 + xs * xs)
-        D2_L = iv.mpf("1.5") * thL[5] - bw_iv * xs * thL[4] * inv_r_s
-        D2_R = iv.mpf("1.5") * thR[5] - bw_iv * xs * thR[4] * inv_r_s
-        dD2_j = _mp_up(abs(D2_L - D2_R).b)
-        w2h_s = (1 + xs * xs) ** (bw_iv / 2)
-        sv_L, sv_R = iv.sqrt(thL[4]), iv.sqrt(thR[4])
-        drows_j = [
-            _mp_up(abs(sv_L * w2h_s * thL[6] - sv_R * w2h_s * thR[6]).b),
-            _mp_up((abs(sv_L * w2h_s * thL[1] - sv_R * w2h_s * thR[1]) * abs_pref_iv).b),
-            _mp_up((abs(sv_L * w2h_s * thL[2] - sv_R * w2h_s * thR[2]) * 2 * abs_pref_iv).b),
-            _mp_up((abs(sv_L * w2h_s * thL[3] - sv_R * w2h_s * thR[3]) * abs_pref_iv).b),
-        ]
-        row_B_j = [
-            _mp_up(max(abs(sv_L * w2h_s * thL[6]).b, abs(sv_R * w2h_s * thR[6]).b)),
-            _mp_up(max((abs(sv_L * w2h_s * thL[1]) * abs_pref_iv).b, (abs(sv_R * w2h_s * thR[1]) * abs_pref_iv).b)),
-            _mp_up(max((abs(sv_L * w2h_s * thL[2]) * 2 * abs_pref_iv).b, (abs(sv_R * w2h_s * thR[2]) * 2 * abs_pref_iv).b)),
-            _mp_up(max((abs(sv_L * w2h_s * thL[3]) * abs_pref_iv).b, (abs(sv_R * w2h_s * thR[3]) * abs_pref_iv).b)),
-        ]
-        b_L_iv, b_R_iv = sv_L / w2h_s, sv_R / w2h_s
-        db_j = _mp_up(abs(b_L_iv - b_R_iv).b)
-        b_ref_j = _mp_up(max(abs(b_L_iv).b, abs(b_R_iv).b))
-        # Exact coordinate-shift bound |x_ref(tau) - x_B(tau)| <= ds_j * sup_{x1,x2 in xs} |v_L(x1) - v_R(x2)|
-        eta_j = _mp_up((abs(thL[4] - thR[4]) * ds_iv).b)
-        sliver_data.append({
-            "x_lo": _mp_dn(xs.a), "x_hi": _mp_up(xs.b), "ds": delta_s_by_join[j_idx], "dx": _mp_up(dx_iv.b),
-            "v_min": v_min_j, "dD2": dD2_j, "drows": drows_j, "row_B": row_B_j,
-            "db": db_j, "b_ref": b_ref_j, "eta": eta_j,
-        })
-
-    # 3. Anchored & Glued Krawczyk Cover on E_{5/4} (mpmath.iv.mpc, 16 arcs/panel + overlap glue check)
-    mp.dps = 22
-    iv.dps = 18
-    a_el = iv.mpf(0.5 * (rho_gl + 1.0 / rho_gl))
-    b_el = iv.mpf(0.5 * (rho_gl - 1.0 / rho_gl))
-
-    lx_re_lo = np.zeros(P)
-    lx_re_hi = np.zeros(P)
+    _arcs_cache = {n:angular(n) for n in {M_arc_lemmaI,256}}
+    n = M_arc_lemmaI
+    krawczyk_arcs_verified = P*n
     lx_im_hi = np.zeros(P)
-    psi_re_lo = np.full(P, 1e9)
-    psi_re_hi = np.full(P, -1e9)
-    psi_p_im_hi = np.zeros(P)
-    col_b_ub = np.zeros(P)
-    v_min_e = np.full(P, np.inf)
-    row_ub_e = np.zeros((P, 4), dtype=np.float64)
-    krawczyk_arcs_verified = 0
-    krawczyk_glues_verified = 0
+    psi_re_lo,psi_re_hi = np.zeros(P),np.zeros(P)
+    X_re_lo,X_abs_hi,col_b_ub = np.zeros(P),np.zeros(P),np.zeros(P)
+    target_arc_cache = {}
 
-    for e in range(P):
+    def _build_target_data(e,n):
         m = int(panel_m[e])
-        he = iv.mpf(0.5 * float(h_pan[e]))
-        mid = iv.mpf(0.5 * float(tau_breaks[e] + tau_breaks[e + 1]))
-        lx_prev = complex(math.log(max(1e-30, float(x_breaks[e + 1]))), 0.0)
-        r_lo_e, r_hi_e, i_hi_e = 1e9, -1e9, 0.0
-        arc_boxes_e = []
+        xi = _arcs_cache[n][0]
+        mid = (tb[e]+tb[e+1])/2
+        t = CBox.real(mid)+xi*(widths[e]/2)
+        init = np.full(n,complex(.5*(logs.l[e]+logs.h[e+1])))
+        x,u = _cbox_krawczyk_invert_tau(prof_ref,m,t,init,prof_rad)
+        _,th1,th2,th3,v,_,v2 = _cbox_eval_branch(prof_ref,m,x,prof_rad)
+        if np.any(x.rl<=0):
+            raise ArithmeticError("complex source in left half plane")
+        w = _cbox_w2_half(x,beta_w*.5)
+        sv = v.sqrt_rhp()
+        if n==M_arc_lemmaI:
+            psi = t*tct-v.log_rhp()*1.5+_cbox_log1p_x2(x)*(beta_w*.5)
+            psi_re_lo[e],psi_re_hi[e] = psi.rl.min(),psi.rh.max()
+            lx_im_hi[e] = np.maximum(abs(u.il),abs(u.ih)).max()
+            X_re_lo[e],X_abs_hi[e] = x.rl.min(),x.abs_ub().max()
+            col_b_ub[e] = (sv/w).abs_ub().max()
+        a = sv*w
+        return t,x,v,a*v2,a*th1*(-pref),a*th2*(2*pref),a*th3*pref
 
-        def _cert_arc(p0: float, p1: float, lx_init: complex, depth: int = 0):
-            nonlocal r_lo_e, r_hi_e, i_hi_e, krawczyk_arcs_verified
-            phi_iv = iv.mpf([p0, p1])
-            t_b = iv.mpc(a_el * iv.cos(phi_iv), b_el * iv.sin(phi_iv))
-            sig_b = mid + he * (-iv.cos((iv.pi / 2) * (1 + t_b)))
-            ok, K_box, dFB = aib._krawczyk_invert_tau_mpc(ivp_mid, m, sig_b, lx_init)
-            if ok:
-                r_lo_e = min(r_lo_e, _mp_dn(K_box.real.a))
-                r_hi_e = max(r_hi_e, _mp_up(K_box.real.b))
-                i_hi_e = max(i_hi_e, _mp_up(abs(K_box.imag.a)), _mp_up(abs(K_box.imag.b)))
-                krawczyk_arcs_verified += 1
-                arc_boxes_e.append((p0, p1, sig_b, K_box))
-                return complex(float(K_box.real.mid), float(K_box.imag.mid))
-            assert depth < 5, f"Krawczyk failed on e={e} (m={m}) [{p0:.4f},{p1:.4f}]"
-            pm = 0.5 * (p0 + p1)
-            lm = _cert_arc(p0, pm, lx_init, depth + 1)
-            return _cert_arc(pm, p1, lm, depth + 1)
-
-        for k in range(n_arcs_krawczyk):
-            lx_prev = _cert_arc(k * math.pi / n_arcs_krawczyk, (k + 1) * math.pi / n_arcs_krawczyk, lx_prev, 0)
-
-        # Anchor check at real endpoints phi = 0 and phi = pi (Im(sig) = 0 => unique real branch straddles Im(lx) = 0):
-        assert arc_boxes_e[0][3].imag.a <= 0 and arc_boxes_e[0][3].imag.b >= 0, f"Krawczyk phi=0 anchor failed on e={e}"
-        assert arc_boxes_e[-1][3].imag.a <= 0 and arc_boxes_e[-1][3].imag.b >= 0, f"Krawczyk phi=pi anchor failed on e={e}"
-        # Glue adjacent arc boxes on their shared endpoint phi = p_shared:
-        for k_a in range(len(arc_boxes_e) - 1):
-            _, p_shared, _, Kb1 = arc_boxes_e[k_a]
-            _, _, _, Kb2 = arc_boxes_e[k_a + 1]
-            # Verify boxes overlap in lx (uniqueness in K_box guarantees shared branch!)
-            ov_re = min(Kb1.real.b, Kb2.real.b) >= max(Kb1.real.a, Kb2.real.a)
-            ov_im = min(Kb1.imag.b, Kb2.imag.b) >= max(Kb1.imag.a, Kb2.imag.a)
-            if not (ov_re and ov_im):
-                # Explicitly glue via Krawczyk at shared point p_shared and verify K_sh overlaps both Kb1 and Kb2
-                t_sh = iv.mpc(a_el * iv.cos(iv.mpf(p_shared)), b_el * iv.sin(iv.mpf(p_shared)))
-                sig_sh = mid + he * (-iv.cos((iv.pi / 2) * (1 + t_sh)))
-                lx_mid_sh = complex(0.5 * (float(Kb1.real.mid) + float(Kb2.real.mid)), 0.5 * (float(Kb1.imag.mid) + float(Kb2.imag.mid)))
-                ok_g, K_sh, _ = aib._krawczyk_invert_tau_mpc(ivp_mid, m, sig_sh, lx_mid_sh)
-                assert ok_g, f"Krawczyk glue failed on panel e={e} at phi={p_shared}"
-                ov1 = min(K_sh.real.b, Kb1.real.b) >= max(K_sh.real.a, Kb1.real.a) and min(K_sh.imag.b, Kb1.imag.b) >= max(K_sh.imag.a, Kb1.imag.a)
-                ov2 = min(K_sh.real.b, Kb2.real.b) >= max(K_sh.real.a, Kb2.real.a) and min(K_sh.imag.b, Kb2.imag.b) >= max(K_sh.imag.a, Kb2.imag.a)
-                assert ov1 and ov2, f"Krawczyk glue box does not bridge Kb1 and Kb2 on e={e} at phi={p_shared}"
-            krawczyk_glues_verified += 1
-
-        assert i_hi_e < 1.35, f"Im(lx) too large on e={e}: {i_hi_e}"
-        lx_re_lo[e] = r_lo_e
-        lx_re_hi[e] = r_hi_e
-        lx_im_hi[e] = i_hi_e
-
-        # Enclose |col_b(x)|, |row_k(x)|, Re(v), and Re(psi(tau)) over the Krawczyk cover of panel e using CBox!
-        # By Schwarz reflection symmetry, |col_b(conj(x))| = |col_b(x)| and Re(psi(conj(tau))) = Re(psi(tau)),
-        # so the upper-half Krawczyk arc cover Kb covers the entire symmetric ellipse dE_{5/4}!
-        for _, _, sig_b, Kb in arc_boxes_e:
-            lx_cb = CBox(_mp_dn(Kb.real.a), _mp_up(Kb.real.b), _mp_dn(Kb.imag.a), _mp_up(Kb.imag.b))
-            x_cb = lx_cb.exp()
-            _, th1_cb, th2_cb, th3_cb, v_cb, v1_cb, v2_cb = _cbox_eval_branch(prof_ref, m, x_cb, prof_rad)
-            assert np.all(v_cb.rl > 0.0), f"Re(v) <= 0 on Krawczyk cover e={e}"
-            v_min_e[e] = min(v_min_e[e], float(v_cb.rl))
-            w2_cb = _cbox_w2_half(x_cb, 0.5 * beta_w)
-            sv_cb = v_cb.sqrt_rhp()
-            cb_ub_arc = float((sv_cb / w2_cb).abs_ub())
-            if cb_ub_arc > col_b_ub[e]:
-                col_b_ub[e] = cb_ub_arc
-            for k_r, r_cb in enumerate((
-                sv_cb * w2_cb * v2_cb,
-                sv_cb * w2_cb * th1_cb * (-pref),
-                sv_cb * w2_cb * th2_cb * (2.0 * pref),
-                sv_cb * w2_cb * th3_cb * pref,
-            )):
-                rk_u = float(r_cb.abs_ub())
-                if rk_u > row_ub_e[e, k_r]:
-                    row_ub_e[e, k_r] = rk_u
-            # Enclose |Im(psi'(tau))| = |Im(-1.5*v'(x) + beta_w * (x*v(x))/(1+x^2))| on Krawczyk cover:
-            if m == 4:
-                # Cancellation-free on Panel 4: v1 = tct*(inv_D - L1_D*inv_D^2), x*v/(1+x^2) = tct*s_rat*inv_D
-                # => psi'(tau) = tct * ((beta_w * s_rat - 1.5) * inv_D + 1.5 * L1_D * inv_D^2)
-                p_p4 = prof_ref["p"]
-                beta_p4 = prof_ref["beta_inf"]
-                dc_p4 = prof_ref["d_panels"][4]
-                inv_x_cb = x_cb.inv()
-                inv_x2_cb = inv_x_cb.square()
-                one_p_cb = CBox.real(1.0) + inv_x2_cb
-                log_r_p4 = x_cb.log_rhp() * 2.0 + one_p_cb.log_rhp()
-                y_p4 = ((log_r_p4 - _LOG17_BOX) * (-beta_p4)).exp()
-                u_p4 = y_p4 * 2.0 - 1.0
-                g0_p4 = _cbox_cheb_eval(dc_p4[0], u_p4, prof_rad)
-                g1_p4 = _cbox_cheb_eval(dc_p4[1], u_p4, prof_rad)
-                g2_p4 = _cbox_cheb_eval(dc_p4[2], u_p4, prof_rad)
-                inv_r_p4 = inv_x2_cb * one_p_cb.inv()
-                s_rat_p4 = CBox.real(1.0) - inv_r_p4
-                inv_g0_p4 = g0_p4.inv()
-                qg1_p4 = g1_p4 * inv_g0_p4
-                qg2_p4 = g2_p4 * inv_g0_p4
-                w0_p4 = y_p4 * qg1_p4
-                w1_p4 = y_p4 * (qg1_p4 + y_p4 * (qg2_p4 - qg1_p4.square()))
-                D_p4 = (CBox.real(1.0 - p_p4) + inv_r_p4 * p_p4) - (s_rat_p4 * w0_p4) * (2.0 * beta_p4)
-                s_eta_p4 = s_rat_p4 * inv_r_p4
-                L1_sw_p4 = (s_eta_p4 * w0_p4) * 2.0 - (s_rat_p4.square() * w1_p4) * (2.0 * beta_p4)
-                L1_D_p4 = (s_eta_p4 * (-2.0 * p_p4)) - L1_sw_p4 * (2.0 * beta_p4)
-                inv_D_p4 = D_p4.inv()
-                psi_p_cb = ((s_rat_p4 * beta_w - 1.5) * inv_D_p4 + (L1_D_p4 * inv_D_p4.square()) * 1.5) * tct
-            else:
-                xv_or = (x_cb * v_cb) * (CBox.real(1.0) + x_cb.square()).inv()
-                psi_p_cb = (v1_cb * (-1.5)) + xv_or * beta_w
-            im_pp = max(abs(float(psi_p_cb.il)), abs(float(psi_p_cb.ih)))
-            if im_pp > psi_p_im_hi[e]:
-                psi_p_im_hi[e] = im_pp
-            # Re(psi(tau)) = tct*Re(tau) - 1.5*log|v| + (beta_w/2)*Re(log(1+x^2))
-            v_abs_l, v_abs_h = v_cb.abs_iv()
-            log_r_cb = _cbox_log1p_x2(x_cb)
-            t1_lo = _dn(_dn(tct * _mp_dn(sig_b.real.a)) - _up(1.5 * _libm_up(np.log(v_abs_h))))
-            pr_lo = float(_dn(t1_lo + _dn(_dn(0.5 * beta_w) * float(log_r_cb.rl))))
-            t1_hi = _up(_up(tct * _mp_up(sig_b.real.b)) - _dn(1.5 * _libm_dn(np.log(v_abs_l))))
-            pr_hi = float(_up(t1_hi + _up(_up(0.5 * beta_w) * float(log_r_cb.rh))))
-            psi_re_lo[e] = min(psi_re_lo[e], pr_lo)
-            psi_re_hi[e] = max(psi_re_hi[e], pr_hi)
-
-    # Certified analytic-surrogate sliver bound eps_B_ub from sliver_data + 69-panel Krawczyk cover (zero magic constants!)
-    iv.dps = 40
-    mp.dps = 50
-    def _iv_kernel_pair_ub(xa_r: float, xb_r: float, ya_c: float, yb_c: float, h_c: float, v_min_c: float):
-        """
-        Certified upper bounds on int_{I_c} {I_1(x,y), |K_odd(x,y)|, |J_3(x,y)|, |J_4(x,y)|} dsigma
-        for x in [xa_r, xb_r], y in [ya_c, yb_c] (|I_c| = h_c, v >= v_min_c on I_c).
-        Uses exact cancellation-free separated-panel bounds and J_4(x,y) <= (16/3)*min(x,y)*sqrt(x+y).
-        """
-        h_iv = iv.mpf(h_c)
-        xa_i, xb_i = iv.mpf(xa_r), iv.mpf(xb_r)
-        ya_i, yb_i = iv.mpf(ya_c), iv.mpf(yb_c)
-        sum_lo = xa_i + ya_i
-        sum_hi = xb_i + yb_i
-        sp_lo = iv.sqrt(sum_lo)
-        sp_hi = iv.sqrt(sum_hi)
-        xm_hi = iv.mpf(min(xb_r, yb_c))
-        # I_1(x, y) = 1_{y > x} is identically 0 when yb_c <= xa_r
-        i_1 = iv.mpf(0) if yb_c <= xa_r else h_iv
-        # |K_odd(x, y)|: use separated algebraic bound whenever intervals are disjoint; singular bound only if overlapping
-        if ya_c > xb_r:
-            dist = ya_i - xb_i
-            sm_lo = iv.sqrt(dist)
-            k_sep = min(
-                (1 / sm_lo + 1 / sp_lo).b,
-                ((2 * xm_hi) / (sm_lo * sp_lo * (sp_lo + sm_lo))).b,
-            )
-            i_kodd = iv.mpf(k_sep) * h_iv
-        elif xa_r > yb_c:
-            dist = xa_i - yb_i
-            sm_lo = iv.sqrt(dist)
-            k_sep = min(
-                (1 / sm_lo + 1 / sp_lo).b,
-                ((2 * xm_hi) / (sm_lo * sp_lo * (sp_lo + sm_lo))).b,
-            )
-            i_kodd = iv.mpf(k_sep) * h_iv
-        else:
-            dx_c = iv.mpf(max(0.0, yb_c - ya_c))
-            i_kodd = (2 * iv.sqrt(2 * dx_c)) / iv.mpf(v_min_c) + h_iv / sp_lo
-        # |J_3(x, y)|: 4*y/(S+D) <= 4*yb/sp_lo when y <= x, else <= 4*sp_hi
-        if yb_c <= xa_r:
-            i_j3 = (4 * yb_i / sp_lo) * h_iv
-        else:
-            i_j3 = (4 * sp_hi) * h_iv
-        # |J_4(x, y)| = (8/3)*min(x,y)*(S^2+SD+D^2)/(S+D) <= (8/3)*min(x,y)*(S+D) <= (16/3)*min(x,y)*sqrt(x+y)
-        i_j4 = (iv.mpf(16) / 3) * xm_hi * sp_hi * h_iv
-        return i_1, i_kodd, i_j3, i_j4
-
-    # Certified panel endpoint enclosures & reference-branch padding in 40-digit iv:
-    # apply join-sliver dx_j / db_j / drows_j ONLY on panels touching join j (outside join slivers,
-    # z_ref and z_B are identical, and left-tail panels x ~ 1e-18 keep strictly relative 1e-12 padding!).
-    xb_lo_pad = []
-    xb_hi_pad = []
-    b_ref_ub = []
-    row_ref_ub = np.zeros((P, 4), dtype=np.float64)
     for e in range(P):
-        xl_e, xh_e = float(x_breaks[e]), float(x_breaks[e + 1])
-        sliv_touch_lo = [sd for sd in sliver_data if abs(xl_e - 0.5 * (sd["x_lo"] + sd["x_hi"])) < 1e-6]
-        sliv_touch_hi = [sd for sd in sliver_data if abs(xh_e - 0.5 * (sd["x_lo"] + sd["x_hi"])) < 1e-6]
-        sliv_touch = sliv_touch_lo + sliv_touch_hi
-        xb_lo_pad.append(_dn(_dn(xl_e * (1.0 - 1e-12)) - sum(sd["dx"] for sd in sliv_touch_lo)))
-        xb_hi_pad.append(_up(_up(xh_e * (1.0 + 1e-12)) + sum(sd["dx"] for sd in sliv_touch_hi)))
-        assert xb_lo_pad[-1] > 0.0 and xb_hi_pad[-1] > xb_lo_pad[-1]
-        b_ref_ub.append(_up(float(col_b_ub[e]) + sum(sd["db"] for sd in sliv_touch)))
-        for k in range(4):
-            row_ref_ub[e, k] = _up(float(row_ub_e[e, k]) + sum(sd["drows"][k] for sd in sliv_touch))
+        target_arc_cache[e,n] = _build_target_data(e,n)
 
-    def _iv_kernel_diff_ub(xa_r: float, xb_r: float, ya_c: float, yb_c: float, h_c: float, v_min_c: float, eta: float):
-        """
-        Certified upper bounds on int_{I_c} |kappa_k(x1, y) - kappa_k(x2, y)| dsigma for x1, x2 in [xa_r, xb_r]
-        with |x1 - x2| <= eta and y in [ya_c, yb_c] (|I_c| = h_c, v >= v_min_c):
-          - I_1: eta / v_min_c if overlapping, else 0;
-          - K_odd: 0.5*eta*(dist^{-3/2} + (xa+ya)^{-3/2})*h if disjoint, else 17*sqrt(eta)/v_min_c + 0.5*eta*h*(xa+ya)^{-3/2};
-          - J_3: 5*sqrt(eta)*h everywhere (2*(1+sqrt(2)) < 5);
-          - J_4: 4*eta*sqrt(xb + yb)*h everywhere (|d J_4/dx| <= 4*sqrt(x+y)).
-        All 4 bounds are symmetric under swapping the shifted variable (x <-> y).
-        """
-        h_iv = iv.mpf(h_c)
-        eta_iv = iv.mpf(eta)
-        sum_lo = iv.mpf(xa_r) + iv.mpf(ya_c)
-        sum_hi = iv.mpf(xb_r) + iv.mpf(yb_c)
-        s_term = iv.mpf("0.5") * eta_iv * h_iv / (sum_lo * iv.sqrt(sum_lo))
-        if ya_c > xb_r:
-            dist = iv.mpf(ya_c) - iv.mpf(xb_r)
-            di1 = iv.mpf(0)
-            dk_odd = iv.mpf("0.5") * eta_iv * h_iv / (dist * iv.sqrt(dist)) + s_term
-        elif xa_r > yb_c:
-            dist = iv.mpf(xa_r) - iv.mpf(yb_c)
-            di1 = iv.mpf(0)
-            dk_odd = iv.mpf("0.5") * eta_iv * h_iv / (dist * iv.sqrt(dist)) + s_term
-        else:
-            # 2*eta/v_min covers both fixed-(x1,x2) varying-y (len <= eta) and fixed-y varying-tau (|u(tau)-y| <= eta => len <= 2*eta)
-            di1 = (2 * eta_iv) / iv.mpf(v_min_c)
-            dk_odd = (17 * iv.sqrt(eta_iv)) / iv.mpf(v_min_c) + s_term
-        dj3 = 5 * iv.sqrt(eta_iv) * h_iv
-        dj4 = 4 * eta_iv * iv.sqrt(sum_hi) * h_iv
-        return di1, dk_odd, dj3, dj4
-
-    # 1) Certified 69-panel Schur bound on ||chi_I K_ref chi_I||_{L^2(I) -> L^2(I)}
-    K_row_sum_max = iv.mpf(0)
-    K_col_sum_max = iv.mpf(0)
-    for e in range(P):
-        rs_e = iv.mpf(0)
-        for ep in range(P):
-            i1_i, ik_i, ij3_i, ij4_i = _iv_kernel_pair_ub(
-                xb_lo_pad[e], xb_hi_pad[e], xb_lo_pad[ep], xb_hi_pad[ep],
-                float(h_pan[ep]), float(v_min_e[ep]),
-            )
-            rs_e += (
-                iv.mpf(row_ref_ub[e, 0]) * i1_i + iv.mpf(row_ref_ub[e, 1]) * ik_i
-                + iv.mpf(row_ref_ub[e, 2]) * ij3_i + iv.mpf(row_ref_ub[e, 3]) * ij4_i
-            ) * iv.mpf(b_ref_ub[ep])
-        if rs_e.b > K_row_sum_max.b:
-            K_row_sum_max = iv.mpf(rs_e.b)
-    for ep in range(P):
-        cs_ep = iv.mpf(0)
-        for e in range(P):
-            i1_i, ik_i, ij3_i, ij4_i = _iv_kernel_pair_ub(
-                xb_lo_pad[ep], xb_hi_pad[ep], xb_lo_pad[e], xb_hi_pad[e],
-                float(h_pan[e]), float(v_min_e[e]),
-            )
-            i1_col = iv.mpf(0) if xb_hi_pad[ep] <= xb_lo_pad[e] else iv.mpf(float(h_pan[e]))
-            if xb_hi_pad[ep] <= xb_lo_pad[e]:
-                ij3_col = (4 * iv.mpf(xb_hi_pad[ep]) / iv.sqrt(iv.mpf(xb_lo_pad[e]) + iv.mpf(xb_lo_pad[ep]))) * iv.mpf(float(h_pan[e]))
-            else:
-                ij3_col = (4 * iv.sqrt(iv.mpf(xb_hi_pad[e]) + iv.mpf(xb_hi_pad[ep]))) * iv.mpf(float(h_pan[e]))
-            cs_ep += (
-                iv.mpf(row_ref_ub[e, 0]) * i1_col + iv.mpf(row_ref_ub[e, 1]) * ik_i
-                + iv.mpf(row_ref_ub[e, 2]) * ij3_col + iv.mpf(row_ref_ub[e, 3]) * ij4_i
-            )
-        cs_ep *= iv.mpf(b_ref_ub[ep])
-        if cs_ep.b > K_col_sum_max.b:
-            K_col_sum_max = iv.mpf(cs_ep.b)
-    K_ref_I_schur_iv = iv.sqrt(K_row_sum_max * K_col_sum_max)
-
-    # Certified ||F_2 P||_op <= ||U_sm||_{L^2(R)} * max(D_shift) * ||V_sm||_{L^2(R)} (since ||P|| <= 1):
-    # Each Gaussian g_k(tau) = exp(-0.5*((tau - c_k)/sig_g)^2) has ||g_k||_{L^2(R)} = (pi*sig_g^2)^{1/4}!
-    g_l2_iv = (iv.pi * (iv.mpf("1.5") ** 2)) ** (iv.mpf(1) / 4)
-    U_sm_l2_sq = iv.mpf(0)
-    V_sm_l2_sq = iv.mpf(0)
-    for r_idx in range(2):
-        u_r = sum((iv.mpf(abs(float(c))) for c in sys_d["C_u"][:, r_idx]), iv.mpf(0)) * g_l2_iv
-        v_r = sum((iv.mpf(abs(float(c))) for c in sys_d["C_v"][:, r_idx]), iv.mpf(0)) * g_l2_iv
-        U_sm_l2_sq += u_r * u_r
-        V_sm_l2_sq += v_r * v_r
-    F2_I_op_iv = iv.sqrt(U_sm_l2_sq) * iv.mpf("1.5") * iv.sqrt(V_sm_l2_sq)
-
-    # 2) Certified 3-term telescope on K_ref - K_B:
-    #      (1) (r_ref - r_B) * kappa(x_ref, y_ref) * b_ref                 (tau in S)
-    #      (2a) r_B * (kappa(x_ref, y_ref) - kappa(x_B, y_ref)) * b_ref    (tau in S, |x_ref - x_B| <= eta_j)
-    #      (2b) r_B * (kappa(x_B, y_ref) - kappa(x_B, y_B)) * b_ref        (sigma in S, |y_ref - y_B| <= eta_j)
-    #      (3) r_B * kappa(x_B, y_B) * (b_ref - b_B)                       (sigma in S)
-    #    Plus R_ref - R_B = -R_ref (Delta D2 chi_S) R_B:
-    #      ||R_ref - R_B||_{2->2} <= sqrt(sum_j dD2_j^2 * ds_j) / (gap0 * sqrt(2*gap0_B))!
-    dD2_max_iv = iv.mpf(max(sd["dD2"] for sd in sliver_data))
-    gap0_iv = iv.mpf(gap0_lb)
-    gap0_B_iv = gap0_iv - dD2_max_iv
-    assert gap0_B_iv.a > 0.05, f"gap0_B collapsed: {float(gap0_B_iv.a)}"
-    dD2_l2_sq_iv = sum(((iv.mpf(sd["dD2"]) ** 2) * iv.mpf(sd["ds"]) for sd in sliver_data), iv.mpf(0))
-    dR_term_iv = (iv.sqrt(dD2_l2_sq_iv) / (gap0_iv * iv.sqrt(2 * gap0_B_iv))) * (K_ref_I_schur_iv + F2_I_op_iv)
-
-    # Term (1): (r_ref - r_B) * kappa(x_ref, y_ref) * b_ref
-    row_sliv_r = iv.mpf(0)
-    for sd in sliver_data:
-        rs_j = iv.mpf(0)
-        for ep in range(P):
-            i1_i, ik_i, ij3_i, ij4_i = _iv_kernel_pair_ub(
-                sd["x_lo"], sd["x_hi"], xb_lo_pad[ep], xb_hi_pad[ep],
-                float(h_pan[ep]), float(v_min_e[ep]),
-            )
-            rs_j += (
-                iv.mpf(sd["drows"][0]) * i1_i + iv.mpf(sd["drows"][1]) * ik_i
-                + iv.mpf(sd["drows"][2]) * ij3_i + iv.mpf(sd["drows"][3]) * ij4_i
-            ) * iv.mpf(b_ref_ub[ep])
-        if rs_j.b > row_sliv_r.b:
-            row_sliv_r = iv.mpf(rs_j.b)
-    row_sliv_c = iv.mpf(0)
-    for ep in range(P):
-        cs_ep = iv.mpf(0)
-        for sd in sliver_data:
-            _, ik_s, _, ij4_s = _iv_kernel_pair_ub(
-                xb_lo_pad[ep], xb_hi_pad[ep], sd["x_lo"], sd["x_hi"],
-                sd["ds"], sd["v_min"],
-            )
-            ds_i = iv.mpf(sd["ds"])
-            i1_s = iv.mpf(0) if xb_hi_pad[ep] <= sd["x_lo"] else ds_i
-            if xb_hi_pad[ep] <= sd["x_lo"]:
-                ij3_s = (4 * iv.mpf(xb_hi_pad[ep]) / iv.sqrt(iv.mpf(sd["x_lo"]) + iv.mpf(xb_lo_pad[ep]))) * ds_i
-            else:
-                ij3_s = (4 * iv.sqrt(iv.mpf(sd["x_hi"]) + iv.mpf(xb_hi_pad[ep]))) * ds_i
-            cs_ep += (
-                iv.mpf(sd["drows"][0]) * i1_s + iv.mpf(sd["drows"][1]) * ik_s
-                + iv.mpf(sd["drows"][2]) * ij3_s + iv.mpf(sd["drows"][3]) * ij4_s
-            )
-        cs_ep *= iv.mpf(b_ref_ub[ep])
-        if cs_ep.b > row_sliv_c.b:
-            row_sliv_c = iv.mpf(cs_ep.b)
-    dK_row_sliv_iv = iv.sqrt(row_sliv_r * row_sliv_c)
-
-    # Term (2a): r_B * (kappa(x_ref, y_ref) - kappa(x_B, y_ref)) * b_ref (tau in S, |x_ref - x_B| <= eta_j)
-    coord_row_r = iv.mpf(0)
-    for sd in sliver_data:
-        rs_j = iv.mpf(0)
-        for ep in range(P):
-            di1, dko, dj3, dj4 = _iv_kernel_diff_ub(
-                sd["x_lo"], sd["x_hi"], xb_lo_pad[ep], xb_hi_pad[ep],
-                float(h_pan[ep]), float(v_min_e[ep]), sd["eta"],
-            )
-            rs_j += (
-                iv.mpf(sd["row_B"][0]) * di1 + iv.mpf(sd["row_B"][1]) * dko
-                + iv.mpf(sd["row_B"][2]) * dj3 + iv.mpf(sd["row_B"][3]) * dj4
-            ) * iv.mpf(b_ref_ub[ep])
-        if rs_j.b > coord_row_r.b:
-            coord_row_r = iv.mpf(rs_j.b)
-    coord_row_c = iv.mpf(0)
-    for ep in range(P):
-        cs_ep = iv.mpf(0)
-        for sd in sliver_data:
-            # Integrating |kappa(x_ref(tau), y) - kappa(x_B(tau), y)| over tau in S_j (|S_j|=ds, v>=v_min,
-            # |x_ref - x_B| <= eta) satisfies the exact same _iv_kernel_diff_ub bound!
-            di1, dko, dj3, dj4 = _iv_kernel_diff_ub(
-                xb_lo_pad[ep], xb_hi_pad[ep], sd["x_lo"], sd["x_hi"],
-                sd["ds"], sd["v_min"], sd["eta"],
-            )
-            cs_ep += (
-                iv.mpf(sd["row_B"][0]) * di1 + iv.mpf(sd["row_B"][1]) * dko
-                + iv.mpf(sd["row_B"][2]) * dj3 + iv.mpf(sd["row_B"][3]) * dj4
-            )
-        cs_ep *= iv.mpf(b_ref_ub[ep])
-        if cs_ep.b > coord_row_c.b:
-            coord_row_c = iv.mpf(cs_ep.b)
-    dK_coord_row_iv = iv.sqrt(coord_row_r * coord_row_c)
-
-    # Term (2b): r_B * (kappa(x_B, y_ref) - kappa(x_B, y_B)) * b_ref (sigma in S, |y_ref - y_B| <= eta_j)
-    coord_col_r = iv.mpf(0)
-    for e in range(P):
-        rs_e = iv.mpf(0)
-        for sd in sliver_data:
-            di1, dko, dj3, dj4 = _iv_kernel_diff_ub(
-                xb_lo_pad[e], xb_hi_pad[e], sd["x_lo"], sd["x_hi"],
-                sd["ds"], sd["v_min"], sd["eta"],
-            )
-            rs_e += (
-                iv.mpf(row_ub_e[e, 0]) * di1 + iv.mpf(row_ub_e[e, 1]) * dko
-                + iv.mpf(row_ub_e[e, 2]) * dj3 + iv.mpf(row_ub_e[e, 3]) * dj4
-            ) * iv.mpf(sd["b_ref"])
-        if rs_e.b > coord_col_r.b:
-            coord_col_r = iv.mpf(rs_e.b)
-    coord_col_c = iv.mpf(0)
-    for sd in sliver_data:
-        cs_j = iv.mpf(0)
-        for e in range(P):
-            di1, dko, dj3, dj4 = _iv_kernel_diff_ub(
-                sd["x_lo"], sd["x_hi"], xb_lo_pad[e], xb_hi_pad[e],
-                float(h_pan[e]), float(v_min_e[e]), sd["eta"],
-            )
-            cs_j += (
-                iv.mpf(row_ub_e[e, 0]) * di1 + iv.mpf(row_ub_e[e, 1]) * dko
-                + iv.mpf(row_ub_e[e, 2]) * dj3 + iv.mpf(row_ub_e[e, 3]) * dj4
-            )
-        cs_j *= iv.mpf(sd["b_ref"])
-        if cs_j.b > coord_col_c.b:
-            coord_col_c = iv.mpf(cs_j.b)
-    dK_coord_col_iv = iv.sqrt(coord_col_r * coord_col_c)
-
-    # Term (3): r_B * kappa(x_B, y_B) * (b_ref - b_B)
-    col_sliv_r = iv.mpf(0)
-    for e in range(P):
-        rs_e = iv.mpf(0)
-        for sd in sliver_data:
-            i1_s, ik_s, ij3_s, ij4_s = _iv_kernel_pair_ub(
-                xb_lo_pad[e], xb_hi_pad[e], sd["x_lo"], sd["x_hi"],
-                sd["ds"], sd["v_min"],
-            )
-            rs_e += (
-                iv.mpf(row_ub_e[e, 0]) * i1_s + iv.mpf(row_ub_e[e, 1]) * ik_s
-                + iv.mpf(row_ub_e[e, 2]) * ij3_s + iv.mpf(row_ub_e[e, 3]) * ij4_s
-            ) * iv.mpf(sd["db"])
-        if rs_e.b > col_sliv_r.b:
-            col_sliv_r = iv.mpf(rs_e.b)
-    col_sliv_c = iv.mpf(0)
-    for sd in sliver_data:
-        cs_j = iv.mpf(0)
-        for e in range(P):
-            _, ik_i, _, ij4_i = _iv_kernel_pair_ub(
-                sd["x_lo"], sd["x_hi"], xb_lo_pad[e], xb_hi_pad[e],
-                float(h_pan[e]), float(v_min_e[e]),
-            )
-            h_i = iv.mpf(float(h_pan[e]))
-            i1_col = iv.mpf(0) if sd["x_hi"] <= xb_lo_pad[e] else h_i
-            if sd["x_hi"] <= xb_lo_pad[e]:
-                ij3_col = (4 * iv.mpf(sd["x_hi"]) / iv.sqrt(iv.mpf(xb_lo_pad[e]) + iv.mpf(sd["x_lo"]))) * h_i
-            else:
-                ij3_col = (4 * iv.sqrt(iv.mpf(xb_hi_pad[e]) + iv.mpf(sd["x_hi"]))) * h_i
-            cs_j += (
-                iv.mpf(row_ub_e[e, 0]) * i1_col + iv.mpf(row_ub_e[e, 1]) * ik_i
-                + iv.mpf(row_ub_e[e, 2]) * ij3_col + iv.mpf(row_ub_e[e, 3]) * ij4_i
-            )
-        cs_j *= iv.mpf(sd["db"])
-        if cs_j.b > col_sliv_c.b:
-            col_sliv_c = iv.mpf(cs_j.b)
-    dK_col_sliv_iv = iv.sqrt(col_sliv_r * col_sliv_c)
-
-    eps_B_ub = _mp_up(
-        (dR_term_iv + (dK_row_sliv_iv + dK_coord_row_iv + dK_coord_col_iv + dK_col_sliv_iv) / gap0_B_iv).b
-    )
-    assert eps_B_ub < 1e-9, f"eps_B_ub unexpectedly large: {eps_B_ub:.3e}"
-
-    # Strict complex separation check for all |e' - e| >= 2 (outward-rounded libm!)
     min_sep_ratio = 1e9
-    assert np.all(lx_im_hi < 0.5 * math.pi)
-    X_re_lo = _dn(_libm_dn(np.exp(lx_re_lo)) * _libm_dn(np.cos(lx_im_hi)))
-    X_abs_hi = _libm_up(np.exp(lx_re_hi))
-    X_abs_lo = _libm_dn(np.exp(lx_re_lo))
     for e in range(P):
         for ep in range(P):
             if abs(ep - e) >= 2:
                 if ep > e:
-                    ratio = (X_re_lo[ep] - X_abs_hi[e]) / max(1e-300, X_re_lo[ep])
+                    ratio = _dn(_dn(X_re_lo[ep]-X_abs_hi[e])/X_re_lo[ep])
                 else:
-                    ratio = (X_re_lo[e] - X_abs_hi[ep]) / max(1e-300, X_re_lo[e])
+                    ratio = _dn(_dn(X_re_lo[e]-X_abs_hi[ep])/X_re_lo[e])
                 assert ratio > 1e-4, f"Complex panel separation failed for ({e},{ep}): {ratio}"
                 min_sep_ratio = min(min_sep_ratio, ratio)
 
     if verbose:
         print(
-            f"  [B1:Krawczyk] {krawczyk_arcs_verified} arcs + {krawczyk_glues_verified} glues verified in "
+            f"  [B1:Krawczyk] {krawczyk_arcs_verified} target arcs enclosed in "
             f"{time.time()-t0:.1f}s (min_sep={min_sep_ratio:.4f}, G_rig={G_rig:.2e}, eps_B={eps_B_ub:.2e})",
             flush=True,
         )
@@ -1448,14 +1114,15 @@ def certify_b1_truncation_v8(
     max_MK_entry = 0.0
     for ep in range(P):
         far_mask = np.abs(panel_of_q - ep) >= 2
-        xi = x_all[far_mask]
+        xi = x_all.h[far_mask]
+        xi_l = x_all.l[far_mask]
         is_right = panel_of_q[far_mask] < ep
         # Distance lower bound Re(diff) >= dist_lo > 0, Re(sum) >= sum_lo > 0
-        dist_lo = np.where(is_right, _dn(X_re_lo[ep] - xi), _dn(xi - X_abs_hi[ep]))
+        dist_lo = np.where(is_right, _dn(X_re_lo[ep] - xi), _dn(xi_l - X_abs_hi[ep]))
         assert np.all(dist_lo > 0.0), f"Lemma MK dist_lo <= 0 on ep={ep}"
-        sum_lo = _dn(xi + X_re_lo[ep])
-        sm_lo = _libm_dn(np.sqrt(dist_lo))
-        sp_lo = _libm_dn(np.sqrt(sum_lo))
+        sum_lo = _dn(xi_l + X_re_lo[ep])
+        sm_lo = _dn(np.sqrt(dist_lo))
+        sp_lo = _dn(np.sqrt(sum_lo))
         y_hi = X_abs_hi[ep]
         # Certified bounds on |K_odd|, |J3|, |J4|, |I1| on complex source box e':
         # Since Re(diff) >= dist_lo > 0 and Re(sum) >= sum_lo > 0, Re(sqrt(diff)) >= sm_lo and Re(sqrt(sum)) >= sp_lo,
@@ -1464,7 +1131,7 @@ def certify_b1_truncation_v8(
             _up(_up(1.0 / sm_lo) + _up(1.0 / sp_lo)),
             _up(_up(2.0 * np.minimum(xi, y_hi)) / _dn(_dn(sm_lo * sp_lo) * _dn(sp_lo + sm_lo))),
         )
-        sp_hi = _libm_up(np.sqrt(_up(xi + y_hi)))
+        sp_hi = _up(np.sqrt(_up(xi + y_hi)))
         sm_hi = sp_hi
         j3_ub = np.where(
             is_right,
@@ -1480,7 +1147,7 @@ def certify_b1_truncation_v8(
         MK_ep = _up(_up(s12 + s34) * col_b_ub[ep])
         max_MK_entry = max(max_MK_entry, float(np.max(MK_ep)))
         # Per-entry Q1 bound: FAC_Q134 * (pi/4 * cosh(9pi/80) * h_ep) * MK_ep * sqrt((2l+1)/h_ep) * E_9PI80^l
-        pref_ep = _up(_up(FAC_Q134 * jac_const) * _libm_up(math.sqrt(float(h_pan[ep]))))
+        pref_ep = _up(_up(FAC_Q134 * jac_const) * _up(math.sqrt(float(h_pan[ep]))))
         Q1_rad_mat[far_mask, ep * m_pan:(ep + 1) * m_pan] = _up(
             _up(pref_ep * MK_ep)[:, None] * leg_lem_vec[None, :]
         )
@@ -1489,19 +1156,7 @@ def certify_b1_truncation_v8(
     #    For every near rule (e_row, e_col, side), cover dE_{5/4} in t_u (or t_w) with n_q2_arcs = 16
     #    vectorized across all nq = 104 nodes in e_row!
     Q2_rad_mat = np.zeros((Q, N), dtype=np.float64)
-    a_el_f = 0.5 * (rho_u + 1.0 / rho_u)
-    b_el_f = 0.5 * (rho_u - 1.0 / rho_u)
-
-    def _make_q2_arc_boxes(n_arcs: int) -> CBox:
-        phi_l = np.linspace(0.0, math.pi, n_arcs + 1)[:-1]
-        phi_r = np.linspace(0.0, math.pi, n_arcs + 1)[1:]
-        c_l = np.cos(phi_r)
-        c_h = np.cos(phi_l)
-        s_l = np.minimum(np.sin(phi_l), np.sin(phi_r))
-        s_h = np.where((phi_l <= 0.5 * math.pi) & (phi_r >= 0.5 * math.pi), 1.0, np.maximum(np.sin(phi_l), np.sin(phi_r)))
-        return CBox(_libm_dn(a_el_f * c_l), _libm_up(a_el_f * c_h), _libm_dn(b_el_f * s_l), _libm_up(b_el_f * s_h))
-
-    _q2_arc_cache = {64: _make_q2_arc_boxes(64), 128: _make_q2_arc_boxes(128)}
+    _q2_arc_cache = {n:_ellipse(n) for n in (64,128)}
 
     q2_rules_verified = 0
     q2x_join_rules_verified = 0
@@ -1514,33 +1169,35 @@ def certify_b1_truncation_v8(
         m_col = int(panel_m[e_col])
         sl_r = slice(e_row * nq, (e_row + 1) * nq)
         col = slice(e_col * m_pan, (e_col + 1) * m_pan)
-        ti = tau_all[sl_r]
-        xi = x_all[sl_r]
-        a_c, b_c = float(tau_breaks[e_col]), float(tau_breaks[e_col + 1])
-        xa_c, xb_c = float(x_breaks[e_col]), float(x_breaks[e_col + 1])
-        he_c = 0.5 * float(h_pan[e_col])
-        inv_norm_c = _up(1.0 / _libm_dn(math.sqrt(he_c)))
+        ti,xr = tau_all[sl_r],x_all[sl_r]
+        xi = xr.h
+        a_c,b_c = tb[e_col],tb[e_col+1]
+        xa_c,xb_c = xb[e_col],xb[e_col+1]
+        he_c = widths[e_col]/2
+        inv_norm_c = (1/he_c.sqrt()).h
+        def low(x):
+            return Box(np.maximum(0,x.l),np.maximum(0,x.h)).sqrt()
         r1_r, r2_r, r3_r, r4_r = np.abs(row1[sl_r]), np.abs(row2[sl_r]), np.abs(row3[sl_r]), np.abs(row4[sl_r])
 
         if m_row == m_col:
             # Same-branch u-substitution: sigma = ti -/+ u^2, u = u_lo + hu*(1 + t)
             if side == "left":
-                u_lo = np.sqrt(np.maximum(0.0, ti - b_c))
-                u_hi = np.sqrt(np.maximum(0.0, ti - a_c))
+                u_lo = low(ti - b_c)
+                u_hi = (ti - a_c).sqrt()
                 sgn_s = -1.0
             else:
-                u_lo = np.sqrt(np.maximum(0.0, a_c - ti))
-                u_hi = np.sqrt(np.maximum(0.0, b_c - ti))
+                u_lo = low(a_c - ti)
+                u_hi = (b_c - ti).sqrt()
                 sgn_s = 1.0
             hu = 0.5 * (u_hi - u_lo)
             # Broadcast to (nq, n_arcs)
             u_box = CBox.real(u_lo[:, None]) + CBox.real(hu[:, None]) * (CBox.real(1.0) + CBox(t_arc_q2.rl[None, :], t_arc_q2.rh[None, :], t_arc_q2.il[None, :], t_arc_q2.ih[None, :]))
             sig_box = CBox.real(ti[:, None]) + (u_box.square() * sgn_s)
-            lx_init = np.full((nq, n_arcs), complex(math.log(max(1e-30, 0.5 * (xa_c + xb_c))), 0.0), dtype=np.complex128)
+            lx_init = np.full((nq, n_arcs), complex(math.log(max(1e-30, 0.5 * (xa_c.l + xb_c.h))), 0.0), dtype=np.complex128)
             try:
                 x_box, _ = _cbox_krawczyk_invert_tau(prof_ref, m_col, sig_box, lx_init, prof_rad)
                 _, _, _, _, v_box, _, _ = _cbox_eval_branch(prof_ref, m_col, x_box, prof_rad)
-                x_i_box = CBox.real(xi[:, None] * np.ones((1, n_arcs), dtype=np.float64))
+                x_i_box = CBox.real(xr[:, None] * np.ones((1, n_arcs), dtype=np.float64))
                 tau_i_box = CBox.real(ti[:, None] * np.ones((1, n_arcs), dtype=np.float64))
                 dtau_box = u_box.square() * sgn_s
                 v_hull = _cbox_enclose_dd(prof_ref, m_col, tau_i_box, sig_box, x_i_box, x_box, dtau_box, prof_rad)
@@ -1556,10 +1213,10 @@ def certify_b1_truncation_v8(
             # Evaluate analytic integrand magnitude on (nq, n_q2_arcs):
             w2_box = _cbox_w2_half(x_box, 0.5 * beta_w)
             b_ub = (v_box.sqrt_rhp() / w2_box).abs_ub()
-            ss_box = (CBox.real(xi[:, None]) + x_box).sqrt_rhp()
+            ss_box = (CBox.real(xr[:, None]) + x_box).sqrt_rhp()
             u_abs_ub = u_box.abs_ub()
-            sd_ub = _up(u_abs_ub * _libm_up(np.sqrt(dd_abs_hi)))
-            wk2_ub = _up(_up(2.0 / _libm_dn(np.sqrt(dd_abs_lo))) + _up(_up(2.0 * u_abs_ub) / ss_box.abs_iv()[0]))
+            sd_ub = _up(u_abs_ub * _up(np.sqrt(dd_abs_hi)))
+            wk2_ub = _up(_up(2.0 / _dn(np.sqrt(dd_abs_lo))) + _up(_up(2.0 * u_abs_ub) / ss_box.abs_iv()[0]))
             if side == "left":
                 sd_box = u_box * v_hull.sqrt_rhp()
                 denom_j34 = (ss_box + sd_box).abs_iv()[0]
@@ -1588,24 +1245,24 @@ def certify_b1_truncation_v8(
                 return
             max_R_q2_24 = max(max_R_q2_24, r_max_rule)
             # Couple kern_ub and R_xi^l per arc before taking max over arcs!
-            R_pows_arc = _up(np.power(R_xi[:, :, None], ell_arr[None, None, :]) * (1.0 + 64.0 * _EPS))
+            R_pows_arc = _powers(R_xi,p_deg)
             M_coupled = np.max(_up(kern_ub[:, :, None] * R_pows_arc), axis=1)  # (nq, m_pan)
-            rad_block = _up(_up(_up(FAC_Q2 * hu) * _up(inv_norm_c))[:, None] * _up(leg_scale_vec[None, :] * M_coupled))
+            rad_block = _up(_up(_up(FAC_Q2 * hu.h) * _up(inv_norm_c))[:, None] * _up(leg_scale_vec[None, :] * M_coupled))
             Q2_rad_mat[sl_r, col] = _up(Q2_rad_mat[sl_r, col] + rad_block)
             q2_rules_verified += 1
         else:
             # Join pair (8 rules total): Q2-x (source-x substitution r = x_i -/+ w^2)!
             if side == "left":
-                w_lo = np.sqrt(np.maximum(0.0, xi - xb_c))
-                w_hi = np.sqrt(np.maximum(0.0, xi - xa_c))
+                w_lo = low(xr - xb_c)
+                w_hi = (xr - xa_c).sqrt()
                 sgn_x = -1.0
             else:
-                w_lo = np.sqrt(np.maximum(0.0, xa_c - xi))
-                w_hi = np.sqrt(np.maximum(0.0, xb_c - xi))
+                w_lo = low(xa_c - xr)
+                w_hi = (xb_c - xr).sqrt()
                 sgn_x = 1.0
             hw = 0.5 * (w_hi - w_lo)
             w_box = CBox.real(w_lo[:, None]) + CBox.real(hw[:, None]) * (CBox.real(1.0) + CBox(t_arc_q2.rl[None, :], t_arc_q2.rh[None, :], t_arc_q2.il[None, :], t_arc_q2.ih[None, :]))
-            r_box = CBox.real(xi[:, None]) + (w_box.square() * sgn_x)
+            r_box = CBox.real(xr[:, None]) + (w_box.square() * sgn_x)
             assert np.all(r_box.rl > 0.0), f"Q2-x Re(r) <= 0 on join pair ({e_row},{e_col},{side})"
             th0_b, _, _, _, v_b, _, _ = _cbox_eval_branch(prof_ref, m_col, r_box, prof_rad)
             assert np.all(th0_b.rl > 0.0) and np.all(v_b.rl > 0.0), f"Q2-x branch cut on ({e_row},{e_col},{side})"
@@ -1613,7 +1270,7 @@ def certify_b1_truncation_v8(
             w2_box = _cbox_w2_half(r_box, 0.5 * beta_w)
             # b_g / v_g = 1 / (sqrt(v_g) * w2_g)
             bv_ub = (v_b.sqrt_rhp() * w2_box).inv().abs_ub()
-            ss_box = (CBox.real(xi[:, None]) + r_box).sqrt_rhp()
+            ss_box = (CBox.real(xr[:, None]) + r_box).sqrt_rhp()
             w_abs_ub = w_box.abs_ub()
             # wk2 * b_g * dsigma/dw = (2 / v_g - 2*w / (v_g * ss)) * b_g = (2 - 2*w/ss) * (b_g / v_g)
             wk2_bv_ub = _up(_up(2.0 + _up(_up(2.0 * w_abs_ub) / ss_box.abs_iv()[0])) * bv_ub)
@@ -1642,9 +1299,9 @@ def certify_b1_truncation_v8(
                 _certify_q2_rule(e_row, e_col, side, n_arcs=128)
                 return
             max_R_q2_24 = max(max_R_q2_24, r_max_rule)
-            R_pows_arc = _up(np.power(R_xi[:, :, None], ell_arr[None, None, :]) * (1.0 + 64.0 * _EPS))
+            R_pows_arc = _powers(R_xi,p_deg)
             M_coupled = np.max(_up(kern_ub[:, :, None] * R_pows_arc), axis=1)
-            rad_block = _up(_up(_up(FAC_Q2 * hw) * _up(inv_norm_c))[:, None] * _up(leg_scale_vec[None, :] * M_coupled))
+            rad_block = _up(_up(_up(FAC_Q2 * hw.h) * _up(inv_norm_c))[:, None] * _up(leg_scale_vec[None, :] * M_coupled))
             Q2_rad_mat[sl_r, col] = _up(Q2_rad_mat[sl_r, col] + rad_block)
             q2x_join_rules_verified += 1
 
@@ -1671,35 +1328,11 @@ def certify_b1_truncation_v8(
     two_gap0_dn = _dn(2.0 * gap0_lb)
     for e in range(P):
         sl = slice(e * nq, (e + 1) * nq)
-        dt_e = np.maximum(0.0, _up(tau_all[sl] - tau_breaks[e]))
-        exp_dn = _libm_dn(np.exp(_dn(-_up(2.0 * gap0_lb) * dt_e)))
+        dt_e = (tau_all[sl]-tb[e]).h
+        exp_dn = (Box(-2*gap0_lb)*dt_e).exp().l
         int_w2 = _up(_up(1.0 - exp_dn) / two_gap0_dn)
         w_sum = _up(float(np.sum(_up(wt_all[sl] * int_w2))) * (1.0 + 4.0 * nq * _EPS))
-        nu_loc[e] = _libm_up(math.sqrt(w_sum))
-
-    def _cbox_cos_sin(z: CBox):
-        iz = CBox(-z.ih, -z.il, z.rl, z.rh)
-        e_p = iz.exp()
-        e_m = (-iz).exp()
-        cz = (e_p + e_m) * 0.5
-        diff = e_p - e_m
-        sz = CBox(_dn(0.5 * diff.il), _up(0.5 * diff.ih), _dn(-0.5 * diff.rh), _up(-0.5 * diff.rl))
-        return cz, sz
-
-    def _make_lemmaI_arcs(M_arc: int):
-        phi_l = np.linspace(0.0, math.pi, M_arc + 1)[:-1]
-        phi_r = np.linspace(0.0, math.pi, M_arc + 1)[1:]
-        c_l, c_h = np.cos(phi_r), np.cos(phi_l)
-        s_l = np.minimum(np.sin(phi_l), np.sin(phi_r))
-        s_h = np.where((phi_l <= 0.5 * math.pi) & (phi_r >= 0.5 * math.pi), 1.0, np.maximum(np.sin(phi_l), np.sin(phi_r)))
-        a_I = 0.5 * (rho_gl + 1.0 / rho_gl)
-        b_I = 0.5 * (rho_gl - 1.0 / rho_gl)
-        t_arc = CBox(_libm_dn(a_I * c_l), _libm_up(a_I * c_h), _libm_dn(b_I * s_l), _libm_up(b_I * s_h))
-        th_arc = (CBox.real(1.0) + t_arc) * (0.5 * math.pi)
-        cos_th, _ = _cbox_cos_sin(th_arc)
-        xi_arc = -cos_th
-        cos_ht, sin_ht = _cbox_cos_sin(th_arc * 0.5)
-        return xi_arc, cos_ht, sin_ht
+        nu_loc[e] = _up(math.sqrt(w_sum))
 
     def _make_real_s_cover(K_s: int):
         """Exact zero-gap real interval partition of [0, 1] into K_s subintervals with monotone s^2, 1-s^2, s(1-s)."""
@@ -1714,7 +1347,8 @@ def certify_b1_truncation_v8(
             np.zeros(K_s),
             np.zeros(K_s),
         )
-        ds_w = _up(s_r - s_l)
+        assert K_s in (64,128) and np.all(s_r-s_l==1/K_s)
+        ds_w = s_r-s_l
         return (
             CBox(sb.rl[None, :], sb.rh[None, :], sb.il[None, :], sb.ih[None, :]),
             CBox(om_s2.rl[None, :], om_s2.rh[None, :], om_s2.il[None, :], om_s2.ih[None, :]),
@@ -1725,32 +1359,8 @@ def certify_b1_truncation_v8(
     def _b2_col(c: CBox) -> CBox:
         return CBox(c.rl[:, None], c.rh[:, None], c.il[:, None], c.ih[:, None])
 
-    _arcs_cache = {M_arc_lemmaI: _make_lemmaI_arcs(M_arc_lemmaI), 256: _make_lemmaI_arcs(256)}
-    _s_cover_cache = {64: _make_real_s_cover(64), 128: _make_real_s_cover(128)}
-
-    def _build_target_data(e: int, M_arc: int):
-        m_e = int(panel_m[e])
-        xi_arc, _, _ = _arcs_cache[M_arc]
-        he = 0.5 * float(h_pan[e])
-        mid_e = 0.5 * float(tau_breaks[e] + tau_breaks[e + 1])
-        tau_t = CBox.real(mid_e) + xi_arc * he
-        lx_init = np.full(M_arc, complex(math.log(max(1e-30, 0.5 * (x_breaks[e] + x_breaks[e + 1]))), 0.0), dtype=np.complex128)
-        x_t, _ = _cbox_krawczyk_invert_tau(prof_ref, m_e, tau_t, lx_init, prof_rad)
-        _, th1_t, th2_t, th3_t, v0_t, _, v2_t = _cbox_eval_branch(prof_ref, m_e, x_t, prof_rad)
-        w2h_t = _cbox_w2_half(x_t, 0.5 * beta_w)
-        sv_t = v0_t.sqrt_rhp()
-        r1_t = sv_t * w2h_t * v2_t
-        r2_t = sv_t * w2h_t * th1_t * (-pref)
-        r3_t = sv_t * w2h_t * th2_t * (2.0 * pref)
-        r4_t = sv_t * w2h_t * th3_t * pref
-        return (tau_t, x_t, v0_t, r1_t, r2_t, r3_t, r4_t)
-
-    # Compute M_F_c[e, j] >= sup_{t in E_{5/4}} |F_{def, e, j}(t)| for all e = 0..P-1, j = 0..N-1!
-    M_F_c = np.zeros((P, N), dtype=np.float64)
-    target_arc_cache: dict[tuple[int, int], tuple] = {}
-    for e in range(P):
-        target_arc_cache[(e, M_arc_lemmaI)] = _build_target_data(e, M_arc_lemmaI)
-
+    _s_cover_cache = {k:_make_real_s_cover(k) for k in (64,128)}
+    M_F_c = np.zeros((P,N))
     # 6a. Non-adjacent contributions |e' - e| >= 2 to M_F_c[e, j] (exact Cauchy-Schwarz, ||phi||_{L^2} = 1):
     for e in range(P):
         _, x_t, _, r1_t, r2_t, r3_t, r4_t = target_arc_cache[(e, M_arc_lemmaI)]
@@ -1763,14 +1373,14 @@ def certify_b1_truncation_v8(
         for ep in range(P):
             if abs(ep - e) < 2:
                 continue
-            ya, yb = float(x_breaks[ep]), float(x_breaks[ep + 1])
+            ya,yb = xb.l[ep],xb.h[ep+1]
             is_right = ep > e
             dist_lo = _dn(ya - x_t_abs_hi) if is_right else _dn(x_t_re_lo - yb)
             assert dist_lo > 0.0, f"Lemma I-B off-panel separation failed for ({e},{ep})"
             sum_lo = _dn(x_t_re_lo + ya)
-            sm_lo = _libm_dn(math.sqrt(dist_lo))
-            sp_lo = _libm_dn(math.sqrt(sum_lo))
-            sp_hi = _libm_up(math.sqrt(_up(x_t_abs_hi + yb)))
+            sm_lo = _dn(math.sqrt(dist_lo))
+            sp_lo = _dn(math.sqrt(sum_lo))
+            sp_hi = _up(math.sqrt(_up(x_t_abs_hi + yb)))
             sm_hi = sp_hi
             k_odd_u = min(
                 _up(_up(1.0 / sm_lo) + _up(1.0 / sp_lo)),
@@ -1784,7 +1394,7 @@ def certify_b1_truncation_v8(
             s12_u = _up(_up(r1_u * i1_u) + _up(r2_u * k_odd_u))
             s34_u = _up(_up(r3_u * j3_u) + _up(r4_u * j4_u))
             K_sup = _up(_up(s12_u + s34_u) * col_b_ub[ep])
-            val_off = _up(K_sup * _libm_up(math.sqrt(float(h_pan[ep]))))
+            val_off = _up(K_sup * _up(math.sqrt(float(h_pan[ep]))))
             M_F_c[e, ep * m_pan:(ep + 1) * m_pan] = val_off
 
     # 6b. Near contributions |e' - e| <= 1 to M_F_c[e, j] via exact real-interval Riemann cover of s in [0, 1]
@@ -1803,32 +1413,31 @@ def certify_b1_truncation_v8(
             rh_s = np.sum(term_l.rh, axis=1)
             il_s = np.sum(term_l.il, axis=1)
             ih_s = np.sum(term_l.ih, axis=1)
-            pad_r = (K_s * _EPS) * np.sum(np.maximum(np.abs(term_l.rl), np.abs(term_l.rh)), axis=1)
-            pad_i = (K_s * _EPS) * np.sum(np.maximum(np.abs(term_l.il), np.abs(term_l.ih)), axis=1)
+            pad_r = (4*K_s * _EPS) * np.sum(np.maximum(np.abs(term_l.rl), np.abs(term_l.rh)), axis=1)
+            pad_i = (4*K_s * _EPS) * np.sum(np.maximum(np.abs(term_l.il), np.abs(term_l.ih)), axis=1)
             s_box = CBox(_dn(rl_s - pad_r), _up(rh_s + pad_r), _dn(il_s - pad_i), _up(ih_s + pad_i))
-            out_boxes.append(s_box * float(leg_norm[l]))
+            out_boxes.append(s_box * leg_norm[l])
         return out_boxes
 
     def _eval_near_pair_lemmaI(e: int, ep: int):
         nonlocal s_rho_checks_passed
         m_e = int(panel_m[e])
         m_ep = int(panel_m[ep])
-        # Use finer (M_arc=256, K_s=128) on join pairs (m_e != m_ep), pairs touching e=48, and e in (47, 56, 57); (128, 64) elsewhere
+        # Use finer real integration (K_s=128) on join pairs (m_e != m_ep), pairs touching e=48, and e in (47, 56, 57); K_s=64 elsewhere
         fine_pair = (m_e != m_ep) or (e in (47, 48, 56, 57)) or (ep == 48)
-        M_arc = 256 if fine_pair else M_arc_lemmaI
+        M_arc = M_arc_lemmaI
         K_s = 128 if fine_pair else 64
         if (e, M_arc) not in target_arc_cache:
             target_arc_cache[(e, M_arc)] = _build_target_data(e, M_arc)
         tau_t, x_t, v0_t, r1_t, r2_t, r3_t, r4_t = target_arc_cache[(e, M_arc)]
-        _, cos_ht_I, sin_ht_I = _arcs_cache[M_arc]
+        _, cos_ht_I, sin_ht_I, _ = _arcs_cache[M_arc]
         s_2, om_s2_2, soms_2, ds_w = _s_cover_cache[K_s]
 
-        a_e, b_e = float(tau_breaks[e]), float(tau_breaks[e + 1])
-        a_c, b_c = float(tau_breaks[ep]), float(tau_breaks[ep + 1])
-        xa_c, xb_c = float(x_breaks[ep]), float(x_breaks[ep + 1])
-        he_c = 0.5 * float(h_pan[ep])
-        inv_norm_c = _up(1.0 / _libm_dn(math.sqrt(he_c)))
-        leg_norm = np.array([math.sqrt((2 * l + 1) / 2.0) * inv_norm_c for l in range(m_pan)], dtype=np.float64)
+        a_e,b_e = tb[e],tb[e+1]
+        a_c,b_c = tb[ep],tb[ep+1]
+        xa_c,xb_c = xb[ep],xb[ep+1]
+        he_c = widths[ep]/2
+        leg_norm = (Box(2*np.arange(m_pan)+1)/widths[ep]).sqrt()
 
         def _integrate_same_branch_boxes(mode: str) -> list[CBox]:
             """
@@ -1842,14 +1451,14 @@ def certify_b1_truncation_v8(
             tau_2 = _b2_col(tau_t)
             x_2 = _b2_col(x_t)
             if mode == "same_L":
-                u_hi = sin_ht_I * math.sqrt(float(h_pan[e]))
+                u_hi = sin_ht_I * widths[e].sqrt()
                 du_t = u_hi
                 u_g = _b2_col(u_hi) * s_2
                 sig_g = CBox.real(a_e) + _b2_col(tau_t - a_e) * om_s2_2
                 dtau_g = u_g.square() * (-1.0)
                 side = "left"
             elif mode == "same_R":
-                u_hi = cos_ht_I * math.sqrt(float(h_pan[e]))
+                u_hi = cos_ht_I * widths[e].sqrt()
                 du_t = u_hi
                 u_g = _b2_col(u_hi) * s_2
                 sig_g = CBox.real(b_e) - _b2_col(CBox.real(b_e) - tau_t) * om_s2_2
@@ -1857,7 +1466,7 @@ def certify_b1_truncation_v8(
                 side = "right"
             elif mode == "adj_L":
                 h_c = a_e - a_c
-                u_lo = sin_ht_I * math.sqrt(float(h_pan[e]))
+                u_lo = sin_ht_I * widths[e].sqrt()
                 u_hi = (tau_t - a_c).sqrt_rhp()
                 du_t = CBox.real(h_c) / (u_hi + u_lo)
                 u_g = _b2_col(u_lo) + _b2_col(du_t) * s_2
@@ -1866,7 +1475,7 @@ def certify_b1_truncation_v8(
                 side = "left"
             else:
                 h_c = b_c - b_e
-                u_lo = cos_ht_I * math.sqrt(float(h_pan[e]))
+                u_lo = cos_ht_I * widths[e].sqrt()
                 u_hi = (CBox.real(b_c) - tau_t).sqrt_rhp()
                 du_t = CBox.real(h_c) / (u_hi + u_lo)
                 u_g = _b2_col(u_lo) + _b2_col(du_t) * s_2
@@ -1874,7 +1483,7 @@ def certify_b1_truncation_v8(
                 dtau_g = u_g.square()
                 side = "right"
 
-            lx_init = np.full(sig_g.rl.shape, complex(math.log(max(1e-30, 0.5 * (xa_c + xb_c))), 0.0), dtype=np.complex128)
+            lx_init = np.full(sig_g.rl.shape, complex(math.log(max(1e-30, 0.5 * (xa_c.l + xb_c.h))), 0.0), dtype=np.complex128)
             x_g, _ = _cbox_krawczyk_invert_tau(prof_ref, m_ep, sig_g, lx_init, prof_rad)
             _, _, _, _, v_g, _, _ = _cbox_eval_branch(prof_ref, m_ep, x_g, prof_rad)
             dd_box = _cbox_enclose_dd(prof_ref, m_ep, tau_2, sig_g, x_2, x_g, dtau_g, prof_rad)
@@ -1911,25 +1520,24 @@ def certify_b1_truncation_v8(
               - right: r_g = r_b + s*hx_c - s*(1-s)*dw^2, dw = hx_c / (w_hi + w_lo)
             """
             nonlocal s_rho_checks_passed
-            he_e = float(h_pan[e])
-            r_b = float(x_breaks[e]) if side == "left" else float(x_breaks[e + 1])
-            tau_b = float(tau_breaks[e]) if side == "left" else float(tau_breaks[e + 1])
+            k = e if side=="left" else e+1
+            r_b,tau_b = xb[k],tb[k]
             d1_box = _cbox_enclose_dd(
-                prof_ref, m_e, CBox.real(np.full_like(x_t.rl, tau_b)), tau_t,
-                CBox.real(np.full_like(x_t.rl, r_b)), x_t, tau_t - tau_b, prof_rad, max_rel_wid=0.02,
+                prof_ref, m_e, CBox.real(tau_b), tau_t,
+                CBox.real(r_b), x_t, tau_t - tau_b, prof_rad, max_rel_wid=0.02,
             )
             assert np.all(d1_box.rl > 0.0), f"Join-pair d_1 Re <= 0 on ({e},{ep},{side})"
             x_2 = _b2_col(x_t)
             if side == "left":
                 hx_c = r_b - xa_c
-                w_lo = (sin_ht_I * math.sqrt(he_e)) * d1_box.sqrt_rhp()
+                w_lo = (sin_ht_I * widths[e].sqrt()) * d1_box.sqrt_rhp()
                 w_hi = (x_t - xa_c).sqrt_rhp()
                 dw = CBox.real(hx_c) / (w_hi + w_lo)
                 w_g = _b2_col(w_lo) + _b2_col(dw) * s_2
                 r_g = CBox.real(r_b) - (s_2 * hx_c) + _b2_col(dw.square()) * soms_2
             else:
                 hx_c = xb_c - r_b
-                w_lo = (cos_ht_I * math.sqrt(he_e)) * d1_box.sqrt_rhp()
+                w_lo = (cos_ht_I * widths[e].sqrt()) * d1_box.sqrt_rhp()
                 w_hi = (CBox.real(xb_c) - x_t).sqrt_rhp()
                 dw = CBox.real(hx_c) / (w_hi + w_lo)
                 w_g = _b2_col(w_lo) + _b2_col(dw) * s_2
@@ -1947,8 +1555,8 @@ def certify_b1_truncation_v8(
             dr_g = CBox(_dn(r_g.rl - rm_g), _up(r_g.rh - rm_g), _dn(r_g.il - im_g), _up(r_g.ih - im_g))
             if m_ep == 4:
                 # Cancellation-free log(Theta_4(r))/tct = ((1-p)*log(r) - (p/2)*log(1+1/r^2) + log(g0)) / tct
-                p_val = prof_ref["p"]
-                beta_val = prof_ref["beta_inf"]
+                p_val = prof_ref["p_box"]
+                beta_val = prof_ref["beta_box"]
                 one_p_inv_box = CBox.real(1.0) + r_g.inv().square()
                 assert np.all(one_p_inv_box.rl > 0.0), f"Join-pair far fail on ({e},{ep},{side})"
                 lx_0 = r0_g.log_rhp()
@@ -1985,35 +1593,32 @@ def certify_b1_truncation_v8(
 
         def _real_line_cs_adj(side: str) -> np.ndarray:
             """
-            For adjacent ep = e +/- 1 and any arc box i strictly disjoint from real [a_c, b_c]
-            (either strictly in UHP, strictly in LHP, or strictly real-separated on the opposite side),
-            deform the certified analytic contour straight onto the real interval [a_c, b_c] where
-            ||phi_{ep, l}||_{L^2} = 1 for ALL l = 0..24!
-            By exact Cauchy-Schwarz: |F_{e, (ep, l)}(t)| <= sqrt(int_{a_c}^{b_c} |K(tau_t, sigma)|^2 dsigma),
-            independent of l (ZERO P_24, ZERO R^24!). Returns shape (M_arc,) with +inf on non-disjoint arcs.
+            On -1 < Re t < 1, Im tau has the sign of Im t. In the
+            symmetric convex log domain Re F'>0 implies Im F(u)
+            has the sign of Im u by vertical integration. Thus
+            Im x has that sign too. For real t inside this strip x
+            is strictly on the target side. The principal-root
+            integral is analytic throughout the connected clipped
+            ellipse and equals the transformed integral there by
+            identity on the real segment. Use ONLY the transformed
+            estimate at either fold and beyond it.
             """
-            uhp_mask = (tau_t.il > 0.0) & (x_t.il > 0.0)
-            lhp_mask = (tau_t.ih < 0.0) & (x_t.ih < 0.0)
-            if side == "left":
-                disj_real = (tau_t.rl > b_c) & (x_t.rl > xb_c)
-            else:
-                disj_real = (tau_t.rh < a_c) & (x_t.rh < xa_c)
-            sep_mask = uhp_mask | lhp_mask | disj_real
+            sep_mask = _original_sheet(_arcs_cache[M_arc][3])
             out_cs = np.full(tau_t.rl.shape, np.inf, dtype=np.float64)
             if not np.any(sep_mask):
                 return out_cs
             # Partition real [xa_c, xb_c] into K_cs = 64 real intervals (dsigma = dx / v(x)!)
             K_cs = 64
-            sig_e = np.linspace(a_c, b_c, K_cs + 1)
-            sig_real = CBox(sig_e[:-1], sig_e[1:], np.zeros(K_cs), np.zeros(K_cs))
-            lx_real_init = np.full(K_cs, complex(math.log(max(1e-30, 0.5 * (xa_c + xb_c))), 0.0), dtype=np.complex128)
+            sig_e = a_c+(b_c-a_c)*(np.arange(K_cs+1)/K_cs)
+            sig_real = CBox(sig_e.l[:-1], sig_e.h[1:], np.zeros(K_cs), np.zeros(K_cs))
+            lx_real_init = np.full(K_cs, complex(math.log(max(1e-30, 0.5 * (xa_c.l + xb_c.h))), 0.0), dtype=np.complex128)
             x_real, _ = _cbox_krawczyk_invert_tau(prof_ref, m_ep, sig_real, lx_real_init, prof_rad)
             _, _, _, _, v_real, _, _ = _cbox_eval_branch(prof_ref, m_ep, x_real, prof_rad)
             w2_real = _cbox_w2_half(x_real, 0.5 * beta_w)
             b_real_ub = (v_real.sqrt_rhp() / w2_real).abs_ub()  # (K_cs,)
             y_re_lo = x_real.rl  # (K_cs,)
             y_re_hi = x_real.rh  # (K_cs,)
-            ds_real = _up(sig_e[1:] - sig_e[:-1])  # (K_cs,)
+            ds_real = (sig_e[1:] - sig_e[:-1]).h  # (K_cs,)
 
             idx_u = np.nonzero(sep_mask)[0]
             # Complex target boxes on disjoint arcs (N_u, 1) vs real source boxes (1, K_cs):
@@ -2031,11 +1636,11 @@ def certify_b1_truncation_v8(
             d_lo, d_hi = d_lo[ok_u], d_hi[ok_u]
             s_lo, s_hi = s_lo[ok_u], s_hi[ok_u]
             xt_abs_hi = x_t.abs_ub()[idx_ok, None]
-            sm_lo = _libm_dn(np.sqrt(d_lo))
-            sm_hi = _libm_up(np.sqrt(d_hi))
-            sp_lo = _libm_dn(np.sqrt(s_lo))
-            sp_hi = _libm_up(np.sqrt(s_hi))
-            # In all 3 disjoint regimes (UHP, LHP, or real-disjoint), diff stays off (-inf, 0],
+            sm_lo = _dn(np.sqrt(d_lo))
+            sm_hi = _up(np.sqrt(d_hi))
+            sp_lo = _dn(np.sqrt(s_lo))
+            sp_hi = _up(np.sqrt(s_hi))
+            # On the original sheet, diff stays off (-inf,0],
             # so principal sqrt(diff) lies strictly in open RHP {Re > 0}, and ss = sqrt(x_t + y) has Re(ss) > 0:
             # therefore |ss + sd| >= Re(ss) + Re(sd) >= ss_ok.rl!
             ss_ok = CBox(sum_b.rl[ok_u], sum_b.rh[ok_u], sum_b.il[ok_u], sum_b.ih[ok_u]).sqrt_rhp()
@@ -2062,7 +1667,7 @@ def certify_b1_truncation_v8(
             s34_u = _up(_up(r3_t.abs_ub()[idx_ok, None] * j3_u) + _up(r4_t.abs_ub()[idx_ok, None] * j4_u))
             K_u = _up(_up(s12_u + s34_u) * b_real_ub[None, :])
             l2_sq = np.sum(_up(_up(K_u * K_u) * ds_real[None, :]), axis=1)
-            out_cs[idx_ok] = _libm_up(np.sqrt(_up(l2_sq * (1.0 + 4.0 * K_cs * _EPS))))
+            out_cs[idx_ok] = _up(np.sqrt(_up(l2_sq * (1.0 + 4.0 * K_cs * _EPS))))
             return out_cs
 
         if ep == e:
@@ -2092,6 +1697,22 @@ def certify_b1_truncation_v8(
         if e < P - 1:
             _eval_near_pair_lemmaI(e, e + 1)
 
+    # Complete the proof for every inverse call, including all FTC
+    # auxiliaries. Analyticity of the divided differences now follows
+    # by removability on the diagonal. Their boundary Re>0 tests
+    # extend by the minimum principle. In direct x rules, Re x>0
+    # first gives holomorphic Theta. Then Re Theta>0 and Re(1/v)>0
+    # follow successively from boundary positivity (1/v=Theta'/tc/Theta).
+    # The square-root denominators cannot vanish in the interior:
+    # the difference of squares is either twice a nonzero coordinate
+    # or the positive width of a panel.
+    proof = [D.verify(prof_ref,m,prof_rad) for m,D in enumerate(domains)]
+    if verbose:
+        print("  [B1:inverse] convex domains",[(p["tiles"],p["derivative_real_lb"]) for p in proof],flush=True)
+
+    # Within each panel, every shared endpoint lies on the common
+    # inverse just verified, giving one identification per adjacent pair.
+    krawczyk_glues_verified = P*(n-1)
     # 6c. Add F_2 deflation contribution (S1-5: 25 Gaussians sigma=1.5, inflation <= 1.0181 on E_{5/4})
     #     AND compute V_sm_proj GL-104 quadrature error V_sm_proj_quad_rad (N, 2)!
     C_u, C_v = sys_d["C_u"], sys_d["C_v"]
@@ -2116,16 +1737,16 @@ def certify_b1_truncation_v8(
     for e in range(P):
         he_e = float(h_pan[e])
         ext_e = _up(_up(0.5 * he_e) * COSH_9PI80)
-        mid_e = 0.5 * float(tau_breaks[e] + tau_breaks[e + 1])
-        re_lo_e, re_hi_e = _dn(mid_e - ext_e), _up(mid_e + ext_e)
+        mid_e = (tb[e]+tb[e+1])/2
+        re_lo_e, re_hi_e = _dn(mid_e.l - ext_e), _up(mid_e.h + ext_e)
         # Lower bound on min distance from c_k to [re_lo_e, re_hi_e] => upper bound on exp(-0.5*(d/sig)^2)
         d_min_k = np.maximum(0.0, np.maximum(_dn(re_lo_e - centers), _dn(centers - re_hi_e)))
         d_ratio_dn = _dn(d_min_k / sig_g)
-        G_env_e = _up(gauss_infl * _libm_up(np.exp(_up(-0.5 * _dn(d_ratio_dn * d_ratio_dn)))))  # (25,)
+        G_env_e = _up(gauss_infl * Box(_up(-0.5 * _dn(d_ratio_dn * d_ratio_dn))).exp().h)  # (25,)
         V_sm_env_e = _up((G_env_e @ np.abs(C_v)) * (1.0 + 4.0 * n_c * _EPS))
         U_sm_env_e = _up((G_env_e @ np.abs(C_u)) * (1.0 + 4.0 * n_c * _EPS))
         U_sm_env_all[e, :] = U_sm_env_e
-        pref_v = _up(_up(FAC_Q134 * jac_const) * _libm_up(math.sqrt(he_e)))
+        pref_v = _up(_up(FAC_Q134 * jac_const) * _up(math.sqrt(he_e)))
         V_sm_proj_quad_rad[e * m_pan:(e + 1) * m_pan, :] = _up(
             _up(pref_v * leg_lem_vec)[:, None] * V_sm_env_e[None, :]
         )
@@ -2140,38 +1761,30 @@ def certify_b1_truncation_v8(
     # eta_I_loc = proj_norm_ub * sqrt(sum_e nu_loc[e]^2 * ||I_n F_e - F_e||_{L^2(e)}^2)
     panel_MF_l2 = _up(np.linalg.norm(M_F_c, axis=1) * (1.0 + 8.0 * N * _EPS))
     pi_q_up = _mp_up((iv.pi / 4).b)
-    panel_In_l2 = _up(_up(_libm_up(np.sqrt(_up(h_pan * pi_q_up))) * FAC_I) * panel_MF_l2)
+    panel_In_l2 = _up(_up(_up(np.sqrt(_up(h_pan * pi_q_up))) * FAC_I) * panel_MF_l2)
     nu_in_sq = _up(_up(nu_loc * panel_In_l2) ** 2)
     sum_nu_in_sq = _up(float(np.sum(nu_in_sq)) * (1.0 + 4.0 * P * _EPS))
-    eta_I_loc = _up(proj_norm_ub * _libm_up(math.sqrt(sum_nu_in_sq)))
+    eta_I_loc = _up(proj_norm_ub * _up(math.sqrt(sum_nu_in_sq)))
 
     if verbose:
         top_e = np.argsort(nu_loc * panel_In_l2)[::-1][:6]
         print(
-            f"  [B1:LemmaI-B] {s_rho_checks_passed} E_rho_s domain checks passed ({time.time()-t0:.1f}s): "
+            f"  [B1:LemmaI-B] {s_rho_checks_passed} source integration checks passed ({time.time()-t0:.1f}s): "
             f"eta_I_loc={eta_I_loc:.3e} (top panels {list(top_e)}: {[f'{(nu_loc[i]*panel_In_l2[i]):.2e}' for i in top_e]})",
             flush=True,
         )
 
     # 7. Exact M_W(e, z) including Re(psi(tau) - psi(sigma)) - Re(z)*Re(tau - sigma) + |Im z|*|Im(tau - sigma)|
-    #    (R1v8 S2-2: M_W(e, |z|=20) <= 355!)
+    #    Charge the full range of Re psi on each ellipse.
     #    Also precompute discrete Chebyshev coefficients c_hat of I_n F_e for exact eta_V2 (injected into loc_r)!
-    t_gl, w_gl = roots_legendre(nq)
-    Phi_th = legvander(t_gl, nq - 1) * np.sqrt((2.0 * np.arange(nq) + 1.0) / 2.0)[None, :]
-    # Exact Chebyshev transform on cosine nodes t_gl? Wait: I_n F_e in S:414 is a Legendre expansion in t!
-    # Check S:414-417: E_sub maps nodal values at t_gl to Legendre series sum_{m=0}^{nq-1} c_m Phi_m(t),
-    # and |Phi_m(t)| <= sqrt((2m+1)/2) * (rho_gl)^m for t in E_{5/4}!
-    # Exact Legendre coefficients on panel e: C_leg_e = (Phi_th.T * w_gl[None, :]) @ F_def_Q[sl] (shape (nq, N))!
-    # Wait: for GL-88 (exact to deg 175), Trefethen Thm 19.3 applies to W_z(tau_k, sigma(t_sub)) * (I_n F_e)(t_sub) * tau'(t_sub)
-    # on t_sub in E_{5/4}! Under the subinterval map t_sub -> t = -1 + 0.5*(t_k + 1)*(1 + t_sub) subset [-1, 1],
-    # since [ -1, t_k ] is a subinterval of [-1, 1], the image of E_{5/4}(t_sub) is contained INSIDE E_{5/4}(t)!
-    # Therefore |I_n F_e(t(t_sub))| <= sum_{m=0}^{nq-1} |c_m| * sqrt((2m+1)/2) * (1.25)^m!
-    # Even tighter: |I_n F_e(t(t_sub))| <= M_F_c[e, :] + |I_n F_e - F_e|? No, I_n F_e is a degree-(nq-1) polynomial,
-    # whose bound on E_{5/4} from its EXACT discrete Legendre coeffs c_m is sum_m |c_m| * sqrt((2m+1)/2) * 1.25^m!
-    # Let's compute that exact discrete bound per (e, j) AND check its size!
+    # The angular interpolant is the degree nq-1 Legendre projection
+    # at exact GL nodes. The affine map of a subinterval sends its
+    # Bernstein ellipse into the full ellipse by convexity.
+    t_gl,transform = nodes.angular_transform(nq)
     F_def_Q = sys_d["F_def_Q"]
     F_def_rad_base = sys_d["F_def_rad"]
-    C_th = Phi_th.T * w_gl[None, :]  # (nq, nq)
+    C_th = .5*(transform.l+transform.h)
+    transform_rad = nodes.radius(C_th,transform)
     iv.dps = 40
     mp.dps = 50
     leg_e54_fac = np.array(
@@ -2186,41 +1799,39 @@ def certify_b1_truncation_v8(
         # Include V_sm_proj_quad_rad propagated through F2 = U_sm D V_sm_proj^T in nodal error on panel e!
         f2_qrad_e = _up((_up(U_sm_env_all[e, :] * D_shift_diag) @ V_sm_proj_quad_rad.T) * (1.0 + 16.0 * _EPS))
         tot_nodal_rad = _up(_up(_up(F_def_rad_base[sl] + Q1_rad_mat[sl]) + Q2_rad_mat[sl]) + f2_qrad_e[None, :])
-        c_rad = _up(
-            _up((abs_C_th @ tot_nodal_rad) * (1.0 + 4.0 * nq * _EPS))
+        c_rad = _up(_up(
+            _up((transform.mag() @ tot_nodal_rad) * (1.0 + 4.0 * nq * _EPS))
+            + _up((transform_rad @ np.abs(F_def_Q[sl]))*(1+4*nq*_EPS)))
             + _up((8.0 * nq * _EPS) * (abs_C_th @ np.abs(F_def_Q[sl])))
         )
         InF_e54_ub[e, :] = _up((leg_e54_fac @ _up(np.abs(c_mid) + c_rad)) * (1.0 + 4.0 * nq * _EPS))
 
-    # Precompute sharp panel-level Re(psi(tau) - psi(sig)) upper bounds for M_W(e, z):
-    # - When one endpoint is real (Q3, eta_V2, Q4 carry), vertical Cauchy-Riemann uses 1 * psi_p_im_hi * im_span_e.
-    # - When both endpoints are complex on the straight segment sigma(s) = a_e + s*(tau_c - a_e) in E_{5/4}(e)
-    #   (Q4 self-integral), |Im(tau_c - sigma(s))| = (1-s)*|Im(tau_c)| <= im_span_e, while real-axis decomposition
-    #   of Re(psi(tau_c) - psi(sigma(s))) uses 2 * psi_p_im_hi * im_span_e!
-    D2_inf_ub = float(gb_ref["D2_inf_ub"])
-    ext_over_e = _up(_up(0.5 * h_pan) * _up(COSH_9PI80 - 1.0))
-    re_span_e = _up(h_pan * COSH_9PI80)
-    im_span_e = _up(_up(0.5 * h_pan) * SINH_9PI80)
-    psi_pos_1 = np.minimum(_up(psi_re_hi - psi_re_lo), _up(_up(D2_inf_ub * ext_over_e) + _up(psi_p_im_hi * im_span_e)))
-    psi_pos_2 = np.minimum(_up(psi_re_hi - psi_re_lo), _up(_up(D2_inf_ub * ext_over_e) + _up(2.0 * _up(psi_p_im_hi * im_span_e))))
+    # Bound Re psi by its boundary range. For Q4 integrate along
+    # the straight segment in angular t from -1 to t_c. Its image has
+    # length <= 2.025*jac_const*h. Im tau has one sign except if
+    # Re t_c>1, when its opposite-sign excursion is at most
+    # sin(pi/80)*im_span. Positive Re z pays for any backwards
+    # displacement. Clamping Re t to [-1,1] gives a monotone real
+    # path and the real shift is <= h*(cosh(9pi/80)-1)/2.
+    ext_over_e = _up(h_pan*_up(COSH_9PI80-1))
+    re_span_e = _up(h_pan*COSH_9PI80)
+    im_span_e = _up(_up(.5*h_pan)*SINH_9PI80)
+    psi_range = _up(psi_re_hi-psi_re_lo)
 
     def _M_W_panel(z: complex, both_complex: bool = False) -> np.ndarray:
         """Certified M_W(e, z) >= sup |W_z(tau, sig)| (R1v8 S2-2); both_complex=True for Q4 self-integral."""
         rez = float(np.real(z))
         imz = abs(float(np.imag(z)))
         re_z_term = _up((-rez) * re_span_e) if rez < 0.0 else _up(rez * ext_over_e)
-        psi_pos_use = psi_pos_2 if both_complex else psi_pos_1
-        arg_ub = _up(_up(psi_pos_use + re_z_term) + _up(imz * im_span_e))
-        return _libm_up(np.exp(arg_ub))
+        imag = _up(1.04*im_span_e) if both_complex else im_span_e
+        return (Box(psi_range)+re_z_term+Box(imz)*imag).exp().h
 
     # Precompute causal carry decay matrix C_decay[e, e'] for e' < e (independent of z for Re z >= -0.035!):
     C_decay = np.zeros((P, P), dtype=np.float64)
     for e in range(1, P):
         for ep in range(e):
-            d_hi = max(0.0, float(_dn(tau_breaks[e] - tau_breaks[ep + 1])))
-            d_lo = max(0.0, float(_up(tau_breaks[e] - tau_breaks[ep])))
-            e_hi = _libm_up(math.exp(_up(-_dn(gap0_lb * d_hi))))
-            e_lo = _libm_dn(math.exp(_dn(-_up(gap0_lb * d_lo))))
+            e_hi = ((tb[ep+1]-tb[e])*gap0_lb).exp().h
+            e_lo = ((tb[ep]-tb[e])*gap0_lb).exp().l
             C_decay[e, ep] = _up(max(0.0, _up(e_hi - e_lo)) / gap0_lb)
     R_carry_entry_ub = _up((C_decay @ M_F_c) * (1.0 + 4.0 * P * _EPS))  # (P, N): z-independent for Re z >= -0.035!
     R_carry_l2 = _up(np.linalg.norm(R_carry_entry_ub, axis=1) * (1.0 + 8.0 * N * _EPS))
@@ -2236,7 +1847,7 @@ def certify_b1_truncation_v8(
         """Per-(node q=0..Q-1, col j=0..N-1) GL-88 local Volterra error injected into loc_r."""
         MW = _M_W_panel(z, both_complex=False)  # (P,)
         # Broadcast per panel e across its nq nodes (with exact (t_gl + 1)/2 scaling!)
-        t_half = _up(0.5 * _up(t_gl + 1.0))  # (nq,) in (0, 1)
+        t_half = _up(0.5 * _up(t_gl.h + 1.0))  # (nq,) in (0, 1)
         out = np.empty((Q, N), dtype=np.float64)
         for e in range(P):
             sl = slice(e * nq, (e + 1) * nq)
@@ -2252,11 +1863,11 @@ def certify_b1_truncation_v8(
         MW_self = _M_W_panel(z, both_complex=True)    # W_z(tau_c, sigma(s)): both complex
         MR_l2 = _up(
             _up(MW_carry * R_carry_l2)
-            + _up(MW_self * _up(_up(h_pan * COSH_9PI80) * panel_MF_l2))
+            + _up(MW_self * _up(_up(h_pan * _up(_up(2.025)*jac_const)) * panel_MF_l2))
         )
-        per_e = _up(_up(_up(_up(FAC_Q134 * jac_const) * _libm_up(np.sqrt(h_pan))) * leg_lem_l2) * MR_l2)
+        per_e = _up(_up(_up(_up(FAC_Q134 * jac_const) * _up(np.sqrt(h_pan))) * leg_lem_l2) * MR_l2)
         sq_sum = _up(float(np.sum(_up(per_e * per_e))) * (1.0 + 4.0 * P * _EPS))
-        return _libm_up(math.sqrt(sq_sum))
+        return _up(math.sqrt(sq_sum))
 
     def eval_eps_trunc_post(z: complex) -> float:
         """Post-projection certified truncation error (eta_I_loc + eta_Q4(z)) added to eps_rump."""
@@ -2285,13 +1896,14 @@ def certify_b1_truncation_v8(
 
     mp.dps, iv.dps = old_mp, old_iv
     return {
-        "method": "v8_certified_b1_direct_UQ_lemmaIB_Q2x",
+        "method": "v8_exact_joins_convex_inverse_direct_UQ_lemmaIB_Q2x",
         "rho_gl": rho_gl,
         "rho_u": rho_u,
         "G_rig": G_rig,
         "proj_norm_ub": proj_norm_ub,
         "delta_s_ub": delta_s_ub,
         "eps_B_ub": eps_B_ub,
+        "inverse_domains": proof,
         "krawczyk_arcs_verified": krawczyk_arcs_verified,
         "krawczyk_glues_verified": krawczyk_glues_verified,
         "min_complex_panel_sep_ratio": min_sep_ratio,

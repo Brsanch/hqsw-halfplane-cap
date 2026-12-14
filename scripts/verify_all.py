@@ -3,7 +3,8 @@
 Standalone Consistency & Provenance Verification Script for hqsw-halfplane-cap.
 Checks SHA-256 provenance and re-evaluates the final interval and scalar closure
 inequalities across all archived Part-I, Part-II, and Part-III certificates using
-60-digit mpmath.iv interval arithmetic (zero imports from certification scripts).
+mpmath.iv interval arithmetic. Imports the rational witness and contour replay
+helpers for the archived Part-I and Part-II data.
 Does not re-derive Part-I, Part-II, Part-IIIa, or Part-IIIb certificates from scratch.
 """
 from __future__ import annotations
@@ -119,6 +120,8 @@ def verify_quad_radii(name: str, Y: iv.mpf, Z: iv.mpf, Z2: iv.mpf, r_lo: iv.mpf,
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError("verification requires Python assertions")
     t0 = time.time()
     mp.dps = 70
     iv.dps = 60
@@ -139,7 +142,7 @@ def main():
     )
     print(f"[PASS] Part 1 Pointwise alpha=1/4 CAP: S_nom<=({s1[0]:.4f}, {s1[1]:.4f}), S_1pct<=({s1[2]:.4f}, {s1[3]:.4f})")
 
-    # 1b. Exact-rational (Q1)-(Q5) on the stored 215 x 215 finite witness data, including the
+    # 1b. Exact-rational (Q1)-(Q5) on the stored finite witness data, including the
     # check that the constants hard-coded in lean/HqswHalfplaneCap/A025Reduction.lean are the
     # certified rationals. (Re-checks the finite algebra only; E1-E6 are not re-derived here.)
     sys.path.insert(0, str(SCRIPTS_DIR))
@@ -168,6 +171,10 @@ def main():
     assert pc["verdict"] == "CERTIFIED_COUPLED_PROFILE_STABILITY_PASS"
     a025_sha = hashlib.sha256((CERT_DIR / "a025_multipanel_cap.json").read_bytes()).hexdigest()
     assert a025_sha == pc["upstream_hashes"]["a025_multipanel_cap.json"]
+    assert pc["upstream_hashes"]["step1_multipanel_newton50.json"] == seed_sha
+    skc = json.loads((CERT_DIR / "skeptic_verify_coupled.json").read_text())
+    assert skc["verdict"] == "SKEPTIC-PASS" and skc["meta_ok"] is True
+    assert skc["hash_checks"] and all(v is True for v in skc["hash_checks"].values())
     cs_c = pc["coupled_stability_certificate"]
     assert cs_c["sym_max_A0_true_ub"] < -0.16
     assert cs_c["sym_max_A1_true_ub"] < -0.094
@@ -182,6 +189,11 @@ def main():
     assert a025_sha == p2["input_hashes"]["a025_multipanel_cap.json"]
     assert seed_sha == p2["input_hashes"]["step1_multipanel_newton50.json"]
     iv.dps = 50
+    sk2 = json.loads((CERT_DIR / "skeptic_part2_continuum.json").read_text())
+    assert sk2["skeptic_verdict"] == "SKEPTIC_PASS_4_OF_4"
+    assert sk2["hashes"]["part2_continuum_morse0_cert.json"] == hashlib.sha256(
+        (CERT_DIR / "part2_continuum_morse0_cert.json").read_bytes()
+    ).hexdigest()
     cs2 = p2["contour_summary"]
     bnd2 = p2["continuum_analytic_bounds"]
     w_iv = -(
@@ -204,7 +216,7 @@ def main():
     p2u = json.loads((CERT_DIR / "part2_unconditional_morse0_cert.json").read_text())
     # A stage-A certificate lists its UNCERTIFIED(v6-stage-B) inputs and is not an interval CAP (IMPL_A_R1 F2).
     # Checked first so the failure names its cause (IMPL_A_R2 R2-4).
-    assert not p2u.get("uncertified_stage_B"), "Part-II unconditional cert is stage A (uncertified inputs listed)"
+    assert p2u.get("uncertified_stage_B") == [], "Part-II unconditional cert is stage A (uncertified inputs listed)"
     assert p2u["tier"] == "interval_cap"
     assert p2u["verdict"] == "UNCONDITIONAL_INTERVAL_CAP_CONTINUUM_MORSE0_PASS"
     assert a025_sha == p2u["input_hashes"]["a025_multipanel_cap.json"]
@@ -216,18 +228,35 @@ def main():
     p1u = p2u["piece1_outer_half_plane"]
     p2t = p2u["piece2_continuum_tail"]
     csu = p2u["contour_summary"]
-    assert p1u["Phi_W_at_Rc_star"] < 1.0
+    from check_part2_unconditional_morse0 import v6_stage_a_pins
+    assert all(v6_stage_a_pins(p2u).values()), "incomplete whole-line or contour witnesses"
+    assert p1u["R_c_star"] == 20.0
+    assert p1u["Phi_W_at_Rc_star"] < .95
+    assert p2u["piece3_interval_quadrature"]["max_rump_eps_det"] < 1e-3
     assert p2t["all_cont_closed"] is True
-    assert p2t["max_rho_schur_seg"] < 1.0
+    assert p2t["max_rho_schur_seg"] < .95
     assert p2t["max_tQQ_seg"] < 0.90  # d >= ||QTQ|| (DESIGN_v5 §4.5); replaces max_tpp_seg
-    assert csu["max_seg_contraction"] < 1.0
-    assert csu["max_arc_seg_contraction"] < 1.0
-    assert csu["winding_count"] == 0
+    assert csu["max_seg_contraction"] < .65
+    assert csu["max_arc_seg_contraction"] < .45
+    assert require_strict_int(csu["winding_count"], "winding_count") == 0
+    lo_w, hi_w = require_iv_pair(csu["winding_iv"], "winding_iv")
+    assert -0.25 < lo_w <= 0 <= hi_w < 0.25
+    rows = p2t["vert_segments_table"]
+    assert max(r["rho_seg"] for r in rows) == p2t["max_rho_schur_seg"]
+    assert max(r["d_seg"] for r in rows if r["d_seg"] is not None) == p2t["max_tQQ_seg"]
+    assert max(r["seg_c"] for r in rows) == csu["max_seg_contraction"]
+    assert max(r["seg_c"] for r in csu["arc_steps"]) == csu["max_arc_seg_contraction"]
     wu_iv = -(iv.mpf(csu["d_arg_vert_iv"]) + iv.mpf(csu["d_arg_arc_iv"])) / iv.pi
     assert float(wu_iv.a) > -0.25 and float(wu_iv.b) < 0.25
+    cross = json.loads((CERT_DIR / "check_part2_unconditional.json").read_text())
+    assert cross["check_verdict"] == "CHECK_PASS_6_OF_6" and cross["cert_tier_verified"] == p2u["tier"]
+    assert sorted(key.split("_")[0] for key in cross["checks"]) == [f"C{i}" for i in range(1, 7)]
+    assert all(check["pass"] is True for check in cross["checks"].values())
+    p2u_sha = hashlib.sha256((CERT_DIR / "part2_unconditional_morse0_cert.json").read_bytes()).hexdigest()
+    assert cross["hashes"]["part2_unconditional_morse0_cert.json"] == p2u_sha
     wu_mag = math.ceil(max(abs(float(wu_iv.a)), abs(float(wu_iv.b))) * 1e5) / 1e5
     print(
-        f"[PASS] Part 2 Continuum Morse=0 (archived tier={p2u['tier']}; Sec. 6 float64 auxiliaries): "
+        f"[PASS] Part 2 Continuum Morse=0 (tier={p2u['tier']}, polygon transfer checked): "
         f"Phi_W(R_c*)<={math.ceil(p1u['Phi_W_at_Rc_star'] * 1e4) / 1e4:.4f}, "
         f"max_rho_seg<={math.ceil(p2t['max_rho_schur_seg'] * 1e4) / 1e4:.4f}, "
         f"max_seg_c<={math.ceil(csu['max_seg_contraction'] * 1e4) / 1e4:.4f}, "
@@ -236,10 +265,12 @@ def main():
 
     # 6. Part-II/IIIa Unweighted L^2 Plancherel-Lyapunov & Rank-2 Woodbury Riesz Certificate
     p2lr = json.loads((CERT_DIR / "part2_lyapunov_riesz_cert.json").read_text())
-    assert p2lr["status"] == "PART2-LYAPUNOV-RIESZ-PASS"
+    assert p2lr["status"] == "PART2-LYAPUNOV-RIESZ-CONDITIONAL-PASS"
     assert p2lr["tier"] == "interval_cap_with_float64_auxiliaries"
+    premises = p2lr["conditional_on"]
+    assert set(premises)=={"lr_deflated_count_zero","lr_low_side_inflow","lr_auxiliary_bounds","lr_profile_transfer"}
+    assert all(premises.values()) and p2lr["winding_interpretation"].startswith("N_un - N_def_LR.")
     assert p2lr["upstream_part2_tier"] == p2u["tier"]
-    p2u_sha = hashlib.sha256((CERT_DIR / "part2_unconditional_morse0_cert.json").read_bytes()).hexdigest()
     p2lr_py_sha = hashlib.sha256((SCRIPTS_DIR / "certify_part2_lyapunov_riesz.py").read_bytes()).hexdigest()
     p2lr_sha = hashlib.sha256((CERT_DIR / "part2_lyapunov_riesz_cert.json").read_bytes()).hexdigest()
     assert p2lr["input_hashes"]["part2_unconditional_morse0_cert.json"] == p2u_sha
@@ -251,9 +282,20 @@ def main():
     assert abs(float(p2lr["beta_w"]) - 1.24) < 1e-12
     assert 0.0 < float(p2lr["beta_lyap"]) < float(p2lr["gamma_sep"])
     assert p2lr["W0_bounds"]["gap0_lb"] > 0.0 and p2lr["W0_bounds"]["W0_min_lb"] > 0.35
+    assert p2lr["ball_perturbation_iv"]["nonlocal_defects_included"] is False
+    assert p2lr["ball_perturbation_iv"]["raw_joins_corrected"] is False
     assert p2lr["ball_perturbation_iv"]["min_V_bar_lb"] > 0.99999
     assert p2lr["piece1_ball_closure"]["Phi_W_ball_at_20"] < 1.0
-    assert p2lr["piece2_uniform_resolvent"]["max_seg_contraction"] < 1.0
+    lr_piece2 = p2lr["piece2_uniform_resolvent"]
+    assert lr_piece2["max_seg_contraction"] < .35
+    assert lr_piece2["n_vert_nodes"] == lr_piece2["n_vert_segments"] + 1
+    assert (lr_piece2["p_deg"], lr_piece2["n_panels"]) == (20, 104)
+    assert "full_mesh_Q_input" in lr_piece2["QQ_candidates"]
+    from fractions import Fraction
+    lp_lr = lr_piece2["legendre_poincare_exact"]
+    assert Fraction(lp_lr["C1"]) ** 2 >= Fraction(1, 4 * 21 * 22) == Fraction(lp_lr["C1_sq_exact"])
+    assert Fraction(lp_lr["C2"]) ** 2 >= Fraction(lp_lr["C2_sq_exact"]) == Fraction(lp_lr["r_max_exact"]) / 16
+    assert Fraction(lp_lr["tail_majorant_at_J_plus_1"]) <= Fraction(lp_lr["r_max_exact"])
     assert p2lr["rho_ball_max"] < 1.0
     assert p2lr["R_def_ball_ub"] > 0.0 and p2lr["C_P_ub"] > 0.0 and p2lr["K_nl_op_ub"] >= 0.0
     rc = p2lr["riesz_circles"]
@@ -271,18 +313,19 @@ def main():
     assert gw_c == w1_c + w0_c == 2
     assert 1.5 < gw_lo <= gw_hi < 2.5
     print(
-        f"[PASS] Part 2/3a Lyapunov + Woodbury Riesz CAP: tier={p2lr['tier']}, "
+        f"[CONDITIONAL PASS] Part 2/3a Lyapunov + Woodbury Riesz CAP: tier={p2lr['tier']}, "
         f"R_def<={math.ceil(p2lr['R_def_ball_ub'] * 100) / 100:.2f}, "
         f"C_P<={math.ceil(p2lr['C_P_ub'] * 100) / 100:.2f}, "
         f"psi_sum<={math.ceil(p2lr['psi_sum_riesz_ub'] * 100) / 100:.2f}, "
-        f"wind(det S*)={plw['global_halfplane_winding_count']}"
+        f"relative wind(det S*)={plw['global_halfplane_winding_count']}"
     )
 
     # 7. Part-IIIb 5-Panel C^4 Ball, Nonlinear Blowup Closure & Quantitative 2D IFT
     mp.dps = 70
     iv.dps = 60
     p3 = json.loads((CERT_DIR / "part3_nonlinear_blowup_cert.json").read_text())
-    assert p3["status"] == "PART3-5PANEL-NONLINEAR-BLOWUP-CAP-PASS"
+    assert p3["status"] == "PART3-5PANEL-NONLINEAR-BLOWUP-CONDITIONAL-PASS"
+    assert p3["conditional_on"]==premises
     assert p3["tier"] == "interval_cap_with_part2_auxiliaries"
     assert p3["alpha"] == "1/4" and abs(float(p3["beta_w"]) - 1.24) < 1e-12
     assert p3["iv_dps"] == 50 and p3["zero_magic_constants"] is True
@@ -392,21 +435,22 @@ def main():
     assert iv_hi(init_e_ratio_re) <= iv_hi(init_e_cert) * (1.0 + 1e-12)
     assert iv_hi(iv.mpf(5) * d_init_iv) <= 1.0
     print(
-        f"[PASS] Part 3b Nonlinear Blowup & 2D IFT: tier={p3['tier']}, "
+        f"[CONDITIONAL PASS] Part 3b Nonlinear Blowup & 2D IFT: tier={p3['tier']}, "
         f"gamma_3>={math.floor(l3['gamma_3_lb'] * 1e6) / 1e6:.6f}, "
         f"delta_boot={bs3['delta_boot']:.3e}, codim={bs3['codimension']}"
     )
 
     # 8. Part-IIIb Cross-Check Report Consistency
     sk3 = json.loads((CERT_DIR / "skeptic_part3_nonlinear_blowup.json").read_text())
-    assert sk3["verdict"] == "SKEPTIC_PART3_NONLINEAR_BLOWUP_PASS"
+    assert sk3["conditional_on"]==premises
+    assert sk3["verdict"] == "SKEPTIC_PART3_NONLINEAR_BLOWUP_CONDITIONAL_PASS"
     assert sk3["input_hashes_verified"] == p3["input_hashes"]
     sk3_rv = sk3["reverified_inequalities"]
     assert sk3_rv["zero_magic_constants"] is True
     assert require_strict_int(sk3_rv["n_unstable_modes"], "sk3.n_unstable_modes") == n_un_3
     assert require_strict_int(sk3_rv["n_modulation_params"], "sk3.n_modulation_params") == n_mod_3
     assert require_strict_int(sk3_rv["codimension"], "sk3.codimension") == codim_3 == 0
-    print("[PASS] Part 3b Cross-Check Report: SKEPTIC_PART3_NONLINEAR_BLOWUP_PASS")
+    print("[CONDITIONAL PASS] Part 3b Cross-Check Report: SKEPTIC_PART3_NONLINEAR_BLOWUP_CONDITIONAL_PASS")
 
     # 9. Verify release SHA-256 manifest
     manifest = CERT_DIR / "SHA256SUMS.txt"

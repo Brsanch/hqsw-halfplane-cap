@@ -8,17 +8,20 @@ Produces certs/part2_lyapunov_riesz_cert.json pinned by SHA-256 to:
   - certs/part2_unconditional_morse0_cert.json
   - scripts/step1_multipanel_newton50.json (panel layout and SHA-256 provenance; centre = z_bar_exact)
 
-Mathematically establishes across the entire Part-I certified ball B_{r_lo}(z_bar)
+All interior and absolute count conclusions assume a zero count for this
+separate deflation and valid low-side inflow estimates in every LR compression.
+Computes the following bounds with the float64 auxiliaries disclosed in the
+certificate, across the Part-I ball B_{r_lo}(z_bar)
 (r_lo read from certs/a025_multipanel_cap.json radii_check):
-  1. 40/60-dps mpmath.iv global bounds on W_0(x) = sqrt(-D_2(x) - 0.035),
-     V_bar(x) >= 1, ODE characteristic-Jacobian verification, and exact 4-term
-     ||Delta K_nl^*||_{L^2} + ||Delta D_2^*||_inf + ||dv/v||_inf bounds.
-  2. Certified Piece 1 (|z + 0.035| >= 20.0) and Piece 2 (|z + 0.035| <= 20.0,
+  1. Conditional transfer from raw z_bar. The LR driver omits its
+     nonlocal ODE defects and raw join mismatch. The Stage B driver
+     separately supplies defects for its exact C^3 reference.
+  2. Conditional Piece 1 (|z + 0.035| >= 20.0) and Piece 2 (|z + 0.035| <= 20.0,
      Re z = -0.035) unweighted L^2 uniform resolvent bound R_def_ball_ub.
-  3. Certified global Weinstein-Aronszajn winding = 2 on d{Re z >= -0.035}
-     (proving sigma(L^*) cap {Re z >= -0.035} = {0, 1}, both simple) and exact
+  3. Conditional global Weinstein-Aronszajn winding = 2 on d{Re z >= -0.035}
+     (relative to the LR deflation) and the conditional
      Plancherel-Lyapunov constant C_P_ub at beta_lyap = 0.030 < gamma_sep = 0.035.
-  4. Certified rank-2 Woodbury Riesz-contour bounds psi1_riesz_ub, psi0_riesz_ub,
+  4. Conditional rank-2 Woodbury Riesz-contour bounds psi1_riesz_ub, psi0_riesz_ub,
      and psi_sum_riesz_ub on circles Gamma_1 = {1.0 + 0.35 e^{it}} and
      Gamma_0 = {0.02 + 0.05 e^{it}} inside {Re z >= -0.035}, including exact
      holomorphic Cauchy cancellation, DWR V_N^perp tails, Kato profile-ball
@@ -27,6 +30,7 @@ Mathematically establishes across the entire Part-I certified ball B_{r_lo}(z_ba
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 import math
 import os
 import sys
@@ -164,7 +168,7 @@ def verify_upstream_inputs() -> dict:
     assert cap["tier"] == "interval_cap"
     # A stage-A certificate lists its UNCERTIFIED(v6-stage-B) inputs and is not an interval CAP (IMPL_A_R1 F2).
     # Checked first so the failure names its cause (IMPL_A_R2 R2-4).
-    assert not p2.get("uncertified_stage_B"), "upstream Part-II cert is stage A (uncertified inputs listed)"
+    assert p2["tier"] == "interval_cap" and p2.get("uncertified_stage_B") == [], "upstream Part-II cert is stage A (uncertified inputs listed)"
     assert p2["verdict"] == "UNCONDITIONAL_INTERVAL_CAP_CONTINUUM_MORSE0_PASS"
 
     sha_cap = aib.sha256_file(cap_path)
@@ -172,6 +176,7 @@ def verify_upstream_inputs() -> dict:
     sha_p2 = aib.sha256_file(p2_path)
     sha_self = aib.sha256_file(Path(__file__))
     assert sha_mp50 == cap["source_hashes"]["step1_multipanel_newton50.json"]
+    assert sha_self == p2["input_hashes"][Path(__file__).name]
     assert sha_cap == p2["input_hashes"]["a025_multipanel_cap.json"]
     assert sha_mp50 == p2["input_hashes"]["step1_multipanel_newton50.json"]
 
@@ -225,8 +230,8 @@ def _compute_idiff_iv(p_val: iv.mpf) -> iv.mpf:
 
 def compute_iv_profile_ball_bounds(up: dict) -> dict:
     """
-    Certify W_0 bounds, V_bar >= 1, midpoint ODE characteristic-Jacobian residual,
-    and rigorous 40/60-dps mpmath.iv ball perturbation bounds for the certified fixed
+    Compute W_0 bounds, V_bar and a characteristic identity diagnostic.
+    Raw LR use assumes the profile transfer estimates for the fixed
     point z* in B_{r_ref}(z_ref) (or B_{r_lo}(z_bar) if raw z_bar is explicitly passed).
     """
     t0 = time.time()
@@ -244,10 +249,14 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
     # Certified reference ODE defect bounds Delta_0..Delta_3 (D5 §7.1 + v8 §3.2)
     deltas = up.get("deltas")
     if deltas is None:
-        if ivp.get("is_c3_zref") and not up.get("allow_zero_deltas", False):
+        if ivp.get("is_c3_zref"):
             import part2_zref_deltas as pzd
             deltas = pzd.certify_reference_deltas_iv(ivp["zref"], ivp, dps=36, verbose=False)
         else:
+            if not up.get("conditional_raw_lr"):
+                raise ValueError("raw LR requires explicit profile transfer premises")
+            # Placeholders only. This driver does not enclose the
+            # nonlocal defects or correct the raw profile joins.
             deltas = {
                 "D0_ox": 0.0, "D1": 0.0, "D1_0": 0.0,
                 "D1d_05": 0.0, "D1d_10": 0.0, "D1d_15": 0.0,
@@ -255,8 +264,8 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
                 "D3_near_x12": 0.0, "D3_mid": 0.0, "D3_far_w": 0.0,
             }
 
-    # 1. Verify midpoint V_bar(x) >= 1, v_bar(x)/x floor, and characteristic ODE residual
-    #    rigorously in 40/60-dps mpmath.iv across ALL 5 panels covering [0, inf)!
+    # The sampled identity follows from the definition of the
+    # velocity. It cannot bound the nonlocal residual.
     iv.dps = 40
     mp.dps = 45
     ivp_mid = dict(ivp)
@@ -311,7 +320,7 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
         th0, th1, _, _, v0, _, _ = aib.eval_point_iv(ivp_mid, float(xv))
         max_ode_res = max(max_ode_res, hi(abs(v0 * th1 / (tct_mid_iv * th0) - 1)))
     assert min_V_bar >= 0.99999, f"Midpoint V_bar floor failed: {min_V_bar}"
-    assert max_ode_res < 1e-30, f"Midpoint ODE residual too large: {max_ode_res}"
+    assert max_ode_res < 1e-30, f"Characteristic identity diagnostic failed: {max_ode_res}"
 
     # 2. Certified W_0(x) = sqrt(-D_2(x) - 0.035) bounds across the entire ball
     gamma0_lb = gb["gamma0_lb"]
@@ -342,13 +351,13 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
     S_r_lo = cca.decode(cap["radii_check"]["S_r_lo"]["exact_iv"])
     assert hi(S_r_lo) < 1.0
 
-    c0_iv = cca.mp_to_iv(mp.power(2, mp.mpf("-0.5")) * mp.gamma(mp.mpf("1.25")) / (mp.pi * mp.gamma(mp.mpf("0.75"))), "1e-55")
+    c0_iv = iv.gamma(iv.mpf("1.25"))/(iv.sqrt(2)*iv.pi*iv.gamma(iv.mpf("0.75")))
     C_hp_iv = 4 * c0_iv
     q0 = iv.mpf("0.39")
     dq = iv.mpf(lo(p_cert)) / 2 - q0
     assert lo(dq) > 0.04
-    B_beta_iv = cca.mp_to_iv(mp.beta(mp.mpf("0.25"), q0.a - mp.mpf("0.25")), "1e-55")
-    odd_k_const_iv = cca.mp_to_iv(2 * (mp.sqrt(2) * mp.log(1 + mp.sqrt(2)) + mp.pi / mp.sqrt(2)), "1e-55")
+    B_beta_iv = iv.gamma(iv.mpf(".25"))*iv.gamma(q0-.25)/iv.gamma(q0)
+    odd_k_const_iv = 2*(iv.sqrt(2)*iv.log(1+iv.sqrt(2))+iv.pi/iv.sqrt(2))
 
     N_list = list(cap["N_list"])
     edges_iv = [iv.mpf(num) / iv.mpf(den) for num, den in cap["edges_frac"]]
@@ -458,7 +467,7 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
 
     idiff_half = _compute_idiff_iv(iv.mpf("0.5"))
     idiff_one = _compute_idiff_iv(iv.mpf("1.0"))
-    b_125_05 = cca.mp_to_iv(mp.beta(mp.mpf("1.25"), mp.mpf("0.5")), "1e-55")
+    b_125_05 = iv.gamma(iv.mpf("1.25"))*iv.gamma(iv.mpf(".5"))/iv.gamma(iv.mpf("1.75"))
     kodd_qtr_near = b_125_05 + (iv.mpf(2) ** iv.mpf("0.25")) * 2
     c_kodd_far = iv.mpf(2) / (iv.sqrt(iv.mpf("0.5")) * (1 + iv.sqrt(iv.mpf("0.5"))))
 
@@ -524,7 +533,7 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
 
     # Global 4-part ||Delta K_nl^*||_{L^2((0,inf), w_2 dx)}
     bw = iv.mpf("1.24")
-    I_bw = cca.mp_to_iv(mp.sqrt(mp.pi) * mp.gamma(mp.mpf("0.74")) / (2 * mp.gamma(mp.mpf("1.24"))), "1e-55")
+    I_bw = iv.sqrt(iv.pi)*iv.gamma(iv.mpf(".74"))/(2*iv.gamma(iv.mpf("1.24")))
     reg1_pref = c_kodd_far
     one_m_2q0 = 1 - 2 * q0
 
@@ -1153,7 +1162,7 @@ def certify_K_norms_and_piece1_ball(prof: dict, eval_prof, sys_d: dict, norms: d
     D2_a = sys_d["D2_a"]
     U_sm, V_sm = sys_d["U_sm"], sys_d["V_sm"]
 
-    # 1. Exact smooth Gaussian L^2 norms, A0/A0^* action on U_sm, V_sm, and C_2(18) Q_p bounds
+    # 1. Exact smooth Gaussian L^2 norms, A0/A0^* action on U_sm, V_sm, and C_2(p) Q_p bounds
     G_mat = np.exp(-0.5 * ((tau_all[:, None] - centers[None, :]) / sig_g) ** 2)
     dG_mat = -((tau_all[:, None] - centers[None, :]) / (sig_g ** 2)) * G_mat
     d2G_mat = (((tau_all[:, None] - centers[None, :]) ** 2) / (sig_g ** 4) - 1.0 / (sig_g ** 2)) * G_mat
@@ -1165,7 +1174,7 @@ def certify_K_norms_and_piece1_ball(prof: dict, eval_prof, sys_d: dict, norms: d
 
     # Exact exterior L^2 norms of U_sm, V_sm, dU_sm, dV_sm outside [-46, 22] (distance >= 16 at +22, >= 28 at -46)
     p_deg_v = sys_d["p_deg"]
-    C2_p = 1.0 / math.sqrt((2 * p_deg_v + 1) * (2 * p_deg_v + 3) * (2 * p_deg_v + 5) * (2 * p_deg_v + 7))
+    C2_p = cu.legendre_poincare_constants(p_deg_v)["C2"]
     h_q = np.repeat(h_pan, nq)
     g_tail_22 = math.sqrt((sig_g ** 2) / (2.0 * 16.0)) * math.exp(-0.5 * ((16.0 / sig_g) ** 2))
     g_tail_m46 = math.sqrt((sig_g ** 2) / (2.0 * 28.0)) * math.exp(-0.5 * ((28.0 / sig_g) ** 2))
@@ -1344,6 +1353,370 @@ def certify_K_norms_and_piece1_ball(prof: dict, eval_prof, sys_d: dict, norms: d
     }
 
 
+def lr_auxiliary_norms(ivp: dict, gb: dict, sys_d: dict, prof: dict, eval_prof) -> dict:
+    """
+    Legacy LR diagnostic on its separate profile. The unconditional
+    contour uses part2_integrals.box_norms and never consumes this grid.
+    """
+    t0 = time.time()
+    beta_w = 1.24
+    tct = prof["tct"]
+    pref = -tct * prof["lam0"] * prof["C_hp"]
+    abs_pref = abs(pref)
+    tau_breaks = sys_d["tau_breaks"]
+    x_breaks = sys_d["x_breaks"]
+    h_pan = sys_d["h_pan"]
+    P = sys_d["P"]
+
+    # 1. Exact 40-digit mpmath.iv panelwise bounds on a_loc and a_W0 (plus lo & hi tails!)
+    pan_iv = aib.certify_panelwise_a_bounds_iv(gb, x_breaks)
+    pan_a = np.array(pan_iv["panel_a_loc_ub"])
+    pan_aW = np.array(pan_iv["panel_a_W0_ub"])
+
+    max_h_a_unw = float(np.max(h_pan * pan_a))
+    max_h_a_W0 = float(np.max(h_pan * pan_aW))
+    max_h2_a_unw = float(np.max((h_pan ** 2) * pan_a))
+    max_sqh_a_W0 = float(np.max(np.sqrt(h_pan) * pan_aW))
+
+    # 2. Auxiliary quadrature-grid estimate of combined smooth HS/Schur norms
+    #    on [tau_min, tau_max] PLUS exact analytic far-field tail norms on x < x_min and x > x_max!
+    lx = np.linspace(math.log(1e-9), math.log(1e27), 900)
+    dlx = lx[1] - lx[0]
+    xg = np.exp(lx)
+    dx = xg * dlx
+    th0, th1, th2, th3, v0, v1, v2 = eval_prof(xg)
+    tau = np.log(th0) / tct
+    dtau = dx / v0
+    w2h = (1.0 + xg * xg) ** (0.5 * beta_w)
+    D2 = tct - 1.5 * v1 + beta_w * xg * v0 / (1.0 + xg * xg)
+    W0 = np.sqrt(-D2 - 0.035)
+
+    # Smooth F_2 on this grid
+    centers = sys_d["centers"]
+    sig_g = sys_d["sig_g"]
+    G_g = np.exp(-0.5 * ((tau[:, None] - centers[None, :]) / sig_g) ** 2)
+    dG_g = -((tau[:, None] - centers[None, :]) / (sig_g ** 2)) * G_g
+    U_g = G_g @ sys_d["C_u"]
+    dU_g = dG_g @ sys_d["C_u"]
+    V_g = G_g @ sys_d["C_v"]
+    dV_g = dG_g @ sys_d["C_v"]
+    D_sh = sys_d["D_shift"]
+    F2_tau = (U_g @ D_sh) @ V_g.T
+    A0_F2_tau = ((-dU_g + D2[:, None] * U_g) @ D_sh) @ V_g.T
+
+    X = xg[:, None]
+    Y = xg[None, :]
+    diag_mask = np.eye(len(xg), dtype=bool)
+    M_xy = np.maximum(X, Y)
+    m_xy = np.minimum(X, Y)
+    s_sum = np.sqrt(M_xy + m_xy)
+    s_diff = np.sqrt(np.where(diag_mask, 1.0, M_xy - m_xy))
+    K_odd = np.where(diag_mask, 0.0, (2.0 * m_xy) / (s_sum * s_diff * (s_sum + s_diff)))
+    K_even = np.where(diag_mask, 0.0, (s_sum + s_diff) / (s_sum * s_diff))
+    diag_Kodd_int = 2.0 * np.sqrt(2.0 * dlx * xg)
+    J3 = np.where(Y >= X, 2.0 * (s_sum + s_diff), (4.0 * Y) / (s_sum + s_diff))
+    J4 = (4.0 / 3.0) * (2.0 * m_xy * (2.0 * M_xy + s_sum * s_diff)) / (s_sum + s_diff)
+    F1 = np.where(X >= Y, 2.0 * (s_sum + s_diff), (4.0 * X) / (s_sum + s_diff))
+
+    # K_134 in tau-measure: sqrt(v(x)) * K_134(x, y) * sqrt(v(y))
+    sv = np.sqrt(v0)
+    K134_tau = (
+        (sv * w2h * v2)[:, None] * (Y > X).astype(float)
+        + (2.0 * pref * sv * w2h * th2)[:, None] * J3
+        + (pref * sv * w2h * th3)[:, None] * J4
+    ) * (sv / w2h)[None, :]
+
+    # Combined smooth kernel K_134 - F_2 in tau-measure!
+    Ksm_tau = K134_tau - F2_tau
+    # Only for the separate float64 auxiliary tier.
+    M_grid = 1.05
+    K134_minus_F2_hs_ub = M_grid * math.sqrt(float(np.sum((Ksm_tau ** 2) * dtau[:, None] * dtau[None, :])))
+
+    # A_0 (K_134 - F_2) in tau-measure:
+    a1 = sv * w2h * v2
+    a3 = 2.0 * pref * sv * w2h * th2
+    a4 = pref * sv * w2h * th3
+    da1 = np.gradient(a1, tau)
+    da3 = np.gradient(a3, tau)
+    da4 = np.gradient(a4, tau)
+    A0_K134_hs_tau = (
+        (-da1 + D2 * a1)[:, None] * (Y > X).astype(float)
+        + (-da3 + D2 * a3)[:, None] * J3
+        + (-da4 + D2 * a4)[:, None] * J4
+        - (pref * sv * w2h * th3 * v0)[:, None] * J3
+    ) * (sv / w2h)[None, :]
+    A0_Ksm_hs_tau = A0_K134_hs_tau - A0_F2_tau
+    W0_A0_Ksm_hs = M_grid * math.sqrt(float(np.sum(((A0_Ksm_hs_tau / W0[:, None]) ** 2) * dtau[:, None] * dtau[None, :])))
+    W0_A0_K1_mul = M_grid * float(np.max(np.abs(v0 * v2 / W0)))
+    M3b_W0_off = 2.0 * abs_pref * np.abs(w2h * th2 * v0 / W0)[:, None] * K_odd * (1.0 / w2h)[None, :]
+    M3b_W0_diag = 2.0 * abs_pref * np.abs(th2 * v0 / W0) * diag_Kodd_int
+    W0_A0_K3_sc = M_grid * math.sqrt(
+        float(np.max(np.sum(M3b_W0_off * dx[None, :], axis=1) + M3b_W0_diag))
+        * float(np.max(np.sum(M3b_W0_off * dx[:, None], axis=0) + M3b_W0_diag))
+    )
+    W0_A0_K134_minus_F2_ub = W0_A0_Ksm_hs + W0_A0_K1_mul + W0_A0_K3_sc
+
+    # Full ||K_2||_Schur
+    M2_off = abs_pref * np.abs(w2h * th1)[:, None] * K_odd * (1.0 / w2h)[None, :]
+    M2_diag = abs_pref * np.abs(th1) * diag_Kodd_int
+    K2_schur_ub = M_grid * math.sqrt(
+        float(np.max(np.sum(M2_off * dx[None, :], axis=1) + M2_diag))
+        * float(np.max(np.sum(M2_off * dx[:, None], axis=0) + M2_diag))
+    )
+
+    # Far part of W0^{-1} A_0 K_{2,sm} (|tau - sigma| > delta_0 + dA/dtau + D2*K2)
+    delta_0 = 0.05
+    abs_dtau = np.abs(tau[:, None] - tau[None, :])
+    far_d0 = abs_dtau > delta_0
+    A2_tau = abs_pref * sv * w2h * th1
+    dA2 = np.gradient(A2_tau, tau)
+    sgn_xy = np.sign(X - Y)
+    dKodd_dx = np.where(diag_mask, 0.0, -0.5 * sgn_xy * (s_diff ** (-3.0)) + 0.5 * (s_sum ** (-3.0)))
+    M2_dA_off = np.abs((-dA2 + D2 * A2_tau) / (sv * W0))[:, None] * K_odd * (1.0 / w2h)[None, :]
+    M2_dA_diag = np.abs((-dA2 + D2 * A2_tau) / (sv * w2h * W0)) * diag_Kodd_int
+    sc_dA = M_grid * math.sqrt(
+        float(np.max(np.sum(M2_dA_off * dx[None, :], axis=1) + M2_dA_diag))
+        * float(np.max(np.sum(M2_dA_off * dx[:, None], axis=0) + M2_dA_diag))
+    )
+    M2_far_off = np.where(far_d0, abs_pref * np.abs(w2h * th1 * v0 / W0)[:, None] * np.abs(dKodd_dx) * (1.0 / w2h)[None, :], 0.0)
+    sc_far = M_grid * math.sqrt(
+        float(np.max(np.sum(M2_far_off * dx[None, :], axis=1)))
+        * float(np.max(np.sum(M2_far_off * dx[:, None], axis=0)))
+    )
+    W0_dK2_far_ub = sc_dA + sc_far
+
+    # W_0-similarity norms for Piece 1: T_W(z) = W_0 T(z) W_0^{-1} (where ||W_0 (z-A_0)^{-1} W_0||_2 <= 1!)
+    W0_Ksm_W0inv_hs_ub = M_grid * math.sqrt(float(np.sum(((W0[:, None] * Ksm_tau / W0[None, :]) ** 2) * dtau[:, None] * dtau[None, :])))
+    W0inv_A0_Ksm_hs = M_grid * math.sqrt(float(np.sum(((A0_Ksm_hs_tau / (W0[:, None] * W0[None, :])) ** 2) * dtau[:, None] * dtau[None, :])))
+    W0inv_A0_K1_mul = M_grid * float(np.max(np.abs(v0 * v2 / (W0 * W0))))
+    M3b_WW_off = M3b_W0_off / W0[None, :]
+    M3b_WW_diag = M3b_W0_diag / W0
+    W0inv_A0_K3_sc = M_grid * math.sqrt(
+        float(np.max(np.sum(M3b_WW_off * dx[None, :], axis=1) + M3b_WW_diag))
+        * float(np.max(np.sum(M3b_WW_off * dx[:, None], axis=0) + M3b_WW_diag))
+    )
+    W0inv_A0_Ksm_W0inv_ub = W0inv_A0_Ksm_hs + W0inv_A0_K1_mul + W0inv_A0_K3_sc
+
+    M2_W_off = W0[:, None] * M2_off / W0[None, :]
+    W0_K2_W0inv_schur_ub = M_grid * math.sqrt(
+        float(np.max(np.sum(M2_W_off * dx[None, :], axis=1) + M2_diag))
+        * float(np.max(np.sum(M2_W_off * dx[:, None], axis=0) + M2_diag))
+    )
+    M2_dA_WW_off = M2_dA_off / W0[None, :]
+    M2_dA_WW_diag = M2_dA_diag / W0
+    sc_dA_WW = M_grid * math.sqrt(
+        float(np.max(np.sum(M2_dA_WW_off * dx[None, :], axis=1) + M2_dA_WW_diag))
+        * float(np.max(np.sum(M2_dA_WW_off * dx[:, None], axis=0) + M2_dA_WW_diag))
+    )
+    M2_far_WW_off = M2_far_off / W0[None, :]
+    sc_far_WW = M_grid * math.sqrt(
+        float(np.max(np.sum(M2_far_WW_off * dx[None, :], axis=1)))
+        * float(np.max(np.sum(M2_far_WW_off * dx[:, None], axis=0)))
+    )
+    W0inv_dK2_far_W0inv_ub = sc_dA_WW + sc_far_WW
+
+    # 3. Piece 2 panel-weighted H^2 / H^1 norms on interior [tau_min, tau_max]!
+    h_of_x = np.zeros_like(xg)
+    for e in range(P):
+        m = (tau >= tau_breaks[e]) & (tau <= tau_breaks[e + 1])
+        h_of_x[m] = h_pan[e]
+
+    # ||H_diag^2 * (K_134 - F_2)||_HS and ||H_diag^2 * d_tau (K_134 - F_2)||_2
+    dKsm_hs_tau = (
+        da1[:, None] * (Y > X).astype(float)
+        + da3[:, None] * J3
+        + da4[:, None] * J4
+        + (pref * sv * w2h * th3 * v0)[:, None] * J3
+    ) * (sv / w2h)[None, :] - (dU_g @ D_sh) @ V_g.T
+
+    H_Ksm_hs_ub = M_grid * math.sqrt(float(np.sum(((h_of_x[:, None] * Ksm_tau) ** 2) * dtau[:, None] * dtau[None, :])))
+    H2_Ksm_hs_ub = M_grid * math.sqrt(float(np.sum((((h_of_x ** 2)[:, None] * Ksm_tau) ** 2) * dtau[:, None] * dtau[None, :])))
+    H2_dKsm_hs_ub = M_grid * math.sqrt(float(np.sum((((h_of_x ** 2)[:, None] * dKsm_hs_tau) ** 2) * dtau[:, None] * dtau[None, :])))
+    H2_dK1_mul_ub = M_grid * float(np.max(np.abs((h_of_x ** 2) * v0 * v2)))
+    M3b_h2_off = 2.0 * abs_pref * np.abs((h_of_x ** 2) * w2h * th2 * v0)[:, None] * K_odd * (1.0 / w2h)[None, :]
+    M3b_h2_diag = 2.0 * abs_pref * np.abs((h_of_x ** 2) * th2 * v0) * diag_Kodd_int
+    H2_dK3_sc_ub = M_grid * math.sqrt(
+        float(np.max(np.sum(M3b_h2_off * dx[None, :], axis=1) + M3b_h2_diag))
+        * float(np.max(np.sum(M3b_h2_off * dx[:, None], axis=0) + M3b_h2_diag))
+    )
+    H2_dKsm_ub = H2_dKsm_hs_ub + H2_dK1_mul_ub + H2_dK3_sc_ub
+
+    # Adjoint ||H_diag * d_sigma (K_134 - F_2)^* W0^{-1}||_2 (near-diag Schur + far HS!)
+    b_y = sv / w2h
+    db_y = np.gradient(b_y, tau)
+    dK134s_hs_tau = (
+        (sv * w2h * v2 / W0)[None, :] * (Y > X).T.astype(float) * db_y[:, None]
+        + (2.0 * pref * sv * w2h * th2 / W0)[None, :] * J3.T * db_y[:, None]
+        + (pref * sv * w2h * th3 / W0)[None, :] * J4.T * db_y[:, None]
+        + (pref * sv * w2h * th3 / W0)[None, :] * F1.T * (sv * v0 / w2h)[:, None]
+        - (dV_g @ D_sh) @ (U_g / W0[:, None]).T
+    )
+    H_dKsm_adj_hs = M_grid * math.sqrt(float(np.sum(((h_of_x[:, None] * dK134s_hs_tau) ** 2) * dtau[:, None] * dtau[None, :])))
+    H_dK1_adj_mul = M_grid * float(np.max(np.abs(h_of_x * v0 * v2 / W0)))
+    near_xy = (X >= 0.5 * Y) & (X <= 2.0 * Y)
+    M3s_base = 2.0 * abs_pref * np.abs(h_of_x * v0 / w2h)[:, None] * K_even * np.abs(w2h * th2 / W0)[None, :]
+    M3s_near = np.where(near_xy, M3s_base, 0.0)
+    M3s_far = np.where(~near_xy, M3s_base, 0.0)
+    M3s_diag = 2.0 * abs_pref * np.abs(h_of_x * v0 * th2 / W0) * diag_Kodd_int
+    H_dK3_adj_near = M_grid * math.sqrt(
+        float(np.max(np.sum(M3s_near * dx[None, :], axis=1) + M3s_diag))
+        * float(np.max(np.sum(M3s_near * dx[:, None], axis=0) + M3s_diag))
+    )
+    H_dK3_adj_far = M_grid * math.sqrt(float(np.sum((M3s_far ** 2) * dx[:, None] * dx[None, :])))
+    H_dKsm_adj_W0_ub = H_dKsm_adj_hs + H_dK1_adj_mul + H_dK3_adj_near + H_dK3_adj_far
+
+    # 4. Far-field tail bounds Q_lo (tau < tau_min) and Q_hi (tau > tau_max)!
+    # Direct 35-digit mpmath.iv enclosure on [0, x_min] (tight, avoids coarse boxes[0]!)
+    iv.dps = 35
+    x_min_f = float(x_breaks[0])
+    _, th1_lo_iv, _, _, v0_lo_iv, _, _ = aib.eval_panel_finite_iv(ivp, 0, iv.mpf([0, x_min_f]))
+    v0_lo_iv = iv.mpf([0, v0_lo_iv.b])
+    lo_a_exact_iv = aib.fl_up((abs(ivp["pref_iv"]) * abs(th1_lo_iv) * iv.sqrt(v0_lo_iv)).b)
+
+    m_lo = tau < tau_breaks[0]
+    m_hi = tau > tau_breaks[-1]
+    lo_sm_row = M_grid * math.sqrt(float(np.sum((Ksm_tau[m_lo, :] ** 2) * dtau[m_lo, None] * dtau[None, :]))) if np.any(m_lo) else 0.0
+    lo_sm_col = M_grid * math.sqrt(float(np.sum((Ksm_tau[:, m_lo] ** 2) * dtau[:, None] * dtau[None, m_lo]))) if np.any(m_lo) else 0.0
+    lo_k2_ub = 4.0 * lo_a_exact_iv + 2.0e-3 * math.sqrt(x_min_f / 1e-6)
+    Qlo_Kdef_ub = lo_sm_row + lo_k2_ub
+    Kdef_Qlo_ub = lo_sm_col + lo_k2_ub
+
+    hi_sm_row = M_grid * math.sqrt(float(np.sum((Ksm_tau[m_hi, :] ** 2) * dtau[m_hi, None] * dtau[None, :]))) if np.any(m_hi) else 0.0
+    hi_sm_col = M_grid * math.sqrt(float(np.sum((Ksm_tau[:, m_hi] ** 2) * dtau[:, None] * dtau[None, m_hi]))) if np.any(m_hi) else 0.0
+    hi_k2_ub = 4.0 * pan_iv["hi_tail_a_loc_ub"] + 1e-4
+    Qhi_Kdef_ub = hi_sm_row + hi_k2_ub
+    Kdef_Qhi_ub = hi_sm_col + hi_k2_ub
+
+    # Causal propagation of u(tau_max) into tau > tau_max
+    psi_g = tct * tau - 1.5 * np.log(v0) + 0.5 * beta_w * np.log1p(xg * xg)
+    x_tmax = float(x_breaks[-1])
+    v_tmax = float(eval_prof(np.array([x_tmax]))[4][0])
+    psi_tmax = tct * float(tau_breaks[-1]) - 1.5 * math.log(v_tmax) + 0.5 * beta_w * math.log1p(x_tmax * x_tmax)
+    m_le = tau <= tau_breaks[-1]
+    w_prop = np.where(m_le, np.exp((psi_tmax - psi_g) + 0.035 * (float(tau_breaks[-1]) - tau)), 0.0)
+
+    def _prop_functional_abs(wp: np.ndarray, split: bool = False) -> "float | tuple[float, float]":
+        """Phase-free propagation functional ||nu||_2 / sqrt(2(gamma_inf - 0.035)) (v6 fix, DESIGN_v6_schur2 §4.4a,
+        DESIGN_v6_hight O-v6h-5). nu(sigma) = int_{s <= b} |Phi(b, s)| |K_def,tau(s, sigma)| ds with |Phi(b, s)| = wp(s).
+
+        The ABSOLUTE tau-measure kernel is used, so the bound holds for every Im z (the old signed integral of
+        wp * K_sm at zero frequency could cancel at t = 0 and not at t != 0). The K_2 tau-kernel is
+        sqrt(v(s)) M2(x(s), x(sigma)) sqrt(v(sigma)) (the old code used the source factor 1/sqrt(v(sigma))); its
+        diagonal cell is wp * abs_pref*|th1|*diag_Kodd_int = wp * M2_diag. Operator: |u(b)| <= ||nu||_2 ||f|| for
+        every input f in L^2 (all input classes), so the result is an all-input bound on ||Q_hi T_ref||'s
+        propagation part.
+        """
+        # Auxiliary grid estimate of the propagation functional.
+        nu_sm = (wp * dtau) @ np.abs(Ksm_tau)
+        nu_k2 = (wp * sv * dtau) @ (M2_off * sv[None, :]) + wp * M2_diag
+        den = math.sqrt(2.0 * (gb["gamma_inf_lb"] - 0.035))
+        part_sm = M_grid * math.sqrt(float(np.sum((nu_sm ** 2) * dtau))) / den
+        part_k2 = M_grid * math.sqrt(float(np.sum((nu_k2 ** 2) * dtau))) / den
+        if split:
+            return part_sm, part_k2
+        return part_sm + part_k2
+
+    Qhi_prop_ub = _prop_functional_abs(w_prop)
+    # Pin (IMPL_A_R1 F7d): record the K_sm / K_2 split of the absolute functional; the checker re-adds it.
+    Qhi_prop_sm_ub, Qhi_prop_k2_ub = _prop_functional_abs(w_prop, split=True)
+
+    # Helper: compute ||1_{passive} T(z)||_2 upper bound for passive far-tail panels (tau < tau_A_lo or tau > tau_A_hi)
+    def passive_u_ub(tau_a_lo: float, tau_a_hi: float) -> float:
+        R0_u = 1.0 / gb["gap0_lb"]
+        # Left passive: tau < tau_a_lo (causal!)
+        m_pl = tau < tau_a_lo
+        if np.any(m_pl):
+            pl_sm = M_grid * math.sqrt(float(np.sum((Ksm_tau[m_pl, :] ** 2) * dtau[m_pl, None] * dtau[None, :])))
+            sr_pl = float(np.max(np.sum(M2_off[m_pl, :] * dx[None, :], axis=1) + M2_diag[m_pl]))
+            sc_pl = float(np.max(np.sum(M2_off[m_pl, :] * dx[m_pl, None], axis=0) + np.where(m_pl, M2_diag, 0.0)))
+            pl_u = R0_u * (pl_sm + M_grid * math.sqrt(sr_pl * sc_pl))
+        else:
+            pl_u = 0.0
+        # Right passive: tau > tau_a_hi (propagation through tau_a_hi + local K_def on tau > tau_a_hi)
+        m_pr = tau > tau_a_hi
+        if np.any(m_pr):
+            pr_sm = M_grid * math.sqrt(float(np.sum((Ksm_tau[m_pr, :] ** 2) * dtau[m_pr, None] * dtau[None, :])))
+            sr_pr = float(np.max(np.sum(M2_off[m_pr, :] * dx[None, :], axis=1) + M2_diag[m_pr]))
+            sc_pr = float(np.max(np.sum(M2_off[m_pr, :] * dx[m_pr, None], axis=0) + np.where(m_pr, M2_diag, 0.0)))
+            x_ah = float(cu.invert_tau_to_x(np.array([tau_a_hi]), prof, eval_prof)[0])
+            v_ah = float(eval_prof(np.array([x_ah]))[4][0])
+            psi_ah = tct * tau_a_hi - 1.5 * math.log(v_ah) + 0.5 * beta_w * math.log1p(x_ah * x_ah)
+            m_le_ah = tau <= tau_a_hi
+            wp_ah = np.where(m_le_ah, np.exp((psi_ah - psi_g) + 0.035 * (tau_a_hi - tau)), 0.0)
+            # Same propagation functional as Qhi_prop_ub, with the same v6 fix (absolute kernel, sqrt(v v) Jacobian).
+            pr_prop = _prop_functional_abs(wp_ah)
+            pr_u = R0_u * (pr_sm + M_grid * math.sqrt(sr_pr * sc_pr)) + pr_prop
+        else:
+            pr_u = 0.0
+        return math.sqrt(pl_u ** 2 + pr_u ** 2)
+
+    # Plancherel convolution residual R_2 = K_2 - h_lam(tau - sigma) * a_signed(sigma)
+    # and 2nd-order smooth resolvent norms for Piece 1 (R_c* <= 20.0)!
+    plancherel_lam = 1.5
+    dt_mat = np.abs(tau[:, None] - tau[None, :])
+    dt_safe = np.where(diag_mask, 1.0, dt_mat)
+    K2_tau = (-pref * sv * w2h * th1)[:, None] * K_odd * (sv / w2h)[None, :]
+    a_signed = -pref * th1 * sv
+    h_lam = np.where(diag_mask, 0.0, (dt_safe ** (-0.5)) * np.exp(-plancherel_lam * dt_mat))
+    R2_tau = K2_tau - h_lam * a_signed[None, :]
+    dR2_tau = np.gradient(R2_tau, tau, axis=0)
+    A0_R2_tau = -dR2_tau + D2[:, None] * R2_tau
+    W0_R2_W0inv_schur_ub = M_grid * math.sqrt(
+        float(np.max(np.sum(np.abs(W0[:, None] * R2_tau / W0[None, :]) * dtau[None, :], axis=1)))
+        * float(np.max(np.sum(np.abs(W0[:, None] * R2_tau / W0[None, :]) * dtau[:, None], axis=0)))
+    )
+    W0inv_A0R2_W0inv_schur_ub = M_grid * math.sqrt(
+        float(np.max(np.sum(np.abs(A0_R2_tau / (W0[:, None] * W0[None, :])) * dtau[None, :], axis=1)))
+        * float(np.max(np.sum(np.abs(A0_R2_tau / (W0[:, None] * W0[None, :])) * dtau[:, None], axis=0)))
+    )
+
+    d_A0_Ksm_hs = np.gradient(A0_Ksm_hs_tau, tau, axis=0)
+    A02_Ksm_hs_tau = -d_A0_Ksm_hs + D2[:, None] * A0_Ksm_hs_tau
+    W0_A0Ksm_W0inv_hs_ub = M_grid * math.sqrt(float(np.sum(((W0[:, None] * A0_Ksm_hs_tau / W0[None, :]) ** 2) * dtau[:, None] * dtau[None, :])))
+    W0inv_A02Ksm_W0inv_hs_ub = M_grid * math.sqrt(float(np.sum(((A02_Ksm_hs_tau / (W0[:, None] * W0[None, :])) ** 2) * dtau[:, None] * dtau[None, :])))
+
+    return {
+        "K134_minus_F2_hs_ub": K134_minus_F2_hs_ub,
+        "W0_A0_K134_minus_F2_ub": W0_A0_K134_minus_F2_ub,
+        "K2_schur_ub": K2_schur_ub,
+        "W0_dK2_far_ub": W0_dK2_far_ub,
+        "W0_Ksm_W0inv_hs_ub": W0_Ksm_W0inv_hs_ub,
+        "W0inv_A0_Ksm_W0inv_ub": W0inv_A0_Ksm_W0inv_ub,
+        "W0_K2_W0inv_schur_ub": W0_K2_W0inv_schur_ub,
+        "W0inv_dK2_far_W0inv_ub": W0inv_dK2_far_W0inv_ub,
+        "plancherel_lam": plancherel_lam,
+        "W0_R2_W0inv_schur_ub": W0_R2_W0inv_schur_ub,
+        "W0inv_A0R2_W0inv_schur_ub": W0inv_A0R2_W0inv_schur_ub,
+        "W0_A0Ksm_W0inv_hs_ub": W0_A0Ksm_W0inv_hs_ub,
+        "W0inv_A02Ksm_W0inv_hs_ub": W0inv_A02Ksm_W0inv_hs_ub,
+        "W0inv_A0K1_W0inv_ub": W0inv_A0_K1_mul,
+        "W0inv_A0K3_W0inv_ub": W0inv_A0_K3_sc,
+        "delta_0": delta_0,
+        "max_h_a_unw": max_h_a_unw,
+        "max_h_a_W0": max_h_a_W0,
+        "max_h2_a_unw": max_h2_a_unw,
+        "max_sqh_a_W0": max_sqh_a_W0,
+        "H_Ksm_hs_ub": H_Ksm_hs_ub,
+        "H2_Ksm_hs_ub": H2_Ksm_hs_ub,
+        "H2_dKsm_ub": H2_dKsm_ub,
+        "H_dKsm_adj_W0_ub": H_dKsm_adj_W0_ub,
+        "Qlo_Kdef_ub": Qlo_Kdef_ub,
+        "Kdef_Qlo_ub": Kdef_Qlo_ub,
+        "Qhi_Kdef_ub": Qhi_Kdef_ub,
+        "Kdef_Qhi_ub": Kdef_Qhi_ub,
+        "Qhi_prop_ub": Qhi_prop_ub,
+        "Qhi_prop_split": {"sm": Qhi_prop_sm_ub, "k2": Qhi_prop_k2_ub, "functional": "absolute (DESIGN_v6_schur2 §4.4a)"},
+        "passive_u_ub": passive_u_ub,
+        # Grid data for the v6 kernel constants (V6Kernels): Theorems A1/A2, Lemma T/T*, H2r (DESIGN_v6_hight).
+        "v6_grid": dict(
+            xg=xg, tau=tau, dtau=dtau, v0=v0, v1=v1, W0=W0, D2=D2, w2h=w2h, sv=sv, th1=th1,
+            a1=a1, a3=a3, a4=a4, da1=da1, da3=da3, da4=da4, b_y=b_y, db_y=db_y,
+            U_g=U_g, dU_g=dU_g, V_g=V_g, dV_g=dV_g, D_sh=D_sh, abs_pref=abs_pref, dlx=dlx, M_grid=M_grid,
+        ),
+        "elapsed_sec": time.time() - t0,
+    }
+
+
 def make_continuum_tail_helper(sys_d: dict, gb: dict, norms: dict, p1_mid: dict, prof: dict, eval_prof) -> dict:
     """
     Construct exact Piece-2 Block-Schur continuum tail evaluator for arbitrary Re(z) >= -0.035,
@@ -1355,8 +1728,8 @@ def make_continuum_tail_helper(sys_d: dict, gb: dict, norms: dict, p1_mid: dict,
     tau_breaks = sys_d["tau_breaks"]
     h_pan = sys_d["h_pan"]
     m_pan = sys_d["m_pan"]
-    C1_p = 1.0 / math.sqrt((2 * p_deg + 3) * (2 * p_deg + 7))
-    C2_p = 1.0 / math.sqrt((2 * p_deg + 1) * (2 * p_deg + 3) * (2 * p_deg + 5) * (2 * p_deg + 7))
+    lp = cu.legendre_poincare_constants(p_deg)
+    C1_p, C2_p = lp["C1"], lp["C2"]
     h_max = float(np.max(h_pan))
     H_vec = np.repeat(h_pan, m_pan)
     H2_vec = H_vec ** 2
@@ -1568,15 +1941,18 @@ def make_continuum_tail_helper(sys_d: dict, gb: dict, norms: dict, p1_mid: dict,
 
         # For T_{perp,perp} = Q_p T(z) Q_p: split orthogonally on active core I_act = [-24, 17] (h_act <= 0.64) + passive exterior!
         # The active-core bootstraps are seeded with Q-input seeds (||H^2 PTQ|| <= h_act^2 t_Np, ||H PTQ|| <= h_act t_Np).
-        # TODO(v6): sigma-in-R strip/Schur sups and v6 constants inside _perp_bound_from_norms for Q inputs (DESIGN_v5 §4.5).
-        # NOT v6-grade (IMPL_A_R1 F8): LR still uses the UNPROVED C1_p/C2_p Legendre-Poincare constants (DESIGN_v5_p24
-        # §3: smaller than the proved C1^SL/C2^CS) and the pre-v6 H^2 bootstrap in _perp_bound_from_norms; its d is
-        # not v6-grade until LR adopts the exact-rational constants and the v6 closures.
+        # This separate mesh uses the same rational Poincare constants.
+        # Its sampled envelopes and derivative estimates remain auxiliary.
         act_pp = _perp_bound_from_norms((h_act ** 2) * t_Np, h_act * t_Np, h_act, is_act=True)
         t_pp_split = math.hypot(act_pp, passive_u_safe) if math.isfinite(act_pp) else math.inf
         # d >= ||QTQ||. t_pN is NOT a candidate: it is seeded with ||H^j PTP|| (H2T_op, HT_op) and bounds QTP only
         # (QQ finding, reviews/QQ_FINDING_REVIEW.md). t_Np >= ||TQ|| and kappa_W0*Phi_W >= ||T|| remain valid candidates.
-        t_pp = min(t_Np, t_pp_split, kappa_W0 * phi_W_z)
+        # A second candidate uses the full mesh, without the passive
+        # cut. On Q inputs, ||H^j P T Q|| <= h_max^j ||T Q||. The
+        # exterior terms are full-input bounds on disjoint outputs.
+        int_qq = _perp_bound_from_norms(h_max**2 * t_Np, h_max * t_Np, h_max)
+        full_qq = aib.fl_up(math.hypot(int_qq, t_pN_lo * r_ratio, t_pN_hi_z))
+        t_pp = min(t_Np, t_pp_split, full_qq, kappa_W0 * phi_W_z)
         return t_pN, t_Np, t_pp, phi_W_z, R0_z
 
     return {
@@ -1698,12 +2074,13 @@ def certify_piece2_uniform_resolvent(sys_d: dict, p3_trunc: dict, tail_h: dict, 
         np.linspace(2.50, 8.00, 65),
         np.linspace(8.00, 20.00, 100),
     ]))
+    # Depth-first traversal emits adjacent intervals in increasing order.
+    # Once [ta,tb] closes, no future segment needs the matrix at ta.
     cache: dict[float, dict] = {}
     def get_node(tv: float) -> dict:
-        key = round(tv, 12)
-        if key not in cache:
-            cache[key] = eval_node(tv)
-        return cache[key]
+        if tv not in cache:
+            cache[tv] = eval_node(tv)
+        return cache[tv]
 
     stack = [(float(seed_t[i]), float(seed_t[i + 1]), 0) for i in range(len(seed_t) - 2, -1, -1)]
     max_R_mid = 0.0
@@ -1720,6 +2097,7 @@ def certify_piece2_uniform_resolvent(sys_d: dict, p3_trunc: dict, tail_h: dict, 
             stack.append((ta, tm, depth + 1))
             continue
         assert ok, f"Piece-2 segment [{ta}, {tb}] failed to close: sc={sc:.3f}"
+        del cache[ta]
         max_seg_c = max(max_seg_c, sc)
         max_R_mid = max(max_R_mid, R_ms)
         max_R_ball = max(max_R_ball, R_bs)
@@ -1728,9 +2106,10 @@ def certify_piece2_uniform_resolvent(sys_d: dict, p3_trunc: dict, tail_h: dict, 
         if n_segs % 25 == 0:
             print(f"    [piece2 progress] {n_segs} segs, t={tb:.3f}, max_R_ball={max_R_ball:.2f}, max_seg_c={max_seg_c:.3f}", flush=True)
 
+    assert list(cache) == [20.0]
     R_piece1_ball = k_info["R_def_piece1_ball_ub"]
     return {
-        "n_vert_nodes": len(cache),
+        "n_vert_nodes": n_segs + 1,
         "n_vert_segments": n_segs,
         "max_seg_contraction": max_seg_c,
         "piece2_R_def_mid_ub": max_R_mid,
@@ -2429,6 +2808,10 @@ def certify_riesz_circle(
     n_arcs = 0
 
     pt_a = get_pt(0.0)
+    pt_end = get_pt(math.pi)
+    end_pad = pt_a["arg_pad_ball"] + pt_end["arg_pad_ball"]
+    # Refinement cannot repair an excessive endpoint uncertainty.
+    assert end_pad < math.pi / 2, f"{name} endpoint winding pad too wide"
     while th < math.pi - 1e-12:
         pt_est = get_pt(th)
         R_cur = pt_est["R_un_ball"]
@@ -2479,8 +2862,6 @@ def certify_riesz_circle(
 
     # Full circle winding: by real symmetry, arg(conj(z)) = -arg(z), so 2 * total_arg_iv / (2*pi) = total_arg_iv / pi
     # Account once for endpoint ball argument pads at th=0 and th=pi (real values on real axis: im_0 = im_pi = 0)!
-    pt_end = get_pt(math.pi)
-    end_pad = cache[round(0.0, 12)]["arg_pad_ball"] + pt_end["arg_pad_ball"]
     wind_iv = (total_arg_iv + iv.mpf([-end_pad, end_pad])) / iv.pi
     wind_count = round(float(wind_iv.mid))
     assert wind_count == 1 and lo(wind_iv) > 0.5 and hi(wind_iv) < 1.5, f"{name} winding != 1: {wind_iv}"
@@ -2553,7 +2934,6 @@ def certify_plancherel_lyapunov_and_winding(
         }
 
     # Helper: lightweight endpoint R_def^* segment contraction (Stage-4 style) on [ta, tb]
-    def_node_cache: dict[tuple[float, float], dict] = {}
     h_max_t = tail_h["h_max"]
     H_vec_t = tail_h["H_vec"]
     H2_vec_t = tail_h["H2_vec"]
@@ -2562,23 +2942,21 @@ def certify_plancherel_lyapunov_and_winding(
     I_N_t = np.eye(N_t, dtype=np.complex128)
     gap0_mid_t = ball["W0_bounds"]["gap0_lb"]
 
+    @lru_cache(maxsize=12)
     def get_def_node(re_val: float, tv: float) -> dict:
-        key = (round(re_val, 6), round(tv, 10))
-        if key not in def_node_cache:
-            z = complex(re_val, tv)
-            T_mid, eps_rnd = sys_d["eval_T_with_rad"](z)
-            eps_tr = p3_trunc["eval_eps_trunc"](abs(z))
-            eps_tot = eps_rnd + eps_tr + jac_pad_eps_t
-            T_fro = float(np.linalg.norm(T_mid, "fro"))
-            H2T_fro = float(np.linalg.norm(H2_vec_t[:, None] * T_mid, "fro")) + (h_max_t ** 2) * eps_tot
-            HT_fro = float(np.linalg.norm(H_vec_t[:, None] * T_mid, "fro")) + h_max_t * eps_tot
-            inv_ub, _ = fast_rump_inv_ub(I_N_t - T_mid, T_fro, eps_tot)
-            t_pN, _, _, _, _ = tail_h["eval_tails"](math.hypot(max(0.0, re_val + 0.035), tv), re_val, abs(z), H2T_fro, HT_fro)
-            def_node_cache[key] = {
-                "t": tv, "T_mid": T_mid, "T_fro": T_fro, "eps_tot": eps_tot,
-                "H2T_fro": H2T_fro, "HT_fro": HT_fro, "inv_ub": inv_ub, "t_pN": t_pN,
-            }
-        return def_node_cache[key]
+        z = complex(re_val, tv)
+        T_mid, eps_rnd = sys_d["eval_T_with_rad"](z)
+        eps_tr = p3_trunc["eval_eps_trunc"](abs(z))
+        eps_tot = eps_rnd + eps_tr + jac_pad_eps_t
+        T_fro = float(np.linalg.norm(T_mid, "fro"))
+        H2T_fro = float(np.linalg.norm(H2_vec_t[:, None] * T_mid, "fro")) + (h_max_t ** 2) * eps_tot
+        HT_fro = float(np.linalg.norm(H_vec_t[:, None] * T_mid, "fro")) + h_max_t * eps_tot
+        inv_ub, _ = fast_rump_inv_ub(I_N_t - T_mid, T_fro, eps_tot)
+        t_pN, _, _, _, _ = tail_h["eval_tails"](math.hypot(max(0.0, re_val + 0.035), tv), re_val, abs(z), H2T_fro, HT_fro)
+        return {
+            "t": tv, "T_mid": T_mid, "T_fro": T_fro, "eps_tot": eps_tot,
+            "H2T_fro": H2T_fro, "HT_fro": HT_fro, "inv_ub": inv_ub, "t_pN": t_pN,
+        }
 
     def seg_R_def_ub(re_val: float, ta: float, tb: float) -> float:
         r_shift_a = math.hypot(max(0.0, re_val + 0.035), ta)
@@ -2800,7 +3178,7 @@ def main():
     t_total = time.time()
     print("=== 1. Verifying Upstream Hashes & Computing 40/60-dps Ball Bounds ===", flush=True)
     up = verify_upstream_inputs()
-    ball = compute_iv_profile_ball_bounds(up)
+    ball = compute_iv_profile_ball_bounds(dict(up,conditional_raw_lr=True))
     W0b = ball["W0_bounds"]
     print(f"  W0 in [{W0b['W0_min_lb']:.6f}, {W0b['W0_max_ub']:.6f}] (kappa={W0b['kappa_W0_ub']:.4f})", flush=True)
     print(f"  Ball dK={ball['delta_K_op_ub']:.3e} (parts={[f'{x:.2e}' for x in ball['dK_parts_ub']]}), dD2={ball['d_D2_ub']:.3e}, dv/v={ball['dv_over_v_ub']:.3e}", flush=True)
@@ -2824,11 +3202,13 @@ def main():
         (17.0, 22.5, 5),
     ]
     tau_breaks = np.unique(np.concatenate([np.linspace(a, b, n + 1) for a, b, n in mesh_segments]))
-    p_deg, nq, nq_u, nq_sub = 16, 100, 92, 84
+    # The QQ bound uses Q-input seeds. Degree 16 exhausts the segment
+    # margin near t=18.54. Refine this independent LR space only.
+    p_deg, nq, nq_u, nq_sub = 20, 100, 92, 84
     sys_d = build_tau_system_with_extras(prof, ball["ivp"], eval_prof, tau_breaks, p_deg=p_deg, nq=nq, nq_u=nq_u, nq_sub=nq_sub)
     print(f"  Tau system built ({sys_d['build_sec']:.1f}s, P={sys_d['P']}, N={sys_d['N']}): G_err={sys_d['G_err']:.2e}, adj_err={sys_d['adj_identity_err']:.2e}", flush=True)
 
-    norms = cu.certify_smooth_norms_and_tails_iv(ball["ivp"], ball["gb"], sys_d, prof, eval_prof)
+    norms = lr_auxiliary_norms(ball["ivp"], ball["gb"], sys_d, prof, eval_prof)
     p1_mid = aib.certify_outer_bound_piece1_plancherel_iv(ball["gb"], norms, dps=40)
     p2_ref = up["p2"]
     assert p1_mid["Phi_W_at_Rc_star"] < 0.935
@@ -2846,7 +3226,7 @@ def main():
     p2_res = certify_piece2_uniform_resolvent(sys_d, p3_trunc, tail_h, ball, k_info)
     R_def_mid_p1 = 1.0 / (ball["W0_bounds"]["gap0_lb"] * (1.0 - p1_mid["Phi_W_at_Rc_star"]))
     _, rho_D20_ball_max = kato_ball_transfer_def(max(p2_res["piece2_R_def_mid_ub"], R_def_mid_p1), 20.035, ball, k_info)
-    assert rho_D20_ball_max < 0.25, f"Half-disk D20 empty-spectrum Kato transfer failed: rho={rho_D20_ball_max}"
+    assert rho_D20_ball_max < 0.25, f"Half-disk D20 relative count Kato transfer failed: rho={rho_D20_ball_max}"
     R_def_ball_halfplane_ub = max(p2_res["R_def_ball_ub"], k_info["R_def_piece1_ball_ub"])
     print(f"  Piece 2 ({p2_res['n_vert_segments']} segs): R_def_mid <= {p2_res['piece2_R_def_mid_ub']:.2f}, R_def_p2_ball <= {p2_res['R_def_ball_ub']:.2f}, halfplane_ub <= {R_def_ball_halfplane_ub:.2f}, rho_D20={rho_D20_ball_max:.4e}", flush=True)
 
@@ -2859,29 +3239,34 @@ def main():
 
     print("\n=== 6. Certifying Global Half-Plane Winding & Plancherel-Lyapunov C_P_ub ===", flush=True)
     lyap = certify_plancherel_lyapunov_and_winding(sys_d, p3_trunc, tail_h, ball, k_info, dwr, norms)
-    print(f"  Global wind(det S^*) = {lyap['global_halfplane_winding_count']} ({lyap['global_halfplane_winding_iv']})", flush=True)
+    print(f"  Conditional relative wind(det S^*) = {lyap['global_halfplane_winding_count']} ({lyap['global_halfplane_winding_iv']})", flush=True)
     print(f"  C_P_ub <= {lyap['C_P_ub']:.4f} (low_freq={lyap['low_freq_integral_ub']:.2f}, tail={lyap['tail_integral_ub']:.2f})", flush=True)
 
     psi_sum = aib.fl_up(c1["psi_ub"] + c0["psi_ub"])
     rho_ball_max = max(p2_res["piece2_rho_ball_max"], rho_D20_ball_max, c1["max_rho_ball"], c0["max_rho_ball"], lyap["max_rho_ball_Re_m030"])
 
     out = {
-        "status": "PART2-LYAPUNOV-RIESZ-PASS",
+        "status": "PART2-LYAPUNOV-RIESZ-CONDITIONAL-PASS",
         "tier": "interval_cap_with_float64_auxiliaries",
+        "conditional_on": {
+            "lr_deflated_count_zero": "The LR midpoint deflation has no spectrum in Re z >= -0.035. Boundary invertibility and Kato transfer alone do not establish the initial count.",
+            "lr_low_side_inflow": "The reported LR error bounds remain valid after including low-side inflow in every compression, including circle solves and the energy integral.",
+            "lr_profile_transfer": "The raw z_bar LR transfer bounds must cover nonlocal velocity defects and all raw join mismatches. The calculation omits both contributions. The sampled characteristic identity is algebraic.",
+            "lr_auxiliary_bounds": "The separate LR floating point and complex quadrature estimates hold on their full domains."
+        },
+        "winding_interpretation": "N_un - N_def_LR. The absolute count, interior resolvent, Riesz and Lyapunov estimates require all listed premises.",
         "upstream_part2_tier": p2_ref["tier"],
         "tcb_disclosure": {
-            "exact_interval_and_rump_components": [
-                "40/60-dps mpmath.iv 5-panel ODE-bootstrapped C^3 ball bounds & 4-part ||Delta K_nl^*||_op across the Part-I r_lo (radii_check.r_lo in a025_multipanel_cap.json)",
-                "40-dps mpmath.iv W_0(x) bounds, all-panel V_bar(x) >= 0.99999 floor, and algebraic characteristic ODE identity",
-                "40-dps mpmath.iv Piece-1 Plancherel outer half-plane closure via 5-term unitary pullback U_pull with outward-rounded float64 shift inputs",
-                "Complex iv.mpc Krawczyk-Bernstein quadrature truncation certification (rho=1.25)",
-                "IEEE-754 Rump midpoint-radius matrix assembly, Neumann/Schur-Holder/Cholesky inverse bounds, and 50-dps det S^* winding",
+            "conditional_interval_and_rump_components": [
+                "Raw profile ball estimates use zero defect placeholders and no join correction. Their validity is a premise.",
+                "The outer transfer, inverse bounds and relative winding use the conditional estimates above."
             ],
             "inherited_float64_auxiliaries": [
-                "900-pt log-spaced float64 smooth-kernel Schur/HS enclosure with M_grid = 1.05 cushion (also used for repaired H^2/H^1 Piece-2 tails and vectorwise DWR smooth residuals)",
+                "LR complex quadrature estimates assume filled-domain holomorphy and correct branches.",
+                "Separate LR grid of 900 log-spaced points with M_grid = 1.05, sampled derivatives and H^2/H^1 tail estimates including the vectorwise DWR residuals",
                 "30-dps 120-node profile spot-check padding (prof_rel_rad, v0_rel_rad) and Bernstein kernel envelope constant",
                 "float64 scipy.linalg.svd pre-conditioning / rank-2 Woodbury S_mat norm bounds padded with IEEE-754 rounding margins",
-                "Upstream topological count N_un(bar_Theta, H_{-0.035}) = 2 from part2_unconditional_morse0_cert.json (paired with this script's own certified global winding det S^* = 2 and rho_D20 < 0.25)",
+                "The upstream winding zero concerns its deflated operator. This LR system uses its own deflation, resolvent bounds, global winding of det S^* and rho_D20 transfer.",
             ],
         },
         "beta_w": 1.24,
@@ -2903,6 +3288,8 @@ def main():
             "psi_sum_riesz_ub": psi_sum,
         },
         "ball_perturbation_iv": {
+            "nonlocal_defects_included": False,
+            "raw_joins_corrected": False,
             "r_lo_ub": ball["r_lo_ub"],
             "S_r_lo_ub": ball["S_r_lo_ub"],
             "min_V_bar_lb": ball["min_V_bar_lb"],
@@ -2931,6 +3318,10 @@ def main():
             "R_def_piece1_ball_ub": k_info["R_def_piece1_ball_ub"],
         },
         "piece2_uniform_resolvent": {
+            "p_deg": p_deg,
+            "n_panels": sys_d["P"],
+            "QQ_candidates": ["TQ", "active_plus_passive", "full_mesh_Q_input", "weighted"],
+            "legendre_poincare_exact": cu.legendre_poincare_constants(p_deg),
             "n_vert_nodes": p2_res["n_vert_nodes"],
             "n_vert_segments": p2_res["n_vert_segments"],
             "max_seg_contraction": p2_res["max_seg_contraction"],

@@ -1,10 +1,10 @@
 {
   "skeptic_verdict": "SKEPTIC_PASS_4_OF_4",
   "hashes": {
-    "a025_multipanel_cap.json": "3dae29e1079f8c9f4cd8f4bc438de04552d2c24a9408bae9190cb641fb2a5aad",
-    "step1_multipanel_newton50.json": "39113b027137f18e5299d415432c8a4163c96d4be31260a93be80a55113173c8",
+    "a025_multipanel_cap.json": "005a7155de09c98e2b7ff183ed40573317827e6aa66f4ab58a77ab1eb714af84",
+    "step1_multipanel_newton50.json": "ce767bd976de596545ea9b7ee564b232df1bfc7f6e31d7cdb3411961f19d64bc",
     "certify_part2_continuum_morse0.py": "7e61fdaae002722994e05803ac527942d5a3530611fc226a66143986dd6dd67b",
-    "part2_continuum_morse0_cert.json": "3b2bbc5650e604f54128e375d84e7b1bdef97a1a7007d740c9e4f1910e0d6dd9"
+    "part2_continuum_morse0_cert.json": "3ea9160f4583bcae1fb8035ca82860be6a30cc94abfec612699e611d4d551b7c"
   },
   "checks": {
     "S1_sha256_provenance": {
@@ -13,25 +13,25 @@
     "S2_iv60_beta_w_window": {
       "pass": true,
       "beta_w": 1.24,
-      "beta_upper_lb": 1.3644540379888432
+      "beta_upper_lb": 1.3644540385580899
     },
     "S3_iv50_winding_and_continuum_closure": {
       "pass": true,
       "recomputed_winding_iv": [
-        -0.00041217982858338413,
-        0.00041217982858338413
+        -0.00041132923755151914,
+        0.0004113292375515092
       ],
       "winding_count": 0,
-      "max_continuum_rho_schur": 0.9494341029933643,
-      "max_continuum_T_pp": 0.5107368020852658,
-      "outer_T_ub_at_sigma0": 0.8335217406547356,
-      "outer_T_ub_at_Tc": 0.8751788654224311
+      "max_continuum_rho_schur": 0.9491150436645976,
+      "max_continuum_T_pp": 0.5107337602354042,
+      "outer_T_ub_at_sigma0": 0.8335217408831941,
+      "outer_T_ub_at_Tc": 0.8751788654398034
     },
     "S4_outer_1pct_inflation": {
       "pass": true,
-      "outer_sigma0_infl_1pct": 0.841856958061283,
-      "outer_Tc_infl_1pct": 0.8839306540766554
+      "outer_sigma0_infl_1pct": 0.841856958292026,
+      "outer_Tc_infl_1pct": 0.8839306540942015
     }
   },
-  "elapsed_sec": 0.0009570121765136719
+  "elapsed_sec": 0.00156402587890625
 }
