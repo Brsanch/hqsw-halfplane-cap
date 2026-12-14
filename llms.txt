@@ -2,67 +2,37 @@
 
 > Preprint. Not peer reviewed.
 >
-> Computer-Assisted Enclosure, Weighted-L^2 Stability, and Nonlinear Blowup for Half-Plane 1D-gSQG (Bryan Sanchez, release v3.0.0, 2026-12-02; Zenodo concept DOI: 10.5281/zenodo.24634322).
+> Computer-Assisted Enclosure, Weighted-L^2 Stability, and Nonlinear Blowup for Half-Plane 1D-gSQG. Revised preprint, December 2026. The enclosure in v3.0.0 is withdrawn. The present calculation uses a different center.
 >
-> Caveats: Existence of a finite-time self-similar blowup solution for every alpha in (0, 1/2) is due to Hou, Qin, Sire, and Wu (arXiv:2603.11301); this work adds nonlinear stability (open-set blowup) and explicit 12-digit constants at alpha = 1/4 without asserting identity with their profile. Theorem 5.5 is conditional on the Section 6 Trusted Computing Base (including Part II/IIIa float64 auxiliary norms and remaining Part-I discretization-to-continuum hypotheses tracked in lean/REDUCTION_STATUS.md) and on Hypothesis 1 (explicit local well-posedness and H^4_w continuation hypothesis; no off-the-shelf reference covers this weighted 1D reduction). Lean 4 modules check rational closure witnesses and the abstract ell^1 NK reduction, not PDE or blowup proofs.
+> Hou, Qin, Sire and Wu proved existence for alpha in (0,1/2). Identification of the enclosed profile with theirs remains open. The nonlinear stability conclusion here is conditional.
 
 ## Target Problem
 - Model: One-dimensional reduction of the inviscid generalized Surface Quasi-Geostrophic (1D-gSQG) equation on the upper half-plane at exponent alpha = 1/4, as studied in Hou, Qin, Sire, and Wu, "Self-similar blow-up profile for the one-dimensional reduction of generalized SQG with infinite energy" (arXiv:2603.11301, 2026).
 - Profile equation: v(x) Theta'(x) = tilde_c_theta Theta(x), with v(x) = tilde_c_l x + tilde_c_theta lambda_0 U[Theta](x) and odd weakly singular kernel K_odd(x,y) = |x-y|^{-1/2} - (x+y)^{-1/2}.
 - Exact parameter identities at alpha = 1/4: beta_inf = (p - 1/2)/2, tilde_c_l = 1/(2 beta_inf), tilde_c_theta = (tilde_c_l - 2)/2.
 
-## Verified Results and Exact Verification Tiers
-1. Pointwise Profile Existence at alpha = 1/4 [Tier: 60-digit mpmath interval CAP; Part-I discretization-to-continuum gaps documented in lean/REDUCTION_STATUS.md]:
-   - Certificate: certs/a025_multipanel_cap.json (Theorem 3.2)
-   - 5-panel physical-x + far-field Chebyshev Banach space (dim 215, unweighted ell^1).
-   - Bounds: Y <= 1.1441e-13, Z_0 <= 0.01567, Z_1 <= 0.73885, Z <= 0.754494 < 1, Z_2 <= 5.5977e7.
-   - Contraction radius interval: r in [1.2e-12, 1.8e-9] (1% bound inflation passes).
-   - Certified 12-digit enclosures:
-     p* in [0.8776725788153815, 0.8776725788177817]
-     beta_inf* in [0.1888362894076907, 0.1888362894088909]
-     tilde_c_l* in [2.6477961495914619, 2.6477961496082881]
-     tilde_c_theta* in [0.3238980747957309, 0.3238980748041441]
+## Results and assumptions
 
-2. Certified alpha-Box [Tier: 60-digit mpmath interval CAP; shares Part-I discretization-to-continuum caveats tracked in lean/REDUCTION_STATUS.md]:
-   - Certificate: certs/a025_box_continuation_cert.json (Theorem 3.3)
-   - Small parameter box near alpha = 1/4 (the box does not contain alpha = 1/4). Uniform over alpha in [0.24994999, 0.24995001]: Y <= 1.7945e-9, Z <= 0.782429 < 1, r in [1.38e-8, 5.55e-8] (1% inflation passes).
+1. Pointwise profile at alpha = 1/4, certs/a025_multipanel_cap.json. Degrees (64,32,32,48,48) give 231 finite coordinates. The residual is projected by continuum integration. Y <= 2.248e-16, Z0 + Z1 <= 0.758966, Z2 <= 4.813648e7. The existence and uniqueness radii about z_bar_exact are 3.10e-15 and 1.80e-9. The profile has p in [0.87767257881667,0.87767257881669], tilde_c_l in [2.64779614959918,2.64779614959923] and tilde_c_theta in [0.32389807479959,0.32389807479962]. See lean/REDUCTION_STATUS.md for the analytic inputs and the earlier center error.
 
-3. Coupled Finite-Galerkin Stability on the True Certified Profile [Tier: 60-digit mpmath interval + Rump IEEE-754 Cholesky]:
-   - Certificate: certs/coupled_a025_profile_stability_cert.json (Theorem 4.3)
-   - Weighted L^2((0, inf), (1+x^2)^{31/25} dx), N = 400, beta_w = 31/25 = 1.24.
-   - Uniform across B_{1.2e-12}(z_bar): ||dL_gal(z*)||_2 <= 7.349e-6, sym_max(A_0) <= -0.161992, sym_max(A_1) <= -0.094352, ||R(z*)||_2 <= 53.99 (z_0 = -0.035) and <= 59.92 (z = -0.035 + 0.12i).
+2. The box [0.24994999,0.24995001] in certs/a025_box_continuation_cert.json is a separate collocation experiment. The heuristic checks do not establish a uniform continuum result.
 
-4. Continuum Weighted-L^2 Spectral Stability / Morse Index Zero [Tier: 40-50-digit mpmath interval + complex Krawczyk-Bernstein + Rump IEEE-754 + float64 auxiliary smooth-kernel norms; see Paper Section 6 TCB]:
-   - Certificate: certs/part2_unconditional_morse0_cert.json (Theorem 4.6)
-   - Cross-check report: certs/check_part2_unconditional.json (CHECK_PASS_6_OF_6)
-   - Unitary characteristic coordinate tau(x) = (tilde_c_theta*)^{-1} ln Theta(x), resolvent-preconditioned Fredholm operator T(z) = (z - A_0)^{-1} K_def (P = 69, p_max = 18, N = 1311, tau in [-46, 22]).
-   - Piece 1 (outer half-plane): Phi_W(20.0) <= 0.9295 < 1 for all Re(z) >= -0.035, |z + 0.035| >= R_c* = 20.0 (40-digit iv Plancherel + float64 auxiliary smooth-kernel norms).
-   - Piece 2 (uniform continuous-contour Block-Schur): 424 adaptive vertical half-contour segments (425 nodes) + 25 arc segments (26 nodes), max_seg_c <= 0.6474 < 1, max_arc_seg_c <= 0.3047 < 1, sup ||(I_N - T_NN)^{-1}||_2 <= 14.811 (<= 12.925 at nodes), max rho_Schur^seg <= 0.9495 < 1 (<= 0.8249 at nodes), max ||T_pp||_seg <= 0.8181 < 1, arc_max ||T_NN||_2 <= 0.1679 < 1.
-   - Piece 3 (complex-interval Krawczyk-Bernstein holomorphy + winding): 1,294 Krawczyk arcs verified at rho = 1.25 (nq = 104, nq_u = 96, nq_sub = 88), eps_tot <= 2.307e-6 (eps_prof <= 1.297e-7), 50-digit Rump-LU winding in [-1.286e-2, +1.286e-2] (winding_count = 0).
+3. Conditional finite Galerkin transfer, certs/coupled_a025_profile_stability_cert.json. Assumption G requires coverage of raw center nonlocal velocity defects and join errors. The finite deflation uses fixed reference eigenvectors. Under G, at N = 400 and beta_w = 31/25 the perturbation is <= 1.405e-6. The direct resolvent bounds at -0.035 and -0.035 + 0.12i are 53.971 and 59.898. The finite transport symmetric-part bound is -0.161991 using both perturbation terms. The sharper D2-only estimate in the archived run is unused.
 
-5. Unweighted-L^2 Plancherel-Lyapunov Coercivity & Rank-2 Woodbury Riesz Projections [Tier: interval_cap_with_float64_auxiliaries; inherits Part-II float64 auxiliaries + upstream midpoint eigenvalue count N_un = 2]:
-   - Certificate: certs/part2_lyapunov_riesz_cert.json (Theorem 5.1)
-   - Deflated ball resolvent bound: sup_{Re z >= -0.035} ||(z - L_def*)^{-1}||_{L^2->L^2} <= 1050.5508, Phi_W^ball(20.0) <= 0.930042 < 1, max rho_ball <= 0.074862 < 1, ||K_nl*||_{L^2->L^2} <= 8.089438.
-   - Spectrum & rank-2 Riesz projections: global wind(det S*) in [1.6475, 2.3525] (count = 2; 664 segments), Gamma_1 = {1.0 + 0.35 e^{it}} wind in [0.9865, 1.0135] (76 half-arcs, psi_1* <= 24.7498), Gamma_0 = {0.02 + 0.05 e^{it}} wind in [0.6872, 1.3128] (219 half-arcs, psi_0* <= 67.4698, psi_sum* <= 92.2195).
-   - Plancherel-Lyapunov form at beta_lyap = 0.03 (799 segments on [0, 60] + Piece-1 tail): c_P* >= 0.052529 (from D2_inf_ub <= 1.3992 in part2_lyapunov_riesz_cert.json), C_P* <= 327950.85.
+4. Deflated continuum count, certs/part2_unconditional_morse0_cert.json. In joined reference time tau_ref = log(Theta_ref)/c_theta_bar, 69 degree-24 panels on [-46,22] give N = 1725. The Gaussian deflation is pulled back from reference time and kept fixed in physical space, independently of G. For this operator, Phi_W(20) <= 0.94050. On 294 vertical and 30 circular upper half-contour segments, contractions are <= 0.64809 and <= 0.15567. The vertical endpoint error including inflow is <= 0.00522423. The winding interval [-0.07293,0.07293] gives count zero in Re z >= -0.035 for this deflation.
 
-6. Five-Panel C^4 Cascade, Level-3 Dissipativity & Codimension-Zero Nonlinear Blowup Stability [Tier: interval_cap_with_part2_auxiliaries; pure 50-digit mpmath.iv consuming Theorem 5.1 constants and wind(det S*) = 2; assumes Hypothesis 1 (explicit LWP + H^4_w continuation); see Paper Section 6 TCB]:
-   - Certificate: certs/part3_nonlinear_blowup_cert.json (Theorem 5.5; status PART3-5PANEL-NONLINEAR-BLOWUP-CAP-PASS)
-   - Cross-check report: certs/skeptic_part3_nonlinear_blowup.json (SKEPTIC_PART3_NONLINEAR_BLOWUP_PASS)
-   - 50-digit C^4 ball cascade + Level-3 dissipativity: sup |D_2*| <= 0.96270 (sharpening c_P* >= 0.055053), gamma_3* >= 0.352563 > 0.34; subcritical IBP near-band absorption eps_3 <= 0.029651, gamma_3_eff >= 0.322913 > 0.15, C_32_lin <= 863382.48.
-   - Bootstrap closure at delta_boot = 3.42164e-29 (kappa in [2.015035e-13, 2.015036e-13]): margin_nl >= 0.007499 > 0, mod_invert_ratio <= 4.0695e-20 < 0.5, blowup_int <= 1.6398e-38 < 0.25.
-   - Quantitative 2D IFT on odd H^4_w perturbations: delta_init = 7.49065e-39, r_a = 3.53473e-36, self_map_ratio <= 0.4001 < 1, contraction <= 5.5556e-29 < 0.5, initial energy ratio <= 0.4001 < 1; finite blowup time T* in (0, inf) with profile Theta* and decay exponent p*.
+5. Conditional Lyapunov and Riesz estimates, certs/part2_lyapunov_riesz_cert.json. With its own deflation fixed in physical space, the separate degree-20 Woodbury calculation gives wind(det S*) = N_un - N_def,LR in [1.72858,2.27142]. An absolute count of two and the interior estimates require a zero count for the LR deflation, coverage of low-side inflow, valid floating-point and complex quadrature estimates, and a profile transfer covering nonlocal velocity defects and raw join mismatches. Under these conditions R_def_ball <= 500.32, psi_sum <= 71.53 and C_P <= 185829.55.
 
-7. Lean 4 Modules [Tier: Lean 4 v4.29.0; rational closure witnesses + abstract ell^1 reduction, not PDE/blowup formalization]:
-   - lean/HqswHalfplaneCap/A025Backbone.lean (Mathlib; standard axioms propext, Classical.choice, Quot.sound): radii-polynomial convexity, parameter identities, Neumann/Block-Schur monotonicity, homotopy contraction, Part-III Lyapunov square completion & norm bound, rational closure witnesses for Parts I-IIIb.
-   - lean/HqswHalfplaneCap/{NKReductionMain,A025Reduction,ChebTail}.lean: infinite-dimensional ell^1 NK & Chebyshev-Parseval tail reduction modulo hypotheses (E1)-(E6) and (Q1)-(Q4) tracked in lean/REDUCTION_STATUS.md.
-   - lean/tail_lemma/ (pure Lean 4 core, zero Mathlib; Audit.lean verifies 35/35 theorems use only [] or [propext]): Mellin-tail inversion, Fubini remainder, block-triangular preconditioner, non-calculus radii convexity.
+6. Conditional nonlinear estimates, certs/part3_nonlinear_blowup_cert.json. The four LR conditions carry into the energy estimate and two-parameter modulation. With Hypothesis 1 on local well-posedness and continuation, the bootstrap gives codimension zero for odd H^4_w perturbations of norm <= 4.36323e-38.
+
+7. Lean proves the abstract ell^1 reduction and the rational radii inequality. The continuum inputs E1-E6 and the finite data checks Q1-Q4 are external. Downstream rational witnesses use earlier data. The PDE and blowup remain outside the formal proof.
 
 ## Verification Commands
-- Fast provenance & closure-inequality consistency gate (~2 s; does not re-derive Part I-IIIb certs): `bash scripts/gate.sh`
-- Zero-import 60-digit provenance & closure-inequality checker: `python3 scripts/verify_all.py`
+- Fast provenance & closure-inequality consistency gate on the stored certificates: `bash scripts/gate.sh`
+- Provenance and closure-inequality checker: `python3 scripts/verify_all.py`
 - Recompute Part-III C^4 + Level-3 cascade from scratch (~4 min): `python3 scripts/skeptic_part3_nonlinear_blowup.py --check-c4-only`
 - Regenerate Part-IIIb nonlinear blowup cert + cross-check from scratch (~4 min): `python3 scripts/certify_part3_nonlinear_blowup.py && python3 scripts/skeptic_part3_nonlinear_blowup.py`
+- Exact finite checks using the stored dyadics with SHA-256 provenance via `python3 scripts/check_q1_q4_a025.py`
 - Lean 4 closure witnesses & ell^1 reduction: `cd lean && lake build`
 - Lean 4 pure core audit: `cd lean/tail_lemma && lake build && lake env lean Audit.lean`
 - Manuscript PDF: `paper/hqsw_halfplane_a025_cap.pdf`
