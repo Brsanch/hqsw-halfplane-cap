@@ -512,6 +512,21 @@ def main():
     print("[PASS] Original half-plane spectral count 2, Stage B comparison <= 0.34970 "
           "(archived spatial bounds, 17 upper intervals).")
 
+    # Degree-24 projections and energy. The --full producer also rebuilds
+    # the adjoint trials and the profile inputs to the numerical test.
+    import certify_part2_energy
+    stage_energy = certify_part2_energy.verify(exterior, winding)
+    proj0, proj1 = stage_energy["projections"]
+    band = stage_energy["energy"]
+    assert Fraction(proj0["projection_ub"]) <= Fraction("23.933")
+    assert Fraction(proj1["projection_ub"]) <= Fraction("17.444")
+    assert band["tail_from"] == 23 and band["tail_ub"] == wb["two_sided_integral_ub"]
+    assert Fraction(band["finite_ub"]) <= 53006 and Fraction(band["whole_line_ub"]) <= 72243
+    assert Fraction(band["stable_finite_ub"]) <= 44810 and Fraction(band["C_P_ub"]) <= 64047
+    assert Fraction(band["c_P_lb"]) >= Fraction("0.033")
+    print("[PASS] Stage B P0 <= 23.933, P1 <= 17.444, finite energy <= 53006, "
+          "stable whole-line <= 64047. Part III scalar compatibility only.")
+
     # 6. Part-II/IIIa Unweighted L^2 Plancherel-Lyapunov & Rank-2 Woodbury Riesz Certificate
     p2lr = json.loads((CERT_DIR / "part2_lyapunov_riesz_cert.json").read_text())
     assert p2lr["status"] == "PART2-LYAPUNOV-RIESZ-CONDITIONAL-PASS"

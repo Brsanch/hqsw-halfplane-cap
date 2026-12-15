@@ -1,0 +1,123 @@
+{
+  "adjoint": [
+    {
+      "first": "16.86668",
+      "first_error": "0.00498",
+      "left": 0,
+      "order": 1,
+      "right": null,
+      "second": "9.39902",
+      "second_error": "0.00239"
+    },
+    {
+      "first": "5.53419",
+      "first_error": "0.00157",
+      "left": 1,
+      "order": 1,
+      "right": null,
+      "second": "2.98225",
+      "second_error": "0.00085"
+    },
+    {
+      "first": "23.88911",
+      "first_error": "0.00750",
+      "left": 0,
+      "order": 8,
+      "right": 0.25,
+      "second": "14.71333",
+      "second_error": "0.00408"
+    },
+    {
+      "first": "20.33686",
+      "first_error": "0.01352",
+      "left": 0.25,
+      "order": 9,
+      "right": 0.75,
+      "second": "12.92771",
+      "second_error": "0.01079"
+    },
+    {
+      "first": "11.91368",
+      "first_error": "0.02362",
+      "left": 0.75,
+      "order": 9,
+      "right": 1.5,
+      "second": "7.84613",
+      "second_error": "0.02221"
+    }
+  ],
+  "beta": "0.03",
+  "energy": {
+    "C_P_ub": "64046.05764",
+    "boundary_band_ub": "42444.77647",
+    "c_P_lb": "0.033",
+    "finite_ub": "53005.17501",
+    "poisson_spill_ub": "2364.26810",
+    "stable_finite_ub": "44809.04456",
+    "tail_from": 23,
+    "tail_ub": "19237.01308",
+    "whole_line_ub": "72242.18809"
+  },
+  "gamma": "0.035",
+  "high_multiplier_ub": "179.08129",
+  "input_hashes": {
+    "a025_multipanel_cap.json": "005a7155de09c98e2b7ff183ed40573317827e6aa66f4ab58a77ab1eb714af84",
+    "analytic_iv_bounds.py": "69877abd2b96563ad0a34282d989f17e46d1cd7152f2ad498491c2701d34a8af",
+    "certify_part2_energy.py": "e9e982d227c66a5fe01c31016ee2a2cbfaa2ed81eae0f448e0fee6e96c5f9f7e",
+    "certify_part3_nonlinear_blowup.py": "9263935ffa6122685bba55baaa50793b5ed27ddf1322237d92d58ba661b03da6",
+    "hqsw_interval.py": "5b5d962e73a8992c3dd2619c81fce781bceab4f85e295943005689a9de16f6d6",
+    "part2_adjoint.py": "20cea76401fd6448aa31ecee29f4d569cc1512a404a629d4dea116b11d0a0796",
+    "part2_collars.py": "35244ea997fe025631e8d4526f430ba9e241f3769c5e95f8af4f778dc49a136c",
+    "part2_node_bounds.py": "4f0b05ac716b5d4bc25b157c7be87036afed042ea4b7d91a3f070aba3c40ec6b",
+    "part2_real_boxes.py": "3a1ceb880a2d7542fa6384d6be6d3d8e33014e6d9631be409b865870bd6e8714",
+    "part2_stageb_resolvent.json": "0c32a96cc03f5704da5cf4ae7a57b5c6bff7fb3b9ea6a5eb3e58d3bd7ecfd17e",
+    "part2_stageb_winding.json": "990d4b25b6814fd4fdd00a092328c9618add1059c9330507ac581d0d8156cf72",
+    "part2_unconditional_morse0_cert.json": "278aaacdef616b61b016ed6b59eec97ceb93f442836e06b4c66988e4cce42792",
+    "part2_zref_deltas.py": "c2c57865237e40ea9502c9dd1dd51c7eaa011437037427fcddbaff9de46ca619",
+    "part3_c4_ball_5panel_iv.py": "c7dd626dba79b240749050cc0984b466b01b8a127535b5b2461327756d044245",
+    "part3_stageb_check.py": "d4c2e0080b0397e260b6edfad06533399c747e5b99faafa72fd8698bfee12c23",
+    "step1_multipanel_newton50.json": "ce767bd976de596545ea9b7ee564b232df1bfc7f6e31d7cdb3411961f19d64bc"
+  },
+  "kernel_order": 24,
+  "log_mesh": [
+    -40,
+    80,
+    0.00390625
+  ],
+  "low_band_ub": "26409.72362",
+  "part3_compatibility": {
+    "delta_boot": "1.07818e-28",
+    "delta_init": "4.36323e-38",
+    "kappa": "2e-13",
+    "r_a": "1.47851e-35",
+    "ratios_to_threshold_ub": {
+      "bootstrap": "0.08061",
+      "contraction": "0.00001",
+      "initial_energy": "0.23599",
+      "modulation_integral": "0.00001",
+      "modulation_inverse": "0.00001",
+      "scaling": "0.99010",
+      "self_map": "0.24422",
+      "smallness": "0.00001",
+      "square_completion": "0.25151"
+    },
+    "scope": "scalar inequalities only, subject to the Part III analytic estimates"
+  },
+  "projections": [
+    {
+      "dual_first_ub": "18.06805",
+      "dual_second_ub": "9.97596",
+      "error_ub": "0.42155",
+      "leading_ub": "1.38802",
+      "projection_ub": "23.93237"
+    },
+    {
+      "dual_first_ub": "5.91300",
+      "dual_second_ub": "3.18734",
+      "error_ub": "0.15758",
+      "leading_ub": "1.74238",
+      "projection_ub": "17.44390"
+    }
+  ],
+  "upper_subintervals": 1144
+}

@@ -43,7 +43,9 @@ Existence of a finite-time self-similar blowup solution for the half-plane 1D-gS
 
    **Resolvent and original spectrum.** Theorem 4.7 and `certs/part2_stageb_resolvent.json` use the same degree-24 columns. In $\operatorname{Re}z\ge-0.035$ the deflated resolvent norm is at most 240.26. For $|z+0.035|\ge23$ in this half-plane, the Woodbury contraction is at most 0.88587 and the original resolvent norm is at most 383. On the line $\operatorname{Re}z=-0.03$, the two-sided Plancherel integral divided by $2\pi$ is bounded by $19238\|h\|^2$ for $|t|\ge23$ and $9.91\|h\|^2$ for $|t|\ge100$. The second range is contained in the first.
 
-   **The original count.** Theorem 4.8 compares the Stage B determinant with $z(z-1)/(z+1/2)^2$. Whole-line rational trial functions enclose the two resolvent columns on 17 frequency intervals and their reflections. The largest error divided by the lower bound for the comparison matrix's least singular value is at most 0.34970. The outer arc closes by Theorem 4.7. Thus the only spectrum of the original operator in the stated half-plane is the pair of simple symmetry eigenvalues $0,1$. The gate checks the archived comparison inequalities in `certs/part2_stageb_winding.json`. The full command below regenerates the trial solutions and checks the spatial estimates at 251,600 quadrature nodes with analytic remainders for the cells and both infinite tails. The Stage B projection norm bounds and the energy integral for $|t|<23$ remain open.
+   **The original count.** Theorem 4.8 compares the Stage B determinant with $z(z-1)/(z+1/2)^2$. Whole-line rational trial functions enclose the two resolvent columns on 17 frequency intervals and their reflections. The largest error divided by the lower bound for the comparison matrix's least singular value is at most 0.34970. The outer arc closes by Theorem 4.7. Thus the only spectrum of the original operator in the stated half-plane is the pair of simple symmetry eigenvalues $0,1$. The gate checks the archived comparison inequalities in `certs/part2_stageb_winding.json`. The full command below regenerates the trial solutions and checks the spatial estimates at 251,600 quadrature nodes with analytic remainders for the cells and both infinite tails.
+
+   **Projection norms and energy.** Theorem 4.9 and `certs/part2_stageb_energy.json` use the same degree-24 columns. The individual projections satisfy $\|P_0\|\le23.933$ and $\|P_1\|\le17.444$. On $\operatorname{Re}z=-0.03$, the normalized two-sided integral for $|t|<23$ is at most $53006\|h\|^2$ for all data and $44810\|h\|^2$ on the stable space. Adding the tail at 23 once gives stable energy bounds of $0.033$ and $64047$ using the unrounded values. The Poisson transfer accounts for the poles at zero and one. The new constants pass a separate numerical test at the displayed Part III radii. The nonlinear theorem in item 6 still uses the LR assumptions and Hypothesis 1.
 
    The earlier hybrid continuum computation is preserved in `certs/part2_continuum_morse0_cert.json`.
 
@@ -89,6 +91,10 @@ python3 scripts/part2_stageb_resolvent.py
 
 # Regenerate and check all spatial bounds for Theorem 4.8 (about three minutes)
 python3 scripts/certify_part2_winding.py --full
+
+# Rebuild the adjoint trials and the C^4 inputs to the scalar comparison.
+# This and the winding command both use the checked degree-24 archive.
+python3 scripts/certify_part2_energy.py --full
 
 # Recompute Part-III 50-digit 5-panel C^4 cascade and Level-3 dissipativity from scratch (~4 min)
 python3 scripts/skeptic_part3_nonlinear_blowup.py --check-c4-only

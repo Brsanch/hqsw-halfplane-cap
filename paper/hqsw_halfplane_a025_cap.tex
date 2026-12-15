@@ -45,7 +45,7 @@
 \maketitle
 
 \begin{abstract}
-At $\alpha=1/4$ we enclose a self-similar profile for the half-plane one-dimensional generalized surface quasi-geostrophic reduction studied by Hou, Qin, Sire and Wu~\cite{HQSW2026}. For the enclosed profile we show that the weighted-$L^2$ spectrum of the original linearization in $\operatorname{Re}z\ge-0.035$ consists of the two simple symmetry eigenvalues $0$ and $1$. Nonlinear blowup for an open set of odd perturbations remains conditional on separate quantitative projection and energy estimates, local well-posedness and continuation. A five-panel Chebyshev projection with 231 finite coordinates gives existence and local uniqueness radii of $3.10\times10^{-15}$ and $1.80\times10^{-9}$, respectively. We combine interval bounds, exact rational checks of the finite witness and a Lean~4 reduction with explicit analytic inputs. A degree-24 compression excludes spectrum for a fixed rank-two deflation. We recover the original count by comparing two analytic determinants, using whole-line residual bounds for rational trial functions.
+At $\alpha=1/4$ we enclose a self-similar profile for the half-plane one-dimensional generalized surface quasi-geostrophic reduction studied by Hou, Qin, Sire and Wu~\cite{HQSW2026}. For the enclosed profile we show that the weighted-$L^2$ spectrum of the original linearization in $\operatorname{Re}z\ge-0.035$ consists of the two simple symmetry eigenvalues $0$ and $1$. Nonlinear blowup for an open set of odd perturbations remains conditional on (L1)--(L4) for the separate degree-20 calculation, and on Hypothesis~\ref{hyp:lwp} for local well-posedness and continuation. A five-panel Chebyshev projection with 231 finite coordinates gives existence and local uniqueness radii of $3.10\times10^{-15}$ and $1.80\times10^{-9}$, respectively. We combine interval bounds, exact rational checks of the finite witness and a Lean~4 reduction with explicit analytic inputs. A degree-24 compression excludes spectrum for a fixed rank-two deflation. We recover the original count by comparing two analytic determinants, using whole-line residual bounds for rational trial functions. With the same deflation we bound the individual projection norms by $23.933$ at zero and $17.444$ at one. The stable Lyapunov upper bound at shift $0.03$ is $64047$.
 \end{abstract}
 
 \noindent\textbf{Keywords:} 1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, spectral count, nonlinear stability.
@@ -73,7 +73,7 @@ Computer-assisted proofs of self-similar blowup profiles have been developed for
 
 \paragraph{Revision note.} We withdraw the radius-$1.2\times10^{-12}$ enclosure in v3.0.0. Its quadrature failed to enclose far-node velocities. Even after correcting the quadrature, the interpolated and continuum derivatives showed a measured preconditioned discrepancy of about $0.07232$ in column~64. Section~\ref{sec:profile} uses a different center and direct continuum projections. The archived parameter-box experiment on $[0.24994999,0.24995001]$ uses the older collocation method. Its endpoint and midpoint checks are heuristic, and the interval excludes $1/4$.
 
-\paragraph{Scope of the spectral results.} Section~\ref{sec:stability} uses the weight $(1+x^2)^{31/25}$ and a degree-24 compression. Theorems~\ref{thm:continuum-morse0} and~\ref{thm:original-count} give algebraic counts of zero for the fixed deflation and two for the original operator, respectively. Section~\ref{sec:nonlinear} uses a degree-20 calculation with its own deflation. We state explicitly what is needed to interpret its relative winding, construct the Riesz projections, and apply the nonlinear bootstrap. Section~\ref{sec:tcb} separates the analytic assumptions, numerical certificates and formal checks.
+\paragraph{Scope of the spectral results.} Section~\ref{sec:stability} uses the weight $(1+x^2)^{31/25}$ and a degree-24 compression. Theorems~\ref{thm:continuum-morse0} and~\ref{thm:original-count} give algebraic counts of zero for the fixed deflation and two for the original operator, respectively. Theorem~\ref{thm:stageb-energy} gives projection and energy bounds for this profile. Section~\ref{sec:nonlinear} uses a degree-20 calculation with its own deflation. We state explicitly what is needed to interpret its relative winding, construct the Riesz projections, and apply the nonlinear bootstrap. Section~\ref{sec:tcb} separates the analytic assumptions, numerical certificates and formal checks.
 
 \section{Self-Similar Profile Formulation and Parameter Identities}
 \label{sec:formulation}
@@ -621,14 +621,151 @@ The deflated resolvent is holomorphic on a neighborhood of the closed half-disk.
 Residues give the ranks of the corresponding Riesz projections, hence the algebraic multiplicities. The two symmetry modes exhaust the count. Theorem~\ref{thm:stageb-exterior} excludes spectrum in the remaining exterior.
 \end{proof}
 
-The count also gives rank one inside each of the two circles used below. Quantitative bounds on their projection norms and the low-frequency energy integral require further estimates.
+\subsection{Projection norms and the energy on the shifted line}
+\label{sec:stageb-energy}
+
+\begin{theorem}\label{thm:stageb-energy}
+Under the hypotheses of Theorem~\ref{thm:original-count}, let $P_j$ be the Riesz projection of $L$ at $j=0,1$, and $E_s=\ker P_0\cap\ker P_1$. For $\beta=0.03$ put
+\[
+ J(h)=\frac1{2\pi}\int_{|t|<23}\|R(-\beta+it)h\|^2\,dt .
+\]
+Then $\|P_0\|\le23.933$, $\|P_1\|\le17.444$ and $J(h)\le53006\|h\|^2$.
+On $E_s$ we have $J(h)\le44810\|h\|^2$ and
+\[
+ 0.033\|h\|^2\le \int_0^\infty e^{2\beta s}\|e^{sL}h\|^2\,ds
+ = J(h)+I_{23}(h)\le64047\|h\|^2 .
+\]
+These estimates use the fixed degree-24 deflation and are independent of (G) and (L1)--(L4).
+\end{theorem}
+
+We give the estimates in the order used in \path{certs/part2_stageb_energy.json}. First we enclose the two rows of $Y^\dagger R_d$. We then recover the individual residues from bounded holomorphic functions. Finally we move the energy estimate from $-\gamma=-0.035$ to $-\beta$, accounting for the two poles.
+
+\paragraph{Adjoint trials.}
+Write $L_{d,r}=L_r-XY^\dagger$. For each real column $Y_i$ we bound the norm $u_i$ of a trial $Z_i$ and the norm $r_i$ of its residual
+$(z-L_{d,r}^\dagger)Z_i-Y_i$. For the corresponding equation with the true deflation, the solution is the complex conjugate of $R_d(z)^\dagger Y_i$ for the true operator, since all coefficients are real. With $M\ge\|R_d(z)\|$ the row norms are at most
+\[
+ y_i=u_i+M\left\{r_i+2\cdot10^{-12}
+ [ (|z|+3.956)u_i+8.566+r_i]+1.201\cdot10^{-6}u_i\right\}.
+\]
+Indeed the reference equation bounds the adjoint transport on the trial by the bracket. Apply the common-space adjoint transfer of Theorem~\ref{thm:stageb-exterior} without the shift and add the kernel change. The two multiplier errors together are bounded by $1.201\cdot10^{-6}$. At $0,1$ take $M=240.26$. On the vertical line the three trial bands have endpoints $0,1/4,3/4,3/2$ and Chebyshev degrees $7,8,8$. For example, on the first band the two trial norms are at most $23.88911,14.71333$ and their residuals at most $0.00750,0.00408$. As in the preceding proof we keep the extra degree in $zZ_i$ and sum the norms over degrees. A coarse finite difference solve proposes the coefficients. Its accuracy plays no role in the verification.
+
+\paragraph{Adjoint kernels.}
+Set $s=\log x$ and use the unitary map $h\mapsto\sqrt{x}\,h(x)$. In these coordinates, with $n=v_{\rm ref}/x$, the reference transport adjoint is
+$n\partial_s+D+\tfrac12\partial_s n$. This follows by integration by parts, or by writing the transport as its skew part plus $D$. The trials are compactly supported $C^1$ piecewise cubics, hence in its domain. Write the reference kernels of Proposition~\ref{prop:kernels-and-deriv} as
+$w(x)a_j(x)H_j(x,r)/w(r)$, with $H_j$ respectively the indicator and the three homogeneous kernels, including factors $2$ and $4/3$ in the last two. Put
+\[
+ (d_j)=(0,-1/2,1/2,3/2),\qquad
+ (\alpha_j)=(1/2,3/8,5/8,5/8).
+\]
+In the following formula $s$ is the log output coordinate of the adjoint. Transposition and homogeneity give
+\[
+ \begin{aligned}
+ (K_j^\dagger Z)(s)&=o_j(s)\int_\R k_j(l)f_j(s+l)\,dl,\\
+ o_j(s)&=e^{(1/2+\alpha_j)s}/w(e^s),\qquad
+ k_j(l)=e^{(\alpha_j-d_j)l}H_j(e^l,1),\\
+ f_j(u)&=e^{(1/2+d_j-\alpha_j)u}w(e^u)a_j(e^u)Z(u).
+ \end{aligned}
+\]
+The rank-two term uses $Y X^\dagger Z$ in these same unitary coordinates.
+
+\paragraph{Enclosure of the convolution weights.}
+Take $h=2^{-8}$ and grid points on $[-40,80]$. Enclose
+$\int k_j(l)(1-|l/h-m|)_+\,dl$ for every integer difference $m$ of grid indices. On either side of zero use $t=|l|$, $r=e^{-t}$, $b=\sqrt{1+r}$, $a=\sqrt{1-r}$. Before multiplication by $\exp((\operatorname{sign}(l)\alpha_j+d_j\mathbf{1}_{l<0})t)$ the four kernels are
+\[
+ \mathbf{1}_{l<0},\qquad
+ \frac{2r}{ab(a+b)},\qquad
+ \begin{cases}2(b+a)&l<0,\\4r/(b+a)&l>0,\end{cases}
+ \qquad\frac{8r(2+ab)}{3(a+b)} .
+\]
+For $t\le1/8$ use the Taylor sum through degree 15 for $(1-e^{-t})/t$, with error below $10^{-25}$. Omit $0<t<2^{-96}$ with allowance $10^{-12}$ per side per hat, since each kernel there is bounded by $10/\sqrt t$. Subdivide up to $h$ by doubling, then use cells of length $h$.
+
+For a resulting cell $[a_0,b_0]$, the complex disk about its midpoint of radius $b_0-a_0$ has $\operatorname{Re}t\ge a_0/2>0$. Both square roots continue with positive real part. In particular $|b|\ge1$ since $|\operatorname{Im}t|\le h$, $|a+b|\ge1$ by the arguments of the roots, and $|a|\ge\sqrt{1-e^{-a_0/2}}$. The moduli of $a,b$ are at most $\sqrt2$. In all growing exponential factors the numerator $r$ cancels the growth. These inequalities, with the remaining decay at least $e^{-\operatorname{Re}t/8}$ for $t$ away from zero and the affine hat factor bounded by 2, give $2000/\sqrt{t_1}$ on the disk for any $t_1$ in the cell. Taylor truncation at degree 47 and positive order-24 Gauss--Legendre quadrature therefore cost at most
+$8000(b_0-a_0)2^{-48}/\sqrt{t_1}$ per integral. The verifier isolates the nodes by sign changes and uses the first node for $t_1$.
+
+\paragraph{Whole-line residuals.}
+The verifier treats proposed values and slopes as exact binary data, zero for $s\le-36$ and $s\ge64$. It uses the Bernstein hulls of the Hermite cubics and their first two derivatives. In particular, with values $u,v$ and slopes $a,b$, the derivative controls are $a,3(v-u)/h-a-b,b$. Interval profile jets on each intersected branch give the multiplier derivatives. The calculation takes the hull at crossings and permits jumps in the first derivative of $f_j$.
+
+For a continuous piecewise smooth real function $f$ with derivative in an interval of width $D_i$ on cell $i$, the linear interpolation error is at most $e_i=hD_i/4$. Indeed the error at fraction $\theta$ is $h\theta(1-\theta)$ times the difference of the two mean slopes. On a smooth cell we may also take $h^2\sup|f''|/8$. This bounds the trapezoid error for $X^\dagger Z$ by $h\sum_i e_i$ for each real product.
+
+To verify convolution, interpolate in both $s$ and $l$ from the grid values of $f(s+l)$. On cells $i,m$ put $q=i+m$. The error is at most
+\[
+ d_q=\max(e_q,e_{q+1})+\tfrac14|f_q-2f_{q+1}+f_{q+2}|.
+\]
+In fact the linear interpolant at the sum differs from the bilinear expression by the second difference times $\theta\lambda$ if the two cell fractions sum to at most one, and times $(1-\theta)(1-\lambda)$ otherwise, up to sign. Each factor is at most $1/4$. Since $k_j\ge0$, integration bounds the error on cell $i$ by the same discrete convolution of the hat weights with $g_q=\max(d_{q-1},d_q)$ at index $i$. Zero extension is exact by the support margin. Multiply by the cell supremum of $|o_j|$ and take the discrete $L^2$ norm with mass $h$.
+
+The bilinear integral itself is linear in $s$ between the nodal convolutions. For the resulting residual, including the varying $o_j$, add the $hD_i/4$ interpolation allowance and bound the norm of the linear interpolant by the nodal norm by convexity. These steps use directed binary64 boxes. The Toeplitz dot products of length $N=30721$ include the interval radii and a rounding allowance $(N+2)2^{-50}$ times a row absolute sum and column maximum, plus $10^{-280}$ per entry. The full weight sum bounds every row sum.
+
+On the omitted output rays the trial vanishes. The endpoint checks $\tau_{\rm ref}<-60$ on the left and $\tau_{\rm ref}>25$ on the right bound each Gaussian column tail in norm by $10^{-16}$ by direct integration in reference time. For $s<-40$ the first kernel vanishes and the other products $o_j(s)k_j(u-s)$ are bounded by $6e^{7s/8}$ for $-36\le u\le64$. For $s>80$ they are bounded, including the first, by $6e^{-0.24s}$ times $1$ for $j=1,2$ or $e^{u/8}$ for $j=3,4$, by the displayed root formulas. Thus the sum of the two tail norms costs at most $10^{-7}\int |f_j(u)|\,du$ for the first two, with factor $1+e^{u/8}$ inside the integral for the last two.
+
+\paragraph{Boundary estimates.}
+Refine the vertical intervals at the adjoint endpoints and the Schur endpoints through $19.375$, then quarter each piece, giving 1144 upper intervals. Use the Schur bound of Theorem~\ref{thm:stageb-exterior} for $M$ there, with $k$ rounded down to $0.999999999$, and $240.26$ beyond. Put $x=u+Mr_*$ for the right trials of Theorem~\ref{thm:original-count}. Thus $\|R_dX\|\le x$. Write $T=Y^\dagger R_d$, $y=(y_1^2+y_2^2)^{1/2}$ below $3/2$ and $y=8.566M$ above. We have
+\[
+ \begin{aligned}
+ N(z)&=\begin{pmatrix}z&1\\0&z-1\end{pmatrix},&
+ S_0^{-1}&=\frac{z+1/2}{z(z-1)}N(z),\\
+ \|S_0^{-1}(S-S_0)\|&\le\mu=
+ \|S_0^{-1}\|_F\left(\frac{d}{|z+1/2|}+e+yr_*\right)<1 .
+ \end{aligned}
+\]
+Here the right residual is paired with $T$. The script uses separate extrema in numerators and denominators and slightly enlarges the kernel and local transfer cost to $1.201\cdot10^{-6}$. For $|t|<3/2$ it integrates the square of
+\[
+ M+\frac{x|z+1/2|}{(1-\mu)|z(z-1)|}
+ \sqrt{(|z|y_1+y_2)^2+|z-1|^2 y_2^2},
+\]
+which bounds $\|R\|$ by Woodbury. The two-sided integral divided by $2\pi$ is at most $26409.724$.
+
+For $3/2\le |t|<23$ bound $\|Rh\|$ by a multiplier times $\|W R_0 h\|$. The Schur argument gives multiplier $0.356M$ for $R_d$ through $19.375$, since the last factor $1/(kw^2)$ is replaced by $1/w$. Beyond that radius use $86\ge1/(w(1-0.96716))$. Multiplication by $1+8.566x\|S_0^{-1}\|_F/(1-\mu)$ gives at most $179.08129$ for $R$. The transport Plancherel inequality in Theorem~\ref{thm:stageb-exterior} holds also at shift $\gamma$, since $-D_*-\gamma\ge kW^2$. The total boundary integral for $|t|<23$ is therefore bounded by $42444.777\|h\|^2$.
+
+\paragraph{Individual residues.}
+Consider the two functions
+\[
+ F=(z+1/2)R_dX,\qquad
+ B=\frac{z(z-1)}{z+1/2}R_dX(S^{-1}-S_0^{-1}).
+\]
+Both are bounded and holomorphic in the half-plane after removal of the two singularities. Indeed $R_dXS^{-1}=RX$ and the poles are simple by Theorem~\ref{thm:original-count}. For $|p|\ge23$, the exterior calculation gives $|p|\|R_dX\|\le23\cdot0.455$ by monotonicity of its majorants, and $\|S^{-1}\|\le1/(1-0.88587)$. This gives boundedness at infinity. On the vertical boundary for $|t|\ge23$ we can use $\|F\|\le11$, $\|B\|\le110$ by the same estimates and $\|S_0^{-1}\|\le(1-\sqrt{7/2}/23)^{-1}$. On the remaining intervals we have
+$\|F\|\le |z+1/2|x$ and $\|B\|\le x\|N\|_F\mu/(1-\mu)$.
+
+For $j=0,1$ multiply each function by $((6+p_j)/(6+p))^2$, $p_j=j+\gamma$. This preserves its value at $j$. The half-plane Poisson formula on scalar matrix elements now gives a norm bound by integration against
+\[
+ \frac{2p_j}{\pi(p_j^2+t^2)}\frac{(6+p_j)^2}{36+t^2}\,dt,\qquad t\ge0,
+\]
+using reflection. This formula for bounded holomorphic functions follows by mapping the half-plane to the disk with the evaluation point at zero and taking radial limits in the mean-value identity by dominated convergence. For the tail replace both denominator factors by $t^2$. Woodbury gives
+\[
+ P_j=(2j-1)^{-1}\big[F(j)N(j)+(j+1/2)B(j)\big]T(j).
+\]
+The first term uses $\|N(0)T(0)\|\le\sqrt2\,y_2$ or $\|N(1)T(1)\|\le y_1+y_2$. The enclosures before the final norm estimate are
+\[
+\begin{array}{c|rrrr}
+j&\|F(j)\|&\|B(j)\|& y_1 & y_2\\ \hline
+0&1.38802&0.42155&18.06805&9.97596\\
+1&1.74238&0.15758&5.91300&3.18734
+\end{array}
+\]
+where all entries are upper bounds. Applying the residue formula before rounding the entries of this table gives $\|P_0\|\le23.93237$ and $\|P_1\|\le17.44390$. The verifier rounds each final bound upward separately.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:stageb-energy}]
+Put $\delta=\gamma-\beta=0.005$ and $P_\delta(t)=\delta/(\pi(\delta^2+t^2))$. Subtract $\sum_j P_j/(z-j)$ from $R$. The result is bounded and holomorphic, by the exterior estimate and removal of the poles on the remaining compact set. Its value on the new line is the Poisson convolution of its boundary values. Convolution sends $(it-j-\gamma)^{-1}$ to $(it-j-\gamma-\delta)^{-1}$, by the same formula in the left half-plane. Thus the convolution of the original boundary resolvent needs the additive correction
+\[
+ \sum_{j=0,1} P_j\left(\frac1{it-j-\beta}-\frac1{it-j-\gamma-\delta}\right).
+\]
+For a unit vector, Jensen's inequality bounds the squared norm of the convolution by the convolution of the squared norm. Integrating over $|t|<23$ gives at most the boundary band bound plus
+$383^2\delta(1+\log(46/\delta))/\pi\le2364.269$ after normalization. Indeed at distance $s$ from either endpoint the mass from beyond that endpoint is at most $\min(1,\delta/s)$, to be integrated for $0<s<46$.
+
+On $E_s$ the correction vanishes. For arbitrary data use the triangle inequality in normalized $L^2(dt)$, adding for each $j$ at most
+\[
+ \|P_j\|\sqrt{1/(2a)+1/(2b)-2/(a+b)},\qquad a=j+\beta,\quad b=j+\gamma+\delta .
+\]
+This follows by integrating the squared difference of the two exponentials on the positive half-line. Squaring yields the stated finite bounds. Add only $I_{23}$ from Theorem~\ref{thm:stageb-exterior} on the new line. With the certificate bounds before display rounding the whole-line upper bounds are $72243$ for general data and $64047$ on $E_s$.
+
+The bounded perturbation of the transport generates a strongly continuous semigroup. The invariant restriction to $E_s$ has uniformly bounded resolvent throughout $\operatorname{Re}z\ge-\gamma$ by the same pole removal. The Hilbert-space resolvent criterion gives exponential stability after the shift by $\beta$, hence Plancherel gives the asserted time integral. For the lower bound use $\|D_*\|_\infty\le2.001$ and $\|\Knl\|\le3.956+1.021\cdot8.566$. The derivative of the squared shifted norm is bounded below by $-2(2.001+3.956+1.021\cdot8.566+\beta)$ times that norm. Integrate on domain data and extend by density.
+\end{proof}
 
 \section{Conditional Lyapunov, Riesz and Nonlinear Estimates}
 \label{sec:nonlinear}
 
 \subsection{Rank-2 Woodbury Riesz Projections and Plancherel--Lyapunov Coercivity}
 \label{subsec:lyapunov-riesz}
-The Lyapunov and Riesz calculation (LR) constructs its own Gaussian coefficients at degree 20. Throughout this section $F_2$ and $\Ldef^*$ refer to that construction. Theorem~\ref{thm:original-count} already identifies the spectrum for the enclosed profile. It does not give the numerical projection and energy bounds used here. The following four assumptions apply to all uses of LR, including the nonlinear estimates.
+The Lyapunov and Riesz calculation (LR) constructs its own Gaussian coefficients at degree 20. Throughout this section $F_2$ and $\Ldef^*$ refer to that construction. Theorem~\ref{thm:original-count} already identifies the spectrum for the enclosed profile. Theorem~\ref{thm:stageb-energy} gives independent bounds at that profile. The calculations below use the original LR inputs throughout. The following four assumptions apply to all uses of LR, including the nonlinear estimates.
 
 \begin{enumerate}
 \item[(L1)] The LR midpoint deflation has no spectrum in $\operatorname{Re}z\ge-0.035$.
@@ -886,6 +1023,15 @@ Contraction factor & $\le1.66944\times10^{-28}$ & $<0.5$\\
 \end{tabular}}
 \end{table}
 
+\paragraph{Numerical test with the degree-24 estimates.}
+We separately test the scalar inequalities at the three displayed lower endpoints of the radii in Theorem~\ref{thm:nonlinear-blowup}, taking $\kappa=2\cdot10^{-13}$. The test uses Theorem~\ref{thm:stageb-energy} at the true profile, with $c_P=0.033$ and the archived upper bounds before display rounding. For this test the explicit modulation inverse at the true profile needs no change-of-profile factor. The separate $C^4$ calculation gives its norm below 2, $\gamma_{3,\rm eff}>0.32$, $C_{32,\rm lin}<865000$ and $C_{N_2}<160$. In the scaling constants the sum of the four profile norms through the third derivative plus one is below 1700, and including the fourth derivative gives less than 11000. We thus use $C_{\rm shift}=6800$, $L_{\rm IFT}=8\cdot11000\psi_{\rm sum}$ and $C_{N_3}=10000+(1700+6.74)C_{\rm mod}$ as majorants. Here $10000$ bounds the terms independent of modulation. With the same formulas for $S_{\rm norm}$ and $C_{\rm cub,tot}$ the ratios
+\[
+ \frac{C_{\rm cub,tot}\delta_{\rm boot}}{2\beta_{\rm margin}},\quad
+ \frac{\text{Newton image radius}}{r_a},\quad
+ \frac{\text{initial energy square root bound}}{\delta_{\rm boot}}
+\]
+are at most $0.08061,0.24422,0.23599$, respectively. The remaining scalar tests in \path{scripts/part3_stageb_check.py} also pass. These numbers suffice for the inequalities if the analytic estimates apply. This comparison does not establish the nonlinear estimates for the new inputs or the evolution hypothesis. The preceding theorem still assumes (L1)--(L4) and Hypothesis~\ref{hyp:lwp}.
+
 \section{Computational Verification and Trusted Computing Base}
 \label{sec:tcb}
 
@@ -895,14 +1041,14 @@ The calculations use the following inputs. Historical file names and certificate
 \item \emph{Profile.} The pointwise driver uses \texttt{mpmath.iv}~\cite{mpmath} with a 60-digit main precision and separate working precisions for substeps. A floating-point inverse helps choose the center. The resulting dyadics and the finite matrix are checked as data. The validation of (E1)--(E6) depends on the continuum estimates and their implementation. The parameter-box run and its heuristic checks play no role.
 \item \emph{Linear estimates.} The finite estimates in \path{certs/coupled_a025_profile_stability_cert.json} require (G). The original finite dual-weighted residual calculation alone assumes a heuristic profile. For Stage~B we use \path{certs/part2_unconditional_morse0_cert.json}, including its joined reference, whole-line bounds, interval quadrature, error bounds for floating-point matrix operations and winding transfer. The gate recomputes the resolvent and exterior estimates from that archive, including the Gaussian integrals and the joined profile bounds at 50-digit interval precision with directed binary64 cell arithmetic. The arithmetic model includes NumPy and SciPy~\cite{Harris2020,Virtanen2020}, IEEE-754 rounding~\cite{Higham2002} and the matrix error estimates implemented by the verifier.
 \item \emph{Conditional calculations.} The files \path{certs/part2_lyapunov_riesz_cert.json} and \path{certs/part3_nonlinear_blowup_cert.json} list the LR assumptions under \texttt{conditional\_on}. LR uses sampled derivatives, grid estimates, complex quadrature and floating-point matrix norms. The nonlinear interval calculation propagates those assumptions. Hypothesis~\ref{hyp:lwp} is also required for the evolution.
-\item \emph{Replay.} The command \texttt{bash scripts/gate.sh} checks selected hashes, inequalities, finite data and cross-check reports. For Theorem~\ref{thm:original-count} the gate checks the archived norm bounds in the comparison inequalities. To recompute the trial functions and the spatial enclosures run \texttt{python3 scripts/certify\_part2\_winding.py --full}. Other analytic enclosures require their individual certificate producers. In particular the replay cannot discharge (L1)--(L4).
+\item \emph{Replay.} The command \texttt{bash scripts/gate.sh} checks selected hashes, inequalities, finite data and cross-check reports. For Theorem~\ref{thm:original-count} the gate checks the archived norm bounds in the comparison inequalities. To recompute the trial functions and the spatial enclosures run \texttt{python3 scripts/certify\_part2\_winding.py --full}. For Theorem~\ref{thm:stageb-energy} the gate replays the scalar estimates from the archived adjoint bounds. The command \texttt{python3 scripts/certify\_part2\_energy.py --full} reconstructs those bounds and the $C^4$ inputs to the numerical comparison. Both commands use the checked degree-24 archive. Other analytic enclosures require their individual certificate producers. In particular the replay cannot discharge (L1)--(L4).
 \item \emph{Formal scope.} In Lean~4~\cite{deMoura2021}, \path{A025Reduction.lean} assumes (E1)--(E6) and finite inequalities checked separately by exact rational arithmetic. In (Q1) we bound the preconditioned finite residual box plus $Y_{\rm tail}$ by $232/10^{18}$. In (Q2) each retained column of the finite defect, including the Jacobian box radii and leakage, is bounded by $761/1000$. In (Q3) $Z_1\le761/1000$ bounds the omitted columns. The maximum of these two column bounds controls the $\ell^1$ operator norm. In (Q4) we bound $\|A_S\|_1$ by $a$ and $\max(a,1)C_2$ by $496\times10^5$. Lean proves (Q5), $S(r)<1$ throughout the stated interval with those rational budgets, and deduces the zero and local uniqueness. The profile interpretation, PDE and nonlinear evolution remain outside that formalization.
 \end{enumerate}
 
 \section{Concluding Remarks and Higher-\texorpdfstring{$\alpha$}{alpha} Outlook}
 \label{sec:conclusion}
 
-The profile enclosure is local to the specified dyadic center. The Stage~B calculation gives the two simple symmetry eigenvalues of the original operator in the specified half-plane. For the nonlinear estimate we still require (L1)--(L4) and Hypothesis~\ref{hyp:lwp}. To replace the LR inputs we would need quantitative Riesz and low-frequency energy bounds with the Stage~B columns and a new propagation through the nonlinear estimates.
+The profile enclosure is local to the specified dyadic center. The Stage~B calculation gives the two simple symmetry eigenvalues of the original operator in the specified half-plane. For the nonlinear estimate we still require (L1)--(L4) and Hypothesis~\ref{hyp:lwp}. The Stage~B bounds pass the scalar comparison. Replacing the LR argument requires checking the nonlinear derivation with the true-profile projections and the new energy constants.
 
 \begin{remark}[Higher-$\alpha$ outlook toward $\alpha \to 1/2^-$]
 \label{rem:a045-xspace}
