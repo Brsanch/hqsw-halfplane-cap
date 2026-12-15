@@ -531,7 +531,7 @@ def main():
     import certify_part3_stageb
     certify_part3_stageb.verify(stage_energy)
     print("[PASS] Part III degree-24 estimates rebuilt at radius 3e-29. "
-          "Evolution requires Hypothesis 1.")
+          "Evolution proved analytically in Proposition 5.5.")
 
     # The remaining LR runs are separate historical comparisons.
     print("[HISTORICAL] Degree-20 LR and its nonlinear calculation assume (L1)-(L4).")

@@ -51,6 +51,40 @@ class StageBTests(unittest.TestCase):
             with self.subTest(case=case), self.assertRaises(ValueError):
                 producer.closure(**case)
 
+    def test_strict_integrability_window(self):
+        for weight in (F(1), F(3, 2)):
+            with self.subTest(weight=weight), self.assertRaisesRegex(ValueError, "integrability"):
+                producer.evolution(weight, F("1e-10"))
+        data = producer.evolution(F(31, 25), F("1e-10"))
+        self.assertEqual(F(data["origin_margin"]), F("0.26"))
+        self.assertEqual(F(data["tail_margin"]), F("0.24"))
+
+    def test_strict_continuation_gap(self):
+        threshold = F("1e-4")
+        with self.assertRaisesRegex(ValueError, "continuation threshold"):
+            producer.evolution(producer.WEIGHT, threshold)
+        h = threshold - F("1e-49")
+        data = producer.evolution(producer.WEIGHT, h)
+        self.assertEqual(F(data["continuation_gap_lb"]), F("1e-49"))
+
+    def test_evolution_margins_outward(self):
+        e = self.proof["evolution"]
+        c = self.proof["closure"]
+        gap = F("1e-4") - c["S"] * F(c["delta_boot"])
+        self.assertLessEqual(F(e["continuation_gap_lb"]), gap)
+        self.assertGreaterEqual(F(e["local_inverse_perturbation_ub"]), 504 * F("1e-4"))
+        for key, direction in (
+            ("local_inverse_perturbation_ub", -1),
+            ("continuation_gap_lb", 1),
+            ("tail_margin", 1),
+            ("origin_margin", 1),
+            ("weight", 1),
+            ("H_threshold", 1),
+        ):
+            bad = str(F(e[key]) + direction * F("1e-44"))
+            with self.subTest(key=key), patch.dict(e, {key: bad}), self.assertRaises(ValueError):
+                skeptic.replay(self.stage, self.proof)
+
     def test_tampered_archive(self):
         for group, key, bad in (
             ("closure", "initial_energy_sqrt_ratio_ub", ".064"),
@@ -68,8 +102,8 @@ class StageBTests(unittest.TestCase):
                 self.assertRaises(ValueError),
             ):
                 skeptic.replay(self.stage, self.proof)
-        self.proof["conditional_on"] = []
-        with self.assertRaisesRegex(ValueError, "hypothesis"):
+        self.proof["conditional_on"] = ["Hypothesis 1"]
+        with self.assertRaisesRegex(ValueError, "legacy assumption"):
             skeptic.replay(self.stage, self.proof)
 
 

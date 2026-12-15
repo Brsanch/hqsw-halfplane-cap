@@ -14,18 +14,24 @@
     "margin_lb": "129/10000",
     "r_a": "1/100000000000000000000000000"
   },
-  "conditional_on": [
-    "Hypothesis 1 (local well-posedness and continuation)"
-  ],
   "coupling": {
     "cubic_unmodulated_ub": 2000,
     "effective_gap_lb": ".024",
     "linear_cross_ub": 100000000000,
     "quadratic_ub": 150
   },
+  "evolution": {
+    "H_threshold": "1/10000",
+    "analytic_proof": "Proposition 5.5 (manuscript)",
+    "continuation_gap_lb": "4999994999999999997/50000000000000000000000",
+    "local_inverse_perturbation_ub": "63/1250",
+    "origin_margin": "13/50",
+    "tail_margin": "6/25",
+    "weight": "31/25"
+  },
   "input_sha256": {
     "a025_multipanel_cap.json": "005a7155de09c98e2b7ff183ed40573317827e6aa66f4ab58a77ab1eb714af84",
-    "certify_part3_stageb.py": "51e253ba0bcf83aae10529a4e49d53f977c901f842ae6038023f29aa827599d5",
+    "certify_part3_stageb.py": "03265f76e459ccbc5d8a213bfca84868d11104a508135d8665678963dc475f6d",
     "part2_stageb_energy.json": "173a31e1a324a387dba1d4e5932bbe87207e40c56682b5cd264b11d0b416ecff",
     "part2_stageb_resolvent.json": "0c32a96cc03f5704da5cf4ae7a57b5c6bff7fb3b9ea6a5eb3e58d3bd7ecfd17e",
     "part2_stageb_winding.json": "990d4b25b6814fd4fdd00a092328c9618add1059c9330507ac581d0d8156cf72"

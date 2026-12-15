@@ -1,4 +1,6 @@
-"""Part III at the true profile. Rebuild all new bounds with exact fractions.
+"""Part III at the true profile. Check the scalar bounds with exact fractions.
+
+The analytic local existence and continuation proof is in Proposition 5.5.
 
 The CLI first checks the archived degree-24 inputs. The upstream --full
 commands for the winding and energy witnesses are separate and optional.
@@ -15,6 +17,7 @@ CERT = ROOT / "certs"
 PROFILE = CERT / "a025_multipanel_cap.json"
 ENERGY = CERT / "part2_stageb_energy.json"
 ARCHIVE = CERT / "part3_stageb.json"
+WEIGHT = F(31, 25)
 
 
 def require(ok, name):
@@ -56,7 +59,7 @@ def inputs(cap, energy):
 def profile():
     # Theorem 4.7: -D_2 >= gamma + k w^2. Log convexity of Gamma
     # bounds |b_* C_hp| by sqrt(6) b_* / pi.
-    b, t, ell = F("1.24"), F(".323"), F("2.65")
+    b, t, ell = WEIGHT, F(".323"), F("2.65")
     k, d, m = F(".8"), F(".1617"), F(".32")
     require(6 * (F(".324") * F("3.13587")) ** 2 < (F("3.14") * k) ** 2, "kernel")
     require(F(".035") + F(".999999999") * F(".356") ** 2 >= d, "D2")
@@ -96,7 +99,7 @@ def profile():
 
 def coupling():
     # Bounds on eta', W', W'', W''' and the mixed A H terms.
-    p = F(".74")
+    p = WEIGHT - F(1, 2)
     require(2 * (2 + 1 / (p * p)) < 16, "Hardy")
     require(F(".8") * 2 * (4 + 2 / (p - F(".5"))) <= 20, "W prime")
     moment = 3 / (1 - p) + 4 * F("3.5")
@@ -180,6 +183,30 @@ def closure(init=F("3e-29"), radius=F("1e-26"), boot=F("1e-23"), kappa=F("1e-26"
     }
 
 
+def evolution(weight, bootstrap_h):
+    """Check the two kernel integrals and the neighborhood for the rates.
+
+    In the variable y = asinh(x), the fourth velocity derivative needs
+    integrability of D^(-b) at infinity and t^(1/2-b) at zero.
+    """
+    tail = weight - 1
+    origin = F(3, 2) - weight
+    require(tail > 0 and origin > 0, "fourth derivative integrability")
+    threshold = F("1e-4")
+    inverse = 4 * 3 * 42 * threshold
+    require(inverse < F(1, 2), "local modulation inverse")
+    require(0 < bootstrap_h < threshold, "continuation threshold")
+    return {
+        "analytic_proof": "Proposition 5.5 (manuscript)",
+        "weight": str(weight),
+        "tail_margin": str(tail),
+        "origin_margin": str(origin),
+        "H_threshold": str(threshold),
+        "local_inverse_perturbation_ub": str(inverse),
+        "continuation_gap_lb": str(threshold - bootstrap_h),
+    }
+
+
 def derive(energy):
     paths = [
         PROFILE,
@@ -188,14 +215,15 @@ def derive(energy):
         CERT / "part2_stageb_winding.json",
         Path(__file__),
     ]
+    bounds = closure()
     return {
         "input_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
-        "conditional_on": ["Hypothesis 1 (local well-posedness and continuation)"],
+        "evolution": evolution(WEIGHT, bounds["S"] * F(bounds["delta_boot"])),
         "inputs": "Pointwise enclosure and degree-24 Theorems 4.7-4.9",
         "panel_l1_ub": inputs(json.loads(PROFILE.read_bytes()), energy),
         "profile": profile(),
         "coupling": coupling(),
-        "closure": closure(),
+        "closure": bounds,
     }
 
 
@@ -217,4 +245,6 @@ if __name__ == "__main__":
         print(json.dumps(derive(checked), indent=2, sort_keys=True))
     else:
         verify(checked)
-        print("Stage B Part III rebuilt. Evolution conditional on Hypothesis 1.")
+        print(
+            "Stage B Part III scalar bounds rebuilt. See Proposition 5.5 for the evolution proof."
+        )

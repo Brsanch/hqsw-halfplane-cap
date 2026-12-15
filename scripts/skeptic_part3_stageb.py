@@ -18,10 +18,7 @@ def check(condition, label):
 
 
 def replay(stage, witness):
-    check(
-        witness["conditional_on"] == ["Hypothesis 1 (local well-posedness and continuation)"],
-        "evolution hypothesis",
-    )
+    check("conditional_on" not in witness, "unexpected legacy assumption")
     check(stage["beta"] == "0.03", "Lyapunov shift")
     lo = Q(stage["energy"]["c_P_lb"])
     hi = Q(stage["energy"]["C_P_ub"])
@@ -40,6 +37,16 @@ def replay(stage, witness):
     scale = c["S"]
     check(scale > 6 and k * (scale - 6) ** 2 >= 1, "norm conversion")
     h = boot * scale
+    e = witness["evolution"]
+    check(e["analytic_proof"] == "Proposition 5.5 (manuscript)", "analytic proof scope")
+    b = Q(e["weight"])
+    check(b == Q("1.24"), "Sobolev weight")
+    check(0 < Q(e["tail_margin"]) <= b - 1, "far kernel")
+    check(0 < Q(e["origin_margin"]) <= 1 + (Q(".5") - b), "odd kernel")
+    threshold = Q(e["H_threshold"])
+    check(threshold == Q("0.0001"), "local neighborhood")
+    check(504 * threshold <= Q(e["local_inverse_perturbation_ub"]) < Q(".5"), "local inverse")
+    check(0 < Q(e["continuation_gap_lb"]) <= threshold - h, "continuation gap")
     inv = Q(c["inverse_perturbation_ub"])
     check(12 * psi * h <= inv < Q("1e-7"), "modulation inverse")
     rate = c["C_mod"]
@@ -74,4 +81,4 @@ if __name__ == "__main__":
         "energy provenance",
     )
     replay(json.loads(raw), proof)
-    print("[PASS] Degree-24 nonlinear inequalities checked. Hypothesis 1 remains open.")
+    print("[PASS] Degree-24 nonlinear inequalities and continuation gap checked.")

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Cite this revised preprint by commit. The concept DOI also covers the earlier v3.0.0 release, whose profile enclosure is withdrawn."
-title: "Computer-Assisted Profile Enclosure, a Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG"
+title: "Computer-Assisted Profile Enclosure, a Spectral Count, and Stable Blowup for Half-Plane 1D-gSQG"
 abstract: "Preprint. Not peer reviewed."
 doi: "10.5281/zenodo.24634322"
 license: "MIT"

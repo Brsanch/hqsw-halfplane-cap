@@ -1,4 +1,4 @@
-# Computer-Assisted Profile Enclosure, a Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG
+# Computer-Assisted Profile Enclosure, a Spectral Count, and Stable Blowup for Half-Plane 1D-gSQG
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24634322.svg)](https://doi.org/10.5281/zenodo.24634322)
 
@@ -8,9 +8,9 @@
 
 This revision accompanies the preprint
 
-> B. Sanchez, *Computer-Assisted Profile Enclosure, a Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG* (2026, revised preprint).
+> B. Sanchez, *Computer-Assisted Profile Enclosure, a Spectral Count, and Stable Blowup for Half-Plane 1D-gSQG* (2026, revised preprint).
 
-Existence of a finite-time self-similar blowup solution for the half-plane 1D-gSQG reduction, for every $\alpha \in (0, 1/2)$, is due to Hou, Qin, Sire, and Wu (arXiv:2603.11301). At $\alpha = 1/4$ this archive studies an enclosed self-similar profile. The continuum count gives exactly two simple symmetry eigenvalues, $0$ and $1$, for the original operator in $\operatorname{Re}z\ge-0.035$. The nonlinear stability and blowup theorem uses the degree-24 bounds and assumes local well-posedness and continuation in Hypothesis 1. Identification with the profile constructed in Hou–Qin–Sire–Wu remains open. The revised manuscript uses the current pointwise certificate. Some downstream Lean witnesses use earlier numerical inputs. See [the reduction and center comparison](lean/REDUCTION_STATUS.md) for the scope of the formal result.
+Existence of a finite-time self-similar blowup solution for the half-plane 1D-gSQG reduction, for every $\alpha \in (0, 1/2)$, is due to Hou, Qin, Sire, and Wu (arXiv:2603.11301). At $\alpha = 1/4$ this archive studies an enclosed self-similar profile. The continuum count gives exactly two simple symmetry eigenvalues, $0$ and $1$, for the original operator in $\operatorname{Re}z\ge-0.035$. Theorem 5.7 gives nonlinear stability and finite-time slope blowup using the degree-24 bounds. Proposition 5.5 proves the required weighted local well-posedness and continuation. Identification with the profile constructed in Hou–Qin–Sire–Wu remains open. The revised manuscript uses the current pointwise certificate. Some downstream Lean witnesses use earlier numerical inputs. See [the reduction and center comparison](lean/REDUCTION_STATUS.md) for the scope of the formal result.
 
 ## Overview of Results
 
@@ -53,11 +53,11 @@ Existence of a finite-time self-similar blowup solution for the half-plane 1D-gS
 
    This calculation uses degree 20 and constructs a separate rank-two deflation, held fixed in physical space using the LR reference coordinates. The winding of $\det S^*$ measures $N_{\rm un}-N_{\rm def,LR}$. Interpreting its value 2 as an absolute count requires a zero count for the LR deflation. The vertical resolvent and Kato transfer estimates alone do not establish that premise. The interior resolvent, circle estimates and Lyapunov bounds also assume that the LR compression errors cover low-side inflow and that the floating-point and complex quadrature estimates in the LR disclosure hold. The LR transfer from the raw profile also requires bounds covering its nonlocal velocity defects and join mismatches. The LR driver omits these terms. Its sampled characteristic identity holds by construction. The certificate records these conditions in `conditional_on`.
 
-6. **Nonlinear stability and conditional blowup** ($\alpha=1/4$, [rational certificate](certs/part3_stageb.json)).
+6. **Nonlinear stability and finite-time blowup** ($\alpha=1/4$, [rational certificate](certs/part3_stageb.json)).
 
    Part III uses the two projections and stable energy from item 4 at the enclosed profile. The profile equation and the odd kernel give the derivative estimates. The linear part of the initial change of scale lies in the two symmetry directions and disappears under the stable projection. The energy estimate keeps one level-two norm in the nonlinear terms. For every odd $H^4_w$ perturbation of norm at most $3\cdot10^{-29}$, the initial energy square root is at most $0.066$ times the bootstrap radius $10^{-23}$ after modulation. The dissipation margin is at least $0.0129$.
 
-   Hypothesis 1 supplies local well-posedness and continuation in $H^4_w$ under the order-three bound. With this hypothesis the rescaled perturbation decays in $H^3_w$ and the physical slope diverges in finite time. Conditions (L1)–(L4) apply only to item 5 and the older calculation in [the LR nonlinear archive](certs/part3_nonlinear_blowup_cert.json).
+   Proposition 5.5 evolves the full rescaled field $f$ in $y=\operatorname{arsinh} x$. The unknown $(1+x^2)^{(b+1/2)/2} f^{\prime\prime}$ satisfies a transport equation on the line. Odd kernel cancellation gives the fourth velocity derivative estimate for $1<b<3/2$, including $b=31/25$. The order-three bound then gives continuation in $H^4_w$. The rescaled perturbation decays in $H^3_w$ and the physical slope diverges in finite time. Conditions (L1)–(L4) apply only to item 5 and the older calculation in [the LR nonlinear archive](certs/part3_nonlinear_blowup_cert.json).
 
 7. **Lean 4 Modules (`lean/`):**
    - `lean/HqswHalfplaneCap/A025Backbone.lean` (Lean 4 `v4.29.0`, Mathlib, standard axioms `propext`, `Classical.choice`, `Quot.sound`): checks quadratic radii-polynomial convexity, self-similar parameter identities, Neumann/Block-Schur monotonicity, linear homotopy contraction, Part-III Lyapunov square completion and norm bound, and rational closure witnesses for Parts I–IIIb (for Part III, these are rational-arithmetic checks on archived decimal bounds, not a PDE or blowup formalization). Additional modules (`NKReductionMain.lean`, `A025Reduction.lean`, `ChebTail.lean`) formalize the infinite-dimensional $\ell^1$ reduction modulo hypotheses `(E1)`–`(E6)` and `(Q1)`–`(Q4)` in `lean/REDUCTION_STATUS.md`.
@@ -75,7 +75,7 @@ Existence of a finite-time self-similar blowup solution for the half-plane 1D-gS
 
 Requires Python 3.11+ with `numpy`, `scipy`, and `mpmath`.
 
-The gate checks archived hashes, arithmetic and witness data. It rebuilds the degree-24 Part III bounds with exact rational arithmetic. The two full commands below regenerate the spatial trial estimates for Theorems 4.8 and 4.9. The certificate producers perform the numerical enclosures. The alpha-box calculation is a historical diagnostic. Its original producer is unavailable, so the diagnostic report identifies the seed hash it can verify and records the missing producer separately.
+The gate checks archived hashes, arithmetic and witness data. It rebuilds the degree-24 Part III scalar bounds with exact rational arithmetic, including the integrability margins and the gap to the continuation threshold. The PDE argument is in the [manuscript](paper/hqsw_halfplane_a025_cap.pdf). Its computer-assisted inputs include the continuum estimates (E1)–(E6) and the archived linear enclosures. The two full commands below regenerate the spatial trial estimates for Theorems 4.8 and 4.9. The certificate producers perform the numerical enclosures. The alpha-box calculation is a historical diagnostic. Its original producer is unavailable, so the diagnostic report identifies the seed hash it can verify and records the missing producer separately.
 
 **Provenance of this revision.** The finite reference, comparison and cross-check were regenerated. Stage B imports three helpers from its producer. Relative to `f070767`, only the module description and the body of `main` changed in that file. Its imported code is byte-identical. The reference program also retains the same norm helpers. Its changes to the Woodbury solve apply only to the separate finite calculation. The original Stage B, Lyapunov–Riesz and historical Part III numerical data retain their original values and timings. Each of those three JSON files changes one input hash. The gate uses [the provenance record](certs/profile_transfer_provenance.json) to reconstruct and hash the original files, then checks all current pins. The large `D3_far_w` value is an unused diagnostic. The Stage B transfer consumes defects through order two.
 
@@ -98,7 +98,7 @@ python3 scripts/certify_part2_winding.py --full
 # This and the winding command both use the checked degree-24 archive.
 python3 scripts/certify_part2_energy.py --full
 
-# Rebuild all current Part III estimates from checked degree-24 inputs
+# Rebuild current Part III scalar estimates from checked degree-24 inputs
 python3 scripts/certify_part3_stageb.py
 python3 scripts/skeptic_part3_stageb.py
 

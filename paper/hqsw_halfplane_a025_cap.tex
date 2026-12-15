@@ -7,7 +7,7 @@
 \usepackage[hidelinks]{hyperref}
 
 \hypersetup{
-  pdftitle={Computer-Assisted Profile Enclosure, a Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG},
+  pdftitle={Computer-Assisted Profile Enclosure, a Spectral Count, and Stable Blowup for Half-Plane 1D-gSQG},
   pdfauthor={Bryan Sanchez},
   pdfkeywords={1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, spectral count, nonlinear stability}
 }
@@ -18,7 +18,6 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
-\newtheorem{hypothesis}{Hypothesis}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 \newtheorem*{remark*}{Remark}
@@ -37,7 +36,7 @@
 \newcommand{\Knl}{K_{\mathrm{nl}}}
 \newcommand{\Kdef}{K_{\mathrm{def}}}
 
-\title{Computer-Assisted Profile Enclosure, a Spectral Count, and Conditional Blowup for Half-Plane 1D-gSQG\thanks{Preprint. Not peer reviewed.}}
+\title{Computer-Assisted Profile Enclosure, a Spectral Count, and Stable Blowup for Half-Plane 1D-gSQG\thanks{Preprint. Not peer reviewed.}}
 \author{Bryan Sanchez\thanks{Independent researcher, Albuquerque, NM, USA.}}
 \date{Revised preprint, December 2026}
 
@@ -45,7 +44,7 @@
 \maketitle
 
 \begin{abstract}
-At $\alpha=1/4$ we enclose a self-similar profile for the half-plane one-dimensional generalized surface quasi-geostrophic reduction studied by Hou, Qin, Sire and Wu~\cite{HQSW2026}. For the enclosed profile we show that the weighted-$L^2$ spectrum of the original linearization in $\operatorname{Re}z\ge-0.035$ consists of the two simple symmetry eigenvalues $0$ and $1$. For odd perturbations of weighted $H^4$ norm at most $3\cdot10^{-29}$, nonlinear stability and finite-time blowup are conditional on Hypothesis~\ref{hyp:lwp} for local well-posedness and continuation. A five-panel Chebyshev projection with 231 finite coordinates gives existence and local uniqueness radii of $3.10\times10^{-15}$ and $1.80\times10^{-9}$, respectively. We combine interval bounds, exact rational checks of the finite witness and a Lean~4 reduction with explicit analytic inputs. A degree-24 compression excludes spectrum for a fixed rank-two deflation. We recover the original count by comparing two analytic determinants, using whole-line residual bounds for rational trial functions. With the same deflation we bound the individual projection norms by $23.933$ at zero and $17.444$ at one. The stable Lyapunov upper bound at shift $0.03$ is $64047$.
+At $\alpha=1/4$ we enclose a self-similar profile for the half-plane one-dimensional generalized surface quasi-geostrophic reduction studied by Hou, Qin, Sire and Wu~\cite{HQSW2026}. For the enclosed profile we show that the weighted-$L^2$ spectrum of the original linearization in $\operatorname{Re}z\ge-0.035$ consists of the two simple symmetry eigenvalues $0$ and $1$. Under the trusted computing base described below, we prove stability and finite-time slope blowup for odd perturbations of weighted $H^4$ norm at most $3\cdot10^{-29}$. We prove local well-posedness and continuation by evolving the full rescaled field in the coordinate $y=\operatorname{arsinh} x$. A five-panel Chebyshev projection with 231 finite coordinates gives existence and local uniqueness radii of $3.10\times10^{-15}$ and $1.80\times10^{-9}$, respectively. We combine interval bounds, exact rational checks of the finite witness and a Lean~4 reduction with explicit analytic inputs. A degree-24 compression excludes spectrum for a fixed rank-two deflation. We recover the original count by comparing two analytic determinants, using whole-line residual bounds for rational trial functions. With the same deflation we bound the individual projection norms by $23.933$ at zero and $17.444$ at one. The stable Lyapunov upper bound at shift $0.03$ is $64047$.
 \end{abstract}
 
 \noindent\textbf{Keywords:} 1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, spectral count, nonlinear stability.
@@ -760,7 +759,7 @@ This follows by integrating the squared difference of the two exponentials on th
 The bounded perturbation of the transport generates a strongly continuous semigroup. The invariant restriction to $E_s$ has uniformly bounded resolvent throughout $\operatorname{Re}z\ge-\gamma$ by the same pole removal. The Hilbert-space resolvent criterion gives exponential stability after the shift by $\beta$, hence Plancherel gives the asserted time integral. For the lower bound use $\|D_*\|_\infty\le2.001$ and $\|\Knl\|\le3.956+1.021\cdot8.566$. The derivative of the squared shifted norm is bounded below by $-2(2.001+3.956+1.021\cdot8.566+\beta)$ times that norm. Integrate on domain data and extend by density.
 \end{proof}
 
-\section{Nonlinear Estimates and Conditional Blowup}
+\section{Nonlinear Stability and Finite-Time Blowup}
 \label{sec:nonlinear}
 
 \subsection{Historical comparison with the degree-20 calculation}
@@ -964,7 +963,7 @@ Indeed the second derivative costs $20AB+40A^2+2\cdot50 A^2$ by the weighted $L^
 \]
 Each $u$ vanishes at zero, grows at most linearly and has bounded derivative, so cutoffs at infinity can be removed by $h_3\in L^2$. For $u=W$ this and $3W'\eta'''$ cost at most $6\cdot20 AB^2$. The other two terms cost $3\cdot100HAB$ and $2A(10B+600A)B$ by the lemma at $\rho=1/4$.
 
-\subsection{Modulation and the nonlinear energy estimate}
+\subsection{Modulation and the stable energy}
 \label{subsec:blowup-ift}
 
 Let $P_j$ be the two real Riesz projections of Theorem~\ref{thm:stageb-energy} (real by conjugation), $P_s=I-P_1-P_0$ and $E_s=\operatorname{ran}P_s$. In unit mode coordinates write
@@ -989,27 +988,152 @@ Here $m_\theta,m_\ell$ are scalar rates and $s$ is the rescaled time. Put
  V=E_P(h_2)+\kappa B^2,\quad \kappa=10^{-26},\quad
  S=6+10^{13},\quad \delta_{\rm boot}=10^{-23},
 \]
-where $E_P$ is the stable energy of Theorem~\ref{thm:stageb-energy}. We have $A\le6\sqrt V$, $B\le10^{13}\sqrt V$ and $H\le S\sqrt V$. Use the following evolution hypothesis.
+where $E_P$ is the stable energy of Theorem~\ref{thm:stageb-energy}. We have $A\le6\sqrt V$, $B\le10^{13}\sqrt V$ and $H\le S\sqrt V$.
 
-\begin{hypothesis}[Local well-posedness and continuation]\label{hyp:lwp}
-For odd initial data in $H^4_w$ with $Qh_2=0$ and $\sqrt V<\delta_{\rm boot}$ there is a unique maximal solution of~\eqref{eq:modulated} in $C([0,S_{\max});H^4_w)\cap C^1([0,S_{\max});H^3_w)$ with continuous rates preserving $Qh_2=0$. If $S_{\max}<\infty$ and $\sup_{s<S_{\max}}\sqrt V\le\delta_{\rm boot}$, its $H^4_w$ norm stays bounded and it extends beyond $S_{\max}$.
-\end{hypothesis}
-This is a separate assumption for the one-dimensional weighted evolution about an algebraically growing profile. In particular the implication from control at order three to continuation at order four is open.
+\subsection{Local evolution and continuation in the weighted space}
+\label{sec:evolution}
+
+At order four we evolve the full rescaled field $f=\Theta+\eta$. Differentiating a term such as $W\Theta'$ four times in isolation would require a fifth derivative of the profile. In the full equation the highest transport derivative stays on the left.
+
+First define the rates for arbitrary perturbations in the open set $H(\eta)<10^{-4}$, without imposing $Qh_2=0$. Here $H(\eta)=\|h_2(\eta)\|_2+\|h_3(\eta)\|_2$. Put
+\begin{equation}\label{eq:extended-rates}
+ \Delta M=Q[\,h_2(\eta),-h_2(x\eta')\,],\qquad
+ m=-(M+\Delta M)^{-1}Qh_2(N).
+\end{equation}
+Since $(x\eta')''=2\eta''+x\eta'''$, $\|\Delta M\|\le3\cdot42 H(\eta)$. Thus $\|M^{-1}\Delta M\|\le504 H(\eta)<1/2$. The map to $m=(m_\theta,m_\ell)$ is bounded and Lipschitz there in $H^3_w$. Indeed $h_2(N)$ is quadratic with the bound $150H(\eta)^2$, so polarization bounds its differences, and the inverses are uniformly bounded. Write $\mathcal W f=b_*U[f]$ and
+\[
+ u=(\ell+m_\ell)x+\mathcal W f .
+\]
+By the profile equation,~\eqref{eq:modulated} becomes
+\begin{equation}\label{eq:full-field}
+ f_s+u f'=(c+m_\theta)f .
+\end{equation}
+
+\paragraph{A change of variable.}
+Use $x=\sinh y$, $R=\cosh y=r(x)$, $\tau=\tanh y$, $\nu=b+1/2$ and
+\[
+ q(y)=\mathcal J f(y)=R^\nu f''(x),\qquad
+ P(y)=R^{\nu-1}f'(x),\qquad Z(y)=R(\mathcal W f)''(x).
+\]
+In this subsection unweighted Sobolev norms are on the full $y$-line. The map $\mathcal J$ is an isomorphism $H^{j+2}_w\to H^j_{\rm odd}(\R)$ for $j=1,2$. Indeed $dx=R\,dy$ and
+\[
+ \partial_y(R^{\nu+i} f^{(2+i)}(x))
+ =(\nu+i)\tau R^{\nu+i} f^{(2+i)}(x)+R^{\nu+i+1}f^{(3+i)}(x).
+\]
+This triangular system gives both norm comparisons, including the factor two in squared norms from odd extension. The inverse integrates $f''=R^{-\nu}q$ in the gauge. Oddness gives the zero trace of $f''$ and an even $f'$. Also $P_y=(\nu-1)\tau P+q$. The weighted Hardy bound above controls $\|P\|_2$, hence $\|P\|_{H^{j+1}}\le C\|q\|_{H^j}$.
+
+\begin{lemma}\label{lem:velocity-four}
+For $j=1,2$, $\|Z\|_{H^j}\le C\|q\|_{H^j}$.
+\end{lemma}
+
+\begin{proof}
+Put $w=\mathcal W f$. Lemma~\ref{prop:ibp-constants} at $\rho=1/4$ bounds the $L^2(dx)$ norms of $r^{1/2}w''$ and $r^{3/2}w'''$, giving the $H^1$ estimate. Since
+\[
+ Z_{yy}=R w''+3Rx w'''+R^3 w^{(4)},
+\]
+it remains to prove on the positive half-line that
+\begin{equation}\label{eq:fourth-velocity}
+ \|r^{5/2} w^{(4)}\|_2\le C\big(\|r^{b+2}f^{(4)}\|_2+\|r^b f''\|_2\big).
+\end{equation}
+First take smooth compactly supported odd $q$, so $g=f''$ is also smooth, odd and compactly supported. Differentiating the full-line convolution for $w''$ gives $w^{(4)}=-k K_-g''$ on $x>0$.
+
+Let $z>0$ denote the integration variable and $D=|x-z|$. Insert a smooth cutoff $\chi$ equal to one for $D\le r(x)/8$ and zero for $D\ge r(x)/4$, obtained by scaling a fixed function of $D/r(x)$. On its support $r(z)$ and $r(x)$ are comparable. The absolute kernel on $r^{b+2}g''$ after weighting the output is bounded by
+\[
+ C r(x)^{1/2-b}D^{-1/2}\mathbf1_{D\le r(x)/4}.
+\]
+Its row and column integrals are bounded by $C r(x)^{1-b}$ and $C r(z)^{1-b}$, respectively, so Schur's test applies.
+
+On the complement integrate twice in $z$ against $g''$. The endpoint terms vanish since $K_-(x,0)=0$ and $g(0)=0$. Where $x<1$ or $z\ge x/2$ we have $r(z)\ge r(x)/2$ and
+\[
+ |\partial_z^2((1-\chi)K_-)|\le C D^{-5/2}\mathbf1_{D\ge r(x)/8}.
+\]
+This uses the derivative bounds $C D^{-i}$ of orders $i=1,2$ on the transition. Including the weights on $r^b g$ gives a majorant $C D^{-b}\mathbf1_{D\ge1/8}$, integrable in both variables since $b>1$.
+
+Finally for $x\ge1$, $z<x/2$ the cutoff vanishes and odd cancellation gives
+\[
+ |\partial_z^2 K_-(x,z)|
+ =\tfrac34 |(x-z)^{-5/2}-(x+z)^{-5/2}|\le C z x^{-7/2}.
+\]
+Writing $G=r^b g$ and $z=xt$, the weighted integral is bounded by
+$C x^{1-b}\int_0^{1/2} t^{1-b}|G(xt)|\,dt$.
+Minkowski costs $\int_0^{1/2} t^{1/2-b}\,dt<\infty$ since $b<3/2$. This proves~\eqref{eq:fourth-velocity}. For the smooth inputs the full-line identity excludes a jump at zero. Approximate arbitrary odd $q$ in $H^2$ by such inputs. The estimate on differences gives convergence in $H^2$ of $Z$, with the limit identified by the $H^1$ bound.
+\end{proof}
+
+\paragraph{Transport equation and estimates.}
+With $a(q)=u/R$ and $D(q)=u'(x)$, differentiation of~\eqref{eq:full-field} twice gives
+\begin{equation}\label{eq:transport-y}
+ q_s+a(q)q_y=\mathcal F(q),\qquad
+ \mathcal F(q)=(c+m_\theta-2D(q)+\nu\tau a(q))q-ZP .
+\end{equation}
+Here $R^\nu u'' f'=ZP$. As functions of $y$, $a$ is odd, $D$ is even, and $\mathcal F$ is odd on odd inputs. On the open set $H(\mathcal J^{-1}q-\Theta)<10^{-4}$ the $H^1$ norm of $q$ is bounded. We claim there is a uniform constant $C$ with
+\begin{align}
+ \|a(q)\|_{C_b^2}+\|D(q)\|_{C_b^1}&\le C,\qquad
+ \|\mathcal F(q)\|_{H^2}\le C\|q\|_{H^2},\label{eq:tame-transport}\\
+ \|a(q)-a(\tilde q)\|_{C_b^2}
+ +\|\mathcal F(q)-\mathcal F(\tilde q)\|_{H^1}
+ &\le C\|q-\tilde q\|_{H^1}. \label{eq:lip-transport}
+\end{align}
+Here $C_b^i$ uses bounded continuous derivatives through order $i$. The source is also Lipschitz in $H^2$ on bounded $H^2$ subsets.
+
+Indeed the bounds on $w/x,w'$ and the rates control $a,D$ in supremum norm. Use
+\[
+ a_y=D-\tau a,\qquad D_y=Z
+\]
+with Lemma~\ref{lem:velocity-four} and $H^1(\R)\subset C_b^0$ to obtain the coefficient bounds and the corresponding difference bounds. The $H^1$ product rule gives~\eqref{eq:lip-transport}. At order two the term $D_{yy}q=Z_y q$ costs at most $\|Z_y\|_2\|q\|_\infty$. For $ZP$ use $\|P\|_{H^2}\le C\|q\|_{H^1}$ and the $H^2$ product rule. This proves~\eqref{eq:tame-transport}, and taking differences of these products gives the last assertion.
+
+\begin{proposition}[Local well-posedness and continuation]\label{prop:lwp}
+For $H^4_w$ data with $H(\eta)<10^{-4}$ and $Qh_2=0$,~\eqref{eq:modulated} has a unique maximal solution in this open set with
+\[
+ \eta\in C([0,S_{\max});H^4_w)\cap C^1([0,S_{\max});H^3_w)
+\]
+and continuous rates preserving $Qh_2=0$. Solutions depend continuously on the data on compact time intervals of existence. If $S_{\max}<\infty$ and $\sup_{s<S_{\max}}H(\eta(s))<10^{-4}$, the $H^4_w$ norm stays bounded and the solution extends past $S_{\max}$. In particular a finite endpoint is impossible while $\sqrt V\le\delta_{\rm boot}$.
+\end{proposition}
+
+\begin{proof}
+We give the construction on the $y$-line. For a prescribed velocity $a\in C([0,T];C_b^2)$ let $U_a(s,t)$ denote pullback by its backward characteristic flow from $s$ to $t$. For $j=1,2$ the solution of $z_s+a z_y=G$ satisfies
+\begin{align*}
+ z(s)&=U_a(s,0)z(0)+\int_0^s U_a(s,t)G(t)\,dt,\\
+ \|z(s)\|_{H^j}&\le e^{Cs}\|z(0)\|_{H^j}
+       +\int_0^s e^{C(s-t)}\|G(t)\|_{H^j}\,dt ,
+\end{align*}
+where $C$ depends only on a bound for $\|a\|_{C_b^2}$. Indeed the bounded Lipschitz velocity gives a global flow. Its first derivative solves the scalar variational equation with coefficient $a_y$ and lies between $e^{-C|s-t|}$ and $e^{C|s-t|}$. The second derivative solves the same equation with added forcing $a_{yy}$ times the first derivative squared. Thus the flow acts strongly continuously by composition on $H^j$, first on smooth compactly supported inputs by change of variables and then by density. For the displayed exponential bound, differentiating the transport equation once and twice adds $-a_y z_y$ and $-2a_y z_{yy}-a_{yy}z_y$, respectively. Integrating the squared norms by parts gives the bound, first for smooth data and velocity and then by approximation. In fact, convergence of velocities in $C([0,T];C_b^2)$ gives convergence of flows through two derivatives on compact sets by the variational equations. The pullbacks converge strongly, uniformly in the time pair, by the same density argument. For smoothing a single velocity, local uniform convergence through order two with uniform bounds suffices. The formulas therefore hold for data in $H^j$ and $G\in L^1([0,T];H^j)$ by approximation of the source. The $L^2$ energy inequality for the difference gives uniqueness in $C H^1$ since the equation then gives an integrable $L^2$ time derivative.
+
+Start with $q^0(s)=q_{\rm in}$ and solve
+\[
+ q^{n+1}_s+a(q^n)q^{n+1}_y=\mathcal F(q^n),\qquad
+ q^{n+1}(0)=q_{\rm in}.
+\]
+Each iterate is odd and lies in $C H^2\cap C^1 H^1$, where time spaces here refer to $[0,T]$. Fix an upper bound $M_0\ge1$ for the initial $H^2$ norm and a positive lower bound for the distance $10^{-4}-H(\eta_{\rm in})$. As long as the preceding iterate stays in the open set with norm at most $2M_0$, the transport bound and~\eqref{eq:tame-transport} give
+$\|q^{n+1}\|_{C H^2}\le e^{CT}(M_0+2CTM_0)$.
+For small $T$ this is at most $2M_0$, and the equation bounds $\|q^{n+1}_s\|_{C H^1}$ by $C M_0$. The iterates thus stay in the open set with at least half the initial distance to the threshold by the norm comparison for $\mathcal J$. These bounds choose a common positive time depending only on the two initial bounds and fixed coefficients.
+
+In the difference equation the extra source is
+$-[a(q^n)-a(q^{n-1})]q^n_y$. By~\eqref{eq:lip-transport} its $H^1$ norm and that of the source difference together are bounded by $C(1+2M_0)\|q^n-q^{n-1}\|_{H^1}$. Reducing $T$ so $Te^{CT}C(1+2M_0)<1/2$ gives convergence in $C H^1$. The limit $q$ has the same $H^2$ bound at each time by weak compactness. It is strongly measurable in $H^2$, for instance by taking spatial frequency truncations, so $\mathcal F(q)\in L^\infty H^2$. Passing to the pullback formula in $H^1$ is justified by~\eqref{eq:lip-transport} and strong convergence of the pullbacks. The resulting formula with velocity $a(q)$ and source $\mathcal F(q)$ now gives $q\in C H^2$. The equation gives $q\in C^1 H^1$.
+
+For two solutions the same $H^1$ difference estimate with Gronwall gives uniqueness and continuous dependence in $C H^1$. To see dependence in $C H^2$, take convergent $H^2$ data and use the common bounds just proved. The velocities converge in $C C_b^2$. In the two pullback formulas apply the difference of propagators to the fixed limiting datum and limiting source. The errors tend uniformly to zero in $H^2$ by strong convergence and dominated convergence. The remaining source difference is bounded in $H^2$ by a constant times the solution difference there. Gronwall gives convergence in $C H^2$ and the equation gives convergence in $C^1 H^1$. Iteration yields these properties on compact intervals.
+
+Reconstruct $f=\mathcal J^{-1}q$. The residual in~\eqref{eq:full-field} has zero second derivative and is odd, hence is linear in $x$. Its derivative tends to zero at infinity since $f_s',f'\to0$ by the gauge, $u'$ is bounded, $u=O(x)$ and $f''=O(r^{-\nu})$ with $\nu>1$. Thus the full equation holds. Conversely every solution of the stated regularity satisfies the twice differentiated equation. In particular $h_2(\eta)\in\operatorname{Dom}(L)$ because $v=O(x)$ and $h_3(\eta)\in L^2$. The Riesz projections commute with $L$ on its domain, so~\eqref{eq:extended-rates} yields
+\[
+ \partial_s(Qh_2)=\operatorname{diag}(1,0)Qh_2 .
+\]
+This preserves the constraint. Any rates preserving it must solve the same invertible system, proving uniqueness for the constrained evolution.
+
+Finally the transport bound and~\eqref{eq:tame-transport} give
+$\|q(s)\|_{H^2}\le e^{C' s}\|q_{\rm in}\|_{H^2}$
+as long as the solution stays in the open set. This bounds $\|\eta\|_{H^4_w}$ on every finite interval there. With a uniform gap to the threshold, the common existence time allows restart arbitrarily close to a finite endpoint, contradicting maximality. On the energy bootstrap $H(\eta)\le S\delta_{\rm boot}<10^{-4}$ with a strict uniform gap.
+\end{proof}
+
+\subsection{The nonlinear energy inequality}
 
 \begin{lemma}\label{lem:square-completion}
-For such solutions while $\sqrt V\le\delta_{\rm boot}$,
+For solutions of Proposition~\ref{prop:lwp} while $\sqrt V\le\delta_{\rm boot}$,
 \[
  |m_\theta|+|m_\ell|\le80000 AH,\qquad
  V'\le-2(0.0225)V+2.1\cdot10^{20}V^{3/2}\le-0.03V .
 \]
 \end{lemma}
 \begin{proof}
-We have $h_2\in\operatorname{Dom}(L)$ since $v=O(x)$ and $h_3\in L^2$. Thus $QLh_2=0$ by invariance. Differentiate $Qh_2=0$ to obtain
-\[
- (M+\Delta M)m=-Qh_2(N),\qquad
- \Delta M=Q[\,h_2,\,-h_2(x\eta')\,].
-\]
-As $(x\eta')''=2g+xg'$, $\|\Delta M\|\le3\cdot42H$. The inverse perturbation ratio $4\cdot3\cdot42 S\delta_{\rm boot}$ is below $10^{-7}$. The rate bound follows by Neumann inversion, using $2\sqrt2\cdot4\cdot42\cdot150<80000$. Projecting onto $E_s$ kills the background columns, so
+In~\eqref{eq:extended-rates} the inverse perturbation ratio $4\cdot3\cdot42 S\delta_{\rm boot}$ is below $10^{-7}$. The rate bound follows by Neumann inversion, using $2\sqrt2\cdot4\cdot42\cdot150<80000$. Projecting onto $E_s$ kills the background columns, so
 \[
  \|(h_2)_s-Lh_2\|_2\le43(150+3\cdot80000H)AH\le6500 AH .
 \]
@@ -1032,8 +1156,8 @@ Thus $2(0.0225-0.015)-2.1\cdot10^{20}\delta_{\rm boot}=0.0129>0$.
 
 \subsection{Initial scaling and physical blowup}
 
-\begin{theorem}[Conditional codimension-zero stability and blowup]\label{thm:nonlinear-blowup}
-Assume the inputs of Theorem~\ref{thm:stageb-energy} and Hypothesis~\ref{hyp:lwp}. For every odd $\eta_0\in H^4_w$ with $\|\eta_0\|_{H^4_w}\le\delta_{\rm init}=3\cdot10^{-29}$ the half-plane equation with data $\Theta+\eta_0$ has a solution whose slope at the origin diverges at a finite positive time. In the modulated similarity variables it converges in $H^3_w$ to the enclosed profile, with limiting exponent $p^*$ of Theorem~\ref{thm:pointwise-cap}. No symmetry constraints on $\eta_0$ or hypotheses (L1)--(L4) are needed.
+\begin{theorem}[Codimension-zero stability and finite-time blowup]\label{thm:nonlinear-blowup}
+Use the enclosed profile and the same inputs as Theorem~\ref{thm:stageb-energy}. For every odd $\eta_0\in H^4_w$ with $\|\eta_0\|_{H^4_w}\le\delta_{\rm init}=3\cdot10^{-29}$ the half-plane equation with data $\Theta+\eta_0$ has a solution whose slope at the origin diverges at a finite positive time. In the modulated similarity variables it converges in $H^3_w$ to the enclosed profile, with limiting exponent $p^*$ of Theorem~\ref{thm:pointwise-cap}. No symmetry constraints on $\eta_0$ or hypotheses (L1)--(L4) are needed.
 \end{theorem}
 
 \begin{proof}
@@ -1068,7 +1192,7 @@ At this point $h_2(\widetilde\eta_0)=P_s h_2(\widetilde\eta_0)$. The linear prof
 \]
 Thus $\sqrt{V(0)}\le254A(0)+10^{-13}B(0)\le0.066\delta_{\rm boot}$.
 
-By Hypothesis~\ref{hyp:lwp} and Lemma~\ref{lem:square-completion}, continuity gives $\sqrt{V(s)}\le\delta_{\rm boot} e^{-0.015s}$ throughout the maximal interval. The continuation clause gives $S_{\max}=\infty$. In particular
+Proposition~\ref{prop:lwp} applies since $H(\widetilde\eta_0)\le S\delta_{\rm boot}<10^{-4}$. By Lemma~\ref{lem:square-completion} and continuity we have $\sqrt{V(s)}\le\delta_{\rm boot} e^{-0.015s}$ throughout the maximal interval. The continuation criterion in Proposition~\ref{prop:lwp} gives $S_{\max}=\infty$. In particular
 \[
  \int_0^\infty (|m_\theta|+|m_\ell|)\,ds
  \le 80000\cdot6S\delta_{\rm boot}^2/0.03 < 2\cdot10^{-26}.
@@ -1098,14 +1222,14 @@ The calculations use the following inputs. Historical file names and certificate
 \item \emph{Profile.} The pointwise driver uses \texttt{mpmath.iv}~\cite{mpmath} with a 60-digit main precision and separate working precisions for substeps. A floating-point inverse helps choose the center. The resulting dyadics and the finite matrix are checked as data. The validation of (E1)--(E6) depends on the continuum estimates and their implementation. The parameter-box run and its heuristic checks play no role.
 \item \emph{Linear estimates.} The finite estimates in \path{certs/coupled_a025_profile_stability_cert.json} require (G). The original finite dual-weighted residual calculation alone assumes a heuristic profile. For Stage~B we use \path{certs/part2_unconditional_morse0_cert.json}, including its joined reference, whole-line bounds, interval quadrature, error bounds for floating-point matrix operations and winding transfer. The gate recomputes the resolvent and exterior estimates from that archive, including the Gaussian integrals and the joined profile bounds at 50-digit interval precision with directed binary64 cell arithmetic. The arithmetic model includes NumPy and SciPy~\cite{Harris2020,Virtanen2020}, IEEE-754 rounding~\cite{Higham2002} and the matrix error estimates implemented by the verifier.
 \item \emph{Conditional calculations.} The files \path{certs/part2_lyapunov_riesz_cert.json} and \path{certs/part3_nonlinear_blowup_cert.json} list the LR assumptions under \texttt{conditional\_on}. LR uses sampled derivatives, grid estimates, complex quadrature and floating-point matrix norms. The archived LR nonlinear calculation propagates those assumptions. Neither file supplies a bound for Theorem~\ref{thm:nonlinear-blowup}.
-\item \emph{Replay.} The command \texttt{bash scripts/gate.sh} checks selected hashes, inequalities, finite data and cross-check reports. For Theorem~\ref{thm:original-count} the gate checks the archived norm bounds in the comparison inequalities. To recompute the trial functions and the spatial enclosures run \texttt{python3 scripts/certify\_part2\_winding.py --full}. For Theorem~\ref{thm:stageb-energy} the gate replays the scalar estimates from the archived adjoint bounds. The command \texttt{python3 scripts/certify\_part2\_energy.py --full} reconstructs those bounds and the $C^4$ inputs to the numerical comparison. Both commands use the checked degree-24 archive. For Theorem~\ref{thm:nonlinear-blowup}, \path{scripts/certify_part3_stageb.py} rebuilds \path{certs/part3_stageb.json} with rational arithmetic from the dyadics and checked estimates. The gate includes this calculation and a separate check of the closure inequalities. Neither proves Hypothesis~\ref{hyp:lwp}. Other analytic enclosures require their individual producers.
+\item \emph{Replay.} The command \texttt{bash scripts/gate.sh} checks selected hashes, inequalities, finite data and cross-check reports. For Theorem~\ref{thm:original-count} the gate checks the archived norm bounds in the comparison inequalities. To recompute the trial functions and the spatial enclosures run \texttt{python3 scripts/certify\_part2\_winding.py --full}. For Theorem~\ref{thm:stageb-energy} the gate replays the scalar estimates from the archived adjoint bounds. The command \texttt{python3 scripts/certify\_part2\_energy.py --full} reconstructs those bounds and the $C^4$ inputs to the numerical comparison. Both commands use the checked degree-24 archive. For Theorem~\ref{thm:nonlinear-blowup}, \path{scripts/certify_part3_stageb.py} rebuilds \path{certs/part3_stageb.json} with rational arithmetic from the dyadics and checked estimates. The gate includes this calculation and a separate check of the closure inequalities. The rational checks include the two strict integrability inequalities in Lemma~\ref{lem:velocity-four} and the gap to the continuation threshold. Proposition~\ref{prop:lwp} is an analytic argument in the manuscript. Other analytic enclosures require their individual producers.
 \item \emph{Formal scope.} In Lean~4~\cite{deMoura2021}, \path{A025Reduction.lean} assumes (E1)--(E6) and finite inequalities checked separately by exact rational arithmetic. In (Q1) we bound the preconditioned finite residual box plus $Y_{\rm tail}$ by $232/10^{18}$. In (Q2) each retained column of the finite defect, including the Jacobian box radii and leakage, is bounded by $761/1000$. In (Q3) $Z_1\le761/1000$ bounds the omitted columns. The maximum of these two column bounds controls the $\ell^1$ operator norm. In (Q4) we bound $\|A_S\|_1$ by $a$ and $\max(a,1)C_2$ by $496\times10^5$. Lean proves (Q5), $S(r)<1$ throughout the stated interval with those rational budgets, and deduces the zero and local uniqueness. The profile interpretation, PDE and nonlinear evolution remain outside that formalization.
 \end{enumerate}
 
 \section{Concluding Remarks and Higher-\texorpdfstring{$\alpha$}{alpha} Outlook}
 \label{sec:conclusion}
 
-The profile enclosure is local to the specified dyadic center. The Stage~B calculation gives the two simple symmetry eigenvalues of the original operator in the specified half-plane. The two projections at the enclosed profile suffice for modulation and the stable energy bound closes the nonlinear estimate. Proving Hypothesis~\ref{hyp:lwp} would remove the remaining evolution assumption.
+The profile enclosure is local to the specified dyadic center. The Stage~B calculation gives the two simple symmetry eigenvalues of the original operator in the specified half-plane. The two projections at the enclosed profile suffice for modulation and the stable energy bound closes the nonlinear estimate. The weighted fourth-derivative estimate allows continuation of the rescaled solution from the order-three bound. Thus the blowup theorem requires no additional local evolution hypothesis.
 
 \begin{remark}[Higher-$\alpha$ outlook toward $\alpha \to 1/2^-$]
 \label{rem:a045-xspace}
