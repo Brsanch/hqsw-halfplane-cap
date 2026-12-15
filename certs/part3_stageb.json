@@ -1,0 +1,56 @@
+{
+  "closure": {
+    "C_cubic": 210000000000000000000,
+    "C_mod": 80000,
+    "S": 10000000000006,
+    "contraction_ub": "125000000000063/3125000000000000000000000000",
+    "delta_boot": "1/100000000000000000000000",
+    "delta_init": "3/100000000000000000000000000000",
+    "image_ratio_ub": "1575000000000125000000000063/3125000000000000000000000000",
+    "initial_energy_sqrt_ratio_ub": "327665000000273053/5000000000000000000",
+    "integrated_rates_ub": "5000000000003/312500000000000000000000000000000000000",
+    "inverse_perturbation_ub": "315000000000189/6250000000000000000000",
+    "kappa": "1/100000000000000000000000000",
+    "margin_lb": "129/10000",
+    "r_a": "1/100000000000000000000000000"
+  },
+  "conditional_on": [
+    "Hypothesis 1 (local well-posedness and continuation)"
+  ],
+  "coupling": {
+    "cubic_unmodulated_ub": 2000,
+    "effective_gap_lb": ".024",
+    "linear_cross_ub": 100000000000,
+    "quadratic_ub": 150
+  },
+  "input_sha256": {
+    "a025_multipanel_cap.json": "005a7155de09c98e2b7ff183ed40573317827e6aa66f4ab58a77ab1eb714af84",
+    "certify_part3_stageb.py": "51e253ba0bcf83aae10529a4e49d53f977c901f842ae6038023f29aa827599d5",
+    "part2_stageb_energy.json": "173a31e1a324a387dba1d4e5932bbe87207e40c56682b5cd264b11d0b416ecff",
+    "part2_stageb_resolvent.json": "0c32a96cc03f5704da5cf4ae7a57b5c6bff7fb3b9ea6a5eb3e58d3bd7ecfd17e",
+    "part2_stageb_winding.json": "990d4b25b6814fd4fdd00a092328c9618add1059c9330507ac581d0d8156cf72"
+  },
+  "inputs": "Pointwise enclosure and degree-24 Theorems 4.7-4.9",
+  "panel_l1_ub": [
+    "1.01",
+    "1.01",
+    ".89",
+    ".501",
+    ".83"
+  ],
+  "profile": {
+    "D3_ub": "-0.025",
+    "origin_slope_ub": "13/20",
+    "theta2_over_x_near_ub": 6000,
+    "weighted_theta1_to_x_theta4_ub": [
+      2,
+      400,
+      400000,
+      400000000
+    ],
+    "weighted_v2_v3_ub": [
+      13000,
+      50000000
+    ]
+  }
+}

@@ -27,19 +27,20 @@
 
    Theorem 4.8, certs/part2_stageb_winding.json. The only spectrum of the original operator for Re z >= -0.035 consists of 0 and 1, each algebraically simple. The comparison with z(z-1)/(z+1/2)^2 on 17 upper intervals gives relative error <= 0.34970. Run python3 scripts/certify_part2_winding.py --full to regenerate and check the continuous estimates.
 
-   Theorem 4.9, certs/part2_stageb_energy.json. The same degree-24 deflation gives ||P_0|| <= 23.933 and ||P_1|| <= 17.444. At Re z = -0.03 the normalized two-sided integral on |t| < 23 is <= 53006 ||h||^2 for all data and <= 44810 ||h||^2 on the stable space. The stable whole-line Lyapunov constants are 0.033 and 64047. The Part III scalar inequalities pass at the displayed radii. The nonlinear theorem retains its assumptions. Run python3 scripts/certify_part2_energy.py --full for the adjoint and C^4 checks using the archived Stage B and winding data.
+   Theorem 4.9, certs/part2_stageb_energy.json. The same degree-24 deflation gives ||P_0|| <= 23.933 and ||P_1|| <= 17.444. At Re z = -0.03 the normalized two-sided integral on |t| < 23 is <= 53006 ||h||^2 for all data and <= 44810 ||h||^2 on the stable space. The stable whole-line Lyapunov constants are 0.033 and 64047. Part III uses these constants for the enclosed profile. The scalar comparison in this archive concerns the earlier radii. Run python3 scripts/certify_part2_energy.py --full for the adjoint and C^4 checks using the archived Stage B and winding data.
 
-5. Conditional Lyapunov and Riesz estimates, certs/part2_lyapunov_riesz_cert.json. With its own deflation fixed in physical space, the separate degree-20 Woodbury calculation gives wind(det S*) = N_un - N_def,LR in [1.72858,2.27142]. An absolute count of two and the interior estimates require a zero count for the LR deflation, coverage of low-side inflow, valid floating-point and complex quadrature estimates, and a profile transfer covering nonlocal velocity defects and raw join mismatches. Under these conditions R_def_ball <= 500.32, psi_sum <= 71.53 and C_P <= 185829.55.
+5. Historical conditional Lyapunov and Riesz estimates, certs/part2_lyapunov_riesz_cert.json. With its own deflation fixed in physical space, the separate degree-20 Woodbury calculation gives wind(det S*) = N_un - N_def,LR in [1.72858,2.27142]. An absolute count of two and the interior estimates require a zero count for the LR deflation, coverage of low-side inflow, valid floating-point and complex quadrature estimates, and a profile transfer covering nonlocal velocity defects and raw join mismatches. Under these conditions R_def_ball <= 500.32, psi_sum <= 71.53 and C_P <= 185829.55.
 
-6. Conditional nonlinear estimates, certs/part3_nonlinear_blowup_cert.json. The four LR conditions carry into the energy estimate and two-parameter modulation. With Hypothesis 1 on local well-posedness and continuation, the bootstrap gives codimension zero for odd H^4_w perturbations of norm <= 4.36323e-38.
+6. Degree-24 nonlinear estimates, certs/part3_stageb.json. For odd H^4_w perturbations of norm <= 3e-29, the two-parameter scaling gives initial energy square root <= 0.066 times the bootstrap radius 1e-23. The dissipation margin is >= 0.0129. Assuming Hypothesis 1 on local well-posedness and continuation, the rescaled perturbation decays in H^3_w and the slope diverges in finite time. The degree-20 assumptions (L1)-(L4) remain confined to the historical LR comparison and its nonlinear archive.
 
 7. Lean proves the abstract ell^1 reduction and the rational radii inequality. The continuum inputs E1-E6 and the finite data checks Q1-Q4 are external. Downstream rational witnesses use earlier data. The PDE and blowup remain outside the formal proof.
 
 ## Verification Commands
 - Fast provenance & closure-inequality consistency gate on the stored certificates: `bash scripts/gate.sh`
 - Provenance and closure-inequality checker: `python3 scripts/verify_all.py`
-- Recompute Part-III C^4 + Level-3 cascade from scratch (~4 min): `python3 scripts/skeptic_part3_nonlinear_blowup.py --check-c4-only`
-- Regenerate Part-IIIb nonlinear blowup cert + cross-check from scratch (~4 min): `python3 scripts/certify_part3_nonlinear_blowup.py && python3 scripts/skeptic_part3_nonlinear_blowup.py`
+- Rebuild Part III and check the closure from the verified degree-24 inputs with `python3 scripts/certify_part3_stageb.py && python3 scripts/skeptic_part3_stageb.py`
+- Historical C^4 comparison only (~4 min): `python3 scripts/skeptic_part3_nonlinear_blowup.py --check-c4-only`
+- Historical conditional LR nonlinear calculation and cross-check (~4 min): `python3 scripts/certify_part3_nonlinear_blowup.py && python3 scripts/skeptic_part3_nonlinear_blowup.py`
 - Exact finite checks using the stored dyadics with SHA-256 provenance via `python3 scripts/check_q1_q4_a025.py`
 - Lean 4 closure witnesses & ell^1 reduction: `cd lean && lake build`
 - Lean 4 pure core audit: `cd lean/tail_lemma && lake build && lake env lean Audit.lean`

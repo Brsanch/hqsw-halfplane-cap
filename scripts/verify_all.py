@@ -5,7 +5,8 @@ Checks SHA-256 provenance and re-evaluates the final interval and scalar closure
 inequalities across all archived Part-I, Part-II, and Part-III certificates using
 mpmath.iv interval arithmetic. Imports the rational witness and contour replay
 helpers for the archived Part-I and Part-II data.
-Does not re-derive Part-I, Part-II, Part-IIIa, or Part-IIIb certificates from scratch.
+Rebuilds the degree-24 Part III scalar bounds. Uses archived upstream spatial
+estimates and historical LR data for their respective calculations.
 """
 from __future__ import annotations
 
@@ -525,7 +526,15 @@ def main():
     assert Fraction(band["stable_finite_ub"]) <= 44810 and Fraction(band["C_P_ub"]) <= 64047
     assert Fraction(band["c_P_lb"]) >= Fraction("0.033")
     print("[PASS] Stage B P0 <= 23.933, P1 <= 17.444, finite energy <= 53006, "
-          "stable whole-line <= 64047. Part III scalar compatibility only.")
+          "stable whole-line <= 64047.")
+
+    import certify_part3_stageb
+    certify_part3_stageb.verify(stage_energy)
+    print("[PASS] Part III degree-24 estimates rebuilt at radius 3e-29. "
+          "Evolution requires Hypothesis 1.")
+
+    # The remaining LR runs are separate historical comparisons.
+    print("[HISTORICAL] Degree-20 LR and its nonlinear calculation assume (L1)-(L4).")
 
     # 6. Part-II/IIIa Unweighted L^2 Plancherel-Lyapunov & Rank-2 Woodbury Riesz Certificate
     p2lr = json.loads((CERT_DIR / "part2_lyapunov_riesz_cert.json").read_text())

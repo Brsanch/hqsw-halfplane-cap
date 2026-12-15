@@ -7,6 +7,8 @@ echo "=== hqsw-halfplane-cap deterministic verification gate ==="
 python3 "$REPO_ROOT/scripts/verify_all.py"
 python3 "$REPO_ROOT/scripts/skeptic_part2_continuum_morse0.py" --check
 python3 "$REPO_ROOT/scripts/check_part2_unconditional_morse0.py" --check
+python3 "$REPO_ROOT/scripts/skeptic_part3_stageb.py"
+echo "Historical LR nonlinear cross-check under (L1)-(L4)"
 python3 "$REPO_ROOT/scripts/skeptic_part3_nonlinear_blowup.py" --check
 
 # Hygiene check: zero hardcoded local paths or agent chatter across public tree

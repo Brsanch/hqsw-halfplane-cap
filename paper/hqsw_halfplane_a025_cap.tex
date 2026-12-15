@@ -45,7 +45,7 @@
 \maketitle
 
 \begin{abstract}
-At $\alpha=1/4$ we enclose a self-similar profile for the half-plane one-dimensional generalized surface quasi-geostrophic reduction studied by Hou, Qin, Sire and Wu~\cite{HQSW2026}. For the enclosed profile we show that the weighted-$L^2$ spectrum of the original linearization in $\operatorname{Re}z\ge-0.035$ consists of the two simple symmetry eigenvalues $0$ and $1$. Nonlinear blowup for an open set of odd perturbations remains conditional on (L1)--(L4) for the separate degree-20 calculation, and on Hypothesis~\ref{hyp:lwp} for local well-posedness and continuation. A five-panel Chebyshev projection with 231 finite coordinates gives existence and local uniqueness radii of $3.10\times10^{-15}$ and $1.80\times10^{-9}$, respectively. We combine interval bounds, exact rational checks of the finite witness and a Lean~4 reduction with explicit analytic inputs. A degree-24 compression excludes spectrum for a fixed rank-two deflation. We recover the original count by comparing two analytic determinants, using whole-line residual bounds for rational trial functions. With the same deflation we bound the individual projection norms by $23.933$ at zero and $17.444$ at one. The stable Lyapunov upper bound at shift $0.03$ is $64047$.
+At $\alpha=1/4$ we enclose a self-similar profile for the half-plane one-dimensional generalized surface quasi-geostrophic reduction studied by Hou, Qin, Sire and Wu~\cite{HQSW2026}. For the enclosed profile we show that the weighted-$L^2$ spectrum of the original linearization in $\operatorname{Re}z\ge-0.035$ consists of the two simple symmetry eigenvalues $0$ and $1$. For odd perturbations of weighted $H^4$ norm at most $3\cdot10^{-29}$, nonlinear stability and finite-time blowup are conditional on Hypothesis~\ref{hyp:lwp} for local well-posedness and continuation. A five-panel Chebyshev projection with 231 finite coordinates gives existence and local uniqueness radii of $3.10\times10^{-15}$ and $1.80\times10^{-9}$, respectively. We combine interval bounds, exact rational checks of the finite witness and a Lean~4 reduction with explicit analytic inputs. A degree-24 compression excludes spectrum for a fixed rank-two deflation. We recover the original count by comparing two analytic determinants, using whole-line residual bounds for rational trial functions. With the same deflation we bound the individual projection norms by $23.933$ at zero and $17.444$ at one. The stable Lyapunov upper bound at shift $0.03$ is $64047$.
 \end{abstract}
 
 \noindent\textbf{Keywords:} 1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, spectral count, nonlinear stability.
@@ -73,7 +73,7 @@ Computer-assisted proofs of self-similar blowup profiles have been developed for
 
 \paragraph{Revision note.} We withdraw the radius-$1.2\times10^{-12}$ enclosure in v3.0.0. Its quadrature failed to enclose far-node velocities. Even after correcting the quadrature, the interpolated and continuum derivatives showed a measured preconditioned discrepancy of about $0.07232$ in column~64. Section~\ref{sec:profile} uses a different center and direct continuum projections. The archived parameter-box experiment on $[0.24994999,0.24995001]$ uses the older collocation method. Its endpoint and midpoint checks are heuristic, and the interval excludes $1/4$.
 
-\paragraph{Scope of the spectral results.} Section~\ref{sec:stability} uses the weight $(1+x^2)^{31/25}$ and a degree-24 compression. Theorems~\ref{thm:continuum-morse0} and~\ref{thm:original-count} give algebraic counts of zero for the fixed deflation and two for the original operator, respectively. Theorem~\ref{thm:stageb-energy} gives projection and energy bounds for this profile. Section~\ref{sec:nonlinear} uses a degree-20 calculation with its own deflation. We state explicitly what is needed to interpret its relative winding, construct the Riesz projections, and apply the nonlinear bootstrap. Section~\ref{sec:tcb} separates the analytic assumptions, numerical certificates and formal checks.
+\paragraph{Scope of the spectral results.} Section~\ref{sec:stability} uses the weight $(1+x^2)^{31/25}$ and a degree-24 compression. Theorems~\ref{thm:continuum-morse0} and~\ref{thm:original-count} give algebraic counts of zero for the fixed deflation and two for the original operator, respectively. Theorem~\ref{thm:stageb-energy} gives projection and energy bounds for this profile. Section~\ref{sec:nonlinear} uses these bounds for the nonlinear bootstrap and treats a separate degree-20 calculation as a conditional comparison. Section~\ref{sec:tcb} separates the analytic assumptions, numerical certificates and formal checks.
 
 \section{Self-Similar Profile Formulation and Parameter Identities}
 \label{sec:formulation}
@@ -760,12 +760,12 @@ This follows by integrating the squared difference of the two exponentials on th
 The bounded perturbation of the transport generates a strongly continuous semigroup. The invariant restriction to $E_s$ has uniformly bounded resolvent throughout $\operatorname{Re}z\ge-\gamma$ by the same pole removal. The Hilbert-space resolvent criterion gives exponential stability after the shift by $\beta$, hence Plancherel gives the asserted time integral. For the lower bound use $\|D_*\|_\infty\le2.001$ and $\|\Knl\|\le3.956+1.021\cdot8.566$. The derivative of the squared shifted norm is bounded below by $-2(2.001+3.956+1.021\cdot8.566+\beta)$ times that norm. Integrate on domain data and extend by density.
 \end{proof}
 
-\section{Conditional Lyapunov, Riesz and Nonlinear Estimates}
+\section{Nonlinear Estimates and Conditional Blowup}
 \label{sec:nonlinear}
 
-\subsection{Rank-2 Woodbury Riesz Projections and Plancherel--Lyapunov Coercivity}
+\subsection{Historical comparison with the degree-20 calculation}
 \label{subsec:lyapunov-riesz}
-The Lyapunov and Riesz calculation (LR) constructs its own Gaussian coefficients at degree 20. Throughout this section $F_2$ and $\Ldef^*$ refer to that construction. Theorem~\ref{thm:original-count} already identifies the spectrum for the enclosed profile. Theorem~\ref{thm:stageb-energy} gives independent bounds at that profile. The calculations below use the original LR inputs throughout. The following four assumptions apply to all uses of LR, including the nonlinear estimates.
+The Lyapunov and Riesz calculation (LR) constructs its own Gaussian coefficients at degree 20. Throughout this subsection $F_2$ and $\Ldef^*$ refer to that construction. Theorem~\ref{thm:original-count} already identifies the spectrum for the enclosed profile. Theorem~\ref{thm:stageb-energy} gives independent bounds at that profile. The following assumptions apply only to this comparison and the archived nonlinear calculation based on LR.
 
 \begin{enumerate}
 \item[(L1)] The LR midpoint deflation has no spectrum in $\operatorname{Re}z\ge-0.035$.
@@ -826,211 +826,268 @@ $\|D_{\rm sh}V_{\rm sm}^T R_{\rm def}^*(z)U_{\rm sm}\|$ for $\operatorname{Re}z\
 For the upper energy bound split~\eqref{eq:plancherel-lyapunov} at $|t|=60,100$. The first band uses 662 segments. Its contribution is at most $183029.124$. The second band contributes at most $2604.494$ and the tail at most $195.926$, giving the stated sum. For the lower bound put $u(s)=e^{s(L^*+\beta_{\rm lyap})}h$. The derivative of $\|u\|_2^2$ is bounded below by $-2(\sup|D_2^*|+\|\Knl^*\|+\beta_{\rm lyap})\|u\|_2^2$. Integrate to infinity and extend from the generator domain by density.
 \end{proof}
 
-\subsection{Five-Panel \texorpdfstring{$C^4$}{C4} Ball Cascade, Level-3 Dissipativity, and Subcritical Cutoff IBP}
+\subsection{Estimates at the enclosed profile}
 \label{subsec:c4-ibp}
 
-To control quadratic and cubic nonlinear terms in dynamic rescaling, we equip odd perturbations $\eta : \R \to \R$ (identified by odd symmetry with $[0,\infty)$ under the canonical boundary gauge $\eta(0) = 0$ and $\eta'(y) = -\int_y^\infty \eta''(s)\,ds$, so $\lim_{y\to\infty}\eta'(y) = 0$ and the affine linear kernel $\{cy\}$ of $\partial_x^2$ is excluded) with the Hilbert spaces $H^3_w$ and $H^4_w$:
-\[\begin{aligned}
-\|\eta\|_{H^3_w}^2 &:= \int_0^\infty w_2(x)|\eta''(x)|^2\,dx + \int_0^\infty w_3(x)|\eta'''(x)|^2\,dx, \\
-\|\eta\|_{H^4_w}^2 &:= \|\eta\|_{H^3_w}^2 + \int_0^\infty w_4(x)|\eta^{(4)}(x)|^2\,dx, \qquad w_k(x) := (1+x^2)^{\bw + k - 2}.
-\end{aligned}\]
-Because $\bw = 31/25 > 1/2$, $w_2^{-1} \in L^1((0,\infty))$ ensures absolute convergence of $\eta'(y) = -\int_y^\infty \eta''(s)\,ds$, while $\eta(x) = \int_0^x \eta'(s)\,ds$ satisfies $\eta''(0) = 0$ by odd parity.
+We now use only the profile of Theorem~\ref{thm:pointwise-cap} and the degree-24 results of Section~\ref{sec:stability}. Drop stars on this solution and write $c=\tcT$, $\ell=\tcL$, $b=\bw$, $r=r(x)=\sqrt{1+x^2}$, $K_\pm(x,y)=|x-y|^{-1/2}\pm(x+y)^{-1/2}$ and $k=b_* C_{\rm hp}$. We have $k<0.8$ since log convexity gives $\Gamma(5/4)^2\le\Gamma(3/4)\Gamma(7/4)$. Write $K_\pm f$ for integration on the positive half-line.
 
-Evaluating the third $x$-derivative equation for $h_3 := w_3^{1/2}\eta'''$ introduces the Level-3 transport multiplier
+For $j=2,3,4$ put $h_j(f)=r^{b+j-2}f^{(j)}$. Define $H^m_w$ for $m=3,4$ by odd extension with local $H^m$ regularity, norm squared $\sum_{j=2}^m\|h_j(f)\|_2^2$ on the half-line, and the gauge
 \[
-D_{3,w}^*(x) := \tcT^* - \frac{5}{2}(v^*)'(x) + (\bw + 1)\frac{x\,v^*(x)}{1+x^2},
+ f(0)=0,\qquad f'(x)=-\int_x^\infty f''(y)\,dy .
 \]
-as well as the weakly singular nonlocal derivative $U_3[g'](x) = \partial_x U_2[g](x) = \int_0^\infty \Keven(x,\xi)\,g'(\xi)\,d\xi$ (where $g = \eta''$ and the $\xi = 0$ boundary term vanishes by odd parity $g(0) = 0$ and $\Kodd(x,0) = 0$). Using a pure 50-digit interval cascade across all five panels of Theorem~\ref{thm:pointwise-cap}, we establish $C^4$ ball bounds and Level-3 dissipativity.
+In particular $f''(0)=0$. This is a Hilbert space by reconstruction from $f''$ with zero trace. We first prove that the profile itself belongs to $H^4_w$. Only $x\Theta^{(4)}$ will need a quantitative bound.
 
-\begin{proposition}[Five-panel $C^4$ ball cascade and Level-3 dissipativity]
-\label{prop:c4-d3}
-In 50-digit interval arithmetic across every profile $z^* \in B_{r_{\mathrm{lo}}}(\bar z)$ certified by Theorem~\ref{thm:pointwise-cap} (with weight $p_{\mathrm{eff}} = 3/4 < \inf p^*$), the center integral-vs-ODE defects satisfy $R_{0,V} \le 3.1588\times 10^{-4}$, $R_1 \le 2.1716\times 10^{-3}$, $R_{2,\sqrt{1+x^2}} \le 0.11648$, and $R_{3,p_0} \le 0.14792$, the Panel-0 integrating-factor operators contract at Order~2 ($C_2^{(0)} \le 0.46717 < 1$) and Order~4 ($C_4^{(0)} \le 0.23972 < 1$, $B_4^{(0)} \le 38305.89$), and the global ball suprema satisfy $\sup |(v^*)'| \le 2.65727$, $\sup\sqrt{1+x^2}\, |(v^*)''| \le 13.50557$, $\sup(1+x^2)\, |(v^*)'''| \le 967.66868$, $\sup |D_2^*| = \sup(-D_2^*) \le 0.96270$ (since $D_2^* \le -\gamma_0^* < 0$ by Proposition~\ref{prop:m-diss}, sharpening Theorem~\ref{thm:lyapunov-riesz}(3) to $c_P^* \ge 0.055053$), and
-\begin{equation}
-\label{eq:level3-diss}
-\sup_{x \ge 0} D_{3,w}^*(x) \le -\gamma_3^*, \qquad \gamma_3^* \ge 0.352563 > 0.34.
-\end{equation}
+\begin{proposition}\label{prop:c4-d3}
+The level-three transport coefficient satisfies
+\[
+ D_3=c-\tfrac52v'+(b+1)xv/r^2\le-0.025 .
+\]
+The profile belongs to $H^4_w$ and satisfies the following bounds for $x>0$.
+\[
+\begin{array}{c|rrrrrr}
+ &r^{3/4}|\Theta'|&r^{7/4}|\Theta''|&r^{11/4}|\Theta'''|&
+ r^{11/4}|x\Theta^{(4)}|&r|v''|& r^2|v'''|\\ \hline
+ \text{upper bound}&2&400&4\cdot10^5&4\cdot10^8&13000&5\cdot10^7
+\end{array}
+\]
 \end{proposition}
 
 \begin{proof}
-On the center profile $\bar z$, exact Bernstein-ellipse Gauss--Legendre quadrature ($32$ nodes per segment on $[0, 2^{52}]$ with $y = x_0 \mp s^2$ near singularities and an analytical Mellin tail on $[2^{52},\infty)$) bounds $(U_0[\bar\Theta], U_1[\bar\Theta'], U_0[\bar\Theta''], U_1[\bar\Theta'''])$ and compares against the differentiated ODE recurrence on all finite panels and via regular bivariate $(y,\tau)$ polynomials $B_0,\dots,B_5$ on Panel~4 $[4,\infty)$ (graded grid up to $10^{15}$ plus closed-form tail on $[10^{15},\infty)$). The resulting estimates propagate through the differentiated equations. On panel~0, $0\le x\le1/20$, set
+Since $\Theta'>0$, $v'=\ell-k K_+\Theta'\le\ell$. By the weight comparison of Theorem~\ref{thm:stageb-exterior}, $-D_2\ge0.035+0.999999999(0.356)^2>0.1617$. Hence $v'\ge 2(c+0.1617)/3>0.32$, so $0.32\le v/x\le2.65$. Now
 \[
- \widetilde{\Theta''}(x)=\bar\Theta''(x)-\bar\Theta''(0)(1-20x).
+ D_3=\tfrac53 D_2-\tfrac23 c+(1-2b/3)xv/r^2
+ \le-\tfrac53(0.1617)-\tfrac23(0.323)+(1-2b/3)2.65<-0.025 .
 \]
-This comparison function vanishes at zero. The second-order integrating factor bounds $|(\Theta^*)''-\widetilde{\Theta''}|/x$ for $x>0$. At fourth order the estimate is directly on the solution. The integrating-factor inequality for $B=\sup_{0<x\le1/20}|(\Theta^*)^{(4)}(x)|/x$ has the form $B\le S_4+C_4^{(0)}B$, with $S_4$ the source bound in the interval calculation. The resulting bound $S_4/(1-C_4^{(0)})\le38305.89$ uses no vanishing assumption for the raw center's fourth derivative. Adding the ball variation $\delta D_{3,w}\le0.010981$ gives~\eqref{eq:level3-diss}.
+Summing the absolute dyadic center coefficients and adding $r_{\rm lo}$ bounds the five panel norms by $1.01,1.01,0.89,0.501,0.83$. Use $\Theta'=c(\Theta/x)/(v/x)$, with $r^{-p}$ on the last panel. This gives $|\Theta'|\le1.04$ and the first entry of the table.
+
+\paragraph{The origin.}
+We justify taking a supremum of $|\Theta''|/x$ before estimating it. By the proof of Theorem~\ref{thm:original-count}, $\Theta''$ is bounded and $v''=-kK_-\Theta''$. As $\int K_-(x,y)\,dy=4\sqrt x$, $v''=O(\sqrt x)$ and integration from $v'(0)=c$ gives $\Theta''=O(\sqrt x)$ by Proposition~\ref{prop:c3-bootstrap}. If $|\Theta''(y)|=O(y^q)$ near zero, split at $2x$ and at 1. On the first part use the kernel mass, on the others $K_-\le3xy^{-3/2}$. For $q=1/4$ this gives $v''=O(x^{3/4})$ and hence $\Theta''=O(x^{3/4})$. Repeating with $q=3/4$ gives $v'',\Theta''=O(x)$.
+
+Set $a=1/16$, $S_0=\sup_{0<x\le a}|\Theta''|/x$. For $y\ge a$ the differentiated equation gives $|\Theta''|\le 2.327\cdot1.04/(0.32 a)<122$. For $0<x\le a$,
+\[
+ \int_0^a y K_-(x,y)\,dy\le 2x\sqrt a,\qquad
+ \int_a^\infty K_-(x,y)\,dy\le 3x/\sqrt a .
+\]
+Indeed with $u=\sqrt{a+x},\,d=\sqrt{a-x}$ the integrals are $2x(u+d)-2(u^3-d^3)/3$ and $2(u-d)$, respectively. Thus
+\[
+ |v''|/x\le0.8(S_0/2+12\cdot122),\qquad
+ S_0\le\frac{1.04}{0.64}\,0.8(S_0/2+12\cdot122).
+\]
+The coefficient of $S_0$ is $13/20$. This gives $S_0\le6000$ and $|v''|/x\le3600$ there.
+
+\paragraph{Weighted derivatives.}
+The second entry follows on $(0,a]$ from $S_0$, on $[a,1]$ from 122 and beyond 1 from $r/x\le1.5$ and the first entry. For $q=1.74$ or $1.75$ we have
+\[
+ \int_0^\infty K_-(1,s)s^{-q}\,ds\le 3/(2-q)+4\cdot 3.5\le26
+\]
+by splitting at $1/2$. Thus $|v''|\le0.8\cdot400\cdot26 x^{-5/4}$ beyond 1. Below 1 use $|v''|\le0.8\cdot400\cdot4$. These give the fifth entry. In the formula for $\Theta'''$ use $|c-2v'|\le5.3$. On the same three ranges upper bounds for $0.32 r^{11/4}|\Theta'''|$ are respectively
+\[
+ 3(5.3\cdot6000+3600\cdot1.04),\quad
+ 48(5.3\cdot122+1280\cdot1.04),\quad
+ 1.5(5.3\cdot400+13000\cdot2).
+\]
+This proves the third entry.
+
+By oddness and the zero trace of $\Theta''$, $v'''=-kK_+\Theta'''$. This distributional identity gives a continuous derivative, since $\Theta'''$ is bounded and decays. For $x\le1$, $\int K_+(x,y)r(y)^{-11/4}\,dy\le12$ by splitting at 2. For $x\ge1$ integrate by parts on $0<y<x/2$. There $|\partial_y K_+|\le9yx^{-5/2}$, and $K_+(x,x/2)\le3x^{-1/2}$. The integral and endpoint cost at most $(36+12)400 x^{-9/4}$. The other part costs at most $45\cdot4\cdot10^5 x^{-9/4}$ since $\int_{1/2}^\infty K_+(1,s)s^{-11/4}\,ds\le45$ by splitting at 2. This proves the last entry. Differentiating once more on $x>0$ gives the fourth entry by
+\[
+ v\Theta^{(4)}=(c-3v')\Theta'''-3v''\Theta''-v'''\Theta'.
+\]
+
+\paragraph{The unweighted fourth derivative near zero.}
+Let $d=v'''(0)$. The full-line convolution against bounded even $\Theta'''$ gives $v'''(x)=d+O(\sqrt x)$, since the absolute integral of the difference of the two translated kernels scales as $\sqrt x$. More generally if the error is $O(x^\sigma)$ for $0<\sigma<1$, integration gives
+\[
+ v''=dx+O(x^{1+\sigma}),\quad v'=c+dx^2/2+O(x^{2+\sigma}),\quad v=cx+O(x^3).
+\]
+With $\Theta'=1+O(x^2)$ the derivative identities give $\Theta''=-dx/(2c)+O(x^{1+\sigma})$ and $\Theta'''=-d/(2c)+O(x^\sigma)$. Thus the even extension of $\Theta'''$ is continuous at zero. In the convolution difference subtract its constant value there. The kernel difference has zero integral by taking symmetric limits at infinity. The remaining factor is $O(|y|^{1/4})$ globally by the first step. Scaling now gives the error $O(x^{3/4})$ for $v'''$, since at infinity the scaled integrand is $O(|y|^{-5/4})$. With $\sigma=3/4$ the constant terms in $v\Theta^{(4)}$ cancel, giving $\Theta^{(4)}=O(x^{-1/4})$. This is square integrable and the matching traces exclude any jump term. At infinity the table suffices, since $\|r^{-0.51}\|_2\le\sqrt{1+1/0.02}<8$. This proves the claimed membership.
 \end{proof}
 
-To bound $w_3^{1/2}(x)(1+x^2)^{-p/2} U_3[g'](x)$ without point-evaluation boundary spikes, we introduce the subcritical $x$-dependent Lipschitz radial cutoff $\chi(x,\xi) = \psi(|\xi - x|/r_{\mathrm{cut}}(x))$, where $r_{\mathrm{cut}}(x) = r_0(1+x^2)^{1/2}$ ($r_0 \sqrt{2} < 1/2$) and $\psi$ is piecewise linear with $\psi \equiv 1$ on $[0, 1/2]$ and $\psi \equiv 0$ on $[1, \infty)$. Splitting $U_3[g'] = U_{3,\mathrm{near}}[g'] + U_{3,\mathrm{far}}[g]$ via $\chi$ and $(1-\chi)$ and integrating by parts on the $(1-\chi)$ piece produces zero point-evaluation boundary terms (the $\xi = 0$ boundary term vanishes by odd parity $g(0) = 0$) and separates the remaining integral into the transition strip $[r_{\mathrm{cut}}/2, r_{\mathrm{cut}}]$, the intermediate band Set~$A$ ($r_{\mathrm{cut}}/2 \le |x - \xi| \le \frac{1}{2}\max(1,x)$), and the four-region far Set~$B$ ($|x - \xi| \ge \frac{1}{2}\max(1,x)$, where $\partial_\xi\Keven = -\partial_x\Kodd$ gives Hilbert--Schmidt cancellation).
+\subsection{Nonlocal estimates with one level-two factor}
 
-\begin{proposition}[Subcritical IBP absorption and nonlinear coupling constants]
-\label{prop:ibp-constants}
-Write $h_j=\sqrt{w_j}\,\partial_x^j\eta$ for $j=2,3$ and $H=\|h_2\|_2+\|h_3\|_2$. Let $W=b_*U[\eta]$, $N_2=-\partial_x^2(W\eta')$, and put
+Write $g=\eta''$, $h_j=h_j(\eta)$, $A=\|h_2\|_2$, $B=\|h_3\|_2$, $H=A+B$ and $W=b_*U[\eta]$. All norms below use the positive half-line. In particular
 \[
- N_3=\partial_x^3\big[-W\eta'+
- \dot\mu_\theta(\Theta^*+\eta)-\dot\mu_\ell x(\Theta^*+\eta)'\big].
+ \|r^{0.74}\eta'\|_\infty\le2A,\quad
+ \|r^{b-1}\eta'\|_2\le4A,\quad \|r^{1.74}g\|_\infty\le3H .
 \]
-For the nonlinear estimates assume $H\le1$ and $|\dot\mu_\theta|+|\dot\mu_\ell|\le C_{\rm mod}H^2$.
-The interval bounds for the profile ball give the following estimates.
-\begin{enumerate}
-\item With $r_0 = 3 \times 10^{-5}$ and $p = p_{\mathrm{eff}} = 3/4$, the linearized $h_3 \to h_3$ near-band Schur norm satisfies $\varepsilon_3 \le 0.029651$, leaving effective Level-3 dissipativity $\gamma_{3,\mathrm{eff}} := \gamma_3^* - \varepsilon_3 \ge 0.322913 > 0.15$, while the complete $h_2 \to h_3$ linear cross-coupling satisfies $C_{32,\mathrm{lin}} \le 864310.20$.
-\item Via exact weighted Hardy (Picone constant $C_{H1} = 50/37$) and fundamental-theorem integration of $\frac{d}{dx}\bigl((1+x^2)^{s_g}|\eta''(x)|^2\bigr)$ on $[0,x]$ (with $s_g = \bw + 1/2$, avoiding any $L^2$ requirement on $(1+x^2)^{s_g/2}\eta''$ and giving $\sup |(1+x^2)^{s_g/2}\eta''| \le \sqrt{2}(0.5 + 0.5 s_g)(\|h_2\|_{L^2} + \|h_3\|_{L^2})$), together with the nonlinear cutoff $r_0^{\mathrm{nl}} = 1/4$ ($p_{\mathrm{nl}} = \bw - 1/2 = 0.74$), the resulting bounds are
+For the first use Cauchy--Schwarz with $\int_x^\infty r^{-2b}\le2$ and, for $x\ge1$, $\int_x^\infty r^{-2b}\le x^{1-2b}/(2b-1)$. For the second, below 1 use the same estimate. Above 1 the $L^2$ norm of $x^{b-1}\int_x^\infty g$ is at most $A/(b-1/2)$ by substituting $y=sx$ and applying Minkowski. For the last integrate the derivative of $r^{2b+1}|g|^2$ from zero, bounding the terms by $(2b+1)A^2+2AB$. These estimates imply $\eta=O(r^{0.26})$, so the odd velocity integral converges. As for the profile, differentiation by parity gives
+\[
+ (W',W'',W''')=-k(K_+\eta', K_-g, K_+g').
+\]
+The identities hold in distributions by integration by parts. The following bounds also give the weighted representatives needed in products.
+
+\begin{lemma}\label{prop:ibp-constants}
+For $0<\rho\le1/4$,
 \begin{align*}
-\|N_2\|_{L^2(w_2)} &\le C_{N_2}H^2, & C_{N_2}&\le158.5897,\\
-|\operatorname{Re}\langle h_3,\sqrt{w_3}N_3\rangle| &\le C_{N_3}H^3, & C_{N_3}&\le1.02474\times10^8,
+ \max(\|W'\|_\infty,\|W/x\|_\infty)&\le20A,&
+ \|rW''\|_\infty&\le100H,\\
+ \|r^{1/2}W''\|_2&\le50A,&
+ \|r^{3/2}W'''\|_2&\le20\sqrt{\rho}\,B+300 A/\sqrt{\rho}.
 \end{align*}
-with $C_{U_3,\mathrm{nl}}^{\mathrm{near}} \le 8.7518$, $C_{U_3,\mathrm{nl}}^{\mathrm{far}} \le 87.7512$, $C_{\mathrm{dM}} \le 202.296$, $C_{\mathrm{mod}} \le 60799.21$, and $C_{R_2} \le 8.83009\times 10^6$.
-\end{enumerate}
-\end{proposition}
-
-\begin{proof}
-Use the near and far split above on the linear kernel. The near term costs $\varepsilon_3\|h_3\|_2^2$, and the other terms cost at most $C_{32,\rm lin}\|h_2\|_2\|h_3\|_2$. In $N_2$ the product rule gives $-W\eta'''-2W'\eta''-W''\eta'$. The weighted Hardy and pointwise estimates give the stated $C_{N_2}$.
-
-For the third derivative one must estimate the energy pairing. In particular, for $a=W$ or $a=x$ integration by parts gives
-\[
- -\operatorname{Re}\int w_3\,\overline{\eta'''}\,a\,\eta^{(4)}\,dx
- =\tfrac12\int (w_3 a)'|\eta'''|^2\,dx .
-\]
-Here $a(0)=0$, and one can first cut off at infinity and use $|a(x)|=O(x)$ and $h_3\in L^2$ to remove the cutoff. Let $C_1'$ bound both $\|W'\|_\infty/H$ and $\|W/x\|_\infty/H$, and $C_2'$ bound $\|\sqrt{1+x^2}\,W''\|_\infty/H$ when $H>0$. The transport pairing and the term $-3W'\eta'''$ cost at most $(3.5+\bw+1)C_1'H^3$. The $-3W''\eta''$ term costs $3C_2'H^3$, and the split for $-W'''\eta'$ gives the two nonlinear cutoff constants times $H^3$.
-
-For the modulation terms let $M_3$ be the larger weighted norm of $(\Theta^*)'''$ and $(x(\Theta^*)')'''$ in $L^2(w_3)$. Their contribution is bounded by $C_{\rm mod}M_3H^3$. The perturbation terms, after the same integration by parts with $a=x$, cost at most $(5.5+\bw)C_{\rm mod}H^4$. Use $H\le1$ to absorb the extra power. Summing these bounds gives the recorded cubic coefficient. No fourth derivative of the perturbation is estimated by $H$.
-\end{proof}
-
-\subsection{Nonlinear Bootstrap, Quantitative 2D IFT, and Finite-Time Blowup}
-\label{subsec:blowup-ift}
-
-In dynamic rescaling coordinates with $c_\theta(s) = \tcT^* + \dot\mu_\theta(s)$, $c_\ell(s) = \tcL^* + \dot\mu_\ell(s)$, and
-\begin{equation}
-\label{eq:dyn-rescaling}
-\theta_{\rm m}(x,t) = \exp\Bigl(-\int_0^s c_\theta(\sigma)\,d\sigma\Bigr)\,\tilde\Theta\Bigl(x \exp\Bigl(\int_0^s c_\ell(\sigma)\,d\sigma\Bigr), s\Bigr),
-\quad \frac{dt}{ds} = \exp\Bigl(-\int_0^s \bigl(\tfrac{1}{2} c_\ell(\sigma) - c_\theta(\sigma)\bigr)\,d\sigma\Bigr),
-\end{equation}
-writing $\tilde\Theta = \Theta^* + \eta$, differentiating twice in $x$, and projecting the perturbation $\eta''$ onto $E_s^*$ via $P_s^* = I - P_1^* - P_0^*$ enforces the two orthogonality conditions $P_1^*(w_2^{1/2}\eta'') = P_0^*(w_2^{1/2}\eta'') = 0$. Writing the background modulation vectors in the unit-normalized eigenbasis $(\hat e_1, \hat e_0) = (\eta_1'' / \|\eta_1''\|_{L^2(w_2)}, \eta_0'' / \|\eta_0''\|_{L^2(w_2)})$ using $\eta_1'' = \tcT^*\Theta'' - \tcL^*(x\Theta')''$ and $\eta_0'' = -\frac{1}{2}\Theta'' + (x\Theta')''$ ($\det T_{\mathrm{sym}} = \tcT^* - \frac{1}{2}\tcL^* = -1$) yields the exact $2 \times 2$ modulation Jacobian inverse
-\[
-M_{\mathrm{mod}}^{-1} =
-\begin{pmatrix}
-\tcT^* / \|\eta_1''\|_{L^2(w_2)} & -1 / (2\|\eta_0''\|_{L^2(w_2)}) \\
-\tcL^* / \|\eta_1''\|_{L^2(w_2)} & -1 / \|\eta_0''\|_{L^2(w_2)}
-\end{pmatrix}.
-\]
-Fifty-digit interval integration across $B_{r_{\mathrm{lo}}}(\bar z)$ encloses
-\[
-\|\eta_1''\|_{L^2(w_2)} \in [2.65659, 6.22307],
-\qquad
-\|\eta_0''\|_{L^2(w_2)} \in [0.69565, 2.19133],
-\]
-yielding $\|M_{\mathrm{mod}}^{-1}\|_2 \le 1.89513$ after applying the Kato factor $(1 - \rho_{\mathrm{ball}})^{-1}$ ($\rho_{\mathrm{ball}} \le 0.000031912$).
-
-Differentiating the two projection constraints gives a perturbation of the modulation matrix of norm at most $C_{\rm dM} H$. For $\|M_{\rm mod}^{-1}\| C_{\rm dM}H<1/2$ its inverse has norm at most $2\|M_{\rm mod}^{-1}\|$. The projected quadratic forcing has norm at most $\psi_{\rm sum}^* C_{N_2}H^2$. Thus the sum of absolute rates is at most $C_{\rm mod} H^2$, with $C_{\rm mod}=2\sqrt{2}\|M_{\rm mod}^{-1}\|\psi_{\rm sum}^* C_{N_2}$ using the unrounded bounds. The background modulation vectors lie in the symmetry space. Projecting onto $E_s^*$ leaves a level-two residual bounded by $C_{R_2}H^2$, where $C_{R_2}$ uses $(1+\psi_{\rm sum}^*)(C_{N_2}+2C_{\rm mod})$ for $H\le1$.
-
-Combining $E_P(h_2)$ with the Level-3 energy via $V_{\mathrm{tot}}(h_2, h_3) := E_P(h_2) + \kappa\|h_3\|_{L^2}^2$, the following algebraic square completion absorbs the linear $h_2 \leftrightarrow h_3$ coupling cleanly.
-
-\begin{lemma}[Lyapunov square completion]
-\label{lem:square-completion}
-Let $0 < \beta_{\mathrm{lin}} < \min(\beta_{\mathrm{lyap}}, \gamma_{3,\mathrm{eff}})$ and let $\kappa > 0$ satisfy $\kappa C_{32,\mathrm{lin}}^2 \le 2(\gamma_{3,\mathrm{eff}} - \beta_{\mathrm{lin}})$. Then for all scalars $u_2, u_3 \ge 0$,
-\[
--u_2^2 + 2\kappa C_{32,\mathrm{lin}} u_2 u_3 - 2\kappa(\gamma_{3,\mathrm{eff}} - \beta_{\mathrm{lin}}) u_3^2 \le 0.
-\]
-Furthermore, for any $h_2, h_3 \in L^2$ satisfying $c_P^* \|h_2\|_{L^2}^2 \le E_P(h_2)$ and $V_{\mathrm{tot}} = E_P(h_2) + \kappa\|h_3\|_{L^2}^2$, we have $\|h_2\|_{L^2} + \|h_3\|_{L^2} \le S_{\mathrm{norm}}\sqrt{V_{\mathrm{tot}}}$, where $S_{\mathrm{norm}} := (c_P^*)^{-1/2} + \kappa^{-1/2}$.
 \end{lemma}
 
 \begin{proof}
-Completing the square gives $-(u_2 - \kappa C_{32,\mathrm{lin}} u_3)^2 - \kappa(2(\gamma_{3,\mathrm{eff}} - \beta_{\mathrm{lin}}) - \kappa C_{32,\mathrm{lin}}^2) u_3^2 \le 0$. The norm bound follows from $\|h_2\|_{L^2} \le (c_P^*)^{-1/2}\sqrt{E_P(h_2)} \le (c_P^*)^{-1/2}\sqrt{V_{\mathrm{tot}}}$ and $\|h_3\|_{L^2} \le \kappa^{-1/2}\sqrt{V_{\mathrm{tot}}}$.
+Convolution of the two symmetric decreasing majorants on the line is largest at zero by integrating overlaps of centered intervals. Thus $K_+ r^{-0.74}\le4+2/0.24$. Integrate $W'$ from zero for $W/x$. The bound on $rW''$ follows from the odd kernel mass for $x<1$ and the moment with $q=1.74$ for $x\ge1$.
+
+For $\|r^{1/2}W''\|_2$ on $x\ge1$, substitute $y=sx$ and apply Minkowski. Use $r(x)^{1/2}\le1.2 x^{1/2}$ and $r(sx)^{-b}\le(sx)^{-b}$. The leftover power is $x^{1-b}\le1$ and the norm of $h_2(s\,\cdot)$ costs $s^{-1/2}$. Thus the operator norm there is at most $1.2\cdot26$. For $x<1$, $y\le2$ the row and column integrals of $|x-y|^{-1/2}$ are bounded by 8, so Schur gives a cost at most 16 including the weight. For $y>2$ the kernel including weights is bounded by $6y^{-3/2}$ and its Hilbert--Schmidt norm by 6. Thus $k(16+6+1.2\cdot26)<50$.
+
+For the last estimate let $D=|y-x|$ and $\chi=\psi(D/(\rho r(x)))$, with $\psi=1$ up to $1/2$, linear down to zero at 1 and zero thereafter. On the support of $\chi$, $r(y)\ge3r(x)/4$. Including weights, the kernel on $h_3$ is bounded by $4r(x)^{-0.74}D^{-1/2}$. Its row integral is at most $16\sqrt\rho$. In a column, $r(x)\le4r(y)/3$ and $r(x)\ge4r(y)/5$. Equivalently bound the column directly by $2(4/3)^{3/2} r(y)^{-0.74}D^{-1/2}$ on $D\le4\rho r(y)/3$. Both integrals are below $20\sqrt\rho$.
+
+Integrate $(1-\chi)K_+$ by parts in $y$ against $g'$. The endpoint terms vanish by the trace and decay. For $x\ge1$, $y<x/2$, $\chi=0$ and $|\partial_yK_+|\le9yx^{-5/2}$. The same dilation estimate now costs at most $18\int_0^{1/2}s^{1-b-1/2}\,ds\le18/0.26$. Elsewhere $r(y)\ge r(x)/2$ and the differentiated kernel including weights on $h_2$ is bounded by
+\[
+ 15r(x)^{0.26}D^{-3/2}\mathbf1_{D\ge\rho r(x)/2}.
+\]
+Indeed $|\partial_y\chi|\le2/D$ on the transition. Using $r(x)\le 2D/\rho$ and $D\ge\rho/2$, both integrals are bounded by $30\sqrt{2/\rho}/0.24$. The two costs sum to at most $300/\sqrt\rho$.
 \end{proof}
 
-Choosing $\beta_{\mathrm{lin}} = \frac{3}{4}\beta_{\mathrm{lyap}} = 0.0225$, $\beta_{\mathrm{nl}} = \frac{1}{2}\beta_{\mathrm{lyap}} = 0.015$, $\beta_{\mathrm{margin}} = 0.0075$, and $\kappa = \frac{\gamma_{3,\mathrm{eff}} - \beta_{\mathrm{lin}}}{2 C_{32,\mathrm{lin}}^2} \in [2.010722\times 10^{-13}, 2.010723\times 10^{-13}]$, Lemma~\ref{lem:square-completion} yields
-\begin{equation}
-\label{eq:vtot-ineq}
-\frac{d}{ds} V_{\mathrm{tot}}(s) \le -2\beta_{\mathrm{lin}} V_{\mathrm{tot}}(s) + C_{\mathrm{cub,tot}}\,V_{\mathrm{tot}}(s)^{3/2},
+\paragraph{Linear and quadratic terms.}
+Pair the third derivative of $\mathcal L\eta$ with $\eta'''$ in weight $r^{2b+2}$. The transport and local diagonal give $\int D_3|h_3|^2$. The remaining terms, up to sign, are
+\[
+ 3v''g+v'''\eta'+W'''\Theta'+3W''\Theta''+3W'\Theta'''+W\Theta^{(4)} .
+\]
+Use the lemma at $\sqrt{\rho}=10^{-5}$. The third term costs at most $0.001B^2+6\cdot10^7 AB$. In total the pairing is at most
+\[
+ -0.024 B^2+10^{11}AB ,
+\]
+since a bound for the cross coefficient is
+\[
+ 3\cdot13000+4\cdot5\cdot10^7+6\cdot10^7+
+ 3\cdot50\cdot400+20\cdot8(3\cdot4\cdot10^5+4\cdot10^8).
+\]
+Here $8$ bounds $\|r^{-0.51}\|_2$. For $N=-W\eta'$ we obtain
+\[
+ \|h_2(N)\|_2\le150AH,\qquad
+ |\langle h_3,h_3(N)\rangle|\le2000AHB .
+\]
+Indeed the second derivative costs $20AB+40A^2+2\cdot50 A^2$ by the weighted $L^2$ estimate on $W''$. In the third derivative pair the top transport term by
+\[
+ -\int r^{2b+2}\eta''' u\eta^{(4)}
+ =\tfrac12\int (r^{2b+2}u)'|\eta'''|^2,\qquad u=W,v,x .
+\]
+Each $u$ vanishes at zero, grows at most linearly and has bounded derivative, so cutoffs at infinity can be removed by $h_3\in L^2$. For $u=W$ this and $3W'\eta'''$ cost at most $6\cdot20 AB^2$. The other two terms cost $3\cdot100HAB$ and $2A(10B+600A)B$ by the lemma at $\rho=1/4$.
+
+\subsection{Modulation and the nonlinear energy estimate}
+\label{subsec:blowup-ift}
+
+Let $P_j$ be the two real Riesz projections of Theorem~\ref{thm:stageb-energy} (real by conjugation), $P_s=I-P_1-P_0$ and $E_s=\operatorname{ran}P_s$. In unit mode coordinates write
+\[
+ P_j h=(Qh)_j\,h_2(\eta_j)/n_j,\quad n_j=\|h_2(\eta_j)\|_2,
+ \qquad \eta_1=c\Theta-\ell x\Theta',\quad \eta_0=x\Theta'-\Theta/2 .
+\]
+The order is $(1,0)$, $\|Q\|\le42$ in Euclidean norm and $\|P_s\|\le43$. The columns $h_2(\Theta),-h_2(x\Theta')$ span the symmetry space since $\ell/2-c=1$. Applying $Q$ to them gives a matrix $M$ with
+\[
+ M^{-1}=\begin{pmatrix}c/n_1&-1/(2n_0)\\ \ell/n_1&-1/n_0\end{pmatrix},\qquad
+ \|M^{-1}\|\le4 .
+\]
+Indeed the gauge gives $|\eta_j'(0)|\le\sqrt2 n_j$. These traces have magnitudes $\ell-c>2.3$ and $1/2$, so the Frobenius norm suffices.
+
+We consider solutions constrained by $Qh_2=0$ of
+\begin{equation}\label{eq:modulated}
+ \eta_s=\mathcal L\eta+N+
+ m_\theta(\Theta+\eta)-m_\ell x(\Theta+\eta)' .
 \end{equation}
-with $S_{\mathrm{norm}} \le 2230102.41$ and $C_{\mathrm{cub,tot}} := 2 C_P^*(c_P^*)^{-1/2} C_{R_2} S_{\mathrm{norm}}^2 + 2\kappa C_{N_3} S_{\mathrm{norm}}^3 \le 6.95612\times 10^{25}$. Indeed the level-two residual pairs with $h_2$ in the Lyapunov form and the level-three pairing contributes at most $2\kappa C_{N_3}H^3$. On the bootstrap interval $H\le S_{\rm norm}\delta_{\rm boot}<1/2$. The choices below use the original interval bounds before decimal rounding.
+Here $m_\theta,m_\ell$ are scalar rates and $s$ is the rescaled time. Put
+\[
+ V=E_P(h_2)+\kappa B^2,\quad \kappa=10^{-26},\quad
+ S=6+10^{13},\quad \delta_{\rm boot}=10^{-23},
+\]
+where $E_P$ is the stable energy of Theorem~\ref{thm:stageb-energy}. We have $A\le6\sqrt V$, $B\le10^{13}\sqrt V$ and $H\le S\sqrt V$. Use the following evolution hypothesis.
 
-\begin{hypothesis}[Local well-posedness and $H^4_w$ continuation]
-\label{hyp:lwp}
-For the odd half-plane 1D-gSQG dynamic-rescaling system associated with~\eqref{eq:dyn-rescaling} around $\Theta^*$ on the Hilbert space $H^4_w$ equipped with the canonical gauge $\eta(0) = 0$ and $\eta'(y) = -\int_y^\infty \eta''(s)\,ds$:
-\begin{enumerate}
-\item \emph{Local existence and energy regularity:} For every odd initial perturbation $\tilde\eta_0 \in H^4_w$ satisfying $P_1^*(w_2^{1/2}\tilde\eta_0'') = P_0^*(w_2^{1/2}\tilde\eta_0'') = 0$ and $\sqrt{V_{\mathrm{tot}}(0)} < \delta_{\mathrm{boot}}$, there exists a maximal existence time $S_{\max} \in (0, \infty]$ and a unique solution $\eta \in C([0, S_{\max}); H^4_w) \cap C^1([0, S_{\max}); H^3_w)$ together with continuous modulation rates $(\dot\mu_\theta, \dot\mu_\ell)$ preserving the orthogonality conditions $P_1^*(w_2^{1/2}\eta'') = P_0^*(w_2^{1/2}\eta'') = 0$, such that $V_{\mathrm{tot}}(s)$ is absolutely continuous on $[0, S_{\max})$ and satisfies the formal Plancherel--Lyapunov and Level-3 energy-differentiation and integration-by-parts identities.
-\item \emph{$H^3_w$-controlled continuation in $H^4_w$:} If $S_{\max} < \infty$ and $\sup_{s \in [0, S_{\max})} \sqrt{V_{\mathrm{tot}}(s)} \le \delta_{\mathrm{boot}}$ (which uniformly controls $\|\eta(s)\|_{H^3_w}$ via Lemma~\ref{lem:square-completion} and keeps the $2\times 2$ modulation matrix uniformly invertible), then $\sup_{s \in [0, S_{\max})} \|\eta(s)\|_{H^4_w} < \infty$ and the solution extends past $S_{\max}$, contradicting maximality; consequently $S_{\max} = \infty$.
-\end{enumerate}
+\begin{hypothesis}[Local well-posedness and continuation]\label{hyp:lwp}
+For odd initial data in $H^4_w$ with $Qh_2=0$ and $\sqrt V<\delta_{\rm boot}$ there is a unique maximal solution of~\eqref{eq:modulated} in $C([0,S_{\max});H^4_w)\cap C^1([0,S_{\max});H^3_w)$ with continuous rates preserving $Qh_2=0$. If $S_{\max}<\infty$ and $\sup_{s<S_{\max}}\sqrt V\le\delta_{\rm boot}$, its $H^4_w$ norm stays bounded and it extends beyond $S_{\max}$.
 \end{hypothesis}
+This is a separate assumption for the one-dimensional weighted evolution about an algebraically growing profile. In particular the implication from control at order three to continuation at order four is open.
 
-\begin{remark*}[Status of Hypothesis~\ref{hyp:lwp}]
-Existing local well-posedness results cited in~\cite{HQSW2026} apply to two-dimensional generalized SQG rather than to this one-dimensional half-plane reduction in the weighted space $H^4_w$ around an infinite-energy profile with algebraic far-field tail $\Theta^*(x) \sim c_\infty x^{1-p}$. Accordingly, local well-posedness and $H^4_w$ continuation are stated explicitly as Hypothesis~\ref{hyp:lwp} rather than invoked as an off-the-shelf result.
-\end{remark*}
-
-The following radii and estimates are recorded in \path{certs/part3_nonlinear_blowup_cert.json}. We use $C_{J_0}=4\psi_{\rm sum}^*$ as the coefficient bounding the initial Jacobian perturbation per unit of initial $H^4_w$ norm.
-
-\begin{theorem}[Conditional codimension-zero stability and finite-time blowup]
-\label{thm:nonlinear-blowup}
-Take the profile in Theorem~\ref{thm:pointwise-cap}. Assume (L1)--(L4), the computational inputs in Section~\ref{sec:tcb} and Hypothesis~\ref{hyp:lwp}. Use the radii
+\begin{lemma}\label{lem:square-completion}
+For such solutions while $\sqrt V\le\delta_{\rm boot}$,
 \[
-\delta_{\rm init}\ge4.36323\times10^{-38},\qquad
-r_a\ge1.47851\times10^{-35},\qquad
-\delta_{\rm boot}\ge1.07818\times10^{-28}.
+ |m_\theta|+|m_\ell|\le80000 AH,\qquad
+ V'\le-2(0.0225)V+2.1\cdot10^{20}V^{3/2}\le-0.03V .
 \]
-For every odd initial perturbation $\eta_0 \in H^4_w$ with $\|\eta_0\|_{H^4_w} \le \delta_{\mathrm{init}}$:
-\begin{enumerate}
-\item \emph{Quantitative 2D modulation:} With $C_{J_0} \le 286.089$, $L_{\mathrm{IFT}} \le 5.95806\times 10^6$, and $C_{\mathrm{shift}} \le 6766.61$, the Newton map for the vanishing of the rescaled symmetry component $(a, b) \mapsto P_{\mathrm{sym}}^*(w_2^{1/2}((1+a)^{-1}(\Theta^* + \eta_0)((1+b)\cdot) - \Theta^*)'' )$ satisfies self-mapping ratio $\le 0.4001 < 1$ on $B_{r_a}(0) \subset \R^2$, contraction factor $\le 1.66944 \times 10^{-28} < 1/2$, and weight distortion $e^{(\bw + 9/2)\sqrt{2} r_a} < 1.01$, yielding a unique modulation pair $(a_0, b_0) \in B_{r_a}(0)$ placing the rescaled initial perturbation inside $E_s^*$ with initial energy $\sqrt{V_{\mathrm{tot}}(0)} \le 0.4001\,\delta_{\mathrm{boot}} < \delta_{\mathrm{boot}}$.
-\item \emph{Bootstrap closure and finite-time blowup:} On $V_{\mathrm{tot}}(s)^{1/2} \le \delta_{\mathrm{boot}}$, the nonlinear dissipation margin satisfies $2\beta_{\mathrm{margin}} - C_{\mathrm{cub,tot}}\delta_{\mathrm{boot}} \ge 0.007499 > 0$, the modulation matrix remains strictly invertible with perturbation ratio $\|M_{\mathrm{mod}}^{-1}\|_2 C_{\mathrm{dM}} S_{\mathrm{norm}} \delta_{\mathrm{boot}} \le 9.21813\times 10^{-20} < 1/2$, and the modulation integral satisfies
+\end{lemma}
+\begin{proof}
+We have $h_2\in\operatorname{Dom}(L)$ since $v=O(x)$ and $h_3\in L^2$. Thus $QLh_2=0$ by invariance. Differentiate $Qh_2=0$ to obtain
 \[
-\int_0^\infty \bigl(|\dot\mu_\theta(s)| + |\dot\mu_\ell(s)|\bigr)\,ds \le \frac{C_{\mathrm{mod}}\,S_{\mathrm{norm}}^2\,\delta_{\mathrm{boot}}^2}{2\beta_{\mathrm{nl}}} \le 1.17170 \times 10^{-37} < \frac{1}{4}.
+ (M+\Delta M)m=-Qh_2(N),\qquad
+ \Delta M=Q[\,h_2,\,-h_2(x\eta')\,].
 \]
-Consequently, $\sqrt{V_{\mathrm{tot}}(s)} \le \delta_{\mathrm{boot}} e^{-\beta_{\mathrm{nl}} s}$ for all $s \in [0, \infty)$, the physical blowup time $T^* \in (0, \infty)$ is finite, and the solution of the half-plane 1D-gSQG equation with initial data $\Theta^* + \eta_0$ blows up in finite time $T^*$ with asymptotic self-similar profile $\Theta^*$ and decay exponent $p^*$ enclosed in Theorem~\ref{thm:pointwise-cap}. Table~\ref{tab:part3-summary} summarizes the conditional estimates.
-\end{enumerate}
+As $(x\eta')''=2g+xg'$, $\|\Delta M\|\le3\cdot42H$. The inverse perturbation ratio $4\cdot3\cdot42 S\delta_{\rm boot}$ is below $10^{-7}$. The rate bound follows by Neumann inversion, using $2\sqrt2\cdot4\cdot42\cdot150<80000$. Projecting onto $E_s$ kills the background columns, so
+\[
+ \|(h_2)_s-Lh_2\|_2\le43(150+3\cdot80000H)AH\le6500 AH .
+\]
+For order three, both background column norms are at most $8(3\cdot4\cdot10^5+4\cdot10^8)<4\cdot10^9$. In the pairing the perturbation columns cost at most $7B^2$ per unit rate by the transport identity. Hence the nonlinear and modulation contribution to $\tfrac12(B^2)'$ is bounded by
+\[
+ [2000+80000(4\cdot10^9+7H)]AHB\le4\cdot10^{14}AHB .
+\]
+
+Shifting the stable energy integral gives $DE_P(h_2)[Lh_2]=-0.06E_P(h_2)-A^2$ on domain data. Its derivative on the residual costs at most $2\sqrt{V}\sqrt{64047}\cdot6500 AH$ by Cauchy--Schwarz in this form. Completing the square absorbs
+\[
+ -A^2+2\kappa\,10^{11}AB-2\kappa(0.024-0.0225)B^2\le0
+\]
+since $\kappa 10^{22}\le2(0.024-0.0225)$. The remaining cubic coefficient is at most
+\[
+ 2\cdot254\cdot6500\cdot6S+2\kappa\cdot4\cdot10^{14}\cdot6S\cdot10^{13}
+ \le2.1\cdot10^{20}.
+\]
+Thus $2(0.0225-0.015)-2.1\cdot10^{20}\delta_{\rm boot}=0.0129>0$.
+\end{proof}
+
+\subsection{Initial scaling and physical blowup}
+
+\begin{theorem}[Conditional codimension-zero stability and blowup]\label{thm:nonlinear-blowup}
+Assume the inputs of Theorem~\ref{thm:stageb-energy} and Hypothesis~\ref{hyp:lwp}. For every odd $\eta_0\in H^4_w$ with $\|\eta_0\|_{H^4_w}\le\delta_{\rm init}=3\cdot10^{-29}$ the half-plane equation with data $\Theta+\eta_0$ has a solution whose slope at the origin diverges at a finite positive time. In the modulated similarity variables it converges in $H^3_w$ to the enclosed profile, with limiting exponent $p^*$ of Theorem~\ref{thm:pointwise-cap}. No symmetry constraints on $\eta_0$ or hypotheses (L1)--(L4) are needed.
 \end{theorem}
 
 \begin{proof}
-For part~(1), differentiating the modulated perturbation $S_{a,b}\eta_0(x) = (1+a)^{-1}(\Theta^* + \eta_0)((1+b)x) - \Theta^*(x)$ twice in $x$ and evaluating in $H^4_w$ (using the $H^4_w$ weighted norms of $\Theta^*$ up to fourth order in $L_{\mathrm{IFT}}$ and $C_{\mathrm{shift}}$ together with the scaling distortion factor $e^{(\bw + 9/2)\sqrt{2} r_a} < 1.01$) places the Newton-type fixed-point map for $(a, b)$ inside $B_{r_a}(0)$ by Banach's contraction principle with ratio $\le 0.4001 < 1$ and Lipschitz constant $\le 1.66944\times 10^{-28} < 1/2$, while $\sqrt{V_{\mathrm{tot}}(0)} \le \sqrt{C_P^* + \kappa}\,(2\delta_{\mathrm{init}} + C_{\mathrm{shift}} r_a) \le 0.4001\,\delta_{\mathrm{boot}} < \delta_{\mathrm{boot}}$. For part~(2), Hypothesis~\ref{hyp:lwp}(1) yields a unique local solution $\eta \in C([0, S_{\max}); H^4_w) \cap C^1([0, S_{\max}); H^3_w)$ with continuous orthogonality-preserving modulation rates $(\dot\mu_\theta, \dot\mu_\ell)$ and justifies differentiating $V_{\mathrm{tot}}(s)$, so combining Theorem~\ref{thm:lyapunov-riesz}, Propositions~\ref{prop:c4-d3}--\ref{prop:ibp-constants}, and Lemma~\ref{lem:square-completion} gives~\eqref{eq:vtot-ineq} and hence $\frac{d}{ds} V_{\mathrm{tot}}(s) \le -2\beta_{\mathrm{nl}} V_{\mathrm{tot}}(s)$ on every subinterval of $[0, S_{\max})$ where $\sqrt{V_{\mathrm{tot}}(s)} \le \delta_{\mathrm{boot}}$. By continuity, $\sqrt{V_{\mathrm{tot}}(s)} \le \delta_{\mathrm{boot}} e^{-\beta_{\mathrm{nl}} s}$ for all $s \in [0, S_{\max})$, whereupon Hypothesis~\ref{hyp:lwp}(2) rules out $S_{\max} < \infty$ and gives $S_{\max} = \infty$.
+For $z=(a,d)$ in the closed Euclidean ball of radius $r_a=10^{-26}$ put
+\[
+ T_z f(x)=(1+a)^{-1} f((1+d)x),\qquad
+ F(z)=Qh_2(T_z(\Theta+\eta_0)-\Theta).
+\]
+The profile part has derivative $-M$ at zero. For clarity, the parameter map $z\mapsto h_j(T_z f)$ is $C^{4-j}$ into $L^2$ for $f\in H^4_w$, $j=2,3,4$. Indeed for $i+q\le4-j$ the derivative with $i$ amplitude and $q$ dilation differentiations is
+\[
+ \frac{(-1)^i i!\,r^{b+j-2}}{(1+a)^{1+i}}
+ \sum_{l=0}^q \binom{q}{l}(j)_{q-l}
+ (1+d)^{j-q+l}x^l f^{(j+l)}((1+d)x)
+\]
+where $(j)_n$ is the falling factorial. Changing variables, the norm of each term excluding the integer factors is bounded by $2\|r^{b+j-2}x^l f^{(j+l)}\|_2$, since the total scale factor is at most $(1-r_a)^{-12}<2$. Continuity follows by density in the weighted $L^2$ spaces and the uniform bound. Integrating the distributional parameter derivatives gives the claimed strong derivatives. Thus we use two derivatives only after passing to level two.
 
-The rates are integrable by the modulation estimate and exponential decay. Since $\tcL^*/2-\tcT^*=1$, equation~\eqref{eq:dyn-rescaling} gives $dt/ds=\exp(-s+O(1))$ and hence a finite positive limit $T_{\rm m}$ for the modulated clock. The gauge gives
+The three profile norms at $j=2$, $l=0,1,2$ are at most $N_2=3200$, $N_3=3.2\cdot10^6$, $N_4=3.2\cdot10^9$ by the table and $x\le r$. The last two bounds also work at $j=3$, $l=0,1$. In particular
 \[
- |\eta'(0,s)|\le\left(\int_0^\infty w_2^{-1}\,dx\right)^{1/2}\|h_2(s)\|_2\longrightarrow0 .
+ \|DF(0)+M\|\le4\cdot42\delta_{\rm init},\qquad
+ \|D^2F\|\le4\cdot42(2N_2+4N_3+N_4+7)\le10^{12}.
 \]
-As $(\Theta^*)'(0)=1$, the reconstructed slope equals
+The second estimate allows twice the largest entry norm for the bilinear map and also bounds the Hessian of $h_2(T_z\Theta)$ before applying $Q$. The map $z\mapsto z+M^{-1}F(z)$ has Lipschitz constant at most
 \[
- \partial_x\theta_{\rm m}(0,t(s))
- =\exp\!\left(\int_0^s(c_\ell-c_\theta)\,d\sigma\right)(1+\eta'(0,s))
- \longrightarrow+\infty
+ q=4(4\cdot42\delta_{\rm init}+10^{12}r_a)\le5\cdot10^{-14}
 \]
-because $\tcL^*>\tcT^*$ and the rate corrections are integrable.
+and image radius at most $(4\cdot42\delta_{\rm init}/r_a+q)r_a<0.505r_a$. Its unique fixed point $z_0$ places $\widetilde\eta_0=T_{z_0}(\Theta+\eta_0)-\Theta$ in the constrained space.
 
-Finally set $A=1+a_0$, $B=1+b_0$, both positive. At $s=0$ the reconstructed data are $A^{-1}(\Theta^*+\eta_0)(Bx)$. Homogeneity of~\eqref{eq:U-op} gives $U[A f(\cdot/B)](x)=A\sqrt B\,U[f](x/B)$. With $b_*$ fixed, the solution with the original data is consequently
+At this point $h_2(\widetilde\eta_0)=P_s h_2(\widetilde\eta_0)$. The linear profile shift lies entirely in the two symmetry directions and disappears under $P_s$. Using Taylor's formula at order two and the first derivative bound $2(4N_3+N_4)\le10^{10}$ at level three gives
 \[
- \theta(x,t)=A\,\theta_{\rm m}(x/B,A B^{-1/2}t),\qquad
- T^*=\sqrt B\,T_{\rm m}/A .
+ A(0)\le43(2\delta_{\rm init}+10^{12}r_a^2/2),\qquad
+ B(0)\le2\delta_{\rm init}+10^{10}r_a .
 \]
-Its slope is multiplied by $A/B$, so it also diverges. Undoing these constant changes of scale preserves the limiting profile in the corresponding similarity variables and the exponent $p^*$.
+Thus $\sqrt{V(0)}\le254A(0)+10^{-13}B(0)\le0.066\delta_{\rm boot}$.
+
+By Hypothesis~\ref{hyp:lwp} and Lemma~\ref{lem:square-completion}, continuity gives $\sqrt{V(s)}\le\delta_{\rm boot} e^{-0.015s}$ throughout the maximal interval. The continuation clause gives $S_{\max}=\infty$. In particular
+\[
+ \int_0^\infty (|m_\theta|+|m_\ell|)\,ds
+ \le 80000\cdot6S\delta_{\rm boot}^2/0.03 < 2\cdot10^{-26}.
+\]
+Let $C(s),D(s)$ denote integrals from zero of $c+m_\theta,\ell+m_\ell$, respectively. With $t(0)=0$ set
+\begin{equation}\label{eq:dyn-rescaling}
+ \theta_{\rm m}(x,t(s))=e^{-C(s)}(\Theta+\eta(s))(e^{D(s)}x),
+ \qquad t'(s)=e^{C(s)-D(s)/2}.
+\end{equation}
+Indeed~\eqref{eq:modulated} and the profile equation give
+$\partial_s(\Theta+\eta)=C'(\Theta+\eta)-[D'x+b_*U[\Theta+\eta]](\Theta+\eta)'$.
+Using $U[J f(\cdot/K)](x)=J\sqrt K\, U[f](x/K)$ for $J,K>0$, substitution gives the physical equation with $b_*$ fixed. Since $\ell/2-c=1$, $t'(s)=e^{-s+O(1)}$, so $t(s)$ tends to a finite positive limit $T_{\rm m}$. The slope $e^{D-C}(1+\eta'(0,s))$ tends to $+\infty$ because $\ell>c$ and $|\eta'(0,s)|\le\sqrt2 A(s)$. The integrable rates give limits for $C-cs,D-\ell s$, and $H\to0$ gives convergence in the stated coordinates.
+
+Finally write $(J,K)=(1+a_0,1+d_0)$ for $z_0=(a_0,d_0)$. The solution for the original data is
+\[
+ \theta(x,t)=J\theta_{\rm m}(x/K,Jt/\sqrt K),\qquad T^*=\sqrt K\,T_{\rm m}/J .
+\]
+The initial scaling cancels, the slope is multiplied by $J/K$ and the limiting similarity exponents are unchanged.
 \end{proof}
-
-\begin{table}[htbp]
-\centering
-\caption{Conditional bounds from the LR and nonlinear certificates, assuming (L1)--(L4) and, for the evolution, Hypothesis~\ref{hyp:lwp}.}
-\label{tab:part3-summary}
-{\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lcc@{}}
-\toprule
-Quantity & Bound & Threshold \\
-\midrule
-Deflated resolvent norm & $\le500.32$ & $<\infty$\\
-Projection norms for $\Gamma_1,\Gamma_0$ & $\le24.464,\ \le47.059$ & $<\infty$\\
-Relative winding of $\det S^*$ & $[1.72858,2.27142]$ & $=2$\\
-Lyapunov bounds with the $C^4$ estimate & $\ge0.055053,\ \le185829.55$ & $>0,\ <\infty$\\
-Dissipation before and after absorption & $\ge0.352563,\ \ge0.322913$ & $>0.34,\ >0.15$\\
-Nonlinear margin & $\ge0.007499$ & $>0$\\
-Modulation invertibility ratio & $\le9.21813\times10^{-20}$ & $<0.5$\\
-Modulation integral & $\le1.17170\times10^{-37}$ & $<0.25$\\
-Self-map and initial energy ratios & $\le0.4001,\ \le0.4001$ & $<1$\\
-Contraction factor & $\le1.66944\times10^{-28}$ & $<0.5$\\
-\bottomrule
-\end{tabular}}
-\end{table}
-
-\paragraph{Numerical test with the degree-24 estimates.}
-We separately test the scalar inequalities at the three displayed lower endpoints of the radii in Theorem~\ref{thm:nonlinear-blowup}, taking $\kappa=2\cdot10^{-13}$. The test uses Theorem~\ref{thm:stageb-energy} at the true profile, with $c_P=0.033$ and the archived upper bounds before display rounding. For this test the explicit modulation inverse at the true profile needs no change-of-profile factor. The separate $C^4$ calculation gives its norm below 2, $\gamma_{3,\rm eff}>0.32$, $C_{32,\rm lin}<865000$ and $C_{N_2}<160$. In the scaling constants the sum of the four profile norms through the third derivative plus one is below 1700, and including the fourth derivative gives less than 11000. We thus use $C_{\rm shift}=6800$, $L_{\rm IFT}=8\cdot11000\psi_{\rm sum}$ and $C_{N_3}=10000+(1700+6.74)C_{\rm mod}$ as majorants. Here $10000$ bounds the terms independent of modulation. With the same formulas for $S_{\rm norm}$ and $C_{\rm cub,tot}$ the ratios
-\[
- \frac{C_{\rm cub,tot}\delta_{\rm boot}}{2\beta_{\rm margin}},\quad
- \frac{\text{Newton image radius}}{r_a},\quad
- \frac{\text{initial energy square root bound}}{\delta_{\rm boot}}
-\]
-are at most $0.08061,0.24422,0.23599$, respectively. The remaining scalar tests in \path{scripts/part3_stageb_check.py} also pass. These numbers suffice for the inequalities if the analytic estimates apply. This comparison does not establish the nonlinear estimates for the new inputs or the evolution hypothesis. The preceding theorem still assumes (L1)--(L4) and Hypothesis~\ref{hyp:lwp}.
 
 \section{Computational Verification and Trusted Computing Base}
 \label{sec:tcb}
@@ -1040,15 +1097,15 @@ The calculations use the following inputs. Historical file names and certificate
 \begin{enumerate}
 \item \emph{Profile.} The pointwise driver uses \texttt{mpmath.iv}~\cite{mpmath} with a 60-digit main precision and separate working precisions for substeps. A floating-point inverse helps choose the center. The resulting dyadics and the finite matrix are checked as data. The validation of (E1)--(E6) depends on the continuum estimates and their implementation. The parameter-box run and its heuristic checks play no role.
 \item \emph{Linear estimates.} The finite estimates in \path{certs/coupled_a025_profile_stability_cert.json} require (G). The original finite dual-weighted residual calculation alone assumes a heuristic profile. For Stage~B we use \path{certs/part2_unconditional_morse0_cert.json}, including its joined reference, whole-line bounds, interval quadrature, error bounds for floating-point matrix operations and winding transfer. The gate recomputes the resolvent and exterior estimates from that archive, including the Gaussian integrals and the joined profile bounds at 50-digit interval precision with directed binary64 cell arithmetic. The arithmetic model includes NumPy and SciPy~\cite{Harris2020,Virtanen2020}, IEEE-754 rounding~\cite{Higham2002} and the matrix error estimates implemented by the verifier.
-\item \emph{Conditional calculations.} The files \path{certs/part2_lyapunov_riesz_cert.json} and \path{certs/part3_nonlinear_blowup_cert.json} list the LR assumptions under \texttt{conditional\_on}. LR uses sampled derivatives, grid estimates, complex quadrature and floating-point matrix norms. The nonlinear interval calculation propagates those assumptions. Hypothesis~\ref{hyp:lwp} is also required for the evolution.
-\item \emph{Replay.} The command \texttt{bash scripts/gate.sh} checks selected hashes, inequalities, finite data and cross-check reports. For Theorem~\ref{thm:original-count} the gate checks the archived norm bounds in the comparison inequalities. To recompute the trial functions and the spatial enclosures run \texttt{python3 scripts/certify\_part2\_winding.py --full}. For Theorem~\ref{thm:stageb-energy} the gate replays the scalar estimates from the archived adjoint bounds. The command \texttt{python3 scripts/certify\_part2\_energy.py --full} reconstructs those bounds and the $C^4$ inputs to the numerical comparison. Both commands use the checked degree-24 archive. Other analytic enclosures require their individual certificate producers. In particular the replay cannot discharge (L1)--(L4).
+\item \emph{Conditional calculations.} The files \path{certs/part2_lyapunov_riesz_cert.json} and \path{certs/part3_nonlinear_blowup_cert.json} list the LR assumptions under \texttt{conditional\_on}. LR uses sampled derivatives, grid estimates, complex quadrature and floating-point matrix norms. The archived LR nonlinear calculation propagates those assumptions. Neither file supplies a bound for Theorem~\ref{thm:nonlinear-blowup}.
+\item \emph{Replay.} The command \texttt{bash scripts/gate.sh} checks selected hashes, inequalities, finite data and cross-check reports. For Theorem~\ref{thm:original-count} the gate checks the archived norm bounds in the comparison inequalities. To recompute the trial functions and the spatial enclosures run \texttt{python3 scripts/certify\_part2\_winding.py --full}. For Theorem~\ref{thm:stageb-energy} the gate replays the scalar estimates from the archived adjoint bounds. The command \texttt{python3 scripts/certify\_part2\_energy.py --full} reconstructs those bounds and the $C^4$ inputs to the numerical comparison. Both commands use the checked degree-24 archive. For Theorem~\ref{thm:nonlinear-blowup}, \path{scripts/certify_part3_stageb.py} rebuilds \path{certs/part3_stageb.json} with rational arithmetic from the dyadics and checked estimates. The gate includes this calculation and a separate check of the closure inequalities. Neither proves Hypothesis~\ref{hyp:lwp}. Other analytic enclosures require their individual producers.
 \item \emph{Formal scope.} In Lean~4~\cite{deMoura2021}, \path{A025Reduction.lean} assumes (E1)--(E6) and finite inequalities checked separately by exact rational arithmetic. In (Q1) we bound the preconditioned finite residual box plus $Y_{\rm tail}$ by $232/10^{18}$. In (Q2) each retained column of the finite defect, including the Jacobian box radii and leakage, is bounded by $761/1000$. In (Q3) $Z_1\le761/1000$ bounds the omitted columns. The maximum of these two column bounds controls the $\ell^1$ operator norm. In (Q4) we bound $\|A_S\|_1$ by $a$ and $\max(a,1)C_2$ by $496\times10^5$. Lean proves (Q5), $S(r)<1$ throughout the stated interval with those rational budgets, and deduces the zero and local uniqueness. The profile interpretation, PDE and nonlinear evolution remain outside that formalization.
 \end{enumerate}
 
 \section{Concluding Remarks and Higher-\texorpdfstring{$\alpha$}{alpha} Outlook}
 \label{sec:conclusion}
 
-The profile enclosure is local to the specified dyadic center. The Stage~B calculation gives the two simple symmetry eigenvalues of the original operator in the specified half-plane. For the nonlinear estimate we still require (L1)--(L4) and Hypothesis~\ref{hyp:lwp}. The Stage~B bounds pass the scalar comparison. Replacing the LR argument requires checking the nonlinear derivation with the true-profile projections and the new energy constants.
+The profile enclosure is local to the specified dyadic center. The Stage~B calculation gives the two simple symmetry eigenvalues of the original operator in the specified half-plane. The two projections at the enclosed profile suffice for modulation and the stable energy bound closes the nonlinear estimate. Proving Hypothesis~\ref{hyp:lwp} would remove the remaining evolution assumption.
 
 \begin{remark}[Higher-$\alpha$ outlook toward $\alpha \to 1/2^-$]
 \label{rem:a045-xspace}
