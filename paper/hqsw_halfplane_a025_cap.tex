@@ -44,7 +44,7 @@
 \maketitle
 
 \begin{abstract}
-At $\alpha=1/4$ we enclose a self-similar profile for the half-plane one-dimensional generalized surface quasi-geostrophic reduction studied by Hou, Qin, Sire and Wu~\cite{HQSW2026}. Conditional on the continuum spectral estimates specified below, we obtain that the weighted-$L^2$ spectrum of the original linearization in $\operatorname{Re}z\ge-0.035$ consists of the two simple symmetry eigenvalues $0$ and $1$. Under the same assumptions we obtain stability and finite-time slope blowup for odd perturbations of weighted $H^4$ norm at most $3\cdot10^{-29}$. We prove local well-posedness and continuation by evolving the full rescaled field in the coordinate $y=\operatorname{arsinh} x$. A five-panel Chebyshev projection with 231 finite coordinates gives existence and local uniqueness radii of $3.10\times10^{-15}$ and $1.80\times10^{-9}$, respectively. We combine interval bounds, exact rational checks of the finite witness and a Lean~4 reduction with explicit analytic inputs. A degree-24 compression excludes spectrum for a fixed rank-two deflation. We recover the original count by comparing two analytic determinants, using whole-line residual bounds for rational trial functions. With the same deflation we bound the individual projection norms by $23.933$ at zero and $17.444$ at one. The stable Lyapunov upper bound at shift $0.03$ is $64047$.
+At $\alpha=1/4$ we enclose a self-similar profile for the half-plane one-dimensional generalized surface quasi-geostrophic reduction studied by Hou, Qin, Sire and Wu~\cite{HQSW2026}. We give a computer-assisted proof relying on interval arithmetic, exact rational checks and explicit error bounds for floating-point matrix products. The heuristic parameter-box tests and the finite Galerkin calculation conditional on a numerical profile play no role in this proof. For the enclosed profile, the weighted-$L^2$ spectrum of the original linearization in $\operatorname{Re}z\ge-0.035$ consists of the two simple symmetry eigenvalues $0$ and $1$. We prove stability and finite-time slope blowup for odd perturbations of weighted $H^4$ norm at most $3\cdot10^{-29}$. Evolving the full rescaled field in the coordinate $y=\operatorname{arsinh}x$ gives local well-posedness and continuation. A five-panel Chebyshev projection with 231 finite coordinates gives existence and local uniqueness radii of $3.10\times10^{-15}$ and $1.80\times10^{-9}$. Lean~4 verifies the profile reduction given explicit analytic inputs. A degree-24 compression excludes spectrum for a fixed rank-two deflation. Comparing two analytic determinants by whole-line residual estimates recovers the original count. The individual projection norms are at most $23.933$ at zero and $17.444$ at one. The stable Lyapunov upper bound at shift $0.03$ is $64047$.
 \end{abstract}
 
 \noindent\textbf{Keywords:} 1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, spectral count, nonlinear stability.
@@ -66,18 +66,18 @@ with $U$ given by~\eqref{eq:U-op}. The coefficient is fixed by the background pr
 \end{equation}
 into the active-scalar equation yields a nonlocal nonlinear integro-differential profile equation for an odd profile $\Theta : [0,\infty) \to \R$ together with its scaling parameters $(\tcL, \tcT)$ and far-field algebraic decay exponent $p \in (1/2, 1)$.
 
-Computer-assisted proofs of self-similar blowup profiles have been developed for the De Gregorio model~\cite{ChenHouHuang2021,HuangTongWei2023}. For the SQG equation, Castro, C\'ordoba, and G\'omez-Serrano construct global smooth solutions~\cite{CastroCordobaGomezSerrano2020}, a different problem from the one treated here. In the half-plane setting at $\alpha = 1/4$, the nonlocal Biot--Savart kernel is weakly singular of order $|x-y|^{-1/2}$ rather than Hilbert-transform type, and the profile exhibits an algebraic far-field tail $\Theta(x) \sim c_\infty x^{1-p}$ with $p \approx 0.8777$ and slow characteristic growth $\beinf = (p - 1/2)/2 \approx 0.1888$. This combination poses two distinct analytical difficulties. First, a single-domain Chebyshev representation in a compactified coordinate suffers from slow convergence near $x = 0$ and large operator-norm tails in the Newton--Kantorovich contraction estimate $Z_1$. Second, in the linearized stability problem $L = A_0 + \Knl$, the weakly singular nonlocal term $\Knl$ is not Hilbert--Schmidt on weighted $L^2$ spaces: its singular values decay algebraically as $O(k^{-1/2})$, so naive finite-rank Eckart--Young truncations of $\Knl$ fail to contract against the resolvent $(z - \Ldef)^{-1}$.
+The De Gregorio model has been studied by a computer-assisted argument~\cite{ChenHouHuang2021} and an analytic fixed-point argument~\cite{HuangTongWei2023}. For the SQG equation, Castro, C\'ordoba, and G\'omez-Serrano construct global smooth solutions~\cite{CastroCordobaGomezSerrano2020}, a different problem from the one treated here. In the half-plane setting at $\alpha = 1/4$, the nonlocal Biot--Savart kernel is weakly singular of order $|x-y|^{-1/2}$ rather than Hilbert-transform type, and the profile exhibits an algebraic far-field tail $\Theta(x) \sim c_\infty x^{1-p}$ with $p \approx 0.8777$ and slow characteristic growth $\beinf = (p - 1/2)/2 \approx 0.1888$. This combination poses two distinct analytical difficulties. First, a single-domain Chebyshev representation in a compactified coordinate suffers from slow convergence near $x = 0$ and large operator-norm tails in the Newton--Kantorovich contraction estimate $Z_1$. Second, on any compact interval inside the half-line, the squared kernel of the nonlocal term has a positive multiple of $|x-y|^{-1}$ along the diagonal, by the formula for $K_2$ in Section~\ref{sec:stability}. The other terms are locally bounded. Thus the kernel is not Hilbert--Schmidt. We bound it on pairs of cells before comparing the resulting positive matrix with a weighted vector.
 
 \paragraph{Relation to Hou--Qin--Sire--Wu.} The existence result of~\cite{HQSW2026} holds throughout $\alpha\in(0,1/2)$. Our uniqueness statement at $\alpha=1/4$ is local. Identification with their profile remains open.
 
 \paragraph{Revision note.} We withdraw the radius-$1.2\times10^{-12}$ enclosure in v3.0.0. Its quadrature failed to enclose far-node velocities. Even after correcting the quadrature, the interpolated and continuum derivatives showed a measured preconditioned discrepancy of about $0.07232$ in column~64. Section~\ref{sec:profile} uses a different center and direct continuum projections. The archived parameter-box experiment on $[0.24994999,0.24995001]$ uses the older collocation method. Its endpoint and midpoint checks are heuristic, and the interval excludes $1/4$.
 
 \paragraph{Scope of the spectral results.}
-The spectral and nonlinear conclusions throughout this draft are conditional
-on the continuum estimates in Section~\ref{sec:stability}. In particular,
-the weighted block estimate for $K_2$ and the transfer from the reference
-operator to the enclosed profile still require complete analytic justification.
-These additional assumptions do not enter the profile enclosure.
+The argument uses two comparisons. A positive matrix controls the
+singular kernel on the joined reference profile. The residual of its
+nonlocal velocity then controls the transfer to the profile of
+Theorem~\ref{thm:pointwise-cap}. Both comparisons are in
+Section~\ref{sec:stability}.
 Section~\ref{sec:stability} uses the weight $(1+x^2)^{31/25}$ and a degree-24 compression. Theorems~\ref{thm:continuum-morse0} and~\ref{thm:original-count} give algebraic counts of zero for the fixed deflation and two for the original operator, respectively. Theorem~\ref{thm:stageb-energy} gives projection and energy bounds for this profile. Section~\ref{sec:nonlinear} uses these bounds for the nonlinear bootstrap and treats a separate degree-20 calculation as a conditional comparison. Section~\ref{sec:tcb} separates the analytic assumptions, numerical certificates and formal checks.
 
 \section{Self-Similar Profile Formulation and Parameter Identities}
@@ -1067,11 +1067,10 @@ controls all omitted input columns of $I-A\,DF(\bar z)$.
 \section{Finite Galerkin Estimates and the Continuum Spectral Count}
 \label{sec:stability}
 
-\noindent\textbf{Standing assumption for the remaining sections.}
-We assume the continuum kernel bounds and reference transfer estimates
-used below, including the weighted block bound for $K_2$.
-Numerical reproduction of their tabulated values alone does not justify
-these operator inequalities.
+We first give the continuous reduction. We then establish the
+reference estimates, the complementary block bounds and the numerical
+transfer used in Theorem~\ref{thm:continuum-morse0}.
+The finite comparison under (G) is separate.
 
 \subsection{Linearized Operator, Admissible Weight, and \texorpdfstring{$m$}{m}-Dissipativity of \texorpdfstring{$A_0$}{A0}}
 
@@ -1088,15 +1087,30 @@ Let $D_2(x) := \tcT - \frac{3}{2}v'(x) + \bw \frac{x\,v(x)}{1+x^2}$ and suppose 
 \begin{enumerate}
 \item For every $h \in \operatorname{Dom}(A_0)$, $\operatorname{Re}\langle A_0 h, h\rangle_{L^2} = \int_0^\infty D_2(x)\,|h(x)|^2\,dx \le -\gamma_0\|h\|_{L^2}^2$.
 \item For every $z \in \C$ with $\operatorname{Re} z > -\gamma_0$, $z - A_0 : \operatorname{Dom}(A_0) \to L^2((0,\infty))$ is bijective with $\|(z - A_0)^{-1}\|_{L^2 \to L^2} \le (\operatorname{Re} z + \gamma_0)^{-1}$; hence $A_0 + \gamma_0 I$ is $m$-dissipative.
-\item Requiring $L^2$-boundedness of the $\eta_1, \eta_0$ Hardy integrals ($\bw > 1$, so $x\,w_2^{-1} \in L^1((0,\infty))$) together with $D_2(\infty) < -\gamma_{\mathrm{sep}}$ gives the admissible weight window $1 < \bw < \frac{1}{2} + p^* - \gamma_{\mathrm{sep}}/\tcL^*$.
+\item The weight window
+$1<\bw<\frac12+p^*-\gamma_{\rm sep}/\tcL^*$ gives
+$\int_0^\infty x/w_2(x)\,dx<\infty$ and
+$D_2(\infty)<-\gamma_{\rm sep}$. In this window the Hardy operators
+$\eta_1(x)=-\int_x^\infty g_2$ and $\eta_0(x)=\int_0^x\eta_1$
+satisfy
+\[
+ \|x^{\bw-1}\eta_1\|_2\le\frac{\|x^{\bw}g_2\|_2}{\bw-1/2},
+ \qquad
+ \|x^{\bw-2}\eta_0\|_2\le\frac{\|x^{\bw-1}\eta_1\|_2}{3/2-\bw}.
+\]
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-For $h \in C_c^\infty((0,\infty))$, integration by parts yields $\operatorname{Re}\langle -v h', h\rangle = \frac{1}{2}\int_0^\infty v'(x)|h(x)|^2\,dx$, so $\operatorname{Re}\langle A_0 h, h\rangle = \int_0^\infty (\frac{1}{2}v' + c_{\mathrm{loc}})|h|^2\,dx = \int_0^\infty D_2|h|^2\,dx \le -\gamma_0\|h\|_2^2$, which extends to $\operatorname{Dom}(A_0)$ by density. For $\operatorname{Re} z > -\gamma_0$, the explicit Volterra integrating factor~\eqref{eq:exact-R0} below defines a bounded operator on $L^2((0,\infty))$ (by Schur's test against $W_{\operatorname{Re} z}(\tau,\sigma) \le e^{-(\operatorname{Re} z + \gamma_0)(\tau - \sigma)}$) satisfying $(z - A_0)u = g$ in the sense of distributions and hence $u \in \operatorname{Dom}(A_0)$, establishing surjectivity and $m$-dissipativity. Finally, $w_2(x)^{-1} \sim x^{-2\bw}$ requires $\bw > 1/2$ (and $\bw > 1$ for $L^2$-boundedness of the $\eta_1, \eta_0$ Hardy integrals), while $D_2(\infty) = \tcT + (\bw - \frac{3}{2})\tcL = \tcL(\bw - \frac{1}{2} - p^*) < -\gamma_{\mathrm{sep}}$ yields $\bw < \frac{1}{2} + p^* - \gamma_{\mathrm{sep}}/\tcL^*$.
+For $h \in C_c^\infty((0,\infty))$, integration by parts yields $\operatorname{Re}\langle -v h', h\rangle = \frac{1}{2}\int_0^\infty v'(x)|h(x)|^2\,dx$, so $\operatorname{Re}\langle A_0 h, h\rangle = \int_0^\infty (\frac{1}{2}v' + c_{\mathrm{loc}})|h|^2\,dx = \int_0^\infty D_2|h|^2\,dx \le -\gamma_0\|h\|_2^2$, which extends to $\operatorname{Dom}(A_0)$ by density. For $\operatorname{Re} z > -\gamma_0$, the explicit Volterra integrating factor~\eqref{eq:exact-R0} below defines a bounded operator on $L^2((0,\infty))$ (by Schur's test against $W_{\operatorname{Re} z}(\tau,\sigma) \le e^{-(\operatorname{Re} z + \gamma_0)(\tau - \sigma)}$) satisfying $(z - A_0)u = g$ in the sense of distributions and hence $u \in \operatorname{Dom}(A_0)$, establishing surjectivity and $m$-dissipativity. Finally $x/w_2(x)$ is integrable precisely for $\bw>1$,
+and $D_2(\infty)=\tcL^*(\bw-\frac12-p^*)$.
+Write $\eta_1=-x\int_1^\infty g_2(tx)\,dt$ and
+$\eta_0=x\int_0^1\eta_1(tx)\,dt$. Minkowski's inequality and dilation
+give the two factors by integration of $t^{-\bw-1/2}$ and
+$t^{1/2-\bw}$ on the respective intervals.
 \end{proof}
 
-At $\alpha = 1/4$ and $\gamma_{\mathrm{sep}} = 0.035$, the admissible upper bound is $\approx 1.364454$. We fix the exact rational exponent $\bw = 31/25 = 1.24$, giving exact rational Hardy constants $C_{H1} = 50/37$ and $C_{H2} = 2500/481$, and a 40-digit interval-certified global dissipation bound $\gamma_0 \ge 0.161948$ (so $\gamma_0' := \gamma_0 - \gamma_{\mathrm{sep}} \ge 0.126948 > 0$). Time-translation and spatial-scaling invariance of the PDE produce two exact eigenvalues of $L$ in $\{\operatorname{Re} z \ge -0.035\}$: $\lambda_1 = 1$ with eigenfunction $\eta_1'' = (\tcT - 2\tcL)\Theta'' - \tcL x\Theta'''$, and $\lambda_0 = 0$ with eigenfunction $\eta_0'' = (2 - 2\alpha)\Theta'' + x\Theta'''$. We subtract a smooth rank-two approximation $F_2$ defined below, writing $\Ldef=L-F_2$ and $\Kdef=\Knl-F_2$. The construction alone gives no exact eigenvalue shift.
+At $\alpha = 1/4$ and $\gamma_{\mathrm{sep}} = 0.035$, the admissible upper bound is $\approx 1.364454$. We fix the exact rational exponent $\bw = 31/25 = 1.24$, giving exact rational Hardy constants $C_{H1} = 50/37$ and $C_{H2} = 2500/481$, and the transferred global dissipation bound of Section~\ref{sec:weighted-k2}, $\gamma_0 \ge 0.161948$ (so $\gamma_0' := \gamma_0 - \gamma_{\mathrm{sep}} \ge 0.126948 > 0$). Time-translation and spatial-scaling invariance of the PDE produce two exact eigenvalues of $L$ in $\{\operatorname{Re} z \ge -0.035\}$. The eigenvalue $z_1 = 1$ has eigenfunction $\eta_1'' = (\tcT - 2\tcL)\Theta'' - \tcL x\Theta'''$, and $z_0 = 0$ has eigenfunction $\eta_0'' = (2 - 2\alpha)\Theta'' + x\Theta'''$. We subtract a smooth rank-two approximation $F_2$ defined below, writing $\Ldef=L-F_2$ and $\Kdef=\Knl-F_2$. The construction alone gives no exact eigenvalue shift.
 
 \subsection{Profile Derivatives and Conditional Finite Galerkin Estimates}
 
@@ -1140,7 +1154,7 @@ Because $v(x) = \tcT \Theta(x)/\Theta'(x) > 0$ on $(0,\infty)$, the characterist
 \label{eq:tau-coord}
 \tau(x) := \frac{1}{\tcT}\ln\Theta(x), \qquad \frac{d\tau}{dx} = \frac{1}{v(x)},
 \end{equation}
-maps $(0,\infty)$ diffeomorphically onto $\R$. Setting $\psi(\tau) := \sqrt{v(x(\tau))}\,h(x(\tau))$ defines an exact unitary isomorphism $L^2((0,\infty), dx) \cong L^2(\R, d\tau)$ under which $A_0 = -\partial_\tau + D_2$ with $D_2(\tau) = \frac{1}{2}v' + c_{\mathrm{loc}}$ uniformly bounded on $\R$ (40-digit interval enclosures over all of $[0,\infty]$: $\sup |D_2| \le 1.40$ and $\sup |\partial_\tau D_2| \le 5.76$), and the exact resolvent is the Volterra integral operator
+maps $(0,\infty)$ diffeomorphically onto $\R$. Setting $\psi(\tau) := \sqrt{v(x(\tau))}\,h(x(\tau))$ defines an exact unitary isomorphism $L^2((0,\infty), dx) \cong L^2(\R, d\tau)$ under which $A_0 = -\partial_\tau + D_2$ with $D_2(\tau) = \frac{1}{2}v' + c_{\mathrm{loc}}$ uniformly bounded on $\R$ by the transfer below, and the exact resolvent is the Volterra integral operator
 \begin{equation}
 \label{eq:exact-R0}
 \begin{aligned}
@@ -1181,9 +1195,1998 @@ each verified directly by differentiating with respect to $r$ and evaluating at 
 \]
 Keep this operator fixed when transferring the profile. Re-evaluating the Gaussians at the true characteristic time would define a different operator. The compression and the weight $W_0$ below use the same reference coordinates, with $T$ conjugated by $J_{\rm ref}$.
 
-\subsection{Outer Half-Plane Closure, Continuum Block-Schur Homotopy, and Zero Winding}
+\subsection{From the joined reference to the enclosed profile}
+\label{sec:reference-transfer}
+\paragraph{Joining the reference.}
+Write $c=\tcT$, $b=c\lambda_0$, and put bars on the parameters
+computed from the two dyadics $\bar p,\bar\lambda_0$ by
+\eqref{eq:param-identities}. We construct $H=\Theta_{\rm ref}=x f_{\rm ref}$
+on the positive half-line. On finite panel $j$ of width $h_j$ add to
+the original center polynomial $f_j^{\,0}$ the polynomial
+\[
+ t^{m_j}\sum_{r=0}^3 d_{jr}(t-1)^r,\qquad
+ (m_0,m_1,m_2,m_3)=(60,28,28,44).
+\]
+Its $k$th $t$-derivative at $1$ must equal $h_j^k$ times the right
+minus left $k$th spatial derivative at $x_{j+1}$, for $0\le k\le3$.
+The system is triangular with diagonal $k!$. These corrections have
+zero jets through order three at the left ends. On panel zero add also
+\[
+ -h_0(f_0^{\,0})'(0)t(1+60t+1830t^2)(1-t)^{60}.
+\]
+Since the quadratic truncates $(1-t)^{-60}$, this sets
+$f'_{\rm ref}(0)=0$ without changing the value or the second and
+third derivatives there. Its right jet vanishes. The far polynomial
+$g$ is unchanged. At $4$ the derivatives of $f$ from the right are
+rational multiples of $17^{-\bar p/2}$, by differentiation at
+$(1+x^2)/17=1$. Thus rational pairs suffice to verify all joins
+exactly. All degrees stay within the original truncations. Conversion
+to shifted Chebyshev coefficients and summation of their absolute
+changes give
+\[
+ \|z_{\rm ref}-\bar z\|_X\le 6.837\cdot10^{-16},\qquad
+ \|z^*-z_{\rm ref}\|_X\le 3.784\cdot10^{-15}.
+\]
+The second estimate uses $r_{\rm lo}$. The odd extension of $H$
+is $C^3$ since $H(0)=H''(0)=0$.
 
-The integration uses the exact joins of $\Theta_{\rm ref}$. The distance to the profile includes the norm of the join correction and $r_{\mathrm{lo}}$. We divide $[-46,22]$ into 69 panels, using the reference characteristic time of each shared spatial endpoint at the four profile joins. Let $P_N$ project orthogonally onto the piecewise Legendre polynomials of degree at most 24, extended by zero outside this interval. Thus $N=1725$ and $Q_N=I-P_N$. We identify the compression with its zero extension when comparing operators.
+\paragraph{Defects of the characteristic velocity.}
+Put $\bar v=v_{\rm ref}=\bar c H/H'$ and define, with one-sided
+derivatives at the joins,
+\[
+ \Delta_k=\partial_x^k\big(\bar c_\ell x+\bar b U[H]-\bar v\big),
+ \qquad 0\le k\le 3 .
+\]
+The interval tests below give $H'>0$ on the real half-line.
+In particular $\bar v$ is $C^2$, and $\Delta_3$ may jump. For $a=1/20$, $X=100$, $q=39/100$, let $E$ with
+the indicated subscript denote the supremum of the expression in
+the middle column. The following are rounded up from
+\texttt{reference\_deltas\_iv}. The calculation uses the unabridged
+bounds.
+\[
+\begin{array}{cll}
+ E_0 & |\Delta_0|/x,\quad x>0 & 3.323\cdot10^{-13}\\
+ E_1 & |\Delta_1|,\quad x\ge0 & 1.013\cdot10^{-11}\\
+ E_{10} & |\Delta_1(0)| & 9.713\cdot10^{-15}\\
+ E_{1,\alpha} & x^{-\alpha}|\Delta_1(x)-\Delta_1(0)|,\quad 0<x\le a
+    & \text{see below}\\
+ E_{2,n} & x^{-3/4}|\Delta_2|,\quad 0<x\le a & 4.015\cdot10^{-8}\\
+ E_{2,m} & |\Delta_2|,\quad a\le x\le X & 1.939\cdot10^{-9}\\
+ E_{2,f} & x^{1/2+2q}|\Delta_2|,\quad x\ge X & 2.044\cdot10^{-8}
+\end{array}
+\]
+For $\alpha=1/2,1,3/2$ respectively the three bounds are
+$9.212\cdot10^{-11}$, $8.373\cdot10^{-10}$ and $7.610\cdot10^{-9}$.
+Indeed, besides direct estimation one may divide
+$\min(E_1+E_{10},4E_{2,n}x^{7/4}/7)$ by $x^\alpha$
+and use the crossing point or the endpoint $a$. This follows by
+integrating $\Delta_2$ from zero. The transfer uses no bound on a
+global third velocity defect.
+
+\paragraph{Derivatives of the convolution.}
+For this calculation write $\beta=(\bar p-1/2)/2$, $R=1+x^2$,
+$y=(R/17)^{-\beta}$. We need the envelopes
+\[
+ |H^{(k)}(x)|\le A_k x^{1-\bar p-k}\quad (x\ge4,\ 0\le k\le4).
+\]
+Here is a coefficient formula for the constants. In a formal
+variable $u$ put $B_d=(1-2u-u^2)^{-d}$ and let $G_j$ be the
+Chebyshev coefficient norm of $g^{(j)}$ on $[0,1]$. Take
+\[
+ F_i=i![u^i]\left(B_{\bar p/2}\sum_{j=0}^{5}
+ \frac{G_j}{j!}(B_\beta-1)^j\right),
+ \qquad A_k=F_k+kF_{k-1},\quad F_{-1}=0 .
+\]
+Indeed the Taylor coefficients of $R(x+u\sqrt R)/R(x)-1$ are
+majorized in absolute value by $2u+u^2$, and $y\le1$. This gives
+$|f_{\rm ref}^{(i)}|\le F_i R^{-(\bar p+i)/2}$ through order five.
+Use $H^{(k)}=x f_{\rm ref}^{(k)}+k f_{\rm ref}^{(k-1)}$.
+On finite panels use the coefficient norms of the spatial derivatives
+and the right endpoint to bound $x$.
+
+With $K_\mp(x,r)=|x-r|^{-1/2}\mp(x+r)^{-1/2}$, let $K^{[k]}$
+be $K_-$ for even $k$ and $K_+$ for odd $k$. For $0\le k\le4$,
+\[
+ U[H]^{(k)}(x)=-C_{\rm hp}\int_0^\infty K^{[k]}(x,r) H^{(k)}(r)\,dr .
+\]
+To see this, cut the odd extension off smoothly and evenly at scale
+$L$, and differentiate the full-line convolution on the density
+side. Through order four there are no point masses at the joins
+or at zero. Terms differentiating the cutoff are
+$O(L^{3/2-\bar p-k})$ locally for $k\ge1$. For $k=0$ the odd
+difference gives integrability at infinity. This proves the identities
+by passage to the limit. The fourth derivative is bounded by
+$C_{\rm hp}(4\|H^{(4)}\|_\infty+2\|H^{(4)}\|_{L^1(0,\infty)})$
+by splitting the full-line integral at distance one.
+
+\paragraph{Enclosing the real integrals.}
+We give details of \path{scripts/part2_zref_deltas.py}. For finite
+sources substitute $r=x\pm u^2$ on the corresponding sides for
+the singular term, and $r=u^2-x$ for the image term. In increasing
+$u$ limits each integral has factor $2$ before its sign. The
+polynomial degrees are at most $2(N_j+1)$, so $N_j+2$
+Gauss--Legendre nodes suffice. At zero the odd orders use
+$2r^{-1/2}$ and $r=u^2$.
+
+For separated sources write $s=\min(x,r)$, $l=\max(x,r)$ and
+$d_m=4^{-m}\binom{2m}{m}$. Expand
+\[
+ K^{[k]}=2l^{-1/2}\sum_{\substack{m\ge0\\m+k\ {\rm odd}}}
+ d_m(s/l)^m .
+\]
+Let $m$ be the first omitted index of this parity. For $s/l\le1/2$,
+monotonicity of $d_m$ bounds the remainder by
+$(8/3)d_m l^{-1/2}(s/l)^m$. Thus for a source interval $I$ the error before the
+factor $C_{\rm hp}$ is at most
+\[
+ \frac83d_m
+ \begin{cases}
+ x^{-m-1/2}\int_I r^m|H^{(k)}(r)|\,dr & (r<x),\\
+ x^m\int_I r^{-m-1/2}|H^{(k)}(r)|\,dr & (r>x).
+ \end{cases}
+\]
+Use finite suprema and the envelopes $A_k$. In particular the
+right moment beyond $L\ge4$ is bounded by
+\[
+ A_k L^{3/2-m-\bar p-k}/(m+\bar p+k-3/2).
+\]
+This also bounds retained moment tails.
+
+For $x$ in $(0,a], (a,1/4], (1/4,2], (2,4]$ the right series
+starts at $1/4,1,4,8$, respectively. The first two cases keep
+20 terms, the others 32. For $x>1/4$ in this
+calculation the left series covers $[0,a]$ with 20 terms.
+For $x>4$ use 12 terms to the right from a mesh point at least $8x$,
+and for $x\ge32$ to the left up to a mesh point at most $x/8$.
+The common moment mesh runs from $y=1$ down to $2^{-160}$ in
+ratios at most $1.30$. The Jacobian in absolute value is
+$(1+r^2)/(2\beta yr)$. Beyond the last point use the power
+integral above. In the longer right series only the first 12
+terms continue past the first mesh point $r\ge10^4$.
+Charge a second geometric remainder there from the first dropped
+index. The finite left moments are polynomial, of degree at most
+$65+39$, and use order 66.
+
+On the far panel near $x$, the substitution $r=x\pm u^2$ gives the
+factor $2+(-1)^{k+1}2u/\sqrt{x+r}$. For the other smooth integrals
+use the original $r$ variable or the moment mesh. Each nonpolynomial
+Gauss rule of order $n$ on an interval of length $h$ charges
+$4hM/((\rho-1)\rho^{2n-1})$ as in Section~\ref{sec:profile},
+using the full transformed integrand, including the Jacobian,
+on the ellipse of parameter $\rho$. The pairs $(n,\rho)$ are
+$(66,1.32)$ for the squared substitution, $(56,1.38)$ on the
+moment mesh, $(48,1.7)$ or $(48,1.8)$ for additional right
+moments, and $(56,1.45)$ or $(48,1.65)$ for the intervening
+smooth pieces. Positive real parts are checked successively for
+arguments of powers and roots on the upper boundary arcs. Conjugation
+and the harmonic minimum principle extend the checks to the filled
+ellipse. In the $y$ variable this includes $y$ and $17y^{-1/\beta}-1$.
+The branches agree with the positive ones on the real interval.
+
+\paragraph{From defects at nodes to uniform errors.}
+For an interior target cell continue each integral in the target $z$.
+On a source interval $[l,u]$ of the same analytic branch with
+$l<\operatorname{Re}z<u$, the singular part continues as
+\[
+ \begin{aligned}
+ &2\sqrt{z-l}\int_0^1 H^{(k)}(z+(l-z)t^2)\,dt\\
+ &\quad+2\sqrt{u-z}\int_0^1 H^{(k)}(z+(u-z)t^2)\,dt .
+ \end{aligned}
+\]
+The image part has factor at most $(u-l)/\sqrt{\operatorname{Re}z+l}$
+times the same supremum of $|H^{(k)}|$ on the convex hull.
+On a finite branch take its two endpoints. A filled ellipse in
+the normalized coordinate containing the boundary box for $z$
+contains this hull by convexity, so the $J^j$ bounds of
+Section~\ref{sec:profile} apply. On the first branch, to bound
+$U(z)/z$ one can also bound $U'$ on the segment from zero.
+Indeed $U(w)\to0$ there by the continued formula as $w\to0$,
+since the two limiting kernels cancel. The hull is unchanged, and
+the image integral of the kernel alone costs at most $2\sqrt u$.
+
+For the far branch and $A\le\operatorname{Re}z\le B$ take
+$l=\max(4,A/2)$ and $u=\max(8,2B)$. On both segments the
+ratio $|\operatorname{Im}w|/\operatorname{Re}w$ never exceeds
+$|\operatorname{Im}z|/\operatorname{Re}z$. Enclose them in eight
+geometric strips in the real coordinate, bounding the imaginary
+part also by $|\operatorname{Im}z|$. Here $H$ is analytic in
+$\operatorname{Re}w>0$ by the principal branch, since $1+w^2$
+avoids the negative real axis and zero. For different choices of
+$l,u$ the continuations agree on overlapping strips by their
+common real values.
+
+Off the self interval use the real distance to the source for each
+root, integrating the resulting majorant directly when $l=4$
+and $A\le8$. For $A>8$, on $0\le r\le l$ rationalization gives
+\[
+ |K_-(z,r)|\le
+ \frac{2r}{\sqrt{A-l}\sqrt A(\sqrt{A-l}+\sqrt A)} .
+\]
+Indeed $\operatorname{Re}\sqrt w\ge\sqrt{\operatorname{Re}w}$
+for $\operatorname{Re}w>0$. For odd $k$ integrate by parts against
+$H^{(k-1)}$, which vanishes at zero. Retain the endpoint product
+at $l$ and use $|\partial_r K_+(z,r)|\le(3/2)r(A-l)^{-5/2}$
+by a second differentiation. At the right end for $r\ge2B$
+one has
+\[
+ |K_-(z,r)|\le
+ \frac{2\sqrt2\,|z|}{1+1/\sqrt2}r^{-3/2},
+ \qquad |K_+(z,r)|\le(1+\sqrt2)r^{-1/2}.
+\]
+These bounds with $A_k$ justify holomorphy under the remaining
+integral and give its explicit power tails.
+
+Enclose the velocity quotient by differentiating $\bar v H'=\bar c H$.
+On the far branch write
+\[
+ \eta=1/R,\quad s=1-\eta,\quad Q=g'/g,\quad
+ D=1-\bar p+\bar p\eta-2\beta s yQ,\quad
+ h=\bar v/x=\bar c/D .
+\]
+Then $\bar c_\ell-h=\bar c_\ell(D-1+\bar p)/D$.
+For $L=x\partial_x$ use $L\eta=-2s\eta$ and $Ly=-2\beta sy$.
+Thus $\bar v'=h+Lh$, $x\bar v''=(L^2+L)h$ and
+$x^2\bar v'''=(L^3-L)h$.
+The target ellipses in $x$ stay strictly within the selected
+vertical strips. From $x=5$ onwards the ellipses in $y$ are checked
+to map into $\operatorname{Re}x>4$ under $x=\sqrt{17y^{-1/\beta}-1}$.
+The program checks positive real parts on the boundary for $H'$
+on the finite branches and successively for $g,D$ on the far branch.
+The same minimum principle excludes interior poles.
+
+For $F=\Delta_0/x,\Delta_1,\Delta_2,\Delta_3$, let $M$ bound
+$|F|$ on such a boundary. Its degree-$n$ Lobatto interpolant has error
+at most
+\[
+ 4M/((\rho-1)\rho^n).
+\]
+Indeed $T_j$ aliases at the nodes to a single $T_i$ with
+$0\le i\le n$, by reduction of $j$ modulo $2n$ and reflection.
+The error from each omitted mode is at most twice its coefficient
+modulus. Sum the coefficient bounds in Section~\ref{sec:profile}.
+Add the resulting error to the sum of absolute interpolant
+coefficients computed by interval cosine transforms. A constant
+subtraction changes only the zeroth coefficient. Where sufficient
+one can use $M$ directly. Take extrema of the real weights on
+each cell separately. The computation starts with 310 interior
+cells, splitting at $X$ and allowing further bisection.
+
+\paragraph{Endpoint estimates.}
+Within $10^{-8}$ of zero and $10^{-6}$ on either side of each join,
+use Taylor's formula at the endpoint for $\Delta_k$ through order
+$3-k$, with remainder at most
+\[
+ \big(\bar b\|U[H]^{(4)}\|_\infty+\sup|\bar v^{(4)}|\big)
+ \frac{|x-x_j|^{4-k}}{(4-k)!}.
+\]
+Use the selected one-sided jet of $H$ through order five for
+the quotient. On a finite collar bound each $f_{\rm ref}^{(i)}$,
+$i<5$, by its interval at a center plus the coefficient norm of
+the next derivative times the maximum distance to either endpoint.
+The interval for $H'$ excludes zero and its sign agrees with
+that on the adjoining interior cell. At zero
+$\Delta_0(0)=\Delta_2(0)=0$, $\bar v'(0)=\bar c$ and
+$\bar v'''(0)=-2\bar c H'''(0)/H'(0)$. Factor out the vanishing
+powers before applying the weights.
+
+It remains to treat $0<y\le y_c=2^{-124}$ or $x\ge X_c=x(y_c)$.
+Here are explicit bounds for the constants in
+$x^{k-1}|U[H]^{(k)}(x)|\le C_k x^{-2\beta}$. Split at $x/2$ and
+$2x$. Put $I_j=\int_0^4 r|H^{(j)}(r)|\,dr$, bounded panelwise,
+and for $j=0,2$ set
+\[
+ B_j=I_j X_c^{\bar p+j-3}
+   + A_j\,2^{-(3-\bar p-j)}/(3-\bar p-j).
+\]
+This bounds $x^{\bar p+j-3}\int_0^{x/2}r|H^{(j)}(r)|\,dr$.
+On the left, $K_-\le c_1 r x^{-3/2}$ and
+$|\partial_r K_+|\le c_2 r x^{-5/2}$, by differentiation, with
+$c_1=(2^{3/2}+1)/2$ and $c_2=3(2^{5/2}+1)/4$.
+The contributions to $C_k/C_{\rm hp}$ for $k=0,1,2,3$ are
+bounded respectively by
+\[
+ 2\sqrt2\, B_0,\qquad d A_0 2^{\bar p-1}+c_2B_0,\qquad
+ c_1B_2,\qquad d A_2 2^{1+\bar p}+c_2 B_2 ,
+\]
+where $d=\sqrt2+\sqrt{2/3}$ and the odd orders again use integration
+by parts. On the middle interval add
+$A_k\max(2^{1-\bar p-k},2^{\bar p+k-1})\int_{1/2}^2 K_+(1,r)\,dr$,
+using the elementary root primitives. On the right add
+\[
+ \frac{2\sqrt2\,A_0\,2^{1/2-\bar p}}{\bar p-1/2}\quad(k=0),
+ \qquad
+ \frac{(1+\sqrt2) A_k\,2^{3/2-\bar p-k}}{\bar p+k-3/2}
+ \quad(1\le k\le3).
+\]
+These follow from the preceding right-tail estimates, using
+$K_+$ as a majorant also for $k=2$.
+
+For the quotient use $g\ge g(0)-y_cG_1>0$ and the interval
+lower bound $D>0.05$. To see the decay in the differentiated
+bounds put $w_j=(y\partial_y)^j(yQ)$. In addition to
+$L(sw_0)=2s\eta w_0-2\beta s^2w_1$, one has
+\[
+\begin{aligned}
+ L^2(sw_0)&=4s\eta(\eta-s)w_0-12\beta s^2\eta w_1
+                 +4\beta^2s^3 w_2,\\
+ L^3(sw_0)&=8s\eta(s^2-4s\eta+\eta^2)w_0
+             -8\beta s^2\eta(7\eta-4s)w_1\\
+           &\quad+48\beta^2s^3\eta w_2-8\beta^3s^4w_3 .
+\end{aligned}
+\]
+Replace $Q^{(i)}$ in $w_j$ by absolute bounds from quotient
+differentiation with $G_i$ and the lower bound on $g$. This gives
+nonnegative majorants $W_j$ increasing with $j$ and divisible by $y$.
+The terms containing $\eta$ in the last two formulas cost at most
+$16\eta W_1$ and $64\eta W_2$, respectively, since $\beta<1/2$.
+Also $|L^j\eta|\le2^j j!\,\eta$ for $1\le j\le3$
+by $L\eta=-2s\eta$. Differentiate $h=\bar c/D$ with the fixed
+lower bound for the denominators. Every term bounding a positive
+order derivative contains $y$ or $\eta$. As
+$\eta/\eta(X_c)=(y/y_c)^{1/\beta}$, these bounds shrink at least
+by $y/y_c$ from their values at $y_c$. Finally
+\[
+ y/y_c\le (1+X_c^{-2})^\beta (x/X_c)^{-2\beta},
+ \qquad 2q-1/2<2\beta .
+\]
+This controls the entire weighted tail, including the factor
+$x^{2q-1/2}$ multiplying the bounds for $x\Delta_2$ and
+$x^2\Delta_3$.
+
+\paragraph{From the enclosed profile to the transport coefficients.}
+Here and in the transfer estimates write $c=\tcT$, $\ell=\tcL$,
+$b=c\lambda_0$, $C=C_{\rm hp}$ and $\Theta=\Theta^*$.
+Bars denote reference quantities, in particular
+$\bar\Theta=H$, $\bar v=v_{\rm ref}$ and $\bar U=U[H]$.
+Write $U=U[\Theta]$ when there is no ambiguity. Let $\delta$ mean true minus
+reference at the \emph{same} $x$. Use
+\[
+ a=1/20,\quad X=100,\quad q=39/100,\quad
+ E(x)=(1+x^2)^{-q},\qquad {\cal B}={\rm B}(1/4,q-1/4).
+\]
+Constants on the right-hand sides below can be replaced everywhere by
+interval bounds in the appropriate direction. All scalar differences
+use the certified parameter intervals and the reference scalars.
+The reference joins give $r=r_{\rm lo}+\|\delta_{\rm join}\|_1
+\le 3.784\cdot10^{-15}$ in coefficient space.
+
+First $|\delta f|\le B_f E$. On the finite panels take $B_f=17^q r$.
+For a global bound use the larger of this and
+\[
+ r\left(1+\frac{\|\bar g\|_{\mathcal A}+
+       \|\bar g'\|_{\mathcal A}+2r}{2e\,d}\right),\qquad
+ d=\tfrac12\min(p,\bar p)-q>0.04,
+\]
+where $\mathcal A$ denotes the sum of absolute Chebyshev coefficients.
+Indeed change $g$ first, at fixed argument, then vary $p$ in the
+reference expression. With $R=1+x^2$, the outside factor contributes
+$\frac12\log R$, and $|\partial_p y|=\frac12 y\log(R/17)$.
+Use $\sup_{R\ge1}R^{-d}\log R=1/(ed)$. This avoids differentiating the
+unknown coefficient tail. For $|\bar f|\le F E$ take the maximum of
+$\|\bar g\|_{\mathcal A}$ and the four finite coefficient sums
+multiplied by $(1+x_{m+1}^2)^q$.
+
+The sharp integral needed for $u=U[\Theta]/x$ is
+\[
+ \int_0^\infty \frac{y}{x}\Kodd(x,y)E(y)\,dy\le {\cal B}/2 .
+\]
+Indeed, for $|\xi|=x$ the left side equals
+$(4\pi)^{-1}\int_{\R^3}|\xi-z|^{-5/2}E(|z|)\,dz$
+by integrating the polar angle. Both radial factors decrease.
+Writing each as an integral of indicators of balls, the volume of each
+intersection is largest at coincident centers. At $x=0$ the integral
+is $\int_0^\infty y^{-1/2}E(y)\,dy={\cal B}/2$.
+The same argument on $\R$ with $|x-y|^{-1/2}$ gives
+$\int_0^\infty\Keven(x,y)E(y)\,dy\le{\cal B}$, where $\Keven$ uses
+the sum of the two inverse square roots in~\eqref{eq:U-op}.
+In particular $\|\delta u\|_\infty\le C B_f{\cal B}/2$.
+
+Set $V=v/(cx)$ and choose $m\le\bar V\le M$ with
+$m\ge0.999998$, $M\ge1/(1-\bar p)$. These bounds on the reference
+ratio follow by enclosing $\bar f/(\bar f+x\bar f')$ on 80 equal cells
+per finite panel and $1/(1-\bar p s-2\bar\beta s y \bar g'/\bar g)$
+on 120 equal cells in $y$, where $s=x^2/(1+x^2)$ and
+$\bar\beta=(\bar p-1/2)/2$.
+Using $v'(0)=c$, $\bar v'(0)=\bar c$ gives
+\[
+ V=1+\lambda_0(u-u(0)),\qquad
+ \bar V=1+\bar\lambda_0(\bar u-\bar u(0))
+             -(\Delta_0/x-\Delta_1(0))/\bar c .
+\]
+Thus with $e_V=(E_0+E_{10})/\bar c$ one may take
+\[
+ \|\delta V\|_\infty\le B_V=
+ \lambda_0 C B_f{\cal B}+r(M-1+e_V)/\bar\lambda_0+e_V .
+\]
+Since $\Theta'=f/V$, put
+\[
+ \bar D=\bar c m,\quad D=c(m-B_V)>0,\quad
+ F_1=F/m,\quad B_1=(B_f+F_1B_V)/(m-B_V).
+\]
+Then $\bar v\ge\bar D x$, $v\ge D x$,
+$|H'|\le F_1 E$, and $|\delta\Theta'|\le B_1 E$.
+
+Differentiating the whole-line convolution with the odd extension
+of $\Theta$ gives
+\[
+ U'(x)=-C\int_0^\infty\Keven(x,y)\Theta'(y)\,dy.
+\]
+One can first cut off at large radius, since the boundary terms are
+$O(y^{1/2-p})$ and the derivative integral converges locally uniformly
+at infinity. This gives continuous $v'$ and hence continuous
+$\Theta''$ for $x>0$ by the profile equation. For
+$P=\|\bar v'\|_\infty$ the defect $\Delta_1$ gives
+$\|\bar U'\|_\infty\le (P+\bar\ell+E_1)/\bar b$. Consequently
+\[
+ \begin{aligned}
+ \|\delta v/x\|_\infty&\le d_0=cB_V+|\delta c|M,\\
+ \|\delta v'\|_\infty&\le d_1=|\delta\ell|+b C B_1{\cal B}
+                  +|\delta b|(P+\bar\ell+E_1)/\bar b+E_1 .
+ \end{aligned}
+\]
+For $N=(c-v')\Theta'=v\Theta''$ both the true and the reference
+identities are exact. Thus
+\[
+ \begin{aligned}
+ |\delta N|&\le B_N E,\qquad
+ B_N=(|\delta c|+d_1)(F+B_f)/(m-B_V)+(\bar c+P) B_1,\\
+ |xH''|&\le F_{(2)} E,\qquad F_{(2)}=(\bar c+P)F_1/\bar D,\\
+ |x\delta\Theta''|&\le B_2 E,\qquad B_2=(B_N+d_0 F_{(2)})/D .
+ \end{aligned}
+\]
+
+\paragraph{Regularity at zero and the second derivative.}
+A bound of order $1/x$ cannot be used at zero. To improve it put
+\[
+ L(s)=|1-s|^{-1/2}+(1+s)^{-1/2}-2s^{-1/2},\qquad
+ J_t=\int_0^\infty |L(s)|s^t\,ds .
+\]
+Direct integration gives $\int_0^\infty L=0$ and $J_0\le8$
+(use the triangle inequality below 1 and positivity above 1).
+For $t=1/2,1$ the routine \texttt{\_compute\_idiff\_iv} integrates
+by interval ranges of width $1/100$ up to 2, except within $1/100$
+of 0 and 1. Near 0 integrate $2s^{t-1/2}$ and bound the other
+coefficient by $1+0.99^{-1/2}$. Near 1 use
+$|L|\le |1-s|^{-1/2}+2s^{-1/2}$.
+For $s\ge2$ the even binomial series gives
+\[
+ 0\le L(s)\le\tfrac34s^{-5/2}+\tfrac{35}{48}s^{-9/2}
+\]
+since the coefficients after degree four decrease and the geometric
+factor is at most $4/3$.
+The difference $U'(x)-U'(0)$ equals
+$-C\sqrt x\int L(s)\Theta'(xs)\,ds$.
+Thus any constant can be subtracted from the derivative in this
+integral.
+
+Take $h_j$ bounding $|H^{(j)}|$ on $[0,1/4]$ for $j=1,2$ and
+on $[0,a]$ for $j=3$, by the coefficient sums after differentiation.
+Then $|H'(y)-H'(0)|\le\max(h_2,8F_1)y$ globally. Put
+\[
+ A=CJ_1\max(h_2,8F_1),\qquad
+ G=\bar b A+E_{1,3/2},\qquad H_0=G h_1/\bar D .
+\]
+It follows that $|\bar U'(x)-\bar U'(0)|\le A x^{3/2}$ and for
+$0<x\le a$ that $|\bar c-\bar v'|\le G x^{3/2}$ and
+$|H''|\le H_0\sqrt{x}$.
+
+For $t=0,1/2,1$ in this order, let $s=t+1/2$ and take
+$Y_t y^t$ bounding $|\delta\Theta'(y)-k_t|$ on the half-line,
+where $k_0=0$ and $k_t=\delta\Theta'(0)$ otherwise. Start with
+$Y_0=B_1$. Subtract the two velocity derivatives at zero to obtain
+\[
+ |\delta(c-v')|\le T_s x^s,\qquad
+ T_s=b C J_t Y_t+|\delta b| A a^{3/2-s}+E_{1,s}
+ \quad (0<x\le a).
+\]
+For each $s$, bounds $G_s x^s$ on $|\bar c-\bar v'|$ and
+$H_s x^{s-1}$ on $|H''|$ may use, respectively,
+\[
+ \begin{aligned}
+ (G_{1/2},G_1,G_{3/2})&=(\sqrt a G,\sqrt a\,\bar b A+E_{1,1},G),\\
+ (H_{1/2},H_1,H_{3/2})&=(H_0,h_2,H_0).
+ \end{aligned}
+\]
+Subtract $v\Theta''=N$ to get
+\[
+ |\delta\Theta''|\le M_s x^{s-1},\qquad
+ M_s=\frac{T_s(h_1+B_1)+G_s B_1+d_0 H_s}{D}.
+\]
+For $s=1/2,1$ this supplies the next $Y_s$ by integrating on
+$(0,a]$ and using $2B_1$ beyond $a$, which gives
+\[
+ Y_s=\max(M_s/s,\,2B_1 a^{-s}).
+\]
+Integration down to zero is valid by continuity of the first derivative
+and integrability of the majorant. We conclude
+$|\delta\Theta''|\le M_{3/2}\sqrt{x}$ on $(0,a]$.
+
+\paragraph{Odd convolution bounds for the third derivative.}
+The derivative $\Theta'$ extends evenly, and $\Theta''$ is locally
+integrable and $O(y^{-1-2q})$ at infinity. A second differentiation gives
+\[
+ U''(x)=-C\int_0^\infty\Kodd(x,y)\Theta''(y)\,dy.
+\]
+The integral is continuous for $x>0$ and the equation gives a
+continuous third derivative there.
+For either input $H''$ or $\delta\Theta''$ take a bound
+$L_0\sqrt{y}$ for $y\le a$ and $L_1 E(y)/y$ beyond $a$, using the
+pairs $(H_0,F_{(2)})$ and $(M_{3/2},B_2)$ respectively. We give the
+majorants for the convolution without $C$. Write
+\[
+ k(s)=\Kodd(1,s),\qquad
+ c_o=\frac{2}{\sqrt{1/2}(1+\sqrt{1/2})},\quad
+ J_o=2\bigl(\sqrt2\log(1+\sqrt2)+\pi/\sqrt2\bigr).
+\]
+Rationalizing gives $k(s)\le c_o s$ below $1/2$ and
+$k(s)\le c_o s^{-3/2}$ above 2. We have
+$\int_0^\infty k(s)\,ds=4$ and $\int_0^\infty k(s)\,ds/s=\pi$,
+both below $J_o$. For the latter split at 1 and substitute
+$\sqrt{|1-s|}$ and $\sqrt{1+s}$ in the respective terms with
+a common cutoff at zero. The two pieces are
+$2\log(1+\sqrt2)$ and $\pi-2\log(1+\sqrt2)$.
+
+For $x\le a$ the bound is
+\[
+ \begin{aligned}
+ x^{3/4}\bigg[&
+ L_0 a^{1/4}\Big({\rm B}(5/4,1/2)+2\cdot2^{1/4}
+                         +4c_o 2^{-1/4}\Big)\\
+ &+ L_1\Big(2a^{-1/2}(2/a)^{3/4}
+                    +\tfrac23 c_o a^{-3/2}a^{1/4}\Big)\bigg].
+ \end{aligned}
+\]
+Indeed, for $y\le a$ replace $\sqrt{y}$ by $a^{1/4}y^{1/4}$,
+scale $y=xs$, and split at $s=1,2$. For $y\ge a$ and $x\le a/2$
+use $c_o x y^{-3/2}$. For $a/2\le x\le a$ the kernel increases
+with $x$ up to $a$, giving at most
+$a^{-1/2}(\pi-2\log(1+\sqrt2))<2a^{-1/2}$
+after integrating against $1/y$.
+
+On $a\le l\le x\le u\le X$ use
+\[
+ \begin{aligned}
+ L_0 P_0(l,u)&+ L_1\left[
+ c_o l^{-3/2}\int_a^{\max(a,u/2)} y^{-2q}\,dy
+             +J_o l^{-1/2} E(l/2)\right],\\
+ P_0(l,u)&=
+ \begin{cases}
+  2\sqrt a(\sqrt{u}+\sqrt a),& l\le 2a,\\
+  (2/5)c_o a^{5/2} l^{-3/2},& l>2a .
+ \end{cases}
+ \end{aligned}
+\]
+This splits at $a$ and, in the second range, at $x/2$.
+For $l\ge4$ one may replace the integral up to $x/2$ by the
+integral from zero to $x/2$, bounding the resulting product by
+$c_o l^{-1/2-2q}2^{2q-1}/(1-2q)$. In particular on $x\ge X$
+use $x^{-1/2-2q}$ times
+\[
+ L_0(2/5)c_o a^{5/2} X^{-1+2q}
+ + L_1\left(c_o\frac{2^{2q-1}}{1-2q}+J_o2^{2q}\right).
+\]
+
+Take $E_2(x)=E_{2,n}x^{3/4}, E_{2,m}, E_{2,f}x^{-1/2-2q}$
+in the three successive ranges. The preceding bounds give
+\[
+ \begin{aligned}
+ |\bar v''|&\le\bar b|\bar U''|+E_2(x),\\
+ |\delta v''|&\le b|\delta U''|+|\delta b|\,|\bar U''|+E_2(x).
+ \end{aligned}
+\]
+Conversely $|\bar U''|\le(|\bar v''|+E_2(x))/\bar b$
+if interval evaluation of the quotient gives a better starting point.
+For the last derivative put $R_2\ge|\bar c-2\bar v'|$ and
+$d_2=|\delta c|+2d_1$. Subtraction of the differentiated equations
+gives
+\[
+ \begin{aligned}
+ \bar v |H'''|&\le R_2|H''|+|\bar v''||H'|,\\
+ v |\delta\Theta'''|&\le d_2(|H''|+|\delta\Theta''|)
+     +R_2|\delta\Theta''|\\
+ &\quad+|\delta v''|(|H'|+|\delta\Theta'|)
+     +|\bar v''||\delta\Theta'|+d_0 x |H'''|.
+ \end{aligned}
+\]
+One may use $R_2=\bar c+2P$ globally.
+Near zero this gives $|x\delta\Theta'''|\le C_3\sqrt{x}$
+by using the first line in the second and $x^{3/4}\le a^{1/4}\sqrt x$.
+For $x\ge X$ bound $|x^2 H'''|$ and $|x^2\delta\Theta'''|$
+by multiples of $x^{-2q}$, using $x^{1/2-2q}\le X^{1/2-2q}$
+in the velocity terms. These estimates use no bound on $\Delta_3$.
+
+For the middle range subdivide each of the three finite panels
+above $a$ into 16 equal cells and $[4,X]$ into 32 geometric cells.
+On $[l,u]$ take the interval lower bound on $\bar v$ minus $u d_0$
+as a verified positive lower bound on $v$. On the finite panels
+evaluate the reference derivatives directly. For the sharper local
+bound when subtracting $N$ one may use
+\[
+ |\delta(c-v')|\le
+ \min\left\{|\delta c|+d_1,\;
+     8 b C B_1\sqrt u+
+     |\delta b|\frac{|\bar c-\bar v'|+2E_1}{\bar b}+2E_1\right\}.
+\]
+This uses the $J_0$ estimate and the defect at both $x$ and $0$.
+On $[4,X]$ bound the reference derivatives by the estimates above
+and obtain a lower bound on $\bar v$ from $\bar v/x$ in $y$.
+Throughout take the minimum of the global second derivative
+difference bound and $(|\delta N|+u d_0|H''|)/\inf v$ on the cell.
+
+\paragraph{Operator norm of the kernel difference.}
+Work on $L^2(dx)$ with weight factors in the kernels.
+Set $\beta=\bw$, $w(x)=(1+x^2)^{\beta/2}$,
+$P_j=C(b|\delta\Theta^{(j)}|+|\delta b|\,|H^{(j)}|)$.
+For $\delta K_1,\delta K_3,\delta K_4$ the respective squared norms are bounded by the
+integrals over $x>0$ of
+\[
+ \begin{aligned}
+ &w(x)^2|\delta v''|^2
+   \min\left\{\tfrac12{\rm B}(1/2,\beta-1/2),
+                         \frac{x^{1-2\beta}}{2\beta-1}\right\},\\
+ &\tfrac{100}{3}w(x)^2(2P_2)^2,\qquad
+  \tfrac{200}{3}w(x)^2(xP_3)^2 .
+ \end{aligned}
+\]
+Indeed integrate the squared kernels in the second variable $r$.
+For $K_1$ use $\int_x^\infty w(r)^{-2}\,dr$.
+The primitive in $K_3$ is bounded by $4\sqrt r$ by concavity
+when $x\le r$ and by rationalization when $x>r$.
+The primitive in $K_4$ has that same $x$-derivative and vanishes
+at $x=0$, so $4x\sqrt r$ suffices. Now
+$16\int_0^\infty r w(r)^{-2}\,dr=100/3$ and we allow twice this
+for $K_4$. Integrate the majorants at zero using the powers
+$x^{3/2},x,x$ respectively and use interval ranges times cell lengths
+in the middle. On the last ray $w^2\le(1+X^{-2})^\beta x^{2\beta}$
+gives powers $x^{-4q}$ and $x^{-2-4q+2\beta}$, both integrable.
+
+For $K_2$ put $\nu=\beta-2q=0.46$.
+The difference is bounded in modulus by
+\[
+ C(b B_1+|\delta b|F_1)
+ (1+x^2)^{\nu/2} \Kodd(x,r) (1+r^2)^{-\beta/2}.
+\]
+To bound $M(z)=\int_0^\infty k(s)s^{-z}\,ds$ split at $1/2$ and 2.
+For $-1/2<z<2$ this gives
+\[
+ M(z)\le
+ \frac{c_o 2^{z-2}}{2-z}+
+ \max(2^z,2^{-z})(\sqrt2+2)
+ +\frac{c_o 2^{-1/2-z}}{1/2+z}.
+\]
+After removing the scalar prefactor the row integral is at most
+$2^{\nu/2}\max(J_o,M(\beta))$, using the input weight bound
+$1$ below $x=1$ and $r^{-\beta}$ above, then scaling $r=xs$.
+The column integral is at most $M(0)+M(-\nu)$ by
+$(1+x^2)^{\nu/2}\le1+x^\nu$ and $x=rs$.
+Here $\beta\ge\nu+1/2$ absorbs both powers at infinity.
+Schur's test now applies to the \emph{difference} kernel.
+
+The inputs are the binary64 upper endpoints archived in
+\path{reference_deltas_iv}. Using these endpoints, the function
+\path{compute_iv_profile_ball_bounds} gives
+\[
+ \begin{aligned}
+ (\|\delta K_j\|)_{j=1}^4
+ &\le(1.262\cdot10^{-7},\,3.719\cdot10^{-11},\,
+       3.688\cdot10^{-8},\,1.031\cdot10^{-6}),\\
+ \|\delta\Kdef\|&\le1.194\cdot10^{-6}.
+ \end{aligned}
+\]
+The sum uses the bounds before display rounding and the same deflation in both
+operators. Finally the bounds for $d_0,d_1$ yield
+\[
+ \begin{aligned}
+ \|\delta v/\bar v\|_\infty&\le d_0/\bar D\le1.744\cdot10^{-12},\\
+ \|\delta D_2\|_\infty&\le|\delta c|+\tfrac32d_1+\beta d_0
+                    \le4.038\cdot10^{-11},\\
+ \|\delta c_{\rm loc}\|_\infty&\le|\delta c|+2d_1+\beta d_0
+                    \le5.360\cdot10^{-11}.
+ \end{aligned}
+\]
+Here $\|\bar c_{\rm loc}\|_\infty\le
+\|\bar D_2\|_\infty+P/2\le6.009$, even with the additional allowance
+$\|\beta x\bar v/(1+x^2)\|_\infty$ made in the certificate.
+
+\subsection{Kernel bounds in the reference coordinate}
+\label{sec:weighted-k2}
+
+In this subsection $\tau,\sigma$ are reference times at $x,y$, respectively.
+Set $v=v_{\rm ref}$, $D=D_{2,\rm ref}$, $W=W_0=\sqrt{-D-7/200}$,
+$w=\sqrt{w_2}$ and $\kappa=-\bar c_\theta\bar\lambda_0 C_{\rm hp}$.
+The two square roots of the Jacobian in $J_{\rm ref}KJ_{\rm ref}^{-1}$
+give the factors
+\[
+ \begin{aligned}
+ (a_1,\alpha,a_3,a_4)(\tau)
+   &=\sqrt{v(x)}w(x)\big(v''(x),-\kappa H'(x),
+             2\kappa H''(x),\kappa H'''(x)\big),\\
+ \beta(\sigma)&=\sqrt{v(y)}/w(y).
+ \end{aligned}
+\]
+Here $\alpha,\beta$ denote multipliers only. Put $S_+=\sqrt{x+y}$,
+$S_-=\sqrt{|x-y|}$, $J_3=2(S_++\operatorname{sgn}(y-x)S_-)$,
+$J_4=4(S_+^3-S_-^3)/3$, and $k=\Kodd=S_-^{-1}-S_+^{-1}$.
+The reference kernel is the sum of
+\[
+ K_{2,\rm ref}=\alpha k\beta,\qquad
+ S=(a_1\mathbf1_{\sigma\ge\tau}+a_3J_3+a_4J_4)\beta-F_2.
+\]
+All products denote kernels in $d\sigma$. In particular the singular
+part is positive. A separate singular kernel estimate is needed since
+its square has a nonintegrable diagonal.
+
+\paragraph{Cells and derivatives.}
+Use 5,148 cells in $x$ between cuts $x_-<10^{-88}$ and $x_+>10^{99}$.
+The log-spaced proposals are supplemented by uniform finite-panel
+grids and split at the exact joins. Outward neighbors of each join
+enclose its location. The actual cells are disjoint up to endpoints.
+Monotonicity of $\tau$ gives an upper measure $d_i$ by subtracting
+the lower bound at the left endpoint from the upper bound at the right.
+
+For the interval evaluation of $H$ and $v$ use Taylor coefficients up
+to order 12 on each branch. In the far panel the coefficients are for
+$X=x(1+r)$ and the functions $H(X)/(x(1+x^2)^{-\bar p/2})$ and $v(X)/x$.
+In particular the powers come from
+$(1+2s r+s r^2)^a$, $s=x^2/(1+x^2)$, by the identity
+$P(P^a)'=aP'P^a$. For either normalized jet $J_j$ its log derivative is
+$(j-1+\nu)J_j+(j+1)J_{j+1}$ with $\nu=\bar p s$ for $H$ and
+$\nu=0$ for $v$. Intersect estimates with the mean-value enclosures
+from the nearer endpoint, descending in order. The polynomial values
+at centers use Clenshaw's recurrence. A residual at index $j$ multiplies
+$T_j$ by linearity of the recurrence, so the sum of the absolute
+residual bounds suffices. Bound the last Taylor derivative by its
+coefficient sum. The same procedure in ordinary $x$ applies on the
+finite branches. No derivative across a join is used in this step.
+
+For clarity, the ratio defining $v$ need not be differentiated by
+interval division near infinity. With $z=(1+x^2)^{-1}$,
+$y_f=(17z)^{\bar\beta}$ and $P=1+(1-z)(2r+r^2)$, the normalized
+profile is $(1+r)P^{-\bar p/2}g(y_fP^{-\bar\beta})$.
+At $(y_f,z)=(0,0)$ the normalized velocity equals
+$\bar c_\ell(1+r)$. For orders two through four take derivatives
+of the jet quotient with respect to these two parameters and multiply
+their suprema by $y_f$ and $z$. For $x\ge10^{14}$ one can use
+$z\le10^{-20}y_f$, $y_f\le2x^{-3/8}$, so the resulting enclosures
+retain the decay $x^{-3/8}$. At zero cancel $x$ in $v/x$ first.
+Interval substitution on 120 cells of each panel for the global
+bounds, and on the fine cells for the kernel factors, gives
+\[
+ \begin{gathered}
+ 1/4\le v/x,v'\le3,\quad |xv''|\le4,\quad
+ -1.40\le D\le-0.16194896,\quad |\dot D|\le 5.76,\\
+ D=\bar c_\theta-\tfrac32v'+\bw s v/x,\qquad
+ \dot D=(v/x)\big[-\tfrac32 xv''+\bw s(v'+(1-2s)v/x)\big].
+ \end{gathered}
+\]
+Dots denote reference time derivatives. These bounds apply to the
+reference even if the coefficient intervals for some parameters are
+widened to include the true values.
+
+\paragraph{Direct sum estimate.}
+Let $M_{ij}$ majorize the $L^2$ norm of the block from cell $j$ to
+cell $i$. For $u_j=\|f\|_{L^2(I_j)}$ the triangle inequality gives
+$\|(Kf)|_{I_i}\|_2\le(Mu)_i$. Thus $\|K\|\le\|M\|_2$.
+For separated cells use the absolute interval supremum times
+$\sqrt{d_i d_j}$. For coincident or adjacent cells take $v_-$
+a lower bound on $v$ on their union. Then
+\[
+ |x-y|\ge v_-|\tau-\sigma|,\qquad
+ \sup_t\int_I |t-s|^{-1/2}\,ds\le \sqrt{8|I|}.
+\]
+Indeed the maximum for an interval occurs at the midpoint.
+Schur's test on this \emph{pair} gives the entry
+\[
+ \sup_{I_i\times I_j}\left|
+ \alpha\beta\,\frac{S_+-S_-}{S_+}\right|
+ \sqrt{8/v_-}\,(d_i d_j)^{1/4}.
+\]
+Use $S_+-S_-=2\min(x,y)/(S_++S_-)$ off the diagonal.
+The normalized table divides entries by $\sqrt{d_i d_j}$.
+A singular factor bounded in block norm is entered with both signs,
+so its combination with regular terms costs the sum of their
+bounds. In mixed derivatives first collect the entire coefficient
+of $S_-^{-1}$ and then add its symmetric norm interval to the
+regular term. In particular the singular coefficient of
+$\partial_\sigma\mathcal L J_4$ is
+$v(x)v(y)-v(y)^2(S_+-S_-)/S_+$ with $\mathcal L=\partial_\tau+\partial_\sigma$.
+Where square sums are used, the Frobenius norm of the
+comparison matrix suffices. With weights $\sqrt{d_i}$ the row
+and column tests on $M$ are precisely the two measure-weighted sums
+of the normalized table.
+
+For $K_{2,\rm ref}$ use the stronger test below. Round each entry
+up to binary32, giving $B\ge M$ entrywise. Starting with the vector
+of square roots of the upper measures, ten normalized iterations of
+$B^TB$ with a positive floor propose $u>0$. The proof requires just
+\[
+ B^TBu\le y,\qquad y_i\le L^2 u_i\quad\text{for every }i.
+\]
+Indeed the row sums of $\operatorname{diag}(u)^{-1}B^TB
+\operatorname{diag}(u)$ are at most $L^2$, so the largest eigenvalue
+of $B^TB$ is at most $L^2$. The same test can improve any of the
+other block estimates. Neither convergence nor an approximate
+eigenvalue is used.
+
+The upward storage step takes the binary32 successor after rounding.
+For a nonnegative binary64 dot product of length $n$ the computed
+value $s$ is replaced by an upward neighbor of
+$s(1+n2^{-50})+n2^{-1022}$, before applying the transpose.
+This covers the relative error since each path has at most $n+1$
+roundings and $(1-2^{-53})^{-n-1}\le 1+2(n+1)2^{-53}$ here.
+The extra term covers gradual underflow. The archive stores $u,y,L$
+in \texttt{K2\_comparison}. The scalar check reads their exact
+binary values. A separate replay forms both products directly from
+the cell bounds, without a binary32 table or a matrix library.
+It checks $M^TMu\le y$ for its own valid block majorant $M$.
+
+\paragraph{Omitted intervals.}
+The following details justify a common allowance for the block
+integrals, including those differentiated below. Put
+\[
+ \begin{gathered}
+ P_j(x)=\min(1,\sqrt x)\max(1,x)^j,\qquad
+ E_c(x)=\min(x^{1/4},x^{-0.18}),\\
+ X=\max(x,y),\qquad r=\min(x,y)/X,\qquad
+ L_d=1+|\tau-\sigma|^{-1/2}.
+ \end{gathered}
+\]
+Applying $v\partial_x$ up to twice to each multiplier, the same
+jet bounds give the following simultaneous envelopes, including
+both infinite intervals.
+\[
+\begin{array}{c|rrrrr}
+ &a_1&a_3&a_4&\alpha&\beta\\\hline
+ j&0.38&-0.13&-1.13&0.87&-0.74\\
+ \text{multiplier of }P_j&10^4&10^4&10^4&10^3&100
+\end{array}
+\]
+For example $w\sqrt v$ grows at most like $x^{1.74}$ at infinity,
+and $v''$ decays at least like $x^{-1-3/8}$. For the derivatives
+of $\sqrt v\,w^{\pm1}$ use logarithmic derivative
+$v'/2\pm\bw s v/x$ and its time derivative. This gives the same
+powers. For the two infinite intervals the jet calculations above
+use $0\le x\le10^{-88}$ and $0\le z\le1.1\cdot10^{-28}$,
+$0\le y_f\le1.2\cdot10^{-5}$, respectively.
+
+Since $|\log(x/y)|\ge|\tau-\sigma|/4$,
+$\sqrt X/S_-\le 2L_d$ by $e^u\ge1+u$. With $b=P_{-0.74}(y)$
+each of
+\[
+ \begin{aligned}
+ &P_{0.38}(x)b\,\mathbf1_{x\le y},&&
+ P_{-0.13}(x)b\sqrt X\min(1,y/x),\\
+ &P_{-1.13}(x)b\min(x,y)\sqrt X,&&
+ P_{0.87}(x)b\,r/\sqrt X
+ \end{aligned}
+\]
+is at most $E_c(x)E_c(y)$ by ordering $x,y,1$. For instance the last
+quotient for $x\ge y\ge1$ is $x^{-0.45}y^{0.44}\le1$.
+These four tests preserve the small argument in $J_3,J_4,k$.
+In units of the indicated spatial factors times $L_d$, bounds on
+$J_3,J_4$ for the identity, $\partial_\sigma$,
+$\mathcal L=\partial_\tau+\partial_\sigma$, and
+$\partial_\sigma\mathcal L$ are respectively
+$(4,8),(9,12),(22,24),(41,100)$.
+To see this, put $m=(v(x)-v(y))/(x-y)$ and
+$p=(v(x)+v(y))/(x+y)$. Then $|m|,|p|\le3$ and
+$|m-p|\le16r$ by subtraction for $r\le1/2$ and the separate
+bounds otherwise. Use $\mathcal L S_-=mS_-/2$,
+$\mathcal L S_+=pS_+/2$,
+$\partial_\sigma J_3=v(y)(S_+^{-1}+S_-^{-1})$ and
+$\partial_\sigma J_4=2v(y)(S_+-\operatorname{sgn}(y-x)S_-)$.
+For the mixed derivative of $J_4$ use
+\[
+ v(x)v(y)(S_+^{-1}+S_-^{-1})
+ +2v(y)v'(y)(S_+-\operatorname{sgn}(y-x)S_-)-v(y)^2 k .
+\]
+For $k,\mathcal Lk,\mathcal L^2k$ the corresponding bounds are
+$4,14,172$. Indeed the two slopes $m_2,p_2$ for $vv'$ satisfy
+$|m_2|\le21$, $|p_2|\le9$, $|m_2-p_2|\le60r$, and
+\[
+ \begin{aligned}
+ \mathcal L k&=-\tfrac12(mk+(m-p)/S_+),\\
+ \mathcal L^2 k&=(3m^2/4-m_2/2)k+
+ [3(m-p)(m+p)/4-(m_2-p_2)/2]/S_+.
+ \end{aligned}
+\]
+For $|\tau-\sigma|\ge0.09$ use $\sqrt X/S_-\le7$ and
+$S_-^{-3}-S_+^{-3}=k(S_-^{-2}+(S_-S_+)^{-1}+S_+^{-2})$.
+A single time derivative of $k$ then costs at most $1300r/\sqrt X$.
+For the subtracted convolution below, $|a(\sigma)|\le2\cdot10^5 E_c(y)^2$
+and $E_c(y)/E_c(x)\le e^{0.75|\tau-\sigma|}$. For smaller separations
+the velocities on the connecting interval differ by factors below two.
+The formula for $F_\tau$ below then gives
+$|F_\tau|\le10^7 E_c(x)E_c(y)$, using $x/y\in[e^{-0.27},e^{0.27}]$
+and $|\partial_\tau m_x|\le3m_x$.
+
+With $W^{-1}\le3$, $W\le2$, panel widths at most 2, and
+$|D|\le2$, $|\dot D|\le100$, the resulting bound for each ordinary
+kernel used below is $10^{11}E_c(x)E_c(y)L_d$. For example the
+regular part of the second transport derivative costs at most
+$12\cdot10^6(109+4\cdot136+8\cdot109)$ in these units.
+In the simultaneous derivatives the multiplier products cost at most
+$10^6$ per term before the factors above, and $xP_j\le P_{j+1}$.
+The diagonal multipliers are bounded directly by the corresponding
+products. The Gaussian columns and their first two derivatives are
+bounded by $10^{11}\exp(-\operatorname{dist}(\tau,[-18,18])^2/9)$
+by absorbing the quadratic into half the exponent. The omitted
+times are below $-100$ or above $70$, so the Gaussian product tails
+cost less than $10^{-90}$ by integration of the squared majorant.
+
+Set $\epsilon=\max(x_-^{1/4},x_+^{-0.18})$.
+When the fixed variable is outside the cuts use the full integral
+of the other $E_c$ against $4\,d\log x$. Otherwise its integral
+is restricted to the two tails and gains the same factor $\epsilon$.
+For the singular part at time distance below one use one factor
+$\epsilon$ and integrate $|t|^{-1/2}$ directly. Thus both Schur
+sums cost at most
+\[
+ 10^{11}\epsilon[8(4+1/0.18)+4]+10^{-90}
+ \le 81\cdot10^{11}\epsilon+10^{-90}\le 8.486\cdot10^{-6}.
+\]
+Adding this allowance to each finite estimate gives
+$\|K_{2,\rm ref}\|\le0.662721$ and $\|S\|\le3.289819$.
+In particular $\|K_{\rm def,ref}\|\le3.952540$.
+These estimates cover the full line. The exterior projections used
+below are needed only for the compression.
+
+\paragraph{Transfer on the bounded contour.}
+Set $\gamma=7/200$ and work throughout in physical $L^2(dx)$
+or its fixed image under $J_{\rm ref}$. Let $A_*,A$ be the true
+and reference transports, $R_*,R$ their resolvents, and
+$T_*=R_*K_{\rm def,*}$, $T=RK_{\rm def,ref}$, with stars indexing
+the enclosed solution. The velocity comparison gives the same
+maximal domain, and the real part bounds give
+$\|R_*\|,\|R\|\le\rho=(\operatorname{Re}z+\gamma_{\min})^{-1}$
+with $\gamma_{\min}\ge0.161948$. Write
+$\mu=\|\delta v/v_{\rm ref}\|_\infty$, $C=\|c_{\rm loc,ref}\|_\infty$,
+$d_c=\|\delta c_{\rm loc}\|_\infty$, $K\ge\|K_{\rm def,ref}\|$.
+The reference equation controls the derivative, since
+$v_{\rm ref}\partial_x T=(c_{\rm loc,ref}-z)T+K_{\rm def,ref}$.
+Consequently
+\[
+ \begin{aligned}
+ T_*-T &= R_*[\delta\Kdef+(A_*-A)T],\\
+ \|T_*-T\|&\le \rho\left\{\|\delta\Kdef\|+\mu K+
+            [\mu(|z|+C)+d_c]\rho K\right\}.
+ \end{aligned}
+\]
+In particular the operator norm on each of the four compressed
+blocks changes by at most this quantity. For the whole half-disk
+use $|z|\le\sqrt{20^2+\gamma^2}$ and $\operatorname{Re}z\ge-\gamma$,
+giving an error below $9.43\cdot10^{-6}$. This comparison uses no
+boundedness of $A_*-A$ on $L^2$.
+
+\paragraph{Exterior resolvent estimate in the fixed weight.}
+Write $\gamma=7/200$ and suppose $\operatorname{Re} z\ge-\gamma$.
+In the following calculation $\tau,\sigma$ are reference times,
+$x=x(\tau)$, $y=x(\sigma)$, $v=v_{\rm ref}$,
+$D=D_{2,\rm ref}$, $A=-\partial_\tau+D$ and $W=\sqrt{-D-\gamma}$.
+Use a star for the true transport $A_*$, its real part $D_*$ and
+$W_*=\sqrt{-D_*-\gamma}$, all viewed in the same space, and write
+$R_*=(z-A_*)^{-1}$. Take bounds
+\[
+ 0<u_0\le W^2\le u_1,\quad
+ \|D_*-D\|_\infty\le\delta,\quad k=1-\delta/u_0>0,\quad
+ u_1+\delta\le g=4-\gamma .
+\]
+Thus $kW^2\le W_*^2\le(2-k)W^2$. In physical space, and hence
+after the fixed conjugation,
+\[
+ A_*=(1+m)A+E,\qquad m=v_*/v-1,\qquad
+ E=c_{\rm loc,*}-c_{\rm loc,ref}-m c_{\rm loc,ref}.
+\]
+Write $\mu<1$ for a bound on $\|m\|_\infty$ and $e$ for the sum of the
+local coefficient error and $\mu\|c_{\rm loc,ref}\|_\infty$.
+The true dissipation coefficient is understood in the
+quadratic form sense, so the real part of the equation for $u=R_*W_*f$ gives
+$\operatorname{Re}\langle W_*u,f\rangle\ge\|W_*u\|^2$. Consequently
+\[
+ C=W_*R_*W_*,\qquad
+ \|2C-I\|\le1,\qquad \|C\|\le1,\qquad \|WR_*W\|\le 1/k .
+\]
+
+\paragraph{Subtracting a convolution.}
+Put $\lambda=3/2$, $h_\lambda(r)=|r|^{-1/2}e^{-\lambda|r|}$,
+and write $H_\lambda$ for convolution by $h_\lambda$.
+With $a(\sigma)=\alpha(\sigma)\beta(\sigma)/\sqrt{v(y)}$,
+split the reference kernel as
+\[
+ K_{2,\rm ref}=H_\lambda M_a+R_2 ,
+\]
+where $M$ denotes multiplication. To differentiate the difference
+$R_2$, put $r=\tau-\sigma$, $S_+=\sqrt{x+y}$ and
+\[
+ \begin{aligned}
+ m_x&=\int_0^1 v(x(\sigma+qr))\,dq, &
+ \partial_\tau m_x&=\int_0^1 q(vv')(x(\sigma+qr))\,dq,\\
+ F(\tau,\sigma)&=\frac{\alpha(\tau)\beta(\sigma)}{\sqrt{m_x}}
+                    -a(\sigma)e^{-\lambda|r|},&
+ \overline F'&=\int_0^1 F_\tau(\sigma+qr,\sigma)\,dq .
+ \end{aligned}
+\]
+Here $x-y=rm_x$ and $F(\sigma,\sigma)=0$. For $r\ne0$ use
+\[
+ F_\tau=\left(\dot\alpha(\tau)-
+  \frac{\alpha(\tau)\partial_\tau m_x}{2m_x}\right)
+  \frac{\beta(\sigma)}{\sqrt{m_x}}
+  +\lambda\operatorname{sgn}(r)a(\sigma)e^{-\lambda|r|}.
+\]
+The two cancellations give
+\[
+ \begin{aligned}
+ R_2&=\operatorname{sgn}(r)\sqrt{|r|}\,\overline F'
+                    -\alpha(\tau)\beta(\sigma)/S_+,\\
+ \partial_\tau R_2&=\frac{F_\tau-\overline F'/2}{\sqrt{|r|}}
+       -\frac{\dot\alpha(\tau)\beta(\sigma)}{S_+}
+       +\frac{\alpha(\tau)\beta(\sigma)v(x)}{2S_+^3}.
+ \end{aligned}
+\]
+The dot denotes a reference time derivative. On cells touching the
+diagonal or with separation lower bound below $0.09$, the enclosures
+of $v,vv',\alpha,\dot\alpha$ over the intervening cells bound the
+averaged terms, using the factor $1/2$ for $\partial_\tau m_x$.
+The one-sided derivatives of the exponential use the sign of $r$,
+with both signs allowed on a diagonal cell. Use the block estimate for
+$|r|^{-1/2}$ and the triangle inequality with the smooth terms.
+On other pairs differentiate the original difference directly.
+Continuity across $r=0$ excludes a diagonal mass.
+
+\paragraph{Differentiating the regular part.}
+For a triple $c=(c_1,c_3,c_4)$ of row coefficients let
+\[
+ \begin{aligned}
+ P(c)&=(c_1\mathbf1_{\sigma\ge\tau}+c_3J_3+c_4J_4)\beta(\sigma),\\
+ N(c)&=M_{c_1\beta}+
+       \big[c_3(\tau)v(x)\Kodd(x,y)\beta(\sigma)\big],\\
+ \mathcal D c&=(Dc_1-\dot c_1,\ Dc_3-\dot c_3-vc_4,\ Dc_4-\dot c_4).
+ \end{aligned}
+\]
+Brackets in $N$ denote an integral kernel. Put $a^\circ=(a_1,a_3,a_4)$,
+$p^\circ=\mathcal D a^\circ$,
+$S=P(a^\circ)-F_2$, $B=P(p^\circ)-AF_2$ and
+$B_2=P(\mathcal D p^\circ)-A^2F_2$.
+Since $\partial_x J_4=J_3$, $\partial_x J_3=-\Kodd$ and
+$-\partial_\tau\mathbf1_{\sigma\ge\tau}=\delta_\sigma$,
+\[
+ AS=B+N(a^\circ),\qquad
+ AB=B_2+N(p^\circ)-\sum_{j=1}^4\delta_{\tau_j}[B]_j ,
+\]
+where the second identity is distributional and $\tau_j$ are the
+profile joins. The first derivative of $J_3$ is locally integrable,
+and there is no jump of $J_3$ itself. The joined profile is $C^3$,
+so $v$ is $C^2$ and only $\dot a_1,\dot a_4$ contribute to
+the right-minus-left row jump $[B]_j$. Its kernel is
+\[
+ -\big([\dot a_1]_j\mathbf1_{\sigma\ge\tau_j}
+             +[\dot a_4]_j J_4(x(\tau_j),y)\big)\beta(\sigma).
+\]
+These distribution identities follow first on smooth compactly
+supported inputs and extend by the block and row bounds. In particular
+$S,R_2$ map into $H^1$, and $B$ has piecewise $H^1$ outputs.
+
+Let $[L]_+=\|WLW^{-1}\|$ and $[L]_-=\|W^{-1}LW^{-1}\|$.
+For $N$ take the sum of the multiplication and integral bounds.
+The jump cost in the reference calculation is
+\[
+ J=2^{-1/2}\sum_j\|[B]_j W^{-1}\|\le 3.04\cdot10^{-6}.
+\]
+Indeed each row norm comes from integrating its squared modulus in
+$\sigma$. For the two omitted ends use $|[\dot a_i]_j|\le10^6$ for
+$i=1,4$, $W^{-1}\le3$, $d\sigma\le4\,d\log y$. On $y\ge10^{99}$
+use $J_4\le32\sqrt y$, $\beta\le100y^{-0.74}$. On $y\le10^{-88}$
+the indicator vanishes, $J_4\le16y$ and $\beta\le100\sqrt y$.
+Thus $3\cdot10^{10}((10^{99})^{-0.24}+10^{-88})$ suffices
+per row before the factor $2^{-1/2}$.
+
+For this factor, a unit impulse at true time $s_0$ propagates on
+$s\ge s_0$ with modulus at most $\exp(-\int_{s_0}^s W_*^2)$,
+using the true time representation of $W_*$. Its squared $W_*$ norm
+is at most $1/2$ by integration. In true time a reference output is
+multiplied by $\sqrt{v_*/v}$ and composed with the inverse time
+change, so its jump scales by at most $\sqrt{1+\mu}$.
+Returning to the $W$ norm, the total propagated jump cost is at most
+$\sqrt{(1+\mu)/k}\,J\le (1+\mu)J/k$.
+
+Put $G=R_2+S$, $L_1=AR_2+N(a^\circ)$. Use the bounds
+\[
+ \begin{aligned}
+ f&=[R_2]_+ + [S]_+,& b&=[B]_+,\\
+ \mathcal C_1^0&= f+[AR_2]_-+[N(a^\circ)]_-,&
+ \mathcal C_2^0&= b+[B_2]_-+[N(p^\circ)]_-+J .
+ \end{aligned}
+\]
+The symbol for each norm here may denote its certified upper
+endpoint. The record \path{piece1_outer_half_plane} uses the
+first and second regular derivative fields for $b$ and
+$\mathcal C_2^0-b$, respectively. Their suffixes describe the
+initial norm estimates. Each stored value bounds the operator norm
+even when the block comparison improves on a square integral.
+The two resolvent identities are
+\[
+ \begin{aligned}
+ zR_*G&=G+R_*\big((1+m)L_1+mB+EG\big)+R_*B,\\
+ zR_*B&=B+R_*A_*B.
+ \end{aligned}
+\]
+For the second equality use the piecewise derivative and the four
+propagated impulses, as follows also by integrating the Volterra
+formula by parts on each interval. This placement of $mB$ avoids
+differentiating $m$. For the part of $A_*B$ away from joins use $(1+m)AB+EB$.
+Since $[R_*H]_+\le[H]_-/k$ and $[H]_-\le[H]_+/u_0$,
+we obtain for $z\ne0$
+\[
+ \begin{aligned}
+ {[R_*G]_+}&\le \mathcal C_1/|z|+\mathcal C_2/|z|^2,\\
+ \mathcal C_1&=\frac{1+\mu}{k} \mathcal C_1^0+\frac{ef+\mu b}{ku_0},\qquad
+ \mathcal C_2=\frac{1+\mu}{k} \mathcal C_2^0+\frac{eb}{ku_0}.
+ \end{aligned}
+\]
+
+\paragraph{Convolution in true time.}
+Let $\varphi(\tau)$ be the true time at $x(\tau)$.
+Then $\ell=(1+\mu)^{-1}\le\varphi'\le u=(1-\mu)^{-1}$.
+The true-time convolution with input multiplier $a\circ\varphi^{-1}$
+has reference kernel
+\[
+ \sqrt{\varphi'(\tau)\varphi'(\sigma)}\,
+ h_\lambda(\varphi(\tau)-\varphi(\sigma))a(\sigma).
+\]
+The absolute difference from $H_\lambda M_a$ is bounded by
+$\|a\|_\infty(u h_\lambda(\ell r)-\ell h_\lambda(u r))$
+by monotonicity. Its operator norm is at most
+\[
+ E_h=(u/\ell-\ell/u)\,2\sqrt{\pi/\lambda}\,\|a\|_\infty .
+\]
+Writing $\Delta_K$ for the operator norm error in the fixed
+deflated kernel, the two errors after applying $R_*$ cost at most
+$E_f=(E_h+\Delta_K)/(ku_0)$ in the fixed weighted norm.
+
+In true time set $R_c=(z+\partial_s+4)^{-1}$, with $s$ denoting
+that time. By the resolvent identity,
+\[
+ W_* R_* =
+ \left(W_*+C(g/W_*-W_*)\right)R_c
+ =\left(\frac{W_*+g/W_*}{2}
+  +(2C-I)\frac{g/W_*-W_*}{2}\right) R_c .
+\]
+Both scalar multipliers in the last expression decrease for
+$0<W_*\le\sqrt g$ and are nonnegative. Their norm sum is at most
+$g/\sqrt{ku_0}$. The input contributes at most
+$\|a/W\|_\infty/\sqrt{k}$, and changing the similarity from $W_*$
+to $W$ costs at most $\sqrt{(2-k)/k}$.
+
+The convolution multiplier, obtained by integrating the two
+half-lines with the Gamma integral, is
+\[
+ \widehat h_\lambda(\xi)=
+ \sqrt{2\pi}\,\frac{\sqrt{\lambda+\sqrt{\lambda^2+\xi^2}}}
+                        {\sqrt{\lambda^2+\xi^2}} .
+\]
+For $\operatorname{Re}(z+\gamma)\ge0$ and $|z+\gamma|\ge R$,
+Plancherel gives $\|R_c H_\lambda\|\le P_\lambda(R)$, where
+\[
+ P_\lambda(R)=
+ \sup_{0\le\theta\le\pi/2,\,\xi\in\R}
+ \frac{\widehat h_\lambda(\xi)}
+ {\sqrt{(g+R\cos\theta)^2+(\xi+R\sin\theta)^2}} .
+\]
+Indeed scale $z+\gamma$ and $\xi$ simultaneously by
+$R/|z+\gamma|$. The denominator cannot increase and the numerator
+cannot decrease. Conjugation gives the quarter-circle.
+To enclose the supremum use 40 equal angle cells. On each,
+enclose $R\sin\theta$ in $[t_-,t_+]$ and cover
+$[-t_+-12,-t_-+12]$ by 50 subintervals and $[-12,12]$ by 30.
+Use the smallest possible absolute frequencies in the numerator
+and denominator separately. Off both windows $|\xi|$ and
+$|\xi+R\sin\theta|$ are at least 12.
+
+For $|z+\gamma|\ge R>\gamma$ this gives
+\[
+ \|T_*(z)\|_W\le\Phi_W(R)=
+ \sqrt{\frac{2-k}{k}}\,
+ \frac{g\|a/W\|_\infty}{k\sqrt{u_0}}P_\lambda(R)
+ +E_f+\frac{\mathcal C_1}{R-\gamma}+\frac{\mathcal C_2}{(R-\gamma)^2}.
+\]
+These bounds apply also to the reference operator by setting the
+errors to zero, which only decreases the majorant. The 120-subinterval
+global bounds per profile panel give $E_f\le9.405\cdot10^{-6}$,
+$\mathcal C_1\le8.718084$ and $\mathcal C_2\le23.057695$.
+Using unrounded enclosures, the radius-specific estimates are
+\[
+ \begin{array}{c|rrrr}
+ R &19.375&20&23&100\\ \hline
+ \text{upper bound for }\Phi_W(R)&0.96716&0.94050&0.83500&0.27993
+ \end{array}
+\]
+The column at 20 uses the contour calculation. The other three
+use the resolvent calculation, which recomputes the global bounds
+on 160 subintervals per panel. Each column bounds the full exterior
+at its own radius. The alternative $10^6$ used at small radii
+holds throughout the half-plane, including on segments crossing
+$|z+\gamma|=0.1$, by
+$\|W R_* W\|\le1/k$ and $\|\Kdef\|<3.956$.
+
+
+We divide $[-46,22]$ into 69 panels with the four reference join
+times as shared endpoints. Let $P_N$ denote orthogonal projection
+onto panelwise Legendre polynomials of degree at most 24, extended
+by zero outside the window. Thus $N=1725$ and $Q_N=I-P_N$.
+We identify the compression with its zero extension when comparing
+operators.
+
+\subsection{Bounds on the complementary projections}
+\label{sec:projection-closures}
+
+In this subsection all operators are at the reference profile until
+the last transfer. Let $P=P_N$, $Q=I-P$ and write $Q_i$ for the part
+of $Q$ on the window, $Q_-,Q_+$ for the two exterior restrictions.
+Let $H_p$ be multiplication by the panel length on each panel and by
+zero elsewhere, $h=\|H_p\|_\infty$, $s=\sqrt{u_0}$,
+$R=(z-A)^{-1}$, $K=S+K_{2,\rm ref}$ and $T=RK$.
+Here $S$ is the regular kernel including the fixed subtraction.
+Use daggers for Hilbert adjoints. On the vertical leg $z=-\gamma+it$
+we have
+\[
+ \|R\|\le s^{-2},\qquad \|WR^\dagger\|\le s^{-1}.
+\]
+The latter follows by testing the equation against its solution.
+
+\paragraph{Legendre inequalities.}
+Panelwise, for $j=1,2$ and $u$ piecewise $H^j$,
+\[
+ \|Q_i u\|\le C_j\|H_p^j u^{(j)}\|,\qquad
+ C_1^2=1/2600,\quad C_2^2=2609/17461150245 .
+\]
+For $C_1$ integrate against the Legendre equation on $[-1,1]$.
+The derivatives of the orthonormal polynomials of positive degree,
+divided by $\sqrt{k(k+1)}$, are orthonormal with weight $1-\xi^2$.
+Bessel's inequality on degrees above $24$ and scaling by half the
+panel length prove the claim. For $C_2$ use the integral of the
+$k$th orthonormal polynomial, $k\ge1$. It vanishes at both endpoints
+and its two coefficients at $k\pm1$ have absolute values
+$[(2k+1)(2k+1\pm2)]^{-1/2}$. Bound the square of each coefficient
+of $u$ by twice the sum of the two squared contributions from $u'$,
+and repeat with $u''$. With
+\[
+ w_j=\frac{2}{(2j+1)(2j+3)}+\frac{2}{(2j-1)(2j+1)}
+\]
+the resulting multiplier of the squared $j$th coefficient of $u''$
+before scaling is bounded by
+\[
+ \frac{2w_{j+1}\mathbf1_{j+1\ge24}}{(2j+1)(2j+3)}+
+ \frac{2w_{j-1}\mathbf1_{j-1\ge24}}{(2j-1)(2j+1)},\qquad j\ge23 .
+\]
+For $j\ge25$ both summands decrease, so it suffices to compare
+$23,24,25$. The maximum is $16C_2^2$.
+
+\paragraph{A split at the diagonal.}
+Write $K_2=K_{2,\rm ref}$, $d=|\tau-\sigma|$ and
+$\chi=(1-d/\delta)_+$, $0<\delta\le\delta_0=0.05$.
+Here $\delta_0$, the cut $0.3$ and all entries of the tent grid
+denote the exact binary64 values in
+\path{certify_part2_unconditional_morse0.py}.
+Put $N=\chi K_2$, $F=(1-\chi)K_2$ (pointwise products of kernels).
+With $m_x=|x-y|/d$, let $A$ bound $|\alpha\beta|/\sqrt{m_x}$
+on this strip, including any specified nonnegative output and input
+multipliers. Then $\|N\|\le(8/3)\sqrt\delta\, A$ by integrating
+$\chi d^{-1/2}$ in either direction. For all outputs one can take
+\[
+ A_{\rm all}=\|a\|_\infty
+ \exp\big((\|\dot w/w\|_\infty+\|v'\|_\infty/2)\delta\big)
+\]
+by writing the coefficient as
+$a(\tau)(w(x)/w(y))\sqrt{v(y)/m_x}$.
+For output in the window take extrema over all cells intersecting
+the strip, including the intervening velocities for $m_x$.
+Use this also for the transposed kernel, with the roles of the
+multipliers reversed.
+
+Here is the estimate for the derivative in the output variable,
+before any multiplication by a discontinuous panel width.
+Write $v_o$ for its velocity and $P$ for $|\alpha\beta|$ times
+the requested absolute multipliers. For $d\le l$ take upper bounds
+\[
+ A_l\ge \frac{P}{\sqrt{m_x}}\max(1,v_o/m_x),\qquad
+ B_l\ge P/S_+,\qquad C_l\ge Pv_o/(2S_+^3).
+\]
+For the part where the derivative falls on $(1-\chi)k$,
+the integral up to $\delta$ in either direction is at most
+\[
+ 4(1-e^{-\omega\delta}/2)A_\delta/\sqrt\delta
+       +2B_\delta+\delta C_\delta,\qquad \omega=\|v'\|_\infty .
+\]
+Indeed differentiating $d/S_-$ gives, up to sign,
+$(1-v_o/(2m_x))/\sqrt{dm_x}$. The ratio lies between
+$e^{\pm\omega\delta}$, and $\cosh(\omega\delta)\le2$ gives the stated
+absolute bound. The term $d/S_+$ gives the two remaining contributions.
+For $\delta\le l_1<d\le l_2$ add
+\[
+ 2(l_1^{-1/2}-l_2^{-1/2}) A_{l_2}+2(l_2-l_1)C_{l_2}
+\]
+on the successive strips to $\delta_0$ and $0.3$.
+For $d>0.3$ use the differentiated kernel on the cell cover.
+For the term differentiating $\alpha$ or $\beta$ use the full
+absolute kernel bound with that factor differentiated. These are the
+four derivative bounds in \path{part2_integrals.py}, function
+\texttt{constants}. They include the far collars. The continuous
+tent introduces no boundary mass. All estimates using $H_p$ as a
+multiplier differentiate first, separately on the open panels.
+
+\paragraph{Forward projection.}
+Let $f$ be a unit input in a class for which
+$N_j\ge\|H_p^j PTf\|$. Put $D_z=|z|+\|D\|_\infty$,
+$B_z=D_z^2+\|\dot D\|_\infty$. For $u=Tf$ write
+$u_n=RNf$, $u_f=u-u_n$ and take
+\[
+ n=s^{-2}\|N\|,\qquad q_n=\min\{n,C_1(D_z h n+\|H_p N\|)\}.
+\]
+As throughout these inequalities each norm on the right may be
+replaced by a proved upper bound. The differential equation gives
+$\|Q_i u_n\|\le q_n$. On differentiating
+$u_f'=(D-z)u_f+(S+F)f$ one obtains
+\[
+ \|H_p^2 u_f''\|\le B_z\|H_p^2 u_f\|+
+ D_z(\|H_p^2 S\|+\|H_p^2 K_2\|)
+ +\|H_p^2\partial_\tau S\|+\|H_p^2\partial_\tau F\|.
+\]
+Here $0\le F\le K_2$ pointwise, and $\partial_\tau S$ includes
+the negative diagonal multiplier from the step. Since
+$\|H_p^2 u_f\|\le N_2+h^2(\|Q_i u\|+n)$, the right side with
+$N_2+h^2 n$ in place of $\|H_p^2 u_f\|$, times $C_2$, plus $q_n$,
+divided by $1-C_2 B_z h^2$, bounds $\|Q_i u\|$.
+Alternatively use
+\[
+ \|Q_i u\|\le
+ C_1(D_z N_1+\|H_p S\|+h\|K_2\|)/(1-C_1 D_z h).
+\]
+Only positive denominators are used.
+
+\paragraph{Adjoint projection.}
+Set $g=R^\dagger f$, $u=T^\dagger f$, $\xi=-it$ and
+$e=W^2 g-f$. Then $g'=\xi g+e$. For a kernel $B$ let
+$\mathcal L B=(\partial_\tau+\partial_\sigma)B$.
+Integration by parts gives
+\[
+ (B^\dagger g)'=\xi B^\dagger g+B^\dagger e+(\mathcal L B)^\dagger g.
+\]
+This is first a distributional identity on test functions.
+The block estimates extend it by density. Simultaneous translation
+leaves both the step and the tent unchanged. For the singular factor,
+use $x-y=(\tau-\sigma)m_x$ to differentiate at fixed $\tau-\sigma$,
+with domination by an integrable inverse square root. The coefficients
+of $K_2$ have two continuous time derivatives, so no join masses occur
+in $\mathcal L^2 K_2$.
+
+For concision write $[B]_{j,M}$ for an absolute block bound
+on $\|H_p^j B^\dagger M\|$ for the indicated input multiplier $M$.
+Take
+\[
+ \begin{aligned}
+ G_j={}&\sum_{B=S,K_2}
+  \left\{([B]_{j,W}+[\mathcal L B]_{j,W^{-1}})/s+[B]_{j,1}\right\},\\
+ Z={}&[\mathcal L K_2]_{2,W^{-1}}/s,\\
+ G'={}&\sum_{B=S,F}
+   \left\{[\partial_\sigma B]_{2,W}/s+[\partial_\sigma B]_{2,1}\right\}
+     +[\partial_\sigma\mathcal LS]_{2,W^{-1}}/s\\
+ &+[\mathcal L K_2]_{2,W}/s+[\mathcal L K_2]_{2,1}
+           +[\mathcal L^2 K_2]_{2,W^{-1}}/s.
+ \end{aligned}
+\]
+In $\partial_\sigma S$ include $M_{a_1\beta}$ and in
+$\partial_\sigma\mathcal LS$ include $M_{(a_1\beta)^{\boldsymbol\cdot}}$.
+The latter follows by differentiating the coefficient along the diagonal.
+Use the strip estimates for $\partial_\sigma F$.
+Then $\|H_p^j(u'-\xi u)\|\le G_j$. For $u_f=(S+F)^\dagger g$
+the same estimate holds since $1-\chi$ multiplies the singular
+terms after simultaneous differentiation. Differentiating once more,
+differentiate $(\mathcal L F)^\dagger g$ by the integration by parts
+identity, and $(\mathcal L S)^\dagger g$ directly. This gives
+\[
+ \|H_p^2 u_f''\|\le t^2\|H_p^2 u_f\|+|t|(G_2+Z)+G'.
+\]
+If $N_j\ge\|H_p^j Pu\|$ and $n=\|\mathbf{1}_{[-46,22]} N^\dagger W^{-1}\|/s$,
+then $\|H_p^2 u_f\|\le N_2+h^2(n+\|Q_i u_f\|)$. The output
+restriction in $n$ suffices since both $P$ and $Q_i$ vanish
+off the window.
+The two bounds for $\|Q_i u\|$ are therefore
+\[
+ \frac{C_1(|t|N_1+G_1)}{1-C_1|t|h},\qquad
+ n+\frac{C_2[t^2(N_2+h^2n)+|t|(G_2+Z)+G']}{1-C_2 t^2 h^2}.
+\]
+A third one is $n+C_1[\,\partial_\sigma(S+F)\,]_{1,W^{-1}}/s$.
+Each split can be optimized over the tested tent radii.
+
+\paragraph{Exterior projections and inflow.}
+For the adjoint add $s^{-2}\|KQ_\pm\|$ in quadrature to the interior
+estimate. For the forward operator use $s^{-2}\|Q_\pm K\|$, adding
+to the upper-end bound, before squaring, the propagation from below
+$T_+=22$. Causality excludes an analogous lower-end term.
+The missing operator factors through the value at $T_+$, so its norm
+is at most
+\[
+ \frac{1}{\sqrt{2}s}
+ \left\|\int_{\tau\le T_+}e^{-\int_\tau^{T_+}W^2}
+                      |K(\tau,\cdot)|\,d\tau\right\|_2 .
+\]
+Use disjoint inner time intervals for a lower sum of the exponent
+integral. On each input cell bound the functional by summing block
+norms times the output cell's square root measure and the supremum
+of the exponential there. The omitted block allowance costs at most
+its norm divided by $\sqrt{2}s$ inside the displayed norm.
+
+Truncating the Volterra integral at $-46$ in the compression incurs a
+separate error. Propagation on either side of the cut has a factor
+$1/(\sqrt2 s)$, so take $\iota=\|Q_-KP\|/(2s^2)$ with a specialized
+bound. Enclose $a=x(-46)$ by $\exp(-46\bar c_\theta)/f_{\rm ref}$
+on $[0,2\exp(-46\bar c_\theta)]$, where $f_{\rm ref}>1/2$.
+In $dx$ restrict to $0<x<a\le y$. After taking the row multipliers
+$w(v'',-\kappa H',2\kappa H'',\kappa H''')$ out in absolute suprema,
+the squared norm bounds for the four terms are
+\[
+ \begin{gathered}
+ a(1+1/(2\bw-1)),\qquad 8\sqrt2 a,\qquad
+ a(16a^2/3+32/(2\bw-2)),\\
+ 64(a^5/15+a^3/(3(2\bw-2))).
+ \end{gathered}
+\]
+For the second use the row bound $4\sqrt x$ and column bound
+$2\sqrt a$. For the third and fourth use
+$J_3^2\le32y$, $J_4^2\le64 x^2 y$ on $y\ge a$ and
+$\int_0^\infty y/w(y)^2\,dy=1/(2\bw-2)$, which even allows the
+positive polynomial terms to be dropped. Add the Gaussian tail
+by $\int_r^\infty e^{-u^2}du\le e^{-r^2}/(2r)$ for $r>0$.
+
+\paragraph{Selection of the seeds.}
+First use $\|H_p^j PTP\|$ in the forward estimate and
+$\|PTP H_p^j\|$ in the adjoint estimate for inputs in $P$.
+This gives $c\ge\|QTP\|$ and $b\ge\|PTQ\|$, respectively.
+For inputs in $Q$ repeat with $h^j b$ and $h^j c$, respectively.
+Both now bound $\|QTQ\|$. Each block may also use
+$\|W\|\|W^{-1}\|\Phi_W$ at the smallest applicable radius.
+To transfer these reference bounds to the true operator add the
+bounded-contour error once to each resulting block. The seed estimates
+on entire segments are justified below.
+
+\subsection{Enclosing the finite matrix and its variation}
+\label{sec:compression}
+\paragraph{The finite compression in reference time.}
+We give the quadrature bounds for the matrix on the 69 panels
+$[a_e,b_e]$ with widths $h_e$ and midpoints $m_e$.
+All four analytic branch changes use the true joined reference times,
+enclosed by evaluating $\log\Theta_{\rm ref}/\bar c_\theta$ at the
+corresponding rational endpoints. The remaining partition times are
+the specified binary numbers. The join displacement term in the
+error budget is therefore zero. In this calculation $x(\tau)$,
+$v$, $D$, $\alpha,\beta$ and $a_j$ are reference quantities.
+Let $\phi_{e l}(\tau)=\sqrt{(2l+1)/h_e}\,P_l(2(\tau-m_e)/h_e)$
+on its panel and zero elsewhere, with $P_l(1)=1$ and $0\le l\le24$.
+Write $j$ for a combined input index and set
+\[
+ \begin{aligned}
+ f_j&=(K_{\rm nl,ref}-F_2)\phi_j,\\
+ \psi(\tau)&=\bar c_\theta\tau-\tfrac32\log v(x(\tau))
+                  +\tfrac{\bw}{2}\log(1+x(\tau)^2),\\
+ W_z(\tau,\sigma)&=\exp\big(\psi(\tau)-\psi(\sigma)-z(\tau-\sigma)\big),\\
+ u_j(\tau)&=\int_{-46}^{\tau}W_z(\tau,\sigma)f_j(\sigma)\,d\sigma .
+ \end{aligned}
+\]
+Indeed $\psi'=D$. The required entries before adding the separately
+bounded inflow are $\int\phi_{el}u_j$. The point of the estimates
+below is to enclose these integrals for the exact $f_j$, including
+the variation between quadrature nodes.
+
+\paragraph{Rules and elementary error factors.}
+Put $\rho=5/4$ and let $\mathcal E$ be the filled Bernstein ellipse
+with semiaxes $41/40,9/40$. In the angular variable $t$ use
+\[
+ \theta=\tfrac\pi2(1+t),\qquad
+ \tau_e(t)=m_e-\tfrac{h_e}{2}\cos\theta,\qquad
+ A=9\pi/80,\qquad J=\tfrac\pi4\cosh A .
+\]
+On $\mathcal E$ the derivative has modulus at most $Jh_e$.
+For $a=(|u-1|+|u+1|)/2$ set $R(u)=a+\sqrt{a^2-1}$.
+Then $|P_l(u)|\le R(u)^l$. In fact, writing $u=(w+w^{-1})/2$
+with $|w|=R(u)$, the generating function factors as
+$(1-ws)^{-1/2}(1-w^{-1}s)^{-1/2}$. Its degree-$l$ coefficient is a
+combination of powers of $w$ between $-l$ and $l$ with nonnegative
+weights summing to one. Thus $|P_l(-\cos\theta)|\le e^{lA}$.
+
+For an analytic function bounded by $M$ on $\mathcal E$, the
+Gauss--Legendre rule of order $n$ on $[-1,1]$ has error at most
+$Q_n M$, and the degree-$(n-1)$ interpolant $I_n$ at the same
+nodes has $L^2(dt)$ error at most $B_n M$, where
+\[
+ Q_n=\frac{8\rho^{1-2n}}{\rho-1},\qquad
+ B_n=\frac{4\sqrt 2\,\rho^{1-n}}{\rho-1}.
+\]
+Indeed, the Laurent expansion in $w$ gives Chebyshev coefficients
+bounded by $2M\rho^{-k}$. Truncate through $2n-1$ for the rule, whose
+positive weights sum to two. For interpolation truncate through $n-1$.
+Both the remainder and its interpolant have $L^2$ norm at most
+$\sqrt2$ times the uniform remainder bound since the rule integrates
+the squared modulus of the interpolant exactly. We use $n=104$
+for angular integration and interpolation, $96$ for the square-root
+substitution below, and $88$ for a local Volterra integral.
+
+\paragraph{Real nodes and complex inverse maps.}
+The real rule brackets all $n$ roots by disjoint sign changes in
+$(-1,1)$ using the Legendre recurrence at 155 decimal digits, then
+encloses each weight $2/((1-t_i^2)P_n'(t_i)^2)$. For real inversion
+a proposed $X>0$ satisfies
+\[
+ |\log (x(\tau)/X)|\le
+ \|v'\|_\infty |\tau-\log\Theta_{\rm ref}(X)/\bar c_\theta|
+\]
+by $v(0)=0$ and $d\log x/d\tau=v/x$. Evaluate every branch meeting
+the resulting enclosure. At the main nodes let $B$ be the matrix
+of basis values and $\Omega$ the diagonal matrix of quadrature
+weights including $\tau'_e$. The certificate encloses the symmetric
+Gram matrix panel by panel. With
+$G=\max_e\|B_e^T\Omega_e B_e-I\|_1<10^{-11}$ it follows that
+$\|B^T\Omega^{1/2}\|_2\le\sqrt{1+G}$.
+For short real rules the Legendre values are also bounded by
+accumulating local recurrence defects. At fixed argument $|u|\le1$
+the homogeneous update $(a,b)\mapsto ((1+r)ua-rb,a)$ with
+$r=(l-1)/l$ decreases
+$(b-ua)^2+(1-u^2)a^2$ since the decrease is
+$(1-r^2)(b-ua)^2$. A defect of magnitude $\epsilon$ injected
+into the first component has energy at most $\epsilon^2$.
+Thereafter the first component grows by at most $\epsilon$
+in absolute value per step since the update is $ua-r(b-ua)$.
+Summing over defects gives the stated coefficient enclosures.
+
+For each of the five analytic expressions for the profile form
+$L(u)=\log\Theta_{\rm ref}(e^u)/\bar c_\theta$ in that branch.
+Use $u+\log f_{\rm ref}(e^u)$ for the numerator on finite branches.
+On the last branch use
+\[
+ (1-\bar p)u-\tfrac{\bar p}{2}\log(1+e^{-2u})+\log g(y).
+\]
+The logarithms here have arguments in the open right half-plane on
+the checked boxes. For each target time $\sigma$ in a complex box,
+take an approximate root $u_0$, an approximate reciprocal derivative
+$Y$, and a proposed radius $r$. Direct complex interval evaluation
+gives
+\[
+ d=\sup|Y(L(u_0)-\sigma)|,\qquad
+ q=\sup_{|u-u_0|\le r}|1-YL'(u)|,\qquad d+qr<r .
+\]
+Thus $u\mapsto u-Y(L(u)-\sigma)$ contracts the closed disk into
+itself and the root lies within $d+qr$ of $u_0$.
+
+A single convex polygon per branch contains the resulting rectangles,
+including those for auxiliary divided differences, their conjugates,
+and the real log-coordinates of the panel endpoints. The algorithm
+rounds horizontal endpoints outwards and heights upwards to a mesh of
+$1/512$, constructs the upper concave hull by integer determinants
+and reflects it. A rectangular cover of this polygon verifies
+$\operatorname{Re} L'>0$ and $|\operatorname{Im}u|<\pi/2$.
+These strict inequalities extend to a symmetric convex open neighborhood.
+Integrating the derivative on line segments proves injectivity, so
+all these enclosures select the same inverse. On each branch this
+also identifies the real solution by monotonicity. For any holomorphic
+target $\sigma(t)$ whose ellipse boundary has been enclosed this way,
+the whole ellipse maps into the simply connected image of that
+neighborhood. Indeed the boundary loop has winding zero about any
+omitted point, so the argument principle excludes an interior
+preimage of that point. This argument applies successively to the
+target times and to the transformed source times below for each
+fixed real auxiliary parameter. There are $69\cdot256=17664$ upper
+boundary arcs for the main angular variables. Conjugation supplies
+the other half for the real profile functions. For the exponential
+involving $z$ we bound both signs of the imaginary part.
+
+Here are details of the complex box evaluations. In the coordinate
+of a Chebyshev expansion use $R=\sup R(u)$ over the box or its
+upper bound from the two focal distances. Coefficient uncertainties
+$\epsilon_k$ cost $\sum_k\epsilon_k R^k$. Evaluate the polynomial at
+the center by the interval Clenshaw recurrence. For the variation
+of the first 21 terms use Taylor expansion through order two and
+bound the third derivative by the corresponding differentiated
+coefficient sum with powers of $R$. For each higher term use
+$\min(2R^k,k^2 R^{k-1}|\Delta u|)$, by the geometric sum for
+$T'_k$ in the variable $w$. For complex Legendre values the code
+also uses degree-five Taylor expansion via the differentiated
+three-term recurrence. On a disk of radius $r$ about the center
+inside a concentric circle of radius $r_c>r$, the Cauchy remainder
+is at most $R_c^l(r/r_c)^6/(1-r/r_c)$, using the focal bound $R_c$
+on that circle. All coefficient errors are compared with the
+interval tables of the joined reference.
+
+\paragraph{Source quadrature and removal of the diagonal.}
+Write $x=x(\tau)$, $y=x(\sigma)$ and $S_+=\sqrt{x+y}$.
+On the source side left of the target put $(m,M)=(y,x)$, and on
+the right put $(m,M)=(x,y)$. Continue these expressions with their
+assigned sides fixed. With $D_s=\sqrt{M-m}$ positive on the real
+interior, we use
+\[
+ \begin{aligned}
+ \Kodd&=\frac1{D_s}-\frac1{S_+}=\frac{2m}{D_s S_+(S_+ + D_s)},\\
+ J_3&=\begin{cases}4y/(S_+ + D_s)&\text{left},\\
+                         2(S_+ + D_s)&\text{right},\end{cases}
+ &J_4&=\frac{8m(2M+S_+ D_s)}{3(S_+ + D_s)} .
+ \end{aligned}
+\]
+Set $P=a_1\mathbf1_{\rm right}+a_3J_3+a_4J_4$ with row factors at
+$\tau$. The nonlocal kernel in reference time is
+$(P+\alpha\Kodd)\beta(\sigma)$.
+
+For source panel $c$ with $|c-e|\ge2$, the complex panel ranges are
+ordered. The smallest real part of a point on the right panel exceeds
+the largest modulus on the left. Boundary enclosures, the minimum
+principle and the maximum modulus principle prove this for the full
+ranges. Thus $S_+,D_s$ are principal roots, bounded below in real part
+by the square roots of the lower real bounds of $x+y,M-m$.
+For fixed real target node $i$ take $K_{ic}$ to bound the absolute
+kernel on the complex source panel using the preceding formulas,
+taking the smaller of the two bounds on $\Kodd$. The entrywise
+angular quadrature error (Q1) is at most
+\[
+ Q_{104}\,J\sqrt{h_c}\,K_{ic}\,L_l,\qquad
+ L_l=\sqrt{2l+1}\,e^{lA}.
+\]
+
+For the same and adjacent panels, split at the target if necessary
+and put $\sigma=\tau\pm u^2$, with minus on the left. On a common
+analytic branch let
+\[
+ d(\tau,\sigma)=\frac{x(\sigma)-x(\tau)}{\sigma-\tau},
+ \qquad D_s=u\sqrt d .
+\]
+Its diagonal value is $v(x(\tau))$. Using increasing $u$ on each
+side, the kernel times the differential becomes
+\[
+ 2\beta(\sigma)
+ \left[uP+\alpha\left(\frac1{\sqrt d}-\frac u{S_+}\right)\right]du .
+\]
+For real nodes $d$ is the mean velocity, hence between the endpoint
+velocities. The trapezoid error of this mean is at most
+$21\max v\,|\sigma-\tau|^2/12$ since
+$\partial_\tau^2 v=(v'^2+v v'')v$.
+Complex boundary boxes use direct division or the average
+of $v(x(\tau+s(\sigma-\tau)))$ over $0\le s\le1$, enclosing each
+subinterval of the segment with the same inverse. The divided
+difference extends analytically at coincidences. The boundary
+test $\operatorname{Re}d>0$ therefore extends inside.
+
+When an adjacent panel is across a profile join, use
+$y=x\pm u^2$ on the source branch instead. Now $D_s=u$ and the
+transformed kernel times the differential is
+\[
+ \frac{2\beta(\sigma)}{v(y)}
+ \left[uP+\alpha\left(1-\frac u{S_+}\right)\right]du,
+ \qquad \sigma=\log\Theta_{\rm ref}(y)/\bar c_\theta .
+\]
+Boundary positivity first gives $\operatorname{Re}y>0$, hence
+analyticity of the source profile, then
+$\operatorname{Re}\Theta_{\rm ref}(y)>0$ and finally
+$\operatorname{Re}(1/v(y))>0$ by
+$1/v=\Theta'_{\rm ref}/(\bar c_\theta\Theta_{\rm ref})$.
+These implications use the harmonic minimum principle in order.
+The logarithms agree with the real branches. In the far source rule the value at a box
+center can also be computed from the factored logarithm above.
+Indeed its imaginary part has magnitude below
+$(2-\bar p/2)\pi/2<\pi$ by the three right half-plane tests.
+At complex arguments
+the weight can be evaluated with
+$\log(1+y^2)=2\log y+\log(1+y^{-2})$ for $|y|>3/2$ in the right
+half-plane. The two expressions agree by continuation from positive
+$y$. On each inverse branch $v$ is holomorphic and nonzero since
+$v(e^u)=e^u/L'(u)$, and its positive boundary real part fixes the
+root in $\beta$. The rationalizations are valid throughout because
+$S_+^2-D_s^2=2m\ne0$.
+
+Map the real $u$ range $[u_0,u_1]$ affinely from $[-1,1]$ and
+denote the transformed kernel per $du$ by $k$. For either substitution
+use the bound (Q2)
+\[
+ Q_{96}\,\frac{u_1-u_0}{2}
+ \sqrt{\frac{2(2l+1)}{h_c}}\,
+ \max_{\text{arcs}}\left\{\sup|k|\,
+       \sup R(2(\sigma-m_c)/h_c)^l\right\}.
+\]
+The extra factor $\sqrt2$ is allowed by the normalization.
+The two suprema in braces use the same arc. The 266 time rules
+and eight spatial rules cover the two sides on each panel and
+both orientations at all adjacent pairs.
+
+\paragraph{Complex target bounds for the exact forcing.}
+Let $M_{ej}$ bound $|f_j(\tau_e(t))|$ on $\mathcal E$.
+For separated panels, use the preceding kernel bound with complex
+target and real source, multiplied by $\sqrt{h_c}$ since
+$\|\phi_{cl}\|_2=1$. Near the target we must continue the
+\emph{integral} past a panel end. Use the same two transformed
+kernels with $u=u_0+s(u_1-u_0)$, $0\le s\le1$. On the target
+panel put $u_0=0$. The upper endpoints for the left and right
+halves are respectively
+\[
+ \sqrt{h_e}\sin(\theta/2),\qquad \sqrt{h_e}\cos(\theta/2).
+\]
+These analytic signs matter beyond the real endpoints. For an
+adjacent source on the same branch the corresponding expression is
+now $u_0$, and $u_1$ is the principal square root of the oriented
+time distance to the opposite source endpoint. Across a join multiply
+$u_0$ by $\sqrt{d(\tau,\tau_b)}$ for the shared endpoint $\tau_b$
+on the target branch, and take $u_1$ from the oriented spatial
+distance to the other endpoint. In both cases
+\[
+ u_1-u_0=h/(u_1+u_0),\qquad
+ \zeta=\zeta_b\pm\big(s h-s(1-s)(u_1-u_0)^2\big),
+\]
+where $\zeta=\sigma$ or $y$, respectively, and $h$ is the source
+width in that variable. The upper radicand has positive real part
+by the boundary check, and the denominator cannot vanish because
+$u_1^2-u_0^2=h>0$. The preceding domain tests now apply for each
+fixed $s$. The regularized kernels are jointly continuous, analytic
+in $t$ and uniformly bounded on the compact parameter set. Thus
+their integrals continue holomorphically. The certificate sums the
+complex interval integrands on 64 or 128 equal closed $s$ cells,
+multiplying each by its length. In the spatial rule the source time
+can be enclosed from its value at a box center $y_0$ by adding
+$(y-y_0)/v([y])$, by integration on the segment within the box.
+On the same panel add both complex integrals before taking moduli.
+
+A second bound for adjacent panels uses the original real integral
+only on arcs with $-1<\operatorname{Re}t<1$. In this strip
+$\operatorname{Im}\tau_e(t)$ has the sign of $\operatorname{Im}t$.
+Vertical integration in this symmetric convex neighborhood shows that
+$\operatorname{Im} L(u)$ has the sign of $\operatorname{Im}u$,
+which is also the sign of $\operatorname{Im}e^u$ there.
+The oriented difference from a real source avoids the principal
+root cut, including for real interior targets. Hence the original
+integral and the transformed one agree by analytic continuation
+in the clipped ellipse. Where the boxes separate from zero, take
+the minimum with the Cauchy--Schwarz bound from 64 real source
+time cells integrating the squared kernel bound.
+
+For the deflation term, a Gaussian of width $3/2$ and center $c_0$
+has modulus bounded by
+\[
+ \exp\left(\frac{(h_e\sinh A/2)^2-
+       \operatorname{dist}(c_0,[m_e-h_e\cosh A/2,m_e+h_e\cosh A/2])^2}
+                     {2(3/2)^2}\right).
+\]
+In the positive term of the exponent the code replaces $h_e$ by
+the maximum panel width, which can only increase the bound.
+Combine with absolute column coefficients for envelopes of $U_{\rm sm}$
+and $V_{\rm sm}$. Apply the Q1 formula with the latter envelope in
+place of $K_{ic}$ to the source projections of $V_{\rm sm}$.
+Include their radii in the projected coefficients before using
+$U_{\rm sm}\operatorname{diag}(3/2,1/2)$ to complete $M_{ej}$.
+This also encloses the nodal forcing when combined with the numerical
+and analytic radii of Q1 and Q2. The Gaussian columns are defined by
+the stored coefficients. No accuracy of the singular-vector fit is
+required.
+
+\paragraph{Propagation and final projection.}
+Set $g$ to the certified reference decay gap and $M_e=(M_{ej})_j$.
+Thus $|W_z(\tau,\sigma)|\le e^{-g(\tau-\sigma)}$ for increasing
+real times in the calculation. For the binary contour nodes the
+gap is rounded down from $-\sup D-7/200$ by at least half a
+binary64 spacing at $g\in(1/8,1/4)$, more than the rounding of
+$7/200$. For each panel let $p_e$ bound the oscillation of
+$\operatorname{Re}\psi$ on $\tau_e(\mathcal E)$ using its boundary
+range. Define
+\[
+ \begin{aligned}
+ B_e(z)&=h_e\big[(-\operatorname{Re}z)_+\cosh A+
+        (\operatorname{Re}z)_+(\cosh A-1)\big],\\
+ W_e(r)&=\exp\left(p_e+B_e(z)+
+              r|\operatorname{Im}z|\,h_e\sinh(A)/2\right).
+ \end{aligned}
+\]
+For a real endpoint and a complex integration variable, or a complex
+target and real left endpoint, $W_e(1)$ bounds the modulus of the
+propagator. This includes angular integration on $[-1,t_i]$ by
+affine rescaling, since its ellipse is in $\mathcal E$ by convexity.
+Indeed the real span is at most $h_e\cosh A$. For a backwards
+displacement, clamp the real angular variable to the integration
+interval. The angular parameter overshoot is at most $1/40$,
+and the real displacement is at most
+$(h_e/2)(\pi/80+\cosh A-1)\le h_e(\cosh A-1)$.
+
+For a complex endpoint $t\in\mathcal E$ integrate from $-1$ to $t$
+along the straight segment in the angular variable. The clamped
+real part is nondecreasing, so the backwards displacement is at most
+$h_e(\cosh A-1)$ by comparing the two cosine values with their
+clamped real values. Indeed beyond the real endpoints the change
+from clamping is at most $1-\cos(\pi/80)<\cosh A-1$ and the
+real cosine multiplier lies in $[1,\cosh A]$. The imaginary part of
+$\tau_e$ keeps one sign except beyond a fold, where its magnitude
+is at most $\sin(\pi/80)h_e\sinh(A)/2$. Consequently $W_e(1.04)$
+suffices and the path length in reference time is at most
+$(81/40)Jh_e$.
+
+Write $C_{ej}=u_j(a_e)$ for the data from earlier panels,
+initially zero. By the exponential composition law the recursion is
+\[
+ C_{e+1,j}=W_z(b_e,a_e)C_{ej}+
+ \int_{a_e}^{b_e} W_z(b_e,\sigma)f_j(\sigma)\,d\sigma .
+\]
+At an interior node replace $b_e$ by the node time. At the right
+endpoint the order-104 rule incurs the entrywise error (Q3)
+$Q_{104}Jh_eW_e(1)M_{ej}$. At an interior node the source in the
+local integral is replaced by its angular interpolant. For exact
+nodal values its orthonormal Legendre coefficients in $t$ are
+\[
+ c_{kj}=\sum_i w_i\sqrt{(2k+1)/2}\,P_k(t_i)f_j(\tau_e(t_i)),
+ \qquad 0\le k<104 ,
+\]
+by quadrature exactness, where $w_i$ are the untransformed weights.
+Include all nodal radii in this product and set
+$N_{ej}=\sum_{k<104}\sqrt{(2k+1)/2}\,\rho^k|c_{kj}|$
+using upper endpoints. This bounds the interpolant on $\mathcal E$.
+The order-88 rule for this local integral incurs the entrywise error
+\[
+ Q_{88}Jh_eW_e(1)(1+t_i)N_{ej}/2 .
+\]
+Its interpolated values at subnodes use the cardinal polynomials
+$P_{104}(s)/((s-t_i)P'_{104}(t_i))$, with interval evaluation
+of the differences. Only the full-panel rule contributes to the
+next panel's incoming data.
+
+Two errors remain after the nodal calculation. First the use of an
+interpolant inside the panel costs in Frobenius norm at most
+\[
+ \eta_{I}=\sqrt{1+G}
+ \left(\sum_e\nu_e^2(h_e\pi/4) B_{104}^2\|M_e\|_2^2\right)^{1/2},
+ \qquad
+ \nu_e^2=\sum_i\Omega_{ei,ei}
+ \frac{1-e^{-2g(\tau_e(t_i)-a_e)}}{2g}.
+\]
+Indeed $\tau_e'\le h_e\pi/4$ on the real interval. Apply the
+$L^2$ interpolation estimate, then Cauchy--Schwarz to each Volterra
+integral and the Gram bound to the weighted array of errors.
+Second, for the outer angular projection (Q4), define the vector
+\[
+ B^{\rm in}_e=\sum_{c<e}
+ \frac{e^{-g(a_e-b_c)}-e^{-g(a_e-a_c)}}{g}\,M_c .
+\]
+This bounds $|C_{ej}|$ componentwise. On the complex target panel
+the norm of the row $(u_j)_j$ is therefore at most
+\[
+ H_e=W_e(1)\|B^{\rm in}_e\|_2+
+          W_e(1.04)(81/40)Jh_e\|M_e\|_2 .
+\]
+The angular quadrature estimate applied to each projected entry,
+using the componentwise version of this bound and the triangle
+inequality in the input index, gives the Frobenius error
+\[
+ \eta_{Q4}(z)=Q_{104} J
+       \left(\sum_{l=0}^{24} L_l^2\right)^{1/2}
+       \left(\sum_e h_e H_e^2\right)^{1/2}.
+\]
+
+In summary, Q1, Q2 and the Gaussian projection errors enter before
+propagation. Q3 and the order-88 errors enter their respective
+integrals. The radii for all these operations traverse the same
+products, sums and recurrence as the midpoint arrays, including
+the final multiplication by $B^T\Omega$. If the resulting matrix
+of radii is $\mathcal R$, the total Frobenius allowance for this
+window computation at the specified binary argument is
+$\|\mathcal R\|_F+\eta_I+\eta_{Q4}(z)$. The inflow, profile change
+and displacement of the contour argument are separate operator
+norm errors.
+
+\paragraph{Numerical matrix bounds.}
+Use the arithmetic model in Section~\ref{sec:tcb}. In a product
+with inner length $j$, write $u=2^{-53}$ and
+$\gamma_m=mu/(1-mu)$. Expanding a dot product into paths to the
+root, a product of at most $m$ factors $1+\delta$ with
+$|\delta|\le u$ differs from one by at most $\gamma_m$.
+For complex multiplication the two real products per component,
+their sums, and the two components in absolute value are covered by
+$\gamma_{8j}$. For a real product use $\gamma_{2j}$.
+Thus for midpoint arrays $A,B$ with radii $a,b$ use
+\[
+ |A|b+a|B|+ab+\gamma_{8j}|A||B|
+\]
+entrywise, with absolute values denoting moduli. For the real
+case the last coefficient may be reduced as above.
+The code adds $(8j+8)2^{-1022}$ and inflates by $1+32ju$
+to cover evaluation of the nonnegative formula. Indeed each path
+in this evaluation has at most $j$ summation steps, a product,
+at most two modulus evaluations and the final scalar operations.
+Even allowing two units of relative error per modulus, the total
+relative loss is bounded by $\gamma_{j+14}$, with the stated
+inflation covering the final rounding as well. The absolute
+allowance covers products or additions in the subnormal range.
+For an entrywise carry use the two cross terms and the product
+of radii with the absolute rounding bound for its complex multiply
+and add. Frobenius estimates use sums of squared real and imaginary
+parts. For $m$ bounding the path length including input differences
+or row scalings, inflate the computed square by $1+4mu$ and add
+$8m\,2^{-1022}$ before taking the upper square root, with $mu<1/8$.
+These bounds do not require an ordering of the classical summations.
+
+For any candidate $\lambda$ and triangular matrix $C$,
+\[
+ \|A\|^2\le\lambda+\|\lambda I-A^\dagger A-CC^\dagger\|_F .
+\]
+Use this when it improves a Frobenius estimate. For dimensions at
+most $n$, product and subtraction errors in this residual cost at most
+$\gamma_{8n+8}(\|A\|_F^2+\|C\|_F^2+|\lambda|\sqrt n)$ plus the
+underflow allowance, by Frobenius submultiplicativity. The proposed
+factorization need have no prescribed accuracy.
+
+Let $M$ be the stored vertex matrix, $B$ an approximate inverse and
+$PLU$ a proposed factorization. Compute new residuals
+$\rho\ge\|I-BM\|_F$ and $d\ge\|P^TM-LU\|_F$, using the same
+product bound. For $\rho<1$ this gives
+$K=\|B\|/(1-\rho)$ as an inverse bound. For a further norm error
+$e$ use $K/(1-Ke)$, with positive denominator, first for the window
+and transfer errors and then for the omitted inflow. The error of
+forming $I-T_{NN}$ includes a diagonal subtraction. To move from
+a binary argument $z'$ to its exact contour point $z$, add
+$|z'-z|\|K_{\rm def,ref}\|/g^2$, where $g$ is the minimum reference
+gap at the two points, by the resolvent identity.
+
+To bound the phase at a stored vertex, check the permutation and
+sum the diagonal arguments of $U$ plus the argument of $\det P$.
+The inverse bound for $PLU$ is $K_L=K/(1-Kd)$. For a perturbation
+$X$ of the identity with $\|X\|\le a<1$, each eigenvalue $\lambda$
+of $X$ satisfies
+$|\arg(1+\lambda)|\le\arcsin|\lambda|\le|\lambda|\arcsin(a)/a$
+by the tangent to the disk around one. Sum and bound the sum of
+absolute eigenvalues by the trace norm, by triangularization.
+Thus if the additional Frobenius and operator allowances are
+$e_F,e_O$ one may pad the phase by
+\[
+ \frac{\arcsin a}{a}K_L\big(\sqrt n(d+e_F)+ne_O\big),
+ \qquad a=K_L(d+e_F+e_O)<1 .
+\]
+The ratio at zero is one. This bound also holds with the additional
+errors removed, as needed for the stored polygon. Inflow is
+accounted for in the homotopy.
+
+\paragraph{Between contour nodes.}
+Let $Z$ be a vertical or circular segment parameterized with constant
+speed for $0\le u\le1$, with endpoints $z_a,z_b$ and affine chord
+$H$. For either the reference or true operator write $R_Z$ for the
+transport resolvent and $T_a,T_b,T_Z$ for the corresponding products.
+With $V=(1-u)T_a+uT_b$, direct multiplication gives
+\[
+ V-T_Z=R_Z\big((Z-H)V+u(1-u)(z_b-z_a)(T_a-T_b)\big).
+\]
+If $\|T_jP_N\|\le t_P$ at the two endpoints and $\|R_Z\|\le r$
+throughout, projection on both sides gives interpolation error at most
+$t_P(r\sup|Z-H|+r^2 l^2/4)$ for length $l$, by another resolvent
+identity. The chord error is zero on the straight piece and at most
+$20(\Delta\theta)^2/8$ on the arc by integrating the second derivative.
+On the vertical segment take the maximum of the endpoint sums of
+the computed compression norm, its error and the complementary
+output bound. On the arc use the weighted exterior estimate times
+$\|W\|\|W^{-1}\|$. These choices work for both operators.
+
+Add half the sum of the endpoint matrix difference bound and both
+endpoint errors to this interpolation error. The result $d_T$ bounds
+the change from the nearer exact endpoint. Thus an endpoint inverse
+bound $K$ becomes $K/(1-Kd_T)$, and each seed for a left or right
+panel multiplier of order $j$ increases by at most $h^j d_T$.
+At a node, use the Frobenius norm of the row- or column-scaled
+matrix plus $h^j$ times the endpoint error. This transports operator
+norms of the seeds, without multiplying an operator error by a
+dimension factor. Evaluate the complementary bounds with the largest
+$|z|,|t|$ on the segment and the exterior bound at the smallest
+$|z+\gamma|$. For a weighted compression bound use the endpoint
+operator norm with errors plus $d_T$, times $\|W\|\|W^{-1}\|$.
+
+For the polygon lift, the first-order trace term in the proof below
+is computed using $B$ at the starting vertex. Its inverse error
+costs at most $\rho K\|M_b-M_a\|_F$ by trace duality.
+In the imaginary trace sum use the componentwise product bound with
+path length at most $n^2+6$, charging
+$4(n^2+6)u\|B\|_F\|M_b-M_a\|_F$ plus the absolute underflow allowance.
+The continuous increment must agree with the endpoint difference
+modulo $2\pi$. Each intersection isolates one integer. At the two
+real vertices isolate the phase in multiples of $\pi$, and complete
+the path by conjugation.
+
+\subsection{Continuum homotopy and zero winding}
+We now return to $T(z)$ for the true profile in the fixed reference
+space, as defined by~\eqref{eq:fredholm-factor}.
 
 \begin{lemma}[Continuum Block-Schur and Neumann homotopy]
 \label{lem:block-schur}
@@ -1210,18 +3213,17 @@ For the profile of Theorem~\ref{thm:pointwise-cap}, with the numerical enclosure
 \begin{proof}
 Work on the fixed reference Hilbert space. In true characteristic coordinates $A_0=-\partial_\tau+D_2$ has domain $H^1(\R)$, transported unitarily to the reference space. The profile transfer gives $D_2\le-0.161948$. Hence for $\operatorname{Re}z>-0.161948$ the Volterra kernel is dominated by a one-sided decaying exponential. Convolution bounds the inverse on $L^2$, and the equation puts its output in $H^1$. The homogeneous equation has no nonzero $L^2$ solution by the real-part estimate. Thus $R_0(z)=(z-A_0)^{-1}$ exists and is holomorphic there by the local Neumann series.
 
-The kernel estimates give bounded $\Kdef$. On the reference window the square integral for $K_1+K_3+K_4-F_2$ bounds its norm by Cauchy--Schwarz. For $K_2$ we use the square root of the product of the absolute row and column integral bounds (Schur's test). Adding the input and output tails at both ends gives the reference bound $3.955588$. The profile transfer adds at most $1.194\times10^{-6}$ in operator norm. Thus $T(z)=R_0(z)\Kdef$ is holomorphic on a neighborhood of the closed half-plane of interest.
-
-The exterior bound uses $W_0=\sqrt{-D_{2,\rm ref}-0.035}$ in the reference coordinates. The reference dissipation and boundedness of $D_{2,\rm ref}$ bound $W_0$ away from zero and infinity. Splitting the singular part of $K_2$ into an exponential convolution and a remainder permits a Plancherel estimate for the convolution. Cell enclosures and analytic estimates at both ends of the real line bound the other terms. Including the profile transfer gives $\|T\|_{W_0}\le\Phi_W(20)\le0.94050$ for $|z+0.035|\ge20$ in the indicated half-plane.
-
-Let $\Gamma$ enclose the remaining half-disk. For the complementary blocks the panelwise projection bounds on intervals of length $h$ use
-\[
- \|Q^{(e)}u\|_2\le C_j h^j\|u^{(j)}\|_2,\qquad
- C_1^2=1/2600,\quad C_2^2=2609/17461150245 .
-\]
-Here $j=1,2$ and $Q^{(e)}$ removes degrees through 24. The certificate combines them with bounds on the transport resolvent, localized singular kernels and both exterior tails. Each segment passes either the Schur estimate or the two weighted tests of Lemma~\ref{lem:block-schur}. The path is the same in both cases. Hence it gives a continuous deformation on $\Gamma$.
-
-The compression uses quadrature orders $104,96,88$. In the inverse characteristic map a complex interval test encloses the preimages of 17,664 target arcs at ellipse parameter $5/4$. On each of five convex log-coordinate domains the derivative has positive real part. Integrating it along a straight line proves injectivity. The local inverses therefore agree on overlaps. The ellipse boundary lies in the simply connected image of the domain, so the argument principle puts its interior there as well. This permits the analytic quadrature remainder estimates~\cite{Trefethen2008}. The profile calculation uses 310 Chebyshev subintervals and a collar at $y=2^{-124}$.
+Sections~\ref{sec:reference-transfer} and~\ref{sec:weighted-k2}
+give $\|\Kdef\|\le3.952540+1.194\cdot10^{-6}<3.956$.
+Thus $T(z)=R_0(z)\Kdef$ is holomorphic on a neighborhood of the
+closed half-plane. We have $\|T(z)\|_{W_0}\le\Phi_W(20)\le0.94050$
+for $|z+0.035|\ge20$. Let $\Gamma$ bound the remaining half-disk.
+The complementary projections in Section~\ref{sec:projection-closures}
+and the matrix enclosures in Section~\ref{sec:compression} give the
+bounds of Table~\ref{tab:part2-summary}. Each segment passes either
+the Schur estimate or the two weighted tests of Lemma~\ref{lem:block-schur}.
+The same path works in both cases and therefore varies continuously
+on $\Gamma$.
 
 Write $M_a,M_b$ for the computed matrices approximating $I_N-T_{NN}$ at adjacent endpoints. Put $d=\|M_b-M_a\|_F$, and let $K$ bound both computed inverse norms with rounding included. The inverse norm on the chord is at most $K/(1-Kd/2)$ by comparison with the nearer endpoint. With $e$ the larger endpoint error and $r$ the interpolation remainder, the certificate verifies
 \[
@@ -1240,7 +3242,7 @@ Quantity & Bound or count \\
 Vertical and circular segments in the upper half & $294,\ 30$\\
 Maximum segment contractions & $0.64809,\ 0.15567$\\
 Vertical compression inverse norm & $\le32.433$\\
-Schur ratio and complementary block norm & $\le0.93378,\ \le0.69422$\\
+Schur ratio and complementary block norm & $\le0.91705,\ \le0.69016$\\
 Vertical error before inflow & $\le1.213\times10^{-5}$\\
 Inflow and total vertical error & $\le0.005212105,\ \le0.00522423$\\
 Determinant perturbation at computed nodes & $\le0.00015617$\\
@@ -1305,7 +3307,7 @@ The exact compression of $I-T$ therefore has least singular value at least $m=(K
  \|(I-T)^{-1}\|\le
  \frac{\big((1-d_Q)^2+b^2+c^2+m^2\big)^{1/2}}{m(1-d_Q)-bc}.
 \]
-This is the Frobenius bound for the inverse of the comparison matrix with diagonal $m,1-d_Q$ and off-diagonal entries $-b,-c$. The verifier checks positive diagonal entries and determinant on the first 285 segments. Multiplication by $1/(kw^2)$ gives $\|R_d\|\le228.04$ there. For $|p|\ge19.375$ the exterior calculation at that radius gives $\Phi_W\le0.96716$. The estimate
+This is the Frobenius bound for the inverse of the comparison matrix with diagonal $m,1-d_Q$ and off-diagonal entries $-b,-c$. The verifier checks positive diagonal entries and determinant on the first 285 segments. Multiplication by $1/(kw^2)$ gives $\|R_d\|\le207.35$ there. For $|p|\ge19.375$ the exterior calculation at that radius gives $\Phi_W\le0.96716$. The estimate
 $\|R_d\|\le1/(kw^2(1-\Phi_W))$ gives $240.26$ using the unrounded bounds. These regions cover the vertical boundary and the circular arc of radius 20. Conjugation and the scalar maximum principle applied to $R_d$ give the asserted half-plane bound.
 
 \paragraph{Transport of the columns.}
@@ -1333,7 +3335,9 @@ For $|p|\ge r$ let $p_S=p$ or $\bar p$ according to the choice of $S$. Write $p_
 \]
 
 \paragraph{Original operator.}
-Take $r=23$, $\phi=\Phi_W(r)\le0.83500$, $K_d=\|\Kdef\|\le3.956$. Then
+Take $r=23$, $\phi=\Phi_W(r)\le0.83500$ and
+$K_d=\|\Kdef\|$. Use the sum of the reference norm and kernel
+difference bounds before rounding, so $K_d\le3.952542$. Then
 \[
  \|R_d X\|\le x_r=\frac{\|WX\|+E_X(r)}{rw(1-\phi)},\qquad
  \|Y^\dagger R_0\|\le y_r=\frac{\|Y\|+E_Y(r)/w}{r}.
@@ -1631,7 +3635,14 @@ On $E_s$ the correction vanishes. For arbitrary data use the triangle inequality
 \[
  \|P_j\|\sqrt{1/(2a)+1/(2b)-2/(a+b)},\qquad a=j+\beta,\quad b=j+\gamma+\delta .
 \]
-This follows by integrating the squared difference of the two exponentials on the positive half-line. Squaring yields the stated finite bounds. Add only $I_{23}$ from Theorem~\ref{thm:stageb-exterior} on the new line. With the certificate bounds before display rounding the whole-line upper bounds are $72243$ for general data and $64047$ on $E_s$.
+This follows by integrating the squared difference of the two exponentials on the positive half-line. Squaring yields the stated finite bounds. Add only $I_{23}$ from Theorem~\ref{thm:stageb-exterior} on the new line. For clarity the new enclosures, rounded outwards before addition, give
+\[
+ \begin{aligned}
+ 53003.587+19031.925&=72035.512<72243 &&\text{for general data},\\
+ 44807.585+19031.925&=63839.510<64047 &&\text{on }E_s .
+ \end{aligned}
+\]
+We keep the latter ceiling $64047$ in Part~III.
 
 The bounded perturbation of the transport generates a strongly continuous semigroup. The invariant restriction to $E_s$ has uniformly bounded resolvent throughout $\operatorname{Re}z\ge-\gamma$ by the same pole removal. The Hilbert-space resolvent criterion gives exponential stability after the shift by $\beta$, hence Plancherel gives the asserted time integral. For the lower bound use $\|D_*\|_\infty\le2.001$ and $\|\Knl\|\le3.956+1.021\cdot8.566$. The derivative of the squared shifted norm is bounded below by $-2(2.001+3.956+1.021\cdot8.566+\beta)$ times that norm. Integrate on domain data and extend by density.
 \end{proof}
@@ -2034,7 +4045,7 @@ Thus $2(0.0225-0.015)-2.1\cdot10^{20}\delta_{\rm boot}=0.0129>0$.
 \subsection{Initial scaling and physical blowup}
 
 \begin{theorem}[Codimension-zero stability and finite-time blowup]\label{thm:nonlinear-blowup}
-Use the enclosed profile and the same inputs as Theorem~\ref{thm:stageb-energy}. For every odd $\eta_0\in H^4_w$ with $\|\eta_0\|_{H^4_w}\le\delta_{\rm init}=3\cdot10^{-29}$ the half-plane equation with data $\Theta+\eta_0$ has a solution whose slope at the origin diverges at a finite positive time. In the modulated similarity variables it converges in $H^3_w$ to the enclosed profile, with limiting exponent $p^*$ of Theorem~\ref{thm:pointwise-cap}. No symmetry constraints on $\eta_0$ or hypotheses (L1)--(L4) are needed.
+Use the enclosed profile and the same inputs as Theorem~\ref{thm:stageb-energy}. For every odd $\eta_0\in H^4_w$ with $\|\eta_0\|_{H^4_w}\le\delta_{\rm init}=3\cdot10^{-29}$ the half-plane equation with data $\Theta+\eta_0$ has a solution whose slope at the origin diverges at a finite positive time. In the modulated similarity variables it converges in $H^3_w$ to the enclosed profile, with limiting similarity ratio $1-c_\theta/c_\ell=p^*$ of Theorem~\ref{thm:pointwise-cap}. This says nothing about the far-field power of the evolving perturbation. No initial orthogonality to the symmetry modes or hypotheses (L1)--(L4) are needed.
 \end{theorem}
 
 \begin{proof}
@@ -2098,6 +4109,17 @@ The calculations use the following inputs. Historical file names and certificate
 \begin{enumerate}
 \item \emph{Profile.} The pointwise driver uses \texttt{mpmath.iv}~\cite{mpmath} with a 60-digit main precision and separate working precisions for substeps. A floating-point inverse helps choose the center. The resulting dyadics and the finite matrix are checked as data. The validation of (E1)--(E6) depends on the continuum estimates and their implementation. The parameter-box run and its heuristic checks play no role.
 \item \emph{Linear estimates.} The finite estimates in \path{certs/coupled_a025_profile_stability_cert.json} require (G). The original finite dual-weighted residual calculation alone assumes a heuristic profile. For Stage~B we use \path{certs/part2_unconditional_morse0_cert.json}, including its joined reference, whole-line bounds, interval quadrature, error bounds for floating-point matrix operations and winding transfer. The gate recomputes the resolvent and exterior estimates from that archive, including the Gaussian integrals and the joined profile bounds at 50-digit interval precision with directed binary64 cell arithmetic. The arithmetic model includes NumPy and SciPy~\cite{Harris2020,Virtanen2020}, IEEE-754 rounding~\cite{Higham2002} and the matrix error estimates implemented by the verifier.
+We use binary64 round-to-nearest with gradual underflow, classical
+dot products (including fused multiply-add), correctly rounded real
+square roots, and at most two units of relative roundoff for complex
+moduli with an absolute allowance at underflow. Interval operations,
+including elementary functions and positive real Gamma values, must
+enclose their exact results at the specified precisions.
+The gate recomputes the two positive matrix products and propagates
+the archived spatial defects through the profile ball with
+\path{scripts/check_part2_transfer.py}. Its \texttt{--full} option
+regenerates the velocity defects. Rebuilding the entire contour
+requires \path{scripts/certify_part2_unconditional_morse0.py}.
 \item \emph{Conditional calculations.} The files \path{certs/part2_lyapunov_riesz_cert.json} and \path{certs/part3_nonlinear_blowup_cert.json} list the LR assumptions under \texttt{conditional\_on}. LR uses sampled derivatives, grid estimates, complex quadrature and floating-point matrix norms. The archived LR nonlinear calculation propagates those assumptions. Neither file supplies a bound for Theorem~\ref{thm:nonlinear-blowup}.
 \item \emph{Replay.} The command \texttt{bash scripts/gate.sh} checks selected hashes, inequalities, finite data and cross-check reports. For Theorem~\ref{thm:original-count} the gate checks the archived norm bounds in the comparison inequalities. To recompute the trial functions and the spatial enclosures run \texttt{python3 scripts/certify\_part2\_winding.py --full}. For Theorem~\ref{thm:stageb-energy} the gate replays the scalar estimates from the archived adjoint bounds. The command \texttt{python3 scripts/certify\_part2\_energy.py --full} reconstructs those bounds and the $C^4$ inputs to the numerical comparison. Both commands use the checked degree-24 archive. For Theorem~\ref{thm:nonlinear-blowup}, \path{scripts/certify_part3_stageb.py} rebuilds \path{certs/part3_stageb.json} with rational arithmetic from the dyadics and checked estimates. The gate includes this calculation and a separate check of the closure inequalities. The rational checks include the two strict integrability inequalities in Lemma~\ref{lem:velocity-four} and the gap to the continuation threshold. Proposition~\ref{prop:lwp} is an analytic argument in the manuscript. Other analytic enclosures require their individual producers.
 \item \emph{Formal scope.} In Lean~4~\cite{deMoura2021}, \path{A025Reduction.lean} assumes (E1)--(E6) and finite inequalities checked separately by exact rational arithmetic. In (Q1) we bound the preconditioned finite residual box plus $Y_{\rm tail}$ by $232/10^{18}$. In (Q2) each retained column of the finite defect, including the Jacobian box radii and leakage, is bounded by $88/100$. In (Q3) $Z_1\le88/100$ bounds the omitted columns. The maximum of these two column bounds controls the $\ell^1$ operator norm. In (Q4) we bound $\|A_S\|_1$ by $a$ and $\max(a,1)C_2$ by $496\times10^5$. Lean proves (Q5), $S(r)<1$ throughout the stated interval with those rational budgets, and deduces the zero and local uniqueness. The profile interpretation, PDE and nonlinear evolution remain outside that formalization.

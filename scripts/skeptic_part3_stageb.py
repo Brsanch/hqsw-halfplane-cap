@@ -84,4 +84,4 @@ if __name__ == "__main__":
         "energy provenance",
     )
     replay(json.loads(raw), proof)
-    print("[CONDITIONAL PASS] Degree-24 nonlinear inequalities and continuation gap checked.")
+    print("[PASS] Degree-24 nonlinear inequalities and continuation gap checked.")

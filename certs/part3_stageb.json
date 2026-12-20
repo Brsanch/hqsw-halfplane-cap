@@ -31,10 +31,10 @@
   },
   "input_sha256": {
     "a025_multipanel_cap.json": "596eeda98263d4fc92208f66224a3c46c55a3a7f474a0cc46e93827a8df346d2",
-    "certify_part3_stageb.py": "c6cfdb03cc07eb47848dc184ffb6825639f636b7c1216b28f6ac3dd6f0d232fe",
-    "part2_stageb_energy.json": "a9b18b1ca9f7f7a9e5c90822629367232575ecc402cb14a8b1d6b6b98917baad",
-    "part2_stageb_resolvent.json": "78c78313430779292d7e58d0245bb4807284150d6f0e06348c8ec95d5eb73cfd",
-    "part2_stageb_winding.json": "c596c812df3e6e179ccb599c39142737b182b5a17572da6306ca8f15cad2294f"
+    "certify_part3_stageb.py": "78f0f7a65b4c5f139d67707a0c3981c92e8c9c218be3e1347035c92f9dce6500",
+    "part2_stageb_energy.json": "53f4bd4147291a8575cbb4c61cb3c6fffd36a70b5745cb9e9d897b185368c427",
+    "part2_stageb_resolvent.json": "a89d296d266b9ebcfbb70a2caa5c37e2343f7a81e1886c8fa560c0d38bb3de29",
+    "part2_stageb_winding.json": "37538fd00ec957a3e1773a9063031bbf714884444270c6ed7c4c0ce2e96bc789"
   },
   "inputs": "Pointwise enclosure and degree-24 Theorems 4.7-4.9",
   "panel_l1_ub": [
@@ -66,10 +66,15 @@
       "riesz_and_energy",
       "part_iii"
     ],
-    "assumptions": {
-      "reference_transfer": "The reference operator estimates transfer to the enclosed profile in the stated spaces.",
-      "weighted_K2": "The continuum kernel estimates hold, including the weighted block bound for K2."
+    "computational_inputs": [
+      "five_panel_profile_enclosure",
+      "interval_kernel_and_quadrature_bounds",
+      "binary_matrix_error_bounds"
+    ],
+    "section_4": {
+      "reference_transfer": "Joined reference defects, profile ball and fixed physical deflation.",
+      "weighted_K2": "Positive direct-sum comparison and a componentwise Gram bound."
     },
-    "theorem_status": "conditional"
+    "theorem_status": "computer_assisted"
   }
 }

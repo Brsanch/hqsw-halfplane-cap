@@ -3,7 +3,7 @@
     "exterior_phi_ub": "0.96716",
     "exterior_radius": "19.375",
     "half_plane_resolvent_ub": "240.25562",
-    "schur_resolvent_ub": "228.03767",
+    "schur_resolvent_ub": "207.34765",
     "schur_segments": 285,
     "weighted_route_resolvent_ub": "240.25562"
   },
@@ -34,7 +34,7 @@
     },
     "Yt_X": "1.87083"
   },
-  "input_sha256": "d8be73796f3cd009d6fa894d4f06f34b631754f957bc4d2212411a2485689928",
+  "input_sha256": "beb14de8cde30e88b6a1582e88f98589475ce62a39ad64f591c34cdb19a61042",
   "scope": "deflated half-plane, original exterior and two-sided energy tail",
   "spectral_scope": {
     "applies_to": [
@@ -43,21 +43,26 @@
       "riesz_and_energy",
       "part_iii"
     ],
-    "assumptions": {
-      "reference_transfer": "The reference operator estimates transfer to the enclosed profile in the stated spaces.",
-      "weighted_K2": "The continuum kernel estimates hold, including the weighted block bound for K2."
+    "computational_inputs": [
+      "five_panel_profile_enclosure",
+      "interval_kernel_and_quadrature_bounds",
+      "binary_matrix_error_bounds"
+    ],
+    "section_4": {
+      "reference_transfer": "Joined reference defects, profile ball and fixed physical deflation.",
+      "weighted_K2": "Positive direct-sum comparison and a componentwise Gram bound."
     },
-    "theorem_status": "conditional"
+    "theorem_status": "computer_assisted"
   },
   "woodbury": {
     "R_def_X_ub": "0.45493",
     "Yt_R0_X_ub": "0.09012",
     "Yt_R0_ub": "0.44221",
-    "Yt_R_def_X_ub": "0.88587",
+    "Yt_R_def_X_ub": "0.88526",
     "beta": "0.03",
-    "original_resolvent_ub": "382.97570",
+    "original_resolvent_ub": "380.92875",
     "phi_ub": "0.83500",
     "radius": 23,
-    "two_sided_integral_ub": "19237.01308"
+    "two_sided_integral_ub": "19031.92464"
   }
 }

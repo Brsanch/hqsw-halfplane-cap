@@ -295,4 +295,4 @@ if __name__ == "__main__":
         print(json.dumps(cert, indent=2, sort_keys=True, allow_nan=False))
     else:
         mode = "adjoint and C4 reconstruction" if options.full else "scalar replay"
-        print(f"Conditional Stage B energy verified ({mode}), stable upper bound {cert['energy']['C_P_ub']}")
+        print(f"Stage B energy verified ({mode}), stable upper bound {cert['energy']['C_P_ub']}")

@@ -14,15 +14,15 @@ class StageBTests(unittest.TestCase):
         self.stage = json.loads(producer.ENERGY.read_bytes())
         self.proof = json.loads(producer.ARCHIVE.read_bytes())
 
-    def test_required_spectral_assumptions(self):
+    def test_required_spectral_evidence(self):
         from spectral_scope import require_scope
         for item in (self.stage, self.proof):
-            self.assertEqual(item["spectral_scope"]["theorem_status"], "conditional")
-            self.assertEqual(set(item["spectral_scope"]["assumptions"]), {"weighted_K2", "reference_transfer"})
+            self.assertEqual(item["spectral_scope"]["theorem_status"], "computer_assisted")
+            self.assertEqual(set(item["spectral_scope"]["section_4"]), {"weighted_K2", "reference_transfer"})
             for missing in ("weighted_K2", "reference_transfer"):
                 scope = item["spectral_scope"]
-                reduced = {k: v for k, v in scope["assumptions"].items() if k != missing}
-                with patch.dict(scope, {"assumptions": reduced}), self.assertRaisesRegex(ValueError, "spectral"):
+                reduced = {k: v for k, v in scope["section_4"].items() if k != missing}
+                with patch.dict(scope, {"section_4": reduced}), self.assertRaisesRegex(ValueError, "spectral"):
                     skeptic.replay(self.stage, self.proof)
         with self.assertRaisesRegex(ValueError, "spectral"):
             require_scope({})

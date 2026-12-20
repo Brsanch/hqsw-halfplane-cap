@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Cross-Check & Perturbation Verification Script for Part-II Unconditional Interval-CAP
+Cross-check and perturbation verification for the degree-24 interval calculation
 Continuum Morse=0 Certificate (HQSW Half-Plane alpha = 1/4).
 
 Note on TCB: This script imports helper routines from `analytic_iv_bounds`,
@@ -68,6 +68,21 @@ PROOF_MODULES = (
 )
 
 
+def check_k2(record):
+    """Replay Collatz inequalities exactly. The full build forms the Gram image."""
+    c = record["K2_comparison"]
+    w, y = c["weight"], c["gram_upper"]
+    u, e = c["norm_upper"], record["collars"]["operator"]
+    def positive(a):
+        return type(a) is float and math.isfinite(a) and a > 0
+    if not (len(w) == len(y) == record["boxes"] == 5148
+            and all(positive(a) for a in [*w, *y, u, e])):
+        return False
+    norm = Fraction(u)
+    return (norm + Fraction(e) <= Fraction(record["integrals"]["K2"]) <= Fraction("0.662721")
+            and all(Fraction(b) <= norm**2 * Fraction(a) for a, b in zip(w, y)))
+
+
 def v6_stage_a_pins(cert: dict) -> dict:
     """Stage-A pins: no UNCERTIFIED(v6-stage-B) inputs for an interval_cap tier; exact Legendre-Poincare export;
     allowed candidate labels per block; Q_hi absolute-functional split."""
@@ -89,7 +104,8 @@ def v6_stage_a_pins(cert: dict) -> dict:
                         for k in ("fwd","adj_W","adj_one","adj_iW")))
     q3 = cert["piece3_interval_quadrature"]
     nodes = p2["vert_nodes_table"]
-    out = {"endpoint_maxima": (
+    out = {"weighted_K2": check_k2(p1),
+           "endpoint_maxima": (
                 q3["max_eps_total_vert"]==max(v["eps_tot"] for v in nodes)
                 and q3["max_eps_rump_vert"]==max(v["eps_rump"] for v in nodes)
                 and all(0<v["eps_rump"]<=v["eps_tot"] for v in nodes)),
@@ -206,7 +222,7 @@ def run_fast_check() -> None:
     assert all(v["pass"] is True for v in report["checks"].values())
 
     print(
-        f"[CONDITIONAL PASS] check_part2_unconditional_morse0 (--check): tier={cert['tier']}, "
+        f"[PASS] check_part2_unconditional_morse0 (--check): tier={cert['tier']}, "
         f"max_seg_c={cs['max_seg_contraction']:.4f}, "
         f"max_rho_seg={cert['piece2_continuum_tail']['max_rho_schur_seg']:.4f}, "
         f"winding=[{w_lo:.3e}, {w_hi:.3e}] ({time.time() - t0:.2f}s)"
@@ -393,7 +409,7 @@ def run_full_checks() -> None:
         "elapsed_sec": time.time() - t0,
     }
     REPORT_JSON.write_text(json.dumps(out, indent=2) + "\n")
-    print(f"\nConditional arithmetic cross-check: {out['check_verdict']} (saved {REPORT_JSON} in {time.time() - t0:.2f}s)", flush=True)
+    print(f"\nArithmetic cross-check: {out['check_verdict']} (saved {REPORT_JSON} in {time.time() - t0:.2f}s)", flush=True)
     if not all_pass:
         sys.exit(1)
 

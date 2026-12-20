@@ -404,7 +404,13 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
     tct_bar_iv = tcl_bar_iv * (1 - p_bar_iv)
 
     def _d_iv(key: str) -> iv.mpf:
-        # Prefer strictly outward-rounded float64 deltas[key] over round-to-nearest string
+        if ivp.get("is_c3_zref"):
+            # A missing spatial residual cannot be treated as zero.
+            v = deltas.get(key)
+            if type(v) is not float or not math.isfinite(v) or v <= 0:
+                raise ValueError(f"invalid reference defect {key}")
+            return iv.mpf(v)
+        # Historical raw-center diagnostic only.
         if key in deltas:
             return iv.mpf(float(deltas[key]))
         s_key = f"{key}_str"
@@ -672,7 +678,8 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
     dK1_op = iv.sqrt(dK1_sq)
     dK3_op = iv.sqrt(dK3_sq)
     dK4_op = iv.sqrt(dK4_sq)
-    delta_K_op_ub = hi(dK1_op + dK2_op + dK3_op + dK4_op)
+    parts = [hi(dK1_op), hi(dK2_op), hi(dK3_op), hi(dK4_op)]
+    delta_K_op_ub = hi(sum(map(iv.mpf, parts)))
 
     d_D2_ub = hi(dtct_ball + iv.mpf("1.5") * B_v1 + bw * B_v_over_x)
     d_cloc_ub = hi(dtct_ball + 2 * B_v1)
@@ -729,7 +736,7 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
         "min_V_bar_lb": min_V_bar,
         "v_over_x_min_lb": lo(v_over_x_min_iv),
         "max_ode_jac_res": max_ode_res,
-        "dK_parts_ub": [hi(dK1_op), hi(dK2_op), hi(dK3_op), hi(dK4_op)],
+        "dK_parts_ub": parts,
         "delta_K_op_ub": delta_K_op_ub,
         "d_D2_ub": d_D2_ub,
         "d_cloc_ub": d_cloc_ub,

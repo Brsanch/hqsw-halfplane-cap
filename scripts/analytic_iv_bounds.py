@@ -63,14 +63,8 @@ def fl_up(x) -> float:
 
 def decode_exact_iv(obj: dict):
     """Losslessly reconstruct mpmath.iv.mpf from [sign, man, exp, bc] pair."""
-    lo_t, hi_t = obj["exact_iv"]
-
-    def _from_tuple(t):
-        s, m, e, _ = t
-        val = mp.ldexp(mp.mpf(m), int(e))
-        return -val if s else val
-
-    return iv.mpf([_from_tuple(lo_t), _from_tuple(hi_t)])
+    from hqsw_interval import decode
+    return decode(obj["exact_iv"])
 
 
 def _cheb_deriv_coeffs_01_iv(c: list) -> list:
@@ -100,8 +94,14 @@ def eval_cheb_01_box_iv(c: list, dc: list, d2c: list, t_lo, t_hi):
     Exact 2nd-order Taylor-Chebyshev enclosure of f(t) = sum c_k T_k(2t-1) on t in [t_lo, t_hi] subset [0, 1].
     Uses |T_k(u)| <= 1 on [-1, 1] => ZERO Clenshaw interval wrapping even at degree 64!
     """
-    t_mid = iv.mpf((t_lo + t_hi) / 2)
-    h = (t_hi - t_lo) / 2
+    # Enclose the part on this branch. A binary endpoint may straddle
+    # an exact join. Never average two binary64 inputs before promotion.
+    lo, hi = max(0, iv.mpf(t_lo).a), min(1, iv.mpf(t_hi).b)
+    if lo > hi:
+        raise ValueError("empty Chebyshev cell")
+    segment = iv.mpf([lo, hi])
+    t_mid = segment.mid
+    h = abs(segment - t_mid).b
     f_mid = eval_cheb_01_iv(c, t_mid)
     df_mid = eval_cheb_01_iv(dc, t_mid)
     L2 = iv.mpf(0)
@@ -470,7 +470,7 @@ def certify_global_profile_bounds_iv(ivp: dict, n_sub: int = 120) -> dict:
         om_th1 = res["dlog_th1_abs_ub"]
 
         if k == 0:
-            gamma_inf_lb = float(-D2.b)
+            gamma_inf_lb = fl_dn(-D2.b)
         if D2.b > max_D2.b:
             max_D2 = iv.mpf([D2.a, D2.b])
         if D2.a < min_D2.a:
@@ -495,7 +495,7 @@ def certify_global_profile_bounds_iv(ivp: dict, n_sub: int = 120) -> dict:
             max_omega_th1 = om_th1
 
     gamma0_lb = fl_dn(-max_D2.b)
-    gap0_lb = fl_dn(-max_D2.b - gamma_sep.b)
+    gap0_lb = fl_dn(iv.mpf(gamma0_lb) - gamma_sep.b)
     assert gap0_lb > 0.125, f"Certified dissipativity gap failed: {gap0_lb}"
     return {
         "gamma0_lb": gamma0_lb,

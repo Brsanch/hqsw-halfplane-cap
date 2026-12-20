@@ -3,24 +3,29 @@
   "check_verdict": "CHECK_PASS_6_OF_6",
   "cert_tier_verified": "interval_cap",
   "spectral_scope": {
-    "theorem_status": "conditional",
+    "theorem_status": "computer_assisted",
     "applies_to": [
       "degree_24_deflation",
       "original_count",
       "riesz_and_energy",
       "part_iii"
     ],
-    "assumptions": {
-      "weighted_K2": "The continuum kernel estimates hold, including the weighted block bound for K2.",
-      "reference_transfer": "The reference operator estimates transfer to the enclosed profile in the stated spaces."
-    }
+    "section_4": {
+      "weighted_K2": "Positive direct-sum comparison and a componentwise Gram bound.",
+      "reference_transfer": "Joined reference defects, profile ball and fixed physical deflation."
+    },
+    "computational_inputs": [
+      "five_panel_profile_enclosure",
+      "interval_kernel_and_quadrature_bounds",
+      "binary_matrix_error_bounds"
+    ]
   },
   "hashes": {
     "a025_multipanel_cap.json": "596eeda98263d4fc92208f66224a3c46c55a3a7f474a0cc46e93827a8df346d2",
     "step1_multipanel_newton50.json": "ce767bd976de596545ea9b7ee564b232df1bfc7f6e31d7cdb3411961f19d64bc",
-    "analytic_iv_bounds.py": "69877abd2b96563ad0a34282d989f17e46d1cd7152f2ad498491c2701d34a8af",
-    "certify_part2_unconditional_morse0.py": "0fae87318677406159cef541ca79ffdc6dfade585a01596d28fec6265742a118",
-    "part2_unconditional_morse0_cert.json": "d8be73796f3cd009d6fa894d4f06f34b631754f957bc4d2212411a2485689928"
+    "analytic_iv_bounds.py": "8e3b7cce7a68ac2377f0104f3f33373acfcb3e71caa00bcc06666ebef54ca33c",
+    "certify_part2_unconditional_morse0.py": "9f5d9cc9ee07d7095da0d266eb8bd8dadce9dbcd5a0d36507a032d34f7bda682",
+    "part2_unconditional_morse0_cert.json": "beb14de8cde30e88b6a1582e88f98589475ce62a39ad64f591c34cdb19a61042"
   },
   "checks": {
     "C1_sha256_provenance": {
@@ -31,6 +36,7 @@
       "tier": "interval_cap",
       "all_cont_closed": true,
       "v6_pins": {
+        "weighted_K2": true,
         "endpoint_maxima": true,
         "mesh_and_rules": true,
         "whole_line_tails": true,
@@ -49,14 +55,14 @@
     },
     "C3_piece1_iv50_global_bounds": {
       "pass": true,
-      "gap0_lb_50": 0.12694899811289992,
+      "gap0_lb_50": 0.12694899811289986,
       "a_W0_ub_50": 0.2679349791271522,
       "R_c_star": 20.0,
       "Phi_W_50_at_Rc_star": 0.9394168740248784
     },
     "C4_piece3_finer_quadrature_attack": {
       "pass": true,
-      "cert_eps_max": 1.2122515316423608e-05,
+      "cert_eps_max": 1.2122496554406671e-05,
       "measured_diffs": {
         "t_0.0": 1.2764215608963057e-13,
         "t_1.0": 6.049360828022313e-14,
@@ -66,11 +72,11 @@
     "C5_piece2_continuum_tail_dominance": {
       "pass": true,
       "embedded_pN_0": 0.0002424590564870849,
-      "analytic_pN_0": 0.019969340728565117,
+      "analytic_pN_0": 0.019969340712419934,
       "embedded_Np_0": 0.00024233027404171352,
-      "analytic_Np_0": 0.08560409605200713,
+      "analytic_Np_0": 0.08533394608136674,
       "embedded_QQ_0": 0.0003108591575859714,
-      "analytic_QQ_0": 0.01683141760468739
+      "analytic_QQ_0": 0.01683002870549094
     },
     "C6_svd_and_outer_semicircle": {
       "pass": true,
@@ -80,5 +86,5 @@
       "arc_max_T_op": 0.16788775100078565
     }
   },
-  "elapsed_sec": 1102.2728629112244
+  "elapsed_sec": 1099.679829120636
 }

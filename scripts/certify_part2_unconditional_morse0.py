@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Conditional interval computation of continuum Morse=0 for HQSW Half-Plane alpha = 1/4
+Degree-24 interval computation of continuum Morse=0 for HQSW Half-Plane alpha = 1/4
 on L^2((0, inf), (1 + x^2)^{31/25} dx).
 
 Route: hqsw-a025-fredholm-analytic-tail-and-iv-quadrature
 Coupled directly to: certs/a025_multipanel_cap.json (SHA-256 pinned)
                      + step1_multipanel_newton50.json (SHA-256 pinned)
 
-The arithmetic tier records the three numerical checks. The theorem assumes the
-weighted K2 and reference transfer estimates of Section 4.
+Section 4 gives the operator arguments for the three numerical checks.
+The historical filename is retained for compatibility.
   [Piece 1] 40-digit mpmath.iv Analytic Outer Half-Plane Closure (Re(z) >= -0.035, |z + 0.035| >= R_c*):
             Weighted dissipativity W_0(x) = sqrt(-D_2(x) - 0.035) + exact exponential-oscillation
             delta-splitting of K_2 + rigorous box-sum enclosure of ||K_134 - F_2||_HS and
@@ -624,7 +624,7 @@ def build_graded_tau_system(prof: dict, ivp: dict, eval_prof, tau_breaks: np.nda
                     return np.einsum("km,kmj->kj",a,b)
                 K_loc_rad = outward((prod(wr[e],np.abs(E_sub)+E_rad)
                     +prod(np.abs(W_loc),E_rad+(8*nq_sub*eps)*np.abs(E_sub))
-                    +np.finfo(float).tiny)*(1+16*nq_sub*eps))
+                    +(8*nq_sub+8)*np.finfo(float).tiny)*(1+16*nq_sub*eps))
             else:
                 K_loc_rad = np.einsum("km,kmj->kj", np.abs(W_loc), np.abs(E_sub)) * (20.0 * v0_rel_rad + 4.0 * nq_sub * eps)
             loc, loc_r = rump_interval_matmul_rad(K_loc, K_loc_rad, F_e, Fr_e)
@@ -642,7 +642,8 @@ def build_graded_tau_system(prof: dict, ivp: dict, eval_prof, tau_breaks: np.nda
                 wp = all_wp[sl] if localized else wt_all[sl] * np.exp(-z * (tau_breaks[e + 1] - tau_all[sl]) + (psi_brk[e + 1] - psi_a[sl]))
                 wp_r = all_wpr[sl] if localized else np.abs(wp) * (20.0 * v0_rel_rad)
                 pi = wp @ F_e
-                pi_r = (np.abs(wp) @ Fr_e + wp_r @ (np.abs(F_e) + Fr_e) + (4.0 * nq * eps) * (np.abs(wp) @ np.abs(F_e))) * (1.0 + 16.0 * nq * eps)
+                pi_r = (np.abs(wp) @ Fr_e + wp_r @ (np.abs(F_e) + Fr_e) + (4.0 * nq * eps) * (np.abs(wp) @ np.abs(F_e))
+                        + (8*nq+8)*np.finfo(float).tiny) * (1.0 + 16.0 * nq * eps)
                 if q3_rad_all is not None:
                     pi_r = (pi_r + q3_rad_all[e]) * (1.0 + 4.0 * eps)
                 if e == 0:
@@ -712,7 +713,8 @@ def build_graded_tau_system(prof: dict, ivp: dict, eval_prof, tau_breaks: np.nda
     V_sm_proj, V_sm_proj_rad = proj_with_rad(V_sm,v_rad)
     F2_Q, F2_rad = rump_interval_matmul_rad(U_sm @ D_shift,ud_rad,V_sm_proj.T,V_sm_proj_rad.T)
     F_def_Q = F_Knl_Q - F2_Q
-    F_def_rad_base = F_Knl_rad + F2_rad + np.abs(F_def_Q) * 1e-15
+    subtraction = np.abs(F_def_Q) * 1e-15 + np.finfo(float).tiny
+    F_def_rad_base = (F_Knl_rad + F2_rad + subtraction) * (1 + 8*np.finfo(float).eps)
     F_def_rad_cur = [F_def_rad_base]
     F_Knl_rad_base = F_Knl_rad.copy()
     V_sm_proj_rad_base = V_sm_proj_rad.copy()
@@ -727,7 +729,7 @@ def build_graded_tau_system(prof: dict, ivp: dict, eval_prof, tau_breaks: np.nda
         fk_rad_inj = (F_Knl_rad_base + b1_res["Q1_rad_mat"] + b1_res["Q2_rad_mat"]) * (1.0 + 8.0 * eps)
         vsm_rad_inj = (V_sm_proj_rad_base + b1_res["V_sm_proj_quad_rad"]) * (1.0 + 4.0 * eps)
         _, f2_rad_inj = rump_interval_matmul_rad(U_sm @ D_shift, ud_rad, V_sm_proj.T, vsm_rad_inj.T)
-        F_def_rad_cur[0] = (fk_rad_inj + f2_rad_inj + np.abs(F_def_Q) * 1e-15) * (1.0 + 8.0 * eps)
+        F_def_rad_cur[0] = (fk_rad_inj + f2_rad_inj + subtraction) * (1.0 + 8.0 * eps)
         b1_inj["q3_fn"] = b1_res["Q3_carry_rad_for_z"]
         b1_inj["v2_fn"] = b1_res["eta_V2_loc_rad_for_z"]
 
@@ -1056,6 +1058,10 @@ def build_piece2_continuum(
             "t_QQ": tQQ, "bA2": bA2, "dA2": dA2,
         }
 
+    def vertical_radius(t):
+        # The binary64 real coordinate lies slightly to the left of -7/200.
+        return aib.fl_up(iv.sqrt(iv.mpf(-0.035)**2 + iv.mpf(float(t))**2))
+
     def eval_vert_node(t_val: float) -> dict:
         z = -0.035 + 1j * float(t_val)
         T_mid, eps_rnd = sys_d["eval_T_with_rad"](z)
@@ -1065,7 +1071,7 @@ def build_piece2_continuum(
             eps_tr = p3_trunc["eval_eps_trunc_post"](z)
         else:
             eps_tr = p3_trunc["eval_eps_trunc"](abs(z))
-        eps_p = eps_prof_fn(-0.035, aib.fl_up(abs(z)))
+        eps_p = eps_prof_fn(-0.035, vertical_radius(t_val))
         # e_k (D5 §4.6 / v8 §2.0) = eps_rnd (incl. Q1/Q2/Vsm/Q3/V2) + eps_tr (eta_I_loc + eta_Q4) + eps_B + eps_prof + iota.
         # LU phase intervals include rounding and truncation. The polygon
         # transfer separately pays the entire PP error, including inflow.
@@ -1090,7 +1096,7 @@ def build_piece2_continuum(
         if (inv*iota).b >= 1:
             raise ArithmeticError("inflow perturbation too large")
         inv_ub = aib.fl_up(inv/(1-inv*iota))
-        bl = blocks(abs(float(t_val)), aib.fl_up(abs(z)), float(t_val), H2T_fro, HT_fro, N1s, N2s, re_z=-0.035)
+        bl = blocks(abs(float(t_val)), vertical_radius(t_val), float(t_val), H2T_fro, HT_fro, N1s, N2s, re_z=-0.035)
         b, c, d = bl["b"], bl["c"], bl["d"]
         if bl["phi_w"] < 0.95:
             rho_c = 0.0
@@ -1133,7 +1139,7 @@ def build_piece2_continuum(
             N2s_seg = aib.fl_up(max(na["N2s"], nb["N2s"]) + iv.mpf(h_max)**2*dT_seg)
             N1s_seg = aib.fl_up(max(na["N1s"], nb["N1s"]) + iv.mpf(h_max)**1*dT_seg)
             t_hi = max(abs(na["t"]), abs(nb["t"]))
-            z_hi = aib.fl_up(max(abs(na["z"]), abs(nb["z"])))
+            z_hi = vertical_radius(t_hi)
             t_lo = min(abs(na["t"]), abs(nb["t"]))
             bl = blocks(t_hi, z_hi, t_lo, H2T_seg, HT_seg, N1s_seg, N2s_seg, re_z=-0.035)
             b, c, d = bl["b"], bl["c"], bl["d"]
@@ -1187,6 +1193,7 @@ def main():
     if cap["source_hashes"]["step1_multipanel_newton50.json"] != seed_hash:
         raise ValueError("CAP and seed provenance disagree")
     ivp = p2z.build_ivp_from_zref(cap, zref, aib.sha256_file(cap_path), seed_hash, dps=40)
+    mp.dps, iv.dps = 55, 40
     gb = aib.certify_global_profile_bounds_iv(ivp, n_sub=120)
     print(
         f"  z_ref C^3 join: ||delta_join||_1 = {zref['delta_join_l1_ub']:.3e} "
@@ -1255,17 +1262,15 @@ def main():
     eval_Phi = p1["eval_Phi_W"]
     if R_c_star is None or R_c_star > 20.0:
         raise ArithmeticError(f"Piece 1 failed to close at radius 20: {eval_Phi(20.)}")
-    print(f"  Piece 1 (Plancherel W0-sim): ||W0 Ksm W0^-1||_HS <= {norms['W0_Ksm_W0inv_hs_ub']:.4f}, ||W0 R2 W0^-1||_S <= {norms['W0_R2_W0inv_schur_ub']:.4f}", flush=True)
+    print(f"  Piece 1 (Plancherel W0-sim): ||W0 Ksm W0^-1||_op <= {norms['W0_Ksm_W0inv_hs_ub']:.4f}, ||W0 R2 W0^-1||_S <= {norms['W0_R2_W0inv_schur_ub']:.4f}", flush=True)
     print(f"  Piece 1 (Plancherel W0-sim): c1_num={p1['c1_num_O1_over_z']:.4f}, c2_num={p1['c2_num_O1_over_z2']:.4f}, k2_conv(R_c*)={p1['k2_conv_at_Rc_star']:.4f}", flush=True)
     print(f"  Piece 1: CERTIFIED R_c* = {R_c_star:.1f} where Phi_W(R_c*) = {p1['Phi_W_at_Rc_star']:.4f} < 0.95 (40-digit iv)!", flush=True)
     print(f"  Piece 2 tails: Qlo_K={norms['Qlo_Kdef_ub']:.4e}, K_Qlo={norms['Kdef_Qlo_ub']:.4e}, Qhi_K={norms['Qhi_Kdef_ub']:.4e}, Qhi_prop={norms['Qhi_prop_ub']:.4e}", flush=True)
 
     # Derived Lemma P profile perturbation bound across B_{r_ref}(z_ref) (DESIGN_v5_p24 §6.3, DESIGN_v8_stageB §3)
-    kappa_K_ub = aib.fl_up(
-        iv.mpf(norms["K134_minus_F2_hs_ub"]) + norms["K2_schur_ub"]
-        + norms["Qlo_Kdef_ub"] + norms["Kdef_Qlo_ub"]
-        + norms["Qhi_Kdef_ub"] + norms["Kdef_Qhi_ub"]
-    )
+    # Both terms already include the two infinite collars. The
+    # complementary projections enter the panel bounds separately.
+    kappa_K_ub = aib.fl_up(iv.mpf(norms["K134_minus_F2_hs_ub"]) + norms["K2_schur_ub"])
     gamma0_min = aib.fl_dn(iv.mpf(gb["gamma0_lb"]) - ball["d_D2_ub"])
     gap0_min = aib.fl_dn(iv.mpf(gb["gap0_lb"]) - ball["d_D2_ub"])
     assert gap0_min > 0.05, f"gap0_min collapsed: {gap0_min}"
@@ -1282,7 +1287,7 @@ def main():
         return aib.fl_up(r_z * (delta_K_op + mu_ball * (abs_z + c_ref_inf) * t_ref + iv.mpf(mu_ball) * kappa_K_ub + dc_ball * t_ref))
 
     eps_prof_0 = eps_prof_fn(-0.035, 0.035)
-    eps_prof_20 = eps_prof_fn(-0.035, float(R_c_star))
+    eps_prof_20 = eps_prof_fn(-0.035, aib.fl_up(iv.sqrt(iv.mpf(R_c_star)**2+(iv.mpf(7)/200)**2)))
     print(
         f"  Derived Lemma P eps_prof (kappa_K={kappa_K_ub:.4f}, rho_*={rho_star_ub:.6f}): "
         f"eps_prof(0)={eps_prof_0:.3e}, eps_prof({R_c_star:.0f})={eps_prof_20:.3e}",
@@ -1605,6 +1610,7 @@ def main():
             "exterior_transfer": p1["exterior_transfer"],
             "trace_costs": norms["trace_costs"],
             "boxes": norms["boxes"], "collars": norms["collars"],
+            "K2_comparison": norms["K2_comparison"],
             "strips": norms["strips"], "integrals": norms["raw"],
             "gamma0_lb": gb["gamma0_lb"],
             "gap0_lb": gb["gap0_lb"],

@@ -48,32 +48,32 @@
   ],
   "beta": "0.03",
   "energy": {
-    "C_P_ub": "64046.05764",
-    "boundary_band_ub": "42444.77647",
+    "C_P_ub": "63839.50871",
+    "boundary_band_ub": "42443.31598",
     "c_P_lb": "0.033",
-    "finite_ub": "53005.17501",
+    "finite_ub": "53003.58655",
     "poisson_spill_ub": "2364.26810",
-    "stable_finite_ub": "44809.04456",
+    "stable_finite_ub": "44807.58407",
     "tail_from": 23,
-    "tail_ub": "19237.01308",
-    "whole_line_ub": "72242.18809"
+    "tail_ub": "19031.92464",
+    "whole_line_ub": "72035.51119"
   },
   "gamma": "0.035",
   "high_multiplier_ub": "179.08129",
   "input_hashes": {
     "a025_multipanel_cap.json": "596eeda98263d4fc92208f66224a3c46c55a3a7f474a0cc46e93827a8df346d2",
-    "analytic_iv_bounds.py": "69877abd2b96563ad0a34282d989f17e46d1cd7152f2ad498491c2701d34a8af",
-    "certify_part2_energy.py": "8dba46bb83acb0f4b173b99b8be8de78469ff9c70cb665ac394f2e91fc7dd90e",
+    "analytic_iv_bounds.py": "8e3b7cce7a68ac2377f0104f3f33373acfcb3e71caa00bcc06666ebef54ca33c",
+    "certify_part2_energy.py": "8ef5ca4bc04dac8edb9c1ae36c995b360c7424042ff269b7d00e03c3c37e78cc",
     "certify_part3_nonlinear_blowup.py": "9263935ffa6122685bba55baaa50793b5ed27ddf1322237d92d58ba661b03da6",
     "hqsw_interval.py": "5b5d962e73a8992c3dd2619c81fce781bceab4f85e295943005689a9de16f6d6",
     "part2_adjoint.py": "20cea76401fd6448aa31ecee29f4d569cc1512a404a629d4dea116b11d0a0796",
     "part2_collars.py": "35244ea997fe025631e8d4526f430ba9e241f3769c5e95f8af4f778dc49a136c",
     "part2_node_bounds.py": "4f0b05ac716b5d4bc25b157c7be87036afed042ea4b7d91a3f070aba3c40ec6b",
     "part2_real_boxes.py": "3a1ceb880a2d7542fa6384d6be6d3d8e33014e6d9631be409b865870bd6e8714",
-    "part2_stageb_resolvent.json": "78c78313430779292d7e58d0245bb4807284150d6f0e06348c8ec95d5eb73cfd",
-    "part2_stageb_winding.json": "c596c812df3e6e179ccb599c39142737b182b5a17572da6306ca8f15cad2294f",
-    "part2_unconditional_morse0_cert.json": "d8be73796f3cd009d6fa894d4f06f34b631754f957bc4d2212411a2485689928",
-    "part2_zref_deltas.py": "c2c57865237e40ea9502c9dd1dd51c7eaa011437037427fcddbaff9de46ca619",
+    "part2_stageb_resolvent.json": "a89d296d266b9ebcfbb70a2caa5c37e2343f7a81e1886c8fa560c0d38bb3de29",
+    "part2_stageb_winding.json": "37538fd00ec957a3e1773a9063031bbf714884444270c6ed7c4c0ce2e96bc789",
+    "part2_unconditional_morse0_cert.json": "beb14de8cde30e88b6a1582e88f98589475ce62a39ad64f591c34cdb19a61042",
+    "part2_zref_deltas.py": "4cd994efbf7e1a67d146283e3873448d8a99b53770efda7a7dc6028d84c58f04",
     "part3_c4_ball_5panel_iv.py": "c7dd626dba79b240749050cc0984b466b01b8a127535b5b2461327756d044245",
     "part3_stageb_check.py": "d4c2e0080b0397e260b6edfad06533399c747e5b99faafa72fd8698bfee12c23",
     "step1_multipanel_newton50.json": "ce767bd976de596545ea9b7ee564b232df1bfc7f6e31d7cdb3411961f19d64bc"
@@ -84,16 +84,16 @@
     80,
     0.00390625
   ],
-  "low_band_ub": "26409.72362",
+  "low_band_ub": "26408.26313",
   "part3_compatibility": {
     "delta_boot": "1.07818e-28",
     "delta_init": "4.36323e-38",
     "kappa": "2e-13",
     "r_a": "1.47851e-35",
     "ratios_to_threshold_ub": {
-      "bootstrap": "0.08061",
+      "bootstrap": "0.08035",
       "contraction": "0.00001",
-      "initial_energy": "0.23599",
+      "initial_energy": "0.23561",
       "modulation_integral": "0.00001",
       "modulation_inverse": "0.00001",
       "scaling": "0.99010",
@@ -126,11 +126,16 @@
       "riesz_and_energy",
       "part_iii"
     ],
-    "assumptions": {
-      "reference_transfer": "The reference operator estimates transfer to the enclosed profile in the stated spaces.",
-      "weighted_K2": "The continuum kernel estimates hold, including the weighted block bound for K2."
+    "computational_inputs": [
+      "five_panel_profile_enclosure",
+      "interval_kernel_and_quadrature_bounds",
+      "binary_matrix_error_bounds"
+    ],
+    "section_4": {
+      "reference_transfer": "Joined reference defects, profile ball and fixed physical deflation.",
+      "weighted_K2": "Positive direct-sum comparison and a componentwise Gram bound."
     },
-    "theorem_status": "conditional"
+    "theorem_status": "computer_assisted"
   },
   "upper_subintervals": 1144
 }

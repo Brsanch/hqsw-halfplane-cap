@@ -264,6 +264,6 @@ def replay_contour(cert):
         sigma = inv*(iv.mpf(s["eps_end"])+s["remainder"])/(1-cost)
         if not sigma.b <= s["sigma"]:
             raise ValueError("understated homotopy cost")
-    if count_turns(args[0], args[-1], steps) != cs["winding_count"]:
+    if type(cs["winding_count"]) is not int or count_turns(args[0], args[-1], steps) != cs["winding_count"]:
         raise ValueError("winding mismatch")
     return True

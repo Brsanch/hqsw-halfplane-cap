@@ -48,7 +48,7 @@ class Sums:
         v = self.prop.setdefault(key,np.zeros_like(self.dt))
         v[self.j] = up(v[self.j]+sum_up(up(m.valid().mag()*self.dt1),0))
 
-    def finish(self,weighted=False):
+    def finish(self,weighted=False,comparison=None):
         out = {k:float(up(np.sqrt(v))) for k,v in self.hs.items()}
         for k,(a,b) in self.sc.items():
             schur = float(up(np.sqrt(up(a.max()*b.max()))))
@@ -57,14 +57,17 @@ class Sums:
             out[k] = float(up(np.sqrt(sum_up(up(up(v*v)*self.dt)))))
         if weighted:
             for key,m in self.compare.items():
-                out[key] = min(out[key],weighted_norm(m,self.dt))
+                record = comparison if key == "K2" else None
+                out[key] = min(out[key],weighted_norm(m,self.dt,record))
         return out
 
 
-def weighted_norm(table,dt):
+def weighted_norm(table,dt,record=None):
     """Collatz bound on ||B||^2 from B^T B x <= lambda x, x>0."""
     B = table.astype(float)
-    if not np.all(np.isfinite(B)) or np.any(B<0) or B.shape[0]>1000000:
+    if (B.shape != (len(dt),len(dt)) or not 0 < len(dt) <= 1000000
+            or not np.all(np.isfinite(B)) or np.any(B<0)
+            or not np.all(np.isfinite(dt)) or not np.all(dt>0)):
         raise ArithmeticError("invalid comparison matrix")
     x = np.sqrt(dt)
     def apply(M,v):
@@ -72,7 +75,15 @@ def weighted_norm(table,dt):
     for _ in range(10):
         x = B.T@(B@x)
         x = x/max(1e-100,x.max())+1e-30
-    return float(up(np.sqrt(up(apply(B.T,apply(B,x))/x).max())))
+    if not np.all(np.isfinite(x) & (x>0)):
+        raise ArithmeticError("nonpositive comparison weight")
+    y = apply(B.T,apply(B,x))
+    upper = float(up(np.sqrt(up(y/x).max())))
+    if not np.isfinite(upper):
+        raise ArithmeticError("invalid weighted norm")
+    if record is not None:
+        record.update(weight=x.tolist(),gram_upper=y.tolist(),norm_upper=upper)
+    return upper
 
 
 def _pair(d, i, j, sums, omega, props):
@@ -197,6 +208,29 @@ def _pair(d, i, j, sums, omega, props):
           +base*d["eb"][None,j]+db*u*(a3*even+2*a4*minus)
           +db*(a3*lj3+a4*lj4)+be*(a3*ds3+a4*ds4)
           -G("dU","dV")-G("U","ddV"))
+    if np.any(close):
+        # On touching pairs invD is an integrated majorant. First collect
+        # the whole coefficient of the singularity. Only then add its
+        # symmetric norm interval to the regular part. Distributing a
+        # variable multiplier over a mixed interval can lose this bound.
+        L0 = -mp/(2*S)
+        LL0 = (.75*mp*(m+p)-.5*mp2)/S
+        ab1 = da*be+al*db
+        ab2 = ea*be+2*da*db+al*eb
+        cc = Box.where(close, al*be*L0 + (ab1-.5*al*be*m)*odd, cc)
+        lc = Box.where(close, 2*ab1*L0+al*be*LL0
+                       + (ab2-ab1*m+al*be*(.75*m**2-.5*m2))*odd, lc)
+        dreg = base*db+be*u*(a3/S+2*a4*minus)-Fv
+        dk = Box.where(close, dreg+(be*u*a3)*invD, dk)
+        ds30 = (wy-.5*u*p)/S
+        ds40 = v*u/S+2*wy*minus
+        reg = (A(d1,d3,d4)*db+be*u*(d3/S+2*d4*minus)
+               +base*d["eb"][None,j]+db*u*(a3/S+2*a4*minus)
+               +db*(a3*lj3+a4*lj4)+be*(a3*ds30+a4*ds40)
+               -G("dU","dV")-G("U","ddV"))
+        coeff = (be*u*d3+db*u*a3
+                 +be*(a3*(wy-.5*u*m)+a4*(v*u-u**2*smd/S)))
+        dg = Box.where(close, reg+coeff*invD, dg)
     for k,weight in (("h",g),("q",g**2)):
         add(k+"K2_W",weight*K2*W)
         add(k+"K2_1",weight*K2)
@@ -298,7 +332,7 @@ def propagation(d,hi):
     return Box.where(t.l<=hi,(-Box(np.r_[f[1:],0.])).exp(),0)
 
 
-def integrate(d,gb,limits,block=160,progress=None):
+def integrate(d,gb,limits,block=160,progress=None,comparison=None):
     if gb["v1_min_lb"]<=0:
         raise ArithmeticError("monotonicity not verified")
     d = dict(d,spans=dict(span_tables(d)))
@@ -312,7 +346,7 @@ def integrate(d,gb,limits,block=160,progress=None):
                       sums,gb["v1_max_ub"],props)
             if progress:
                 progress(min(len(dt),i+block),len(dt),sums.finish())
-    return sums.finish(weighted=True)
+    return sums.finish(weighted=True,comparison=comparison)
 
 
 def trace_cost(ivp,d,allowance):
@@ -448,7 +482,11 @@ def box_norms(ivp,gb,system,radii,refinement=1,progress=None):
     omega,strips = strip_bounds(d,gb,radii)
     c = collars(ivp,d,gb,system)
     tb = system["tau_breaks"]
-    integrals = integrate(d,gb,{"":(tb[0],tb[-1])},progress=progress)
+    comparison = {}
+    integrals = integrate(d,gb,{"":(tb[0],tb[-1])},progress=progress,comparison=comparison)
     out = complete(ivp,d,gb,integrals,c["operator"])
+    if integrals["K2"] != comparison["norm_upper"]:
+        raise ArithmeticError("expected the weighted K2 certificate")
+    out["K2_comparison"] = comparison
     out.update(collars=c,omega_v=omega,strips=strips,boxes=len(d["t"].l))
     return out

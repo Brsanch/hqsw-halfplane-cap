@@ -249,5 +249,5 @@ if __name__ == "__main__":
     else:
         verify(checked)
         print(
-            "Conditional Stage B Part III scalar bounds rebuilt. See Proposition 5.5 for the evolution proof."
+            "Stage B Part III scalar bounds rebuilt. See Proposition 5.5 for the evolution proof."
         )

@@ -3,10 +3,10 @@
   "gamma": "0.035",
   "input_hashes": {
     "certify_part2_continuum_morse0.py": "7e61fdaae002722994e05803ac527942d5a3530611fc226a66143986dd6dd67b",
-    "certify_part2_winding.py": "bac7679ceaa2825f034d2091757610c7ad76ea3d15b6a85152b77c6bffb4812a",
-    "part2_stageb_resolvent.json": "78c78313430779292d7e58d0245bb4807284150d6f0e06348c8ec95d5eb73cfd",
-    "part2_stageb_resolvent.py": "8ffcfdd992c296f9f80169527d391b0b98b5f161dba7ee4932540cdafca8c3b7",
-    "part2_unconditional_morse0_cert.json": "d8be73796f3cd009d6fa894d4f06f34b631754f957bc4d2212411a2485689928",
+    "certify_part2_winding.py": "c6aab9eb3a3060eda455e05e3cd74e9bc39456b75582d0951090ef5d3df35551",
+    "part2_stageb_resolvent.json": "a89d296d266b9ebcfbb70a2caa5c37e2343f7a81e1886c8fa560c0d38bb3de29",
+    "part2_stageb_resolvent.py": "d4fe43d42f5f26bd586b2c80599cde056a4dcf154e161d5db29082ec9f3255b8",
+    "part2_unconditional_morse0_cert.json": "beb14de8cde30e88b6a1582e88f98589475ce62a39ad64f591c34cdb19a61042",
     "part2_winding_space.py": "d268f0158f104d25146e0a36854833af6b7335f333eb93c2327cf4f9bd20b0c2"
   },
   "max_relative_error_ub": "0.34970",
@@ -160,11 +160,16 @@
       "riesz_and_energy",
       "part_iii"
     ],
-    "assumptions": {
-      "reference_transfer": "The reference operator estimates transfer to the enclosed profile in the stated spaces.",
-      "weighted_K2": "The continuum kernel estimates hold, including the weighted block bound for K2."
+    "computational_inputs": [
+      "five_panel_profile_enclosure",
+      "interval_kernel_and_quadrature_bounds",
+      "binary_matrix_error_bounds"
+    ],
+    "section_4": {
+      "reference_transfer": "Joined reference defects, profile ball and fixed physical deflation.",
+      "weighted_K2": "Positive direct-sum comparison and a componentwise Gram bound."
     },
-    "theorem_status": "conditional"
+    "theorem_status": "computer_assisted"
   },
   "trial_degree": 11,
   "worst_segment": 0,

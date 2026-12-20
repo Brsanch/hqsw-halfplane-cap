@@ -1022,7 +1022,7 @@ def certify_reference_deltas_iv(
     # int_0^inf |Theta_ref''''(y)| dy <= sum_{q=0}^3 (x_{q+1}-x_q)*fin_th_sup[q][4] + Th_far_c[4] * int_4^inf y^(-3-p) dy
     th4_l1_pos = sum(((edges[q + 1] - edges[q]) * fin_th_sup[q][4] for q in range(4)), iv.mpf(0))
     th4_l1_pos += Th_far_c[4] * (iv.mpf(4) ** (-2 - p_bar)) / (2 + p_bar)
-    # On R (odd Theta => even Theta''''): int_{|y-x|<=1} |x-y|^{-1/2} <= 4; int_{|y-x|>1} <= 2 * th4_l1_pos
+    # On R (odd Theta => even |Theta''''|): int_{|y-x|<=1} |x-y|^{-1/2} <= 4; int_{|y-x|>1} <= 2 * th4_l1_pos
     U4_glob_sup = C_hp * (4 * th4_glob_sup + 2 * th4_l1_pos)
     tl_U4_glob_sup = tl_bar * U4_glob_sup
 
@@ -2220,8 +2220,10 @@ def certify_reference_deltas_iv(
         5th-derivative bound on panel 4 near x = 4+.
         """
         xm = iv.mpf(box_x.mid)
-        hw = iv.mpf((box_x.b - box_x.a) * mp.mpf("0.5"))
+        hw = abs(box_x - xm).b
         if q_b < 4:
+            if not edges[q_b].b <= xm.a <= xm.b <= edges[q_b+1].a:
+                raise ArithmeticError("Taylor center outside its branch")
             fj_m = eval_f_jets_fin(q_b, xm, order=4)
             fj_box = [fj_m[j] + iv.mpf([-1, 1]) * (fin_f_l1[q_b][j + 1] * hw) for j in range(5)]
             fj_box.append(iv.mpf([-1, 1]) * fin_f_l1[q_b][5])
@@ -2331,8 +2333,9 @@ def certify_reference_deltas_iv(
         pts = pts_l + mid_pts + list(reversed(pts_r))
         subs = []
         for i in range(len(pts) - 1):
-            if pts[i + 1].a > pts[i].b:
-                subs.append((pts[i], pts[i + 1]))
+            if not pts[i + 1].a > pts[i].b:
+                raise ArithmeticError("overlapping residual ladder endpoints")
+            subs.append((pts[i], pts[i + 1]))
         return subs
 
     n_subs_total = 0

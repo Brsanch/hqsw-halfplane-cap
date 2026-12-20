@@ -258,4 +258,4 @@ if __name__ == "__main__":
         print(json.dumps(derive(), indent=2, sort_keys=True, allow_nan=False))
     else:
         verify()
-        print("Conditional Stage B resolvent bounds verified.")
+        print("Stage B resolvent bounds verified.")

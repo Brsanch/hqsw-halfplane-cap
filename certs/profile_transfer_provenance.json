@@ -5,16 +5,21 @@
   "center_sha256": "b9c35d50b7e1663bb31f6bb771c365290a5beadaf7ba8f75b4bc8c54ca859e46",
   "profile_inputs_sha256": "c7dcaeaa6a1200b3ec3addc505d0b0227ffb09f339082d29e82a45156a882325",
   "spectral_scope": {
-    "theorem_status": "conditional",
+    "theorem_status": "computer_assisted",
     "applies_to": [
       "degree_24_deflation",
       "original_count",
       "riesz_and_energy",
       "part_iii"
     ],
-    "assumptions": {
-      "weighted_K2": "The continuum kernel estimates hold, including the weighted block bound for K2.",
-      "reference_transfer": "The reference operator estimates transfer to the enclosed profile in the stated spaces."
-    }
+    "section_4": {
+      "weighted_K2": "Positive direct-sum comparison and a componentwise Gram bound.",
+      "reference_transfer": "Joined reference defects, profile ball and fixed physical deflation."
+    },
+    "computational_inputs": [
+      "five_panel_profile_enclosure",
+      "interval_kernel_and_quadrature_bounds",
+      "binary_matrix_error_bounds"
+    ]
   }
 }

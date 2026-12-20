@@ -1,10 +1,10 @@
 # hqsw-halfplane-cap
 
-> Working draft. Public release is on hold. All spectral and nonlinear conclusions assume the continuum kernel and reference transfer estimates of Section 4, including the weighted block bound for K2.
+> Working draft. Public release is on hold. Section 4 derives the weighted K2 comparison and transfer from the joined reference for the degree-24 computer-assisted proof.
 >
 > Computer-Assisted Profile Enclosure, a Spectral Count, and Stable Blowup for Half-Plane 1D-gSQG. Revised preprint, December 2026. The enclosure in v3.0.0 is withdrawn. The present calculation uses a different center.
 >
-> Hou, Qin, Sire and Wu proved existence for alpha in (0,1/2). Identification of the enclosed profile with theirs remains open. Under those assumptions Theorem 5.7 gives nonlinear stability and finite-time slope blowup using the enclosed profile and the degree-24 computational inputs.
+> Hou, Qin, Sire and Wu proved existence for alpha in (0,1/2). Identification of the enclosed profile with theirs remains open. Theorem 5.7 gives nonlinear stability and finite-time slope blowup using the enclosed profile and the degree-24 computational inputs.
 
 ## Target Problem
 - Model: One-dimensional reduction of the inviscid generalized Surface Quasi-Geostrophic (1D-gSQG) equation on the upper half-plane at exponent alpha = 1/4, as studied in Hou, Qin, Sire, and Wu, "Self-similar blow-up profile for the one-dimensional reduction of generalized SQG with infinite energy" (arXiv:2603.11301, 2026).
@@ -21,7 +21,7 @@
 
 3. Conditional finite Galerkin transfer, certs/coupled_a025_profile_stability_cert.json. Assumption G requires the component budgets to cover raw center nonlocal velocity defects through two derivatives and join errors, plus additive errors between the decimal N=96 reference and binary64 assembly including parameter rounding, jet evaluation, mass solves, products and deflation subtraction. Both premises remain open. The finite deflation uses fixed reference eigenvectors. Under G, at N = 400 and beta_w = 31/25 the perturbation is <= 1.405e-6. The direct resolvent bounds at -0.035 and -0.035 + 0.12i are 53.971 and 59.898. The finite transport symmetric-part bound is -0.161991 using both perturbation terms. The verifier recomputes the full transport change. D2 alone is diagnostic.
 
-4. Deflated continuum count, certs/part2_unconditional_morse0_cert.json. In joined reference time tau_ref = log(Theta_ref)/c_theta_bar, 69 degree-24 panels on [-46,22] give N = 1725. The Gaussian deflation is pulled back from reference time and kept fixed in physical space, independently of G. For this operator, Phi_W(20) <= 0.94050. On 294 vertical and 30 circular upper half-contour segments, contractions are <= 0.64809 and <= 0.15567. The vertical endpoint error including inflow is <= 0.00522423. The winding interval [-0.07293,0.07293] gives count zero in Re z >= -0.035 for this deflation.
+4. Deflated continuum count, certs/part2_unconditional_morse0_cert.json. In joined reference time tau_ref = log(Theta_ref)/c_theta_bar, 69 degree-24 panels on [-46,22] give N = 1725. The Gaussian deflation is pulled back from reference time and kept fixed in physical space, independently of G. The full reference K2 bound is 0.662721. The kernel error is <= 1.194e-6 and the resolvent product error is < 9.43e-6 on the half-disk. For this operator, Phi_W(20) <= 0.94050. On 294 vertical and 30 circular upper half-contour segments, contractions are <= 0.64809 and <= 0.15567. The vertical endpoint error including inflow is <= 0.00522423. The winding interval [-0.07293,0.07293] gives count zero in Re z >= -0.035 for this deflation.
 
    Theorem 4.7, certs/part2_stageb_resolvent.json. In that half-plane the deflated resolvent norm is <= 240.26. For |z + 0.035| >= 23 the original resolvent exists and has norm <= 383. On Re z = -0.03 the two-sided integral of ||R(z) h||^2 dt / (2 pi) is <= 19238 ||h||^2 over |t| >= 23 and <= 9.91 ||h||^2 over |t| >= 100. Replay with python3 scripts/part2_stageb_resolvent.py.
 
@@ -36,6 +36,7 @@
 7. Lean proves the abstract ell^1 reduction and the rational radii inequality. The continuum inputs E1-E6 and the finite data checks Q1-Q4 are external. Downstream rational witnesses use earlier data. The PDE and blowup remain outside the formal proof.
 
 ## Verification Commands
+- Rebuild the weighted comparison and propagate archived defects with python3 scripts/check_part2_transfer.py. Add --full to regenerate velocity defects.
 - Fast provenance & closure-inequality consistency gate on the stored certificates: `bash scripts/gate.sh`
 - Provenance and closure-inequality checker: `python3 scripts/verify_all.py`
 - Rebuild Part III and check the closure from the verified degree-24 inputs with `python3 scripts/certify_part3_stageb.py && python3 scripts/skeptic_part3_stageb.py`

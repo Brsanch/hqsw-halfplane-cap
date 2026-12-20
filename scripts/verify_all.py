@@ -469,7 +469,9 @@ def main():
     assert p2u["tier"] == "interval_cap"
     assert p2u["verdict"] == VERDICT
     require_scope(p2u)
-    print("[ASSUMPTIONS] Stage B through Part III require the weighted K2 bound and reference transfer.")
+    import check_part2_transfer
+    check_part2_transfer.verify()
+    print("[PASS] Weighted K2 and fixed-coordinate transfer using archived velocity defects.")
     assert a025_sha == p2u["input_hashes"]["a025_multipanel_cap.json"]
     assert seed_sha == p2u["input_hashes"]["step1_multipanel_newton50.json"]
     aib_sha = hashlib.sha256((SCRIPTS_DIR / "analytic_iv_bounds.py").read_bytes()).hexdigest()
@@ -509,7 +511,7 @@ def main():
     assert cross["hashes"]["part2_unconditional_morse0_cert.json"] == p2u_sha
     wu_mag = math.ceil(max(abs(float(wu_iv.a)), abs(float(wu_iv.b))) * 1e5) / 1e5
     print(
-        f"[CONDITIONAL PASS] Part 2 Stage B fixed degree-24 deflation only, Morse=0 (tier={p2u['tier']}, polygon transfer checked): "
+        f"[PASS] Part 2 Stage B fixed degree-24 deflation only, Morse=0 (tier={p2u['tier']}, polygon transfer checked): "
         f"Phi_W(R_c*)<={math.ceil(p1u['Phi_W_at_Rc_star'] * 1e4) / 1e4:.4f}, "
         f"max_rho_seg<={math.ceil(p2t['max_rho_schur_seg'] * 1e4) / 1e4:.4f}, "
         f"max_seg_c<={math.ceil(csu['max_seg_contraction'] * 1e4) / 1e4:.4f}, "
@@ -528,7 +530,7 @@ def main():
     assert Fraction(wb["original_resolvent_ub"]) <= 383
     assert Fraction(wb["two_sided_integral_ub"]) <= 19238
     assert energy["min_abs_t"] == 100 and Fraction(energy["two_sided_integral_ub"]) <= Fraction("9.91")
-    print("[CONDITIONAL PASS] Stage B resolvent <= 240.26, original exterior |z+0.035| >= 23, "
+    print("[PASS] Stage B resolvent <= 240.26, original exterior |z+0.035| >= 23, "
           "two-sided energy tails <= 19238 (23) and 9.91 (100).")
 
     # Replay the continuous determinant comparison with archived spatial bounds.
@@ -539,7 +541,7 @@ def main():
     assert require_strict_int(winding["quadrature_nodes"], "quadrature_nodes") == 251600
     assert len(winding["segments"]) == 17 and winding["worst_segment"] == 0
     assert Fraction(winding["max_relative_error_ub"]) <= Fraction("0.34970")
-    print("[CONDITIONAL PASS] Original half-plane spectral count 2, Stage B comparison <= 0.34970 "
+    print("[PASS] Original half-plane spectral count 2, Stage B comparison <= 0.34970 "
           "(archived spatial bounds, 17 upper intervals).")
 
     # Degree-24 projections and energy. The --full producer also rebuilds
@@ -554,12 +556,12 @@ def main():
     assert Fraction(band["finite_ub"]) <= 53006 and Fraction(band["whole_line_ub"]) <= 72243
     assert Fraction(band["stable_finite_ub"]) <= 44810 and Fraction(band["C_P_ub"]) <= 64047
     assert Fraction(band["c_P_lb"]) >= Fraction("0.033")
-    print("[CONDITIONAL PASS] Stage B P0 <= 23.933, P1 <= 17.444, finite energy <= 53006, "
+    print("[PASS] Stage B P0 <= 23.933, P1 <= 17.444, finite energy <= 53006, "
           "stable whole-line <= 64047.")
 
     import certify_part3_stageb
     certify_part3_stageb.verify(stage_energy)
-    print("[CONDITIONAL PASS] Part III degree-24 estimates rebuilt at radius 3e-29. "
+    print("[PASS] Part III degree-24 estimates rebuilt at radius 3e-29. "
           "Evolution proved analytically in Proposition 5.5.")
 
     # The remaining LR runs are separate historical comparisons.

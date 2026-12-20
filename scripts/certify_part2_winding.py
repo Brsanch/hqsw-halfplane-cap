@@ -219,4 +219,4 @@ if __name__ == "__main__":
         print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     else:
         mode = "full spatial verification" if options.full else "scalar replay"
-        print(f"Conditional Stage B original count 2 ({mode}), ratio <= {result['max_relative_error_ub']}")
+        print(f"Stage B original count 2 ({mode}), ratio <= {result['max_relative_error_ub']}")
