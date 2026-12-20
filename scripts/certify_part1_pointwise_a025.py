@@ -6,16 +6,16 @@ HQSW Half-Plane Self-Similar Profile at alpha = 1/4 on Unweighted ell^1(Idx).
 Discharges all six operator hypotheses (E1)-(E6) of
 HqswHalfplaneCap.A025.a025_unique_zero_of_finite_data (lean/HqswHalfplaneCap/A025Reduction.lean)
 with zero unproved quadrature cushions and zero heuristic envelope multipliers, and exports
-the complete 215-mode finite witness data to certs/a025_part1_finite_data.json.gz so that
+the complete 231-coordinate finite witness data to certs/a025_part1_finite_data.json.gz so that
 finite inequalities (Q1)-(Q5) are independently verified in exact rational arithmetic by
 scripts/check_q1_q4_a025.py:
 
   - (E1) True continuum residual projection F(z_bar)|_S enclosed in f_mid +/- f_rad.
   - (E2) True continuum Chebyshev-Parseval tail sum_{q=0}^4 sum_{k > N_q} |Phi_hat_{q,k}(z_bar)| <= Y_tail
          via concrete degree-(N_q + 20) cosine polynomials and ChebTail.fourier_tail_le.
-  - (E3) Exact Fubini projection of all 215 columns of DF(z_bar)|_{S x S} enclosed in J_mid +/- J_rad
+  - (E3) Exact Fubini projection of all 231 columns of DF(z_bar)|_{S x S} enclosed in J_mid +/- J_rad
          (including DualIV automatic differentiation + Cauchy p-disk remainders on the p and lam0 columns).
-  - (E4) Continuum H^1 tail bound tailNorm_S(DF(z_bar) e_j) <= leak across all 215 columns
+  - (E4) Continuum H^1 tail bound tailNorm_S(DF(z_bar) e_j) <= leak across all 231 columns
          via ChebTail.fourier_tail_le and ChebTail.fourier_poincare_le.
   - (E5) Cushion-free continuum all-k Z_1 across all 5 panels via DualIV/BiDualIV Mean-Value
          and midpoint Taylor Bessel L^2 enclosures, off-panel Fubini 1D Bessel projections,
@@ -29,7 +29,6 @@ from fractions import Fraction
 import gzip
 import hashlib
 import json
-import math
 import os
 from pathlib import Path
 import sys
@@ -38,7 +37,6 @@ import time
 for _k in ("OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_k, "1")
 
-import numpy as np
 from mpmath import iv, mp
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
@@ -46,9 +44,8 @@ REPO_ROOT = SCRIPTS_DIR.parent
 CERT_DIR = REPO_ROOT / "certs"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
-from check_q1_q4_a025 import dyadic_to_fraction, verify_q1_q4
+from check_q1_q4_a025 import dyadic_to_fraction, validate_center, verify_q1_q4
 from hqsw_interval import encode, hi, lo, lower, upper
-from multipanel_hp_ac import MultiPanelHPAc
 from rigorous_part1_bounds import (
     compute_rigorous_C2_iv,
     compute_rigorous_J_and_leak_iv,
@@ -56,7 +53,6 @@ from rigorous_part1_bounds import (
 )
 from rigorous_part1_velocity import (
     compute_rigorous_F_and_Ytail_iv,
-    refine_center_dyadic,
 )
 
 
@@ -106,88 +102,40 @@ def invert_J_mid_mp(J_mid_iv: list[list[iv.mpf]], dps: int = 60) -> list[list[iv
     return out
 
 
-def ceil_decimal_sig(val: Fraction, sig_digits: int = 3) -> Fraction:
-    """Exact decimal rational k * 10^e >= val with integer k in [10^(sig_digits-1), 10^sig_digits]."""
-    if val <= 0:
-        raise ValueError(f"Expected positive Fraction, got {val}")
-    exp10 = math.floor(math.log10(float(val))) - (sig_digits - 1)
-    scale = Fraction(10) ** exp10 if exp10 >= 0 else Fraction(1, 10 ** (-exp10))
-    q = val / scale
-    k = (q.numerator + q.denominator - 1) // q.denominator
-    while k >= 10 ** sig_digits:
-        exp10 += 1
-        scale *= 10
-        q = val / scale
-        k = (q.numerator + q.denominator - 1) // q.denominator
-    res = k * scale
-    if res < val:
-        raise AssertionError("ceil_decimal_sig failed >= val")
-    return res
+CENTER_SHA256 = "b9c35d50b7e1663bb31f6bb771c365290a5beadaf7ba8f75b4bc8c54ca859e46"
 
 
-def floor_decimal_sig(val: Fraction, sig_digits: int = 2) -> Fraction:
-    """Exact decimal rational k * 10^e <= val with integer k in [10^(sig_digits-1), 10^sig_digits]."""
-    if val <= 0:
-        raise ValueError(f"Expected positive Fraction, got {val}")
-    exp10 = math.floor(math.log10(float(val))) - (sig_digits - 1)
-    scale = Fraction(10) ** exp10 if exp10 >= 0 else Fraction(1, 10 ** (-exp10))
-    q = val / scale
-    k = q.numerator // q.denominator
-    while k < 10 ** (sig_digits - 1):
-        exp10 -= 1
-        scale /= 10
-        q = val / scale
-        k = q.numerator // q.denominator
-    res = k * scale
-    if not (0 < res <= val):
-        raise AssertionError("floor_decimal_sig failed <= val")
-    return res
+def frozen_center() -> list[iv.mpf]:
+    data = (SCRIPTS_DIR / "a025_center_dyadics.json").read_bytes()
+    if hashlib.sha256(data).hexdigest() != CENTER_SHA256:
+        raise ValueError("wrong Part I centre")
+    triples = validate_center(json.loads(data))
+    return [iv.make_mpf(((s, m, e, m.bit_length()),) * 2) for s, m, e in triples]
+
+
+def kernel_constant() -> iv.mpf:
+    """C_hp = Gamma(1/4)^2/(2 pi^2) = 1/(sqrt(pi) AGM(1,1/sqrt(2)))."""
+    a, b = iv.mpf(1), 1 / iv.sqrt(iv.mpf(2))
+    for _ in range(8):
+        a, b = (a + b) / 2, iv.sqrt(a * b)
+    return 1 / (iv.sqrt(iv.pi) * iv.mpf([b.a, a.b]))
 
 
 def choose_lean_rationals(
     Y_iv: iv.mpf, Z_iv: iv.mpf, Z2_iv: iv.mpf, r_max_iv: iv.mpf
 ) -> tuple[Fraction, Fraction, Fraction, Fraction, Fraction]:
-    """
-    Choose clean decimal rationals (Y_rat, Z_rat, Z2_rat, r_lo_rat, r_hi_rat) enclosing
-    (Y_iv, Z_iv, Z2_iv) such that both nominal and 1%-inflated radii inequalities hold.
-    """
-    Y_hi_f = dyadic_to_fraction(encode(Y_iv)[1])
-    Z_hi_f = dyadic_to_fraction(encode(Z_iv)[1])
-    Z2_hi_f = dyadic_to_fraction(encode(Z2_iv)[1])
-    r_max_lo_f = dyadic_to_fraction(encode(r_max_iv)[0])
-
-    infl = Fraction(101, 100)
-    Y_rat = ceil_decimal_sig(Y_hi_f * Fraction(103, 100), sig_digits=3)
-    z_milli = ((Z_hi_f + Fraction(2, 1000)) * 1000)
-    z_k = (z_milli.numerator + z_milli.denominator - 1) // z_milli.denominator
-    Z_rat = Fraction(z_k, 1000)
-    Z2_rat = ceil_decimal_sig(Z2_hi_f * Fraction(103, 100), sig_digits=3)
-
-    if infl * Z_rat >= 1:
-        raise AssertionError(f"1%-inflated Z_rat >= 1: Z_rat = {Z_rat} ({float(Z_rat):.6f})")
-    margin_1pct = Fraction(1) - infl * Z_rat
-
-    r_lo_rat = ceil_decimal_sig(Fraction(3, 1) * (infl * Y_rat) / margin_1pct, sig_digits=2)
-    r_hi_cand = min(r_max_lo_f, Fraction(2, 5) * margin_1pct / (infl * Z2_rat))
-    r_hi_rat = floor_decimal_sig(r_hi_cand, sig_digits=2)
-    if r_hi_rat < 3 * r_lo_rat:
-        disc_f = float(margin_1pct ** 2 - 4 * (infl * Y_rat) * (infl * Z2_rat))
-        if disc_f <= 0:
-            raise AssertionError("1%-inflated radii polynomial has non-positive discriminant")
-        r_minus = (float(margin_1pct) - math.sqrt(disc_f)) / (2.0 * float(infl * Z2_rat))
-        r_plus = min(float(r_max_lo_f), (float(margin_1pct) + math.sqrt(disc_f)) / (2.0 * float(infl * Z2_rat)))
-        r_lo_rat = ceil_decimal_sig(Fraction.from_float(r_minus * 1.30), sig_digits=2)
-        r_hi_rat = floor_decimal_sig(Fraction.from_float(r_plus * 0.78), sig_digits=2)
-
-    if not (0 < r_lo_rat < r_hi_rat <= r_max_lo_f):
-        raise AssertionError(f"Invalid rational radius bracket: [{r_lo_rat}, {r_hi_rat}] vs r_max={r_max_lo_f}")
-    for r_test in (r_lo_rat, r_hi_rat):
-        s_nom = Y_rat / r_test + Z_rat + Z2_rat * r_test
-        s_inf = (infl * Y_rat) / r_test + (infl * Z_rat) + (infl * Z2_rat) * r_test
-        if not (s_nom < 1 and s_inf < 1):
-            raise AssertionError(f"Radii polynomial >= 1 at r={r_test}: s_nom={float(s_nom)}, s_inf={float(s_inf)}")
-
-    return Y_rat, Z_rat, Z2_rat, r_lo_rat, r_hi_rat
+    """Demand the original two radii and check the exact rational stress test."""
+    Y, Z, Z2 = Fraction(232, 10**18), Fraction(88, 100), Fraction(49600000)
+    r_lo, r_hi = Fraction(31, 10**16), Fraction(9, 5000000000)
+    for label, value, budget in zip(("Y", "Z", "Z2"), (Y_iv, Z_iv, Z2_iv), (Y, Z, Z2)):
+        if not 0 <= dyadic_to_fraction(encode(value)[1]) <= budget:
+            raise ValueError(f"{label} exceeds budget {budget}: {value}")
+    if not 0 < r_lo <= r_hi <= dyadic_to_fraction(encode(r_max_iv)[0]):
+        raise ValueError("radii outside certified ball")
+    for r in (r_lo, r_hi):
+        if Fraction(101, 100) * (Y / r + Z + Z2 * r) >= 1:
+            raise ValueError("rational stress test failed")
+    return Y, Z, Z2, r_lo, r_hi
 
 
 def pack_iv(x: iv.mpf) -> dict:
@@ -203,27 +151,18 @@ def main():
     seed_path = SCRIPTS_DIR / "step1_multipanel_newton50.json"
     seed = json.loads(seed_path.read_text(encoding="utf-8"))
     edges_frac = seed["edges_frac"]
-    edges_f = [n / d for n, d in edges_frac]
     N_list = list(seed["N_list"])
     pin_panel = int(seed["pin_panel"])
     c_pin_num, c_pin_den = seed["c_pin_frac"]
-    c_pin_f = c_pin_num / c_pin_den
 
     edges = [iv.mpf(n) / d for n, d in edges_frac]
     c_pin = iv.mpf(c_pin_num) / c_pin_den
-    c0_mp = mp.power(2, mp.mpf("-0.5")) * mp.gamma(mp.mpf("1.25")) / (mp.pi * mp.gamma(mp.mpf("0.75")))
-    C_hp = 4 * iv.mpf([c0_mp - mp.mpf("1e-65"), c0_mp + mp.mpf("1e-65")])
+    C_hp = kernel_constant()
 
-    print("=== HQSW alpha=1/4 Rigorous Continuum Part-I CAP (60-digit mpmath.iv) ===", flush=True)
-
-    # Step 0: Deterministic 1-step centre refinement to exact zero-width dyadic z_bar
-    mp_ac = MultiPanelHPAc(0.25, edges_f, N_list, pin_panel=pin_panel, nq=80, nq_int=24)
-    z_f = np.array([float(s) for s in seed["a_str"]] + [float(seed["p_str"]), float(seed["lam0_str"])])
-    J_f64_inv = np.linalg.inv(mp_ac.build_jacobian(z_f, c_pin_f))
-    z_bar, dz_inf = refine_center_dyadic(seed, edges, N_list, pin_panel, c_pin, J_f64_inv)
+    z_bar = frozen_center()
     dim = len(z_bar)
     n_coeff = dim - 2
-    print(f"[Step 0] Refined exact dyadic z_bar (dim={dim}, dz_inf={dz_inf:.3e}) in {time.time() - t0:.2f}s", flush=True)
+    print(f"[Step 0] Loaded exact frozen dyadics (dim={dim})", flush=True)
 
     # Step 1: Certified continuum F(z_bar)|_S (E1) and Chebyshev-Parseval Y_tail (E2)
     res1 = compute_rigorous_F_and_Ytail_iv(z_bar, edges, N_list, pin_panel, c_pin, C_hp, dps_main=dps)
@@ -233,8 +172,8 @@ def main():
     Y_tail = point_iv_from_upper(sum(Y_tail_by_panel, iv.mpf(0)))
     print(
         f"[Step 1] E1/E2 certified in {res1['elapsed_step1']:.2f}s: "
-        f"||f_mid||_1 <= {sum(hi(abs(v)) for v in f_mid):.3e}, "
-        f"||f_rad||_1 <= {sum(hi(v) for v in f_rad):.3e}, Y_tail <= {hi(Y_tail):.4e}",
+        f"||f_mid||_1 ~ {sum(hi(abs(v)) for v in f_mid):.3e}, "
+        f"||f_rad||_1 ~ {sum(hi(v) for v in f_rad):.3e}, Y_tail ~ {hi(Y_tail):.4e}",
         flush=True,
     )
 
@@ -245,7 +184,7 @@ def main():
     C2 = point_iv_from_upper(res4["C2"])
     print(
         f"[Step 4] E6 certified in {res4['elapsed_step4']:.2f}s: "
-        f"C2 <= {hi(C2):.6e} on closedBall(z_bar, {r_max_str})",
+        f"C2 ~ {hi(C2):.6e} on closedBall(z_bar, {r_max_str})",
         flush=True,
     )
 
@@ -258,7 +197,7 @@ def main():
     Z0_leak = point_iv_from_upper(res2["leak"])
     print(
         f"[Step 2] E3/E4 certified in {res2['elapsed_step2']:.2f}s: "
-        f"max(J_rad) = {res2['max_J_rad']:.3e}, leak <= {hi(Z0_leak):.6f} "
+        f"max(J_rad) = {res2['max_J_rad']:.3e}, leak ~ {hi(Z0_leak):.6f} "
         f"(p_col={hi(res2['leak_p_col']):.6f}, lam0_col={hi(res2['leak_lam0_col']):.6f})",
         flush=True,
     )
@@ -289,8 +228,8 @@ def main():
     Z0_fin = iv.mpf([0, upper(z0_fin_max)])
     Z0_total = point_iv_from_upper(Z0_fin + Z0_leak)
     print(
-        f"[Matrix] ||A_S||_1 <= {hi(A_l1):.6f}, Y_fin <= {hi(Y_fin):.4e}, Y <= {hi(Y_total):.4e}, "
-        f"Z0_fin <= {hi(Z0_fin):.4e}, Z0 <= {hi(Z0_total):.6f}",
+        f"[Matrix] ||A_S||_1 ~ {hi(A_l1):.6f}, Y_fin ~ {hi(Y_fin):.4e}, Y ~ {hi(Y_total):.4e}, "
+        f"Z0_fin ~ {hi(Z0_fin):.4e}, Z0 ~ {hi(Z0_total):.6f}",
         flush=True,
     )
 
@@ -303,14 +242,14 @@ def main():
     Z2 = point_iv_from_upper(max(A_l1, iv.mpf(1), key=upper) * C2)
     print(
         f"[Step 3] E5 certified in {z1_aux['elapsed_step3']:.2f}s: "
-        f"Z1 <= {hi(Z1_total):.6f}, Z = Z0 + Z1 <= {hi(Z_total):.6f}, Z2 <= {hi(Z2):.6e}",
+        f"Z1 ~ {hi(Z1_total):.6f}, Z = Z0 + Z1 ~ {hi(Z_total):.6f}, Z2 ~ {hi(Z2):.6e}",
         flush=True,
     )
     for row in Z1_breakdown:
         print(
-            f"  Panel {row['panel']} (N={row['N']}): total <= {hi(row['total']):.6f} "
-            f"(low={hi(row['low']):.5f}, high={hi(row['high']):.5f}, "
-            f"tail={hi(row['tail']):.5f}, other={hi(row['other']):.5f})",
+            f"  Panel {row['panel']} (N={row['N']}): total ~ {hi(row['total']):.6f} "
+            f"(low={hi(row['low']):.5f}, high+tail={hi(row['high_and_tail']):.5f}, "
+            f"other={hi(row['other']):.5f})",
             flush=True,
         )
 
@@ -377,6 +316,8 @@ def main():
     lam0_bar_str = mp.nstr(mp.mpf(z_bar[n_coeff + 1].mid), 52)
 
     source_hashes = {
+        "a025_center_dyadics.json": CENTER_SHA256,
+        "hqsw_interval.py": hashlib.sha256((SCRIPTS_DIR / "hqsw_interval.py").read_bytes()).hexdigest(),
         "certify_part1_pointwise_a025.py": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "rigorous_part1_velocity.py": hashlib.sha256((SCRIPTS_DIR / "rigorous_part1_velocity.py").read_bytes()).hexdigest(),
         "rigorous_part1_bounds.py": hashlib.sha256((SCRIPTS_DIR / "rigorous_part1_bounds.py").read_bytes()).hexdigest(),
@@ -434,7 +375,6 @@ def main():
             "convexity_note": "S(r) = Y/r + Z + Z2*r satisfies S''(r) = 2*Y/r^3 > 0 on (0, r_max]; S(r_lo)<1 and S(r_hi)<1 certify S(r)<1 for all r in [r_lo, r_hi].",
         },
         "source_hashes": source_hashes,
-        "elapsed_sec": time.time() - t0,
     }
 
     cap_path = CERT_DIR / "a025_multipanel_cap.json"

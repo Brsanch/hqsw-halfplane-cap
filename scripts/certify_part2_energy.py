@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 from fractions import Fraction
 import json
+from spectral_scope import require_scope, spectral_scope
 from pathlib import Path
 
 from mpmath import iv, mp
@@ -218,6 +219,7 @@ def derive(stage, winding, exterior, rows):
     ]
     files.extend(sr.ROOT / "scripts" / (k + ".py") for k in scripts)
     return {
+        "spectral_scope": spectral_scope(),
         "input_hashes": {p.name: aib.sha256_file(p) for p in files},
         "adjoint": rows,
         "gamma": "0.035",
@@ -258,6 +260,7 @@ def verify(exterior, winding, *, full=False, emit=False):
         mp.dps, iv.dps = 100, 80
         stage = json.loads(sr.SOURCE.read_bytes())
         cw.prerequisites(stage, exterior)
+        require_scope(winding)
         if full or emit:
             computed = list(reconstruct(stage))
             p3.check_inputs()
@@ -292,4 +295,4 @@ if __name__ == "__main__":
         print(json.dumps(cert, indent=2, sort_keys=True, allow_nan=False))
     else:
         mode = "adjoint and C4 reconstruction" if options.full else "scalar replay"
-        print(f"Stage B energy verified ({mode}), stable upper bound {cert['energy']['C_P_ub']}")
+        print(f"Conditional Stage B energy verified ({mode}), stable upper bound {cert['energy']['C_P_ub']}")

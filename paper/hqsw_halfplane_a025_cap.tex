@@ -44,7 +44,7 @@
 \maketitle
 
 \begin{abstract}
-At $\alpha=1/4$ we enclose a self-similar profile for the half-plane one-dimensional generalized surface quasi-geostrophic reduction studied by Hou, Qin, Sire and Wu~\cite{HQSW2026}. For the enclosed profile we show that the weighted-$L^2$ spectrum of the original linearization in $\operatorname{Re}z\ge-0.035$ consists of the two simple symmetry eigenvalues $0$ and $1$. Under the trusted computing base described below, we prove stability and finite-time slope blowup for odd perturbations of weighted $H^4$ norm at most $3\cdot10^{-29}$. We prove local well-posedness and continuation by evolving the full rescaled field in the coordinate $y=\operatorname{arsinh} x$. A five-panel Chebyshev projection with 231 finite coordinates gives existence and local uniqueness radii of $3.10\times10^{-15}$ and $1.80\times10^{-9}$, respectively. We combine interval bounds, exact rational checks of the finite witness and a Lean~4 reduction with explicit analytic inputs. A degree-24 compression excludes spectrum for a fixed rank-two deflation. We recover the original count by comparing two analytic determinants, using whole-line residual bounds for rational trial functions. With the same deflation we bound the individual projection norms by $23.933$ at zero and $17.444$ at one. The stable Lyapunov upper bound at shift $0.03$ is $64047$.
+At $\alpha=1/4$ we enclose a self-similar profile for the half-plane one-dimensional generalized surface quasi-geostrophic reduction studied by Hou, Qin, Sire and Wu~\cite{HQSW2026}. Conditional on the continuum spectral estimates specified below, we obtain that the weighted-$L^2$ spectrum of the original linearization in $\operatorname{Re}z\ge-0.035$ consists of the two simple symmetry eigenvalues $0$ and $1$. Under the same assumptions we obtain stability and finite-time slope blowup for odd perturbations of weighted $H^4$ norm at most $3\cdot10^{-29}$. We prove local well-posedness and continuation by evolving the full rescaled field in the coordinate $y=\operatorname{arsinh} x$. A five-panel Chebyshev projection with 231 finite coordinates gives existence and local uniqueness radii of $3.10\times10^{-15}$ and $1.80\times10^{-9}$, respectively. We combine interval bounds, exact rational checks of the finite witness and a Lean~4 reduction with explicit analytic inputs. A degree-24 compression excludes spectrum for a fixed rank-two deflation. We recover the original count by comparing two analytic determinants, using whole-line residual bounds for rational trial functions. With the same deflation we bound the individual projection norms by $23.933$ at zero and $17.444$ at one. The stable Lyapunov upper bound at shift $0.03$ is $64047$.
 \end{abstract}
 
 \noindent\textbf{Keywords:} 1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, spectral count, nonlinear stability.
@@ -72,7 +72,13 @@ Computer-assisted proofs of self-similar blowup profiles have been developed for
 
 \paragraph{Revision note.} We withdraw the radius-$1.2\times10^{-12}$ enclosure in v3.0.0. Its quadrature failed to enclose far-node velocities. Even after correcting the quadrature, the interpolated and continuum derivatives showed a measured preconditioned discrepancy of about $0.07232$ in column~64. Section~\ref{sec:profile} uses a different center and direct continuum projections. The archived parameter-box experiment on $[0.24994999,0.24995001]$ uses the older collocation method. Its endpoint and midpoint checks are heuristic, and the interval excludes $1/4$.
 
-\paragraph{Scope of the spectral results.} Section~\ref{sec:stability} uses the weight $(1+x^2)^{31/25}$ and a degree-24 compression. Theorems~\ref{thm:continuum-morse0} and~\ref{thm:original-count} give algebraic counts of zero for the fixed deflation and two for the original operator, respectively. Theorem~\ref{thm:stageb-energy} gives projection and energy bounds for this profile. Section~\ref{sec:nonlinear} uses these bounds for the nonlinear bootstrap and treats a separate degree-20 calculation as a conditional comparison. Section~\ref{sec:tcb} separates the analytic assumptions, numerical certificates and formal checks.
+\paragraph{Scope of the spectral results.}
+The spectral and nonlinear conclusions throughout this draft are conditional
+on the continuum estimates in Section~\ref{sec:stability}. In particular,
+the weighted block estimate for $K_2$ and the transfer from the reference
+operator to the enclosed profile still require complete analytic justification.
+These additional assumptions do not enter the profile enclosure.
+Section~\ref{sec:stability} uses the weight $(1+x^2)^{31/25}$ and a degree-24 compression. Theorems~\ref{thm:continuum-morse0} and~\ref{thm:original-count} give algebraic counts of zero for the fixed deflation and two for the original operator, respectively. Theorem~\ref{thm:stageb-energy} gives projection and energy bounds for this profile. Section~\ref{sec:nonlinear} uses these bounds for the nonlinear bootstrap and treats a separate degree-20 calculation as a conditional comparison. Section~\ref{sec:tcb} separates the analytic assumptions, numerical certificates and formal checks.
 
 \section{Self-Similar Profile Formulation and Parameter Identities}
 \label{sec:formulation}
@@ -174,12 +180,20 @@ With these continuum inputs and the verified finite data, $F$ has a zero in the 
 The finite witness in \path{certs/a025_part1_finite_data.json.gz} gives the following upper bounds by rational arithmetic, rounding each entry outwards.
 \[
 \begin{aligned}
-Y&\le 2.248\times10^{-16}, & Z_0&\le 0.007377, & Z_1&\le 0.751590,\\
-Z_0+Z_1&\le 0.758966, & \|A_S\|_1&\le44.233394, &
+Y&\le 2.249\times10^{-16}, & Z_0&\le 0.007377, & Z_1&\le 0.836831,\\
+Z_0+Z_1&\le 0.844207, & \|A_S\|_1&\le44.233394, &
 Z_2&\le4.813648\times10^7 .
 \end{aligned}
 \]
-Here $Y$ includes the residual tail, $Z_0$ includes finite-column leakage and $Z_2=\max(1,\|A_S\|_1)C_2$ may use an upper bound for the matrix norm. The sum uses the unrounded inputs. Thus $S(r_{\mathrm{lo}})\le0.831483$ and $S(r_{\mathrm{hi}})\le0.845612$. Convexity bounds the full interval. On each ball the derivative of $T_{\rm NK}$ has norm at most $Z+Z_2r<1$, and $Y+(Z+Z_2r)r<r$ gives invariance. The finite block of $A\,DF(\bar z)$ on $S$ is within distance one of the identity. This makes $A_S$ surjective and hence invertible, so a fixed point is a zero of $F$. Uniqueness on the larger ball identifies its zero with that on the smaller one.
+Here $Y$ includes the residual tail, $Z_0$ includes finite-column leakage and $Z_2=\max(1,\|A_S\|_1)C_2$ may use an upper bound for the matrix norm. The sum uses the unrounded inputs. For the omitted input panels
+$0,1,2,3,4$ the respective column bounds are $0.836831$, $0.739410$,
+$0.431400$, $0.117053$ and $0.334420$. Substitution of the underlying
+interval endpoints gives $S(r_{\rm lo})\le0.916754$ and
+$S(r_{\rm hi})\le0.930853$. Using the larger rational budgets
+$(232/10^{18},88/100,496\cdot10^5)$ for $(Y,Z,Z_2)$ gives
+$S(r_{\mathrm{lo}})\le0.954839$ and $S(r_{\mathrm{hi}})\le0.969281$.
+After multiplying all three budgets by $101/100$, the respective
+upper bounds are $0.964388$ and $0.978973$. Convexity bounds the full interval. On each ball the derivative of $T_{\rm NK}$ has norm at most $Z+Z_2r<1$, and $Y+(Z+Z_2r)r<r$ gives invariance. The finite block of $A\,DF(\bar z)$ on $S$ is within distance one of the identity. This makes $A_S$ surjective and hence invertible, so a fixed point is a zero of $F$. Uniqueness on the larger ball identifies its zero with that on the smaller one.
 
 We explain how this zero gives a classical profile. Absolute summability gives bounded continuous panel functions. The interval lower bounds in \path{scripts/rigorous_part1_bounds.py} used for (E6) check $\widehat c>0$ and $V>0$ on all panels throughout the radius-$10^{-6}$ ball. For positive $x$, the integral defining $u$ is continuous across joins. Indeed the contribution within distance $\epsilon$ of the diagonal is locally $O(\sqrt\epsilon)$ and the far tail is dominated by $C y^{-1/2-p}$. At zero,
 \[
@@ -193,8 +207,871 @@ $g(0)\in[0.8239868653512,0.8239868653513]$.
 Consequently the required far asymptotic holds with $c_\infty=g(0)$. We choose the time normalization in Proposition~\ref{prop:param-identities}. Its formulas give $\tcL^*/\tcT^*=\widehat c$ as required in~\eqref{eq:profile-ode}. Enclosing the two scalar coordinates on the smaller ball and evaluating the formulas and $b_*=\tcT^*\lambda_0^*$ before display rounding gives the stated intervals.
 \end{proof}
 
+\subsection{Continuum quadratures for the center and the retained columns}
+\label{sec:profile-integration}
+
+We give the estimates behind (E1)--(E3). The leakage estimate (E4)
+and the two uniform bounds are derived in Section~\ref{sec:profile-tails}.
+The inputs are the 231 signed dyadics in \path{scripts/a025_center_dyadics.json},
+in panel order followed by $p,\lambda_0$. Their origin as a Newton proposal
+plays no role in the inequalities. All integrations below use enclosures
+of the functions in the profile map, including at panel joins.
+
+\paragraph{Normalization and integration error.}
+The kernel constant can be bounded without a numerical gamma evaluation.
+For positive $a,b$ the integral of
+$((t^2+a^2)(t^2+b^2))^{-1/2}$ on the positive axis is invariant under
+$(a,b)\mapsto((a+b)/2,\sqrt{ab})$. Indeed use $u=(t-ab/t)/2$
+and evenness in $u$. At $(1,1/\sqrt2)$ the integral equals
+$\int_0^{\pi/2}(1-\sin^2\phi/2)^{-1/2}\,d\phi$ by $t=\cot\phi$,
+then $\sqrt2\int_0^1 (1-s^4)^{-1/2}\,ds$ by
+$\sin\phi=\sqrt2s/\sqrt{1+s^2}$. The beta integral and reflection give
+$\Gamma(1/4)^2/(4\sqrt\pi)$. The common limit $M$ of the arithmetic
+and geometric means therefore satisfies $\pi/(2M)=\Gamma(1/4)^2/(4\sqrt\pi)$.
+Thus $C_{\rm hp}=\Gamma(1/4)^2/(2\pi^2)=1/(\sqrt\pi M)$.
+The lower and upper means after eight steps bracket $M$.
+
+We bracket all $n$ Legendre roots in disjoint subintervals of $(-1,1)$
+by opposite endpoint signs using the three-term recurrence, and evaluate
+$2/((1-t^2)P_n'(t)^2)$ on the root brackets. This determines a positive
+rule exact through degree $2n-1$. On a cell $[a,b]$ write $h=(b-a)/2$,
+$c=(a+b)/2$. For a function holomorphic on the filled Bernstein ellipse
+of parameter $\rho>1$ with boundary modulus at most $M_0$, the nonconstant
+Chebyshev coefficients are bounded by $2M_0\rho^{-j}$ by the Laurent
+expansion under $z=c+h(w+w^{-1})/2$. Hence the integral error is at most
+\[
+ \frac{4(b-a)M_0}{(\rho-1)\rho^{2n-1}}.
+\]
+Indeed both integration and the quadrature have norm $b-a$. For the
+partial integral to any point in the cell, interpolate at the same nodes.
+On $[-1,1]$ the interpolant of each $T_j$ has $L^2$ norm at most $\sqrt2$
+by exactness on its square. Thus the partial integrals of $T_j$ and of
+its interpolant have modulus at most $2$ each. Summing from $j=n$
+gives the error $8hM_0/((\rho-1)\rho^{n-1})$ in either orientation.
+The interpolant has sup norm at most $n$ by Cauchy--Schwarz in the
+orthonormal Legendre basis, since $\sum_{j<n}(2j+1)/2=n^2/2$.
+The uniform interpolation error is at most
+$2(1+n)M_0/((\rho-1)\rho^{n-1})$.
+
+For the complex bounds the program covers the upper ellipse by angular
+intervals and uses conjugation. To bound $T_j(z)$ it uses $J^j$, where
+$J=A+\sqrt{A^2-1}$ and $2A=|z-1|+|z+1|$. On a rectangle it suffices to
+take the largest $A$ at the corners by convexity. The interior branch
+conditions follow successively from positive real parts on the boundary
+by the harmonic minimum principle, beginning with the arguments of the
+first powers and ending with $V$. Removable quotients at the origin are
+evaluated by integrals, for example
+\[
+ \frac{\log(1+u)}u=\int_0^1\frac{ds}{1+su},\qquad
+ \frac{e^v-1}{v}=\int_0^1 e^{sv}\,ds .
+\]
+Interval upper sums here enclose every value on each bin, with the same
+rational endpoints as in its length.
+
+\paragraph{Velocity inside the outer rule.}
+Write $q=1/\beinf$, $R=17$, $s(\theta)=\sin^2(\theta/2)$ and
+$X_\infty(t)=\sqrt{Rt^{-q}-1}$. The finite source density
+$\xi T_k(2(\xi-a)/(b-a)-1)$ is a polynomial of degree at most $N+1$.
+Use $\xi=x\pm u^2$ on either side of $x$ and $\xi=u^2-x$ for the
+image term, with the actual endpoint limits. The resulting polynomials
+have degree at most $2N+2$, so $N+2$ nodes suffice. At zero use
+$\xi=u^2$ in the limiting integral. On open target panels these
+primitives extend holomorphically using the roots of the distances
+to the fixed endpoints. The signs of the real parts of those distances
+select the branches. At a join the two real limits agree.
+
+For the far source write $t$ for its panel coordinate, and use the
+density and the rationalized kernel $D$ derived below. For a finite
+target, after removing the factor $-C_{\rm hp}R^{-\beinf}/(2\beinf)$,
+the smooth weight is
+\[
+ (1-t^q/R)^{-3/4}D\bigl(x/X_\infty(t)\bigr).
+\]
+For a far target $x=X_\infty(y)$ split the source at $y/2$ and $y$.
+Use $t=y\tau$ on the first piece and $t=y(1-u^2/2)$ on the second.
+On the right use $t=y+(t_*-y)u^2$ and then regular panels from $t_*$
+to $1$. The square substitutions cancel the square-root singularity
+exactly. The limiting factor in the first piece follows by dividing
+the weight by its value at zero. Indeed only the ratio inside $D$
+changes, to $\tau^{q/2}\sqrt{(1-y^q/R)/(1-(y\tau)^q/R)}$.
+On the zero collar of length $2^{-12}$ in $t$ or $\tau$ (length
+$2^{-22}$ for the differentiated rule), the constant kernel term
+times the panel polynomial is integrated exactly. The remaining
+integral is bounded by length times a supremum of the weight difference,
+using $|T_k|\le1$ and, when required, its real parameter derivative.
+For tiny finite targets compute the difference from the value at zero
+before integration, factoring $x^2$ out of $D-1$.
+
+All mesh choices for a nested quadrature are fixed by the target
+interval paying its remainder. In particular $t_*=\min(1,2\sup y)$
+uses the entire outer cell, including for the parameter derivative.
+There is a last piece whenever $t_*<1$. For $x\le3$ a common graded
+partition selected at $3$ is used across the panel, including for
+the divided difference. Otherwise the upper target endpoint determines
+the grading and the switch at $3.95$ to a partition using $t=1-u^2$
+near the join. The values at $x=0,4$ use their own rules.
+These choices affect the mesh only. The integrands retain their actual
+targets. On each smooth cell we apply the ellipse error above to the
+weight times the polynomial. For the $p$ derivative at fixed target
+coordinate we differentiate the nodes' integrands and bound the
+derivative of the error by the uniform error on a complex $p$ disk
+divided by its radius. The disk lies in the checked complex box.
+For small $y$ the radius decreases with $|\log y|$. The mesh and
+the ends in panel coordinates are held fixed in this differentiation.
+
+\paragraph{Continuation on the far target panel.}
+We justify the contour choices for the complex outer estimates.
+For $\theta=s+iu$ on any far ellipse,
+$|u|<\min(s,\pi-s)/5$. Indeed with
+$A=(\rho+\rho^{-1})/2$, $B=(\rho-\rho^{-1})/2$ the maximum of
+$|u|/s$ is $B/\sqrt{(c/h)^2-A^2}$ and similarly at the other end.
+On the dyadic ladders $c/h\ge3$ and $\rho=1.65$. In the central
+mesh $c/h\ge1+10/(\pi-1/2)$ and $\rho=2.2$, with the same lower
+bounds for $(\pi-c)/h$. Consequently $y=\sin^2(\theta/2)$ satisfies
+\[
+ |\arg y|\le2\arctan(1/5)<0.4,\qquad
+ \Re y-|y|^2=(\sin^2 s-\sinh^2 u)/4>0 .
+\]
+Here use $\tanh(|u|/2)\cot(s/2)\le |u|/s$ for the argument and
+$\sin s\ge(2/\pi)\min(s,\pi-s)$ for the second assertion.
+In particular $|y|<1$ and $\Re(1/y)>1$.
+
+For real $5<q<6$ the first two pieces in $t/y$ have fixed paths.
+For the remaining piece, set $z=t/y$. The direct path from $1$ to
+$1/y$ may be replaced for $|y|\le0.35$ by segments via $2$ and
+$y_r/y$, with $2|y|\le y_r\le1$ checked after choosing the real split.
+Throughout the convex hull, $\Re z>1$ except at $1$, $|yz|\le1$ and
+$\arg z$ lies between $0$ and $-\arg y$. Put
+\[
+ A_y=\sqrt{1-y^q/R},\qquad B_z=z^{-q/2}\sqrt{1-(yz)^q/R}.
+\]
+Both have positive real part, since the factors in $B_z$ have arguments
+of opposite signs and magnitude less than $\pi/2$. The difference
+$A_y^2-B_z^2=1-z^{-q}$ has positive real part away from $1$ and its
+imaginary part has the sign of $\Im z$, since $q|\arg z|<\pi$.
+Thus $(1-z^{-q})/(z-1)$ has positive real part and removable value
+$q$ at $1$. The singular factor $\sqrt{A_y+B_z}/\sqrt{1-z^{-q}}$
+has a consistent branch. Cauchy's theorem applies after excising a
+radius-$\epsilon$ arc at $1$, whose integral is $O(\sqrt\epsilon)$.
+The direct contour with $z=1+(1/y-1)u^2$ gives a holomorphic integral
+in the outer variable. The equality holds throughout a real neighborhood
+in $p$, so the derivative agrees as well. Local Cauchy bounds in $p$
+use the selected path at the fixed complex target. Powers at a zero
+endpoint are dominated using their positive real exponents and
+integrable logarithmic factors.
+
+\paragraph{Control at the first endpoint.}
+Let $L=x_1$ and $C=C_{\rm hp}$. The panel-0 estimate of
+$(u(x)-u(0))/\sqrt x$ on small complex cells uses the broken path
+$0,x,2x,L$. For positive $x$ this is just a split of the integral.
+The resulting expressions continue analytically to $\Re x>0$,
+$|x|/L\le0.15$. In fact the series of
+$D(r)=((1-r)^{-1/2}-(1+r)^{-1/2})/r$ has positive even-power
+coefficients decreasing from $1$, with first nonconstant coefficient
+$5/8$. The constant source difference on $[0,L]$ is the negative of
+the difference on $[L,\infty)$ by the primitive in the next subsection.
+Its absolute value is bounded by
+\[
+ \frac{5C|x|^2}{12L^{3/2}(1-|x/L|^2)}.
+\]
+For the remaining source subtract $T_k(-1)$ from each basis function.
+On the whole path its difference is bounded by
+$\min(2J^k,2k^2J^{k-1}|\xi|/L)$ for $k\ge1$, where $J$ is evaluated
+at $4x/L-1$. This uses convexity of the ellipse and
+$T_k'=kU_{k-1}$ with $|U_{k-1}|\le kJ^{k-1}$ by its geometric sum.
+On $[0,2x]$ put $\xi=xr$ and integrate the absolute majorant
+$r(|1-r|^{-1/2}+(1+r)^{-1/2})+r^{-1/2}$.
+On $\xi=(1-t)2x+tL$ use
+\[
+ |\xi|\ge \frac{(1-t)2|x|+tL}{\sqrt2},\qquad
+ |x/\xi|\le\tfrac12\sqrt{1+4|x/L|^2}
+\]
+by dropping the nonnegative cross term in $|\xi|^2$ and minimizing.
+With $d=\sup|x/\xi|$, bound $|D(x/\xi)-1|$ by
+$5|x/\xi|^2/(8(1-d^2))$. Integrating the resulting powers
+$|\xi|^{-5/2}$ and $|\xi|^{-3/2}$ gives the two alternatives in
+\path{_bound_panel0_small_theta_complex}. Other sources are separated
+from zero and admit the same even series estimate directly.
+
+For the real collar at the center this gives
+$|u(x)-u(0)|\le C_{3/2}x^{3/2}$. More explicitly, the nonconstant
+part of the density after removing $\xi$ is bounded by
+$L_0\xi$, $L_0=(2/L)\sum k^2|\bar a_{0,k}|$.
+On $[0,2x]$ use $0\le\Kodd(1,r)\le|1-r|^{-1/2}$ and
+$\int_0^2 r^2|1-r|^{-1/2}dr=24/5$, while $\int_0^2\sqrt r\,dr=4\sqrt2/3$.
+On $[2x,L]$ use $D(r)-1\le4(D(1/2)-1)r^2$ for $0\le r\le1/2$.
+The constant and separated contributions have an additional $\sqrt x$
+after division by $x^{3/2}$, bounded by its collar maximum.
+Hence for the angular log output $\ell=\log\Phi$, $|\ell'|\le K\theta$
+there. At each regular endpoint the corresponding estimate with distance
+to that endpoint follows from $s'=\sin\theta/2$, the positive lower bound
+on $V$, and on the far panel the bound for $u/y$ in the next subsection.
+A collar of length $\delta$ thus costs at most $K\delta^2/2$ in $\ell$.
+The exponential of the resulting whole collar interval is included in
+the supremum of $\Phi$.
+
+The interpolation of $V$ also needs the collars at each join $x_j$.
+For $|x-x_j|\le d$, $x_j-d>0.04$, $x_j+d<4.1$, the integral of the
+absolute change of $\Kodd$ on $[0,9]$ is bounded by
+$8\sqrt d+d/\sqrt{x_j-d}$. For the singular term split at both
+singularities and integrate the differences by primitives. For the image
+term integrate the derivative bound. On $[9,\infty)$ the derivative
+bound is $(\sqrt2+1/2)\xi^{-3/2}$, so after multiplication by
+$\Theta(\xi)$ the tail costs at most
+$(\sqrt2+1/2)R^{p/2}\|\bar a_4\|_1\,d\,9^{-2\beinf}/(2\beinf)$.
+For the first part multiply the bound by $9\max_m\|\bar a_m\|_1$.
+After multiplication by $C$, add $d|u(x_j)|$ and divide by $x_j-d$.
+This bounds $|u(x)-u(x_j)|$. In the interior we compare the Legendre
+interpolants with the approximants on real subintervals by Taylor's
+formula using $\|P_j''\|_\infty\le (j-1)j(j+1)(j+2)/8$ for the
+Legendre polynomials. This follows by differentiating the generating
+function twice and majorizing the resulting Gegenbauer coefficients
+at $1$ (factor into conjugate binomial series). The uniform interpolation
+error above then bounds the discrepancy for the actual function.
+This supplies in particular the uniform errors for the polynomial
+approximations of $V^{-2}$ used below.
+
+\paragraph{Projection and tails (E1)--(E2).}
+Starting at $\ell(0)=0$ on panel 0, accumulate integrals of $\ell'$
+in increasing order on the finite panels. At the last join add
+$(p/2)\log R$ and integrate backwards from $\pi$ on panel 4.
+Use the partial integral bound to enclose values at interior nodes.
+On an ellipse, an enclosed real value at a node and the maximum of
+$|\ell'|$ times the maximum distance to that node give a bound on
+$\Re\ell$ by convexity of the domain. Exponentiation bounds $|\Phi|$.
+Choose a dyadic cosine polynomial $P=\sum_{k=0}^{N+20}p_k\cos(k\theta)$
+from midpoint data and put $E=\Phi-P$. No approximation error is
+presupposed. Apply the full integral estimate to $E\cos(k\theta)$,
+$E^2$ and $(\ell'\Phi-P')^2$, bounding the trigonometric factors by
+$e^{k|\Im\theta|}$. On the endpoint collars use the bound for $\ell$
+and $|P'|\le\min(\theta,\pi-\theta)\sum k^2|p_k|$.
+The coefficient of $\Phi$ is
+\[
+ (-1)^k\left(p_k+\frac{2-\mathbf1_{k=0}}{\pi}
+ \int_0^\pi E(\theta)\cos(k\theta)\,d\theta\right).
+\]
+The omitted sum is at most
+$\sum_{k>N}|p_k|+\sqrt{2/(\pi N)}\|E'\|_2$
+by integration by parts, Bessel and $\sum_{k>N}k^{-2}\le 1/N$.
+Subtract the retained coefficients from the input and append the two
+scalar residuals. This gives the first two enclosures.
+
+\paragraph{Retained Jacobian (E3).}
+For each retained input direction let $w=\delta\ell'$ and let
+$d$ be the variation of the starting log value on the target panel.
+Compute $w$ by the chain rule at fixed panel coordinates. In particular
+$\delta V=\delta\lambda_0(u-u(0))+\lambda_0(\delta u-\delta u(0))$,
+$\delta\widehat p=\delta\widehat c/\widehat c^2$.
+For the far panel include $(\delta p/2)\log R$ in $d$.
+Along each finite panel increase $d$ at its end by $\int_0^\pi w$.
+By Fubini the output variation at retained mode $k$ is
+\[
+ d\,\widehat\Phi_k+
+ \sigma\frac{(-1)^k(2-\mathbf1_{k=0})}{\pi}
+ \int_0^\pi w(\theta)B_k(\theta)\,d\theta ,
+ \quad
+ B_k(\theta)=
+ \begin{cases}
+ \displaystyle\int_\theta^\pi \Phi(s)\cos(ks)\,ds & \sigma=1,\\
+ \displaystyle\int_0^\theta \Phi(s)\cos(ks)\,ds & \sigma=-1,
+ \end{cases}
+\]
+where $\sigma=-1$ only on the far panel. For real nodes replace $\Phi$
+in $B_k$ by $P$ with error at most $\sqrt\pi\|E\|_2$, integrating
+products of cosines by their two frequencies, with the zero frequency
+integrated as a constant. For ellipse semiaxes $a_e,b_e$,
+$M_\ell\ge\sup|\ell'|$ there, and a real bound $G\ge\|\Phi\|_\infty$,
+one has
+$|B_k|\le\pi G+a_e G\exp(a_e M_\ell+kb_e)$
+by continuing from the cell center. This gives the quadrature remainder
+for $wB_k$ with the actual primitive. Use the endpoint estimates of (E4)
+for the two remaining collars. Taking the identity minus these columns
+and differentiating the scalar equations gives the interval Jacobian.
+The midpoint inverse need only define a finite dyadic matrix. Both
+its norm and its defect against this entire Jacobian box are checked
+independently.
+
+
+\subsection{Omitted columns and variation of the derivative}
+\label{sec:profile-tails}
+
+We derive the continuum derivative bounds used in
+\path{scripts/rigorous_part1_bounds.py}. In (E5) we fix one omitted input
+mode at the dyadic center. We estimate high output modes and the infinite
+tail together, reversing the order of integration for selected low modes.
+In (E6) the input functions may have either sign. We first derive the
+uniform kernel bounds used in both steps.
+
+\paragraph{Kernel formulas.}
+Write $R=17$, $C=C_{\rm hp}$, $\lambda=\lambda_0$, $\beta=\beinf$,
+$q=1/\beta$, $c=\widehat c$, $\Omega(t)=1-t^q/R$ and $X_\infty(t)=\sqrt{Rt^{-q}-1}$.
+On the parameter ball $q>5$. Use $s(\theta)=\sin^2(\theta/2)$, with target
+$x=a+(b-a)s(\theta)$ on a finite panel $[a,b]$ and $x=X_\infty(y)$, $y=s(\theta)$
+on panel 4. Use $\phi$ for the source angle and $t=s(\phi)$. The source
+measure multiplying a unit panel function in~\eqref{eq:U-op}, before
+multiplication by $-C\Kodd(x,\xi)$, is
+\[
+ d\mu=
+ \begin{cases}
+ \xi\,d\xi,\quad \xi=a+(b-a)t & \text{on a finite source panel},\\
+ R^{1-p/2}t^{-3q/4}\,dt/(2\beta),\quad \xi=X_\infty(t)&\text{on panel 4}.
+ \end{cases}
+\]
+Here $d\mu$ uses positive lengths. Put $r=\min(x,\xi)/\max(x,\xi)$,
+$v=\sqrt{1-r^2}$, $D_0=v\sqrt{(1+v)/2}$ and $D(r)=1/D_0$. Rationalization gives
+\[
+ \Kodd(x,\xi)=\frac{\min(x,\xi)}{\max(x,\xi)^{3/2}}D(r),
+ \qquad \frac{D(r)-1}{r^2}=\frac{2+2v+v^2}{2(1+v)(1+D_0)D_0}.
+\]
+In particular $D$ increases and $D(0)=1$. For a fixed source function the
+kernels of $u(x)$ and $u_0=u(0)$ are $-C\Kodd(x,\xi)d\mu/x$ and
+$-C\xi^{-3/2}d\mu$, respectively.
+
+\paragraph{Absolute integral bounds for (E6).}
+For a function of modulus at most one on $[0,4]$ the contributions to $u_0$, to
+$u(x)$ on $0<x\le4$ and to $W_0=(u(x)-u_0)/\sqrt{x}$ on panel 0 are
+each bounded by $4C$. For the last two statements set $L=4/x\ge1$. Then
+\[
+ \int_0^L r\Kodd(1,r)\,dr
+ =2(\sqrt{L-1}+\sqrt{L+1})
+  +\tfrac23((L-1)^{3/2}-(L+1)^{3/2}).
+\]
+Its difference from $2\sqrt L$ increases to zero, by $D\ge1$ for the
+derivative comparison and expansion at infinity. The negative part of
+$r\Kodd(1,r)-r^{-1/2}$ is supported in $[0,1]$ and has integral at most
+$2$. Thus the absolute difference integrates to at most $4$, as needed
+after scaling $\xi=xr$. The $u_0$ estimate follows from
+$\int_0^4 \xi^{-1/2}\,d\xi=4$. For $x\ge4$ the same $4C$ bound for
+$|u(x)|$ follows by comparison at $x=4$, since for each $\xi<4$
+the quotient $\Kodd(x,\xi)/x=\xi x^{-5/2}D(\xi/x)$ decreases in $x$.
+
+For a far source and finite target the positive density for $-u_0$ is
+$C_f\Omega(t)^{-3/4}dt$, $C_f=CR^{-\beta}/(2\beta)$. For $-u(x)$ multiply
+by $D(x/\xi)$. For $-W_0$ multiply instead by
+\[
+ x^{3/2}\int_0^1 \frac{\sqrt 2\,(2+3v)}{4\xi^2 v^3(1+v)^{3/2}}\,dh,
+ \qquad v=\sqrt{1-hx^2/\xi^2}.
+\]
+This follows by integrating the derivative in $x^2$. Interval bounds on
+$0\le hx^2\le x_1^2$ apply also after differentiation in $p$.
+
+At the join define
+\[
+ Q(t)=\frac{X_\infty(t)-4}{1-t}
+ =\frac{R(t^{-q}-1)}{(1-t)(X_\infty(t)+4)}>0
+\]
+with its limiting value at $1$. For $t=1-z^2$ the singular factor
+$2z/\sqrt{4-x+z^2Q(t)}$ and its first two $p$ derivatives at fixed $z$
+are bounded in absolute value by
+\[
+ 2Q^{-1/2},\qquad |Q_p|Q^{-3/2},\qquad
+ |Q_{pp}|Q^{-3/2}+\tfrac32|Q_p|^2Q^{-5/2}.
+\]
+Conversely for a far target we bound $W_4=u(X_\infty(y))/y$. Its finite-source
+kernel in absolute value is
+\[
+ C\xi^2\,\frac{y^{5q/4-1}}{(R-y^q)^{5/4}}D(\xi/X_\infty(y))\,d\xi .
+\]
+For $y\le1/2$ use $\int_0^4\xi^2\,d\xi=64/3$ and enclose the remaining
+factor and its derivatives for $0\le\xi\le4$. For $y\ge1/2$ subdivide
+$[0,3]$ and treat $[3,4]$ separately. With $d=1-y$ and $Q=Q(y)$, integration
+of $(4-\xi+dQ)^{-1/2}$ and of the absolute values of its first two
+$p$ derivatives over $[3,4]$ gives upper bounds
+\[
+ 2\sqrt{1+dQ},\qquad
+ \sqrt d\,|Q_p|Q^{-1/2},\qquad
+ \sqrt d\left(|Q_{pp}|Q^{-1/2}+\tfrac12 |Q_p|^2Q^{-3/2}\right).
+\]
+Indeed for the derivatives one can integrate the powers $-3/2,-5/2$
+in $4-\xi$ up to infinity. The image term $(x+\xi)^{-1/2}$ is regular.
+We include the factor $\xi\le4$ on the last piece and allow the full
+interval $[-1,1]$ for the source on each piece before adding contributions
+and multiplying by $C/(yx)$. This also bounds oscillatory inputs when
+kernel derivatives change sign.
+
+For the far contribution to $-W_4$ put $w=t/y$, $B=\sqrt{\Omega(y)}$
+and $E=w^{-q/2}\sqrt{\Omega(t)}$. The density is
+\[
+ \frac{C_f}{B}\,w^{-3q/4}
+ \left(\frac1{\sqrt{|B-E|}}-\frac1{\sqrt{B+E}}\right)dw,
+ \qquad E^2-B^2=w^{-q}-1 .
+\]
+On $0<w\le1/2$ this equals $C_f\Omega(t)^{-3/4}D(B/E)\,dw$. Up to the
+diagonal use $w=1-z^2/2$, and above it use
+$w=1+\min(1,(1-y)/y)z^2$, $0\le z\le1$. Cancel the factor $z$ by
+$|B-E|=|1-w^{-q}|/(B+E)$. On the remaining $w\ge2$ use $\sigma=1/w$.
+Rationalizing the difference extracts $\sigma^{5q/4-2}$ and leaves the
+factor
+\[
+ \frac{2C_f\sqrt{\Omega(t)}}{B\sqrt{B-E}\sqrt{B+E}
+                 (\sqrt{B-E}+\sqrt{B+E})}.
+\]
+For an upper sum one may extend $y\le\sigma\le1/2$ to $0<\sigma\le1/2$
+using uniform bounds for $\Omega(t)$ and its derivatives on $0<t\le1$.
+This decomposition also supplies the absolute bounds near $y=0$ in (E5).
+
+The input functions are evaluated in $\xi$ on finite panels and in
+$t$ on the far panel. Those arguments are independent of $p$ at fixed
+target coordinate ($x$ or $y$) and fixed integration variable, even
+though $X_\infty$ varies. Thus no derivatives of the inputs are needed.
+For removable quotients use
+$(e^{qh}-1)/h=\int_0^1 q e^{qhv}\,dv$ and
+$\log(1+u)/u=\int_0^1(1+uv)^{-1}\,dv$ with their limits at zero.
+On a collar $0<t\le d\le2^{-25}$ with $\gamma\ge\gamma_*>2$ put
+$L=|\log d|$. For two parameter directions the bounds on $t^\gamma$,
+its two first derivatives and its mixed derivative are respectively
+\[
+ d^{\gamma_*},\qquad
+ d^{\gamma_*}L|\gamma_i|\quad (i=1,2),\qquad
+ d^{\gamma_*}(L|\gamma_{12}|+L^2|\gamma_1\gamma_2|).
+\]
+Indeed $t^{\gamma_*}|\log t|^j$ increases there for $0\le j\le2$.
+The two first derivatives are bounded separately even when one is zero.
+The finite-source kernels at finite targets are independent of $p$
+and have the uniform integral bounds proved above. For the other
+kernels these substitutions give integrable majorants independent of
+the target for the densities and their first two $p$ derivatives.
+For a third $p$ derivative, one more logarithm at zero is harmless
+and the divided powers are smooth near the join. Each increase of
+the singular denominator power there is offset by a factor $z^2$ or
+$d$ from differentiation. This gives a bounded majorant in $z$ or
+one proportional to $(4-\xi)^{-1/2}$ on $[3,4]$, respectively.
+Taylor's formula therefore gives twice continuous
+differentiability into bounded functions of the target coordinate,
+uniformly on the unit ball of source functions.
+
+\paragraph{From the kernels to the derivative of the map.}
+For each of $u_0,W_0,u|_{I_n}$ ($1\le n\le3$) and $W_4$ the code sums
+interval upper bounds on the absolute integrals of the kernels and their
+first two $p$ derivatives. Denote them by $K_{h,i}$ for source group
+$h$ (finite or far) and order $i=0,1,2$. Let $G_h$ be the largest
+center coefficient norm of a panel in that group plus the ball radius
+$\rho=10^{-6}$. For coefficient and $p$ directions the first derivative
+bounds are $\max_h K_{h,0}$ and $\sum_h G_h K_{h,1}$. The bounds for
+coefficient--coefficient, coefficient--$p$ and $p$--$p$ pairs are
+$0$, $\max_h K_{h,1}$ and $\sum_h G_h K_{h,2}$. These quantities are
+independent of $\lambda$ before forming $c,V,\widehat p$.
+Widening the center ranges by $\rho$ times the maximum first derivative
+and applying the product rule to $V=1+\lambda(u-u_0)$ gives the checked
+positive lower bounds on $V$. Here $u-u_0=\sqrt x\,W_0$ on panel 0,
+$u=y W_4$ on panel 4, and $c=1-\lambda u_0$ is checked separately.
+
+Write $L_n=\log\Phi_n$, with $\Phi_n$ denoting the output function.
+In forming the first and mixed derivatives of $L_n'$ in the angle we use
+the formulas in the definition of the map. In particular
+\[
+ L_0'=-\lambda W_0\sqrt{x_1}\cos(\theta/2)/V,\qquad
+ \max_{0\le\theta\le\pi}\frac{x'(\theta)}x=\frac{b-a}{2\sqrt{ab}}\quad(a>0).
+\]
+On panel 4 one multiplies the logarithmic derivative in $y$
+by $\sqrt{y(1-y)}$. Starting values of $L_n$ pass from one finite panel
+to the next, with $L_0(0)=0$ and $L_4(\pi)=L_3(\pi)+(p/2)\log R$.
+Thus any derivative at the opposite endpoint costs at most its starting
+bound plus $\pi$ times the corresponding bound for $L_n'$.
+
+Let $\mathcal A$ denote the absolute cosine coefficient norm. For an
+absolutely continuous $\psi$ with bounded derivative and either endpoint
+$\theta_0$,
+\[
+ \|\psi\|_{\mathcal A}
+ \le |\psi(\theta_0)|+\pi(1/2+1/\sqrt3)\|\psi'\|_\infty .
+\]
+The mean costs $\pi\|\psi'\|_\infty/2$ beyond the endpoint value.
+For positive modes integrate by parts, use Bessel's inequality on the
+sine coefficients of $\psi'$ and $\sum_{j>0}j^{-2}=\pi^2/6$.
+Products of cosines give algebra constant one. For a pair of coordinate
+directions let $l_{n,1},l_{n,2},l_{n,12}$ bound the indicated derivatives
+of $L_n$ in $\mathcal A$ by this inequality, and let $l_n$ bound all
+first derivatives. Applying the exponential series to
+$L_n(z)-L_n(\bar z)$, the bound for the pair is
+\[
+ |\partial_{12}\widehat p|
+ +\sum_{n=0}^4 \|\Phi_n(\bar z)\|_{\mathcal A} e^{\rho l_n}
+              (l_{n,12}+l_{n,1}l_{n,2}).
+\]
+The other scalar equation is affine. Taking the maximum over the six
+unordered pairs of coefficient, $p$ and $\lambda$ directions suffices
+by bilinearity and the sum norm on $X$. Integration along line segments
+gives (E6).
+
+\paragraph{Leakage of retained columns (E4).}
+For any coordinate derivative $\delta$ at the center and target panel
+$n$ put $w=\delta L_n'$, $I(\theta)=\int_{\theta_0}^\theta w(\eta)\,d\eta$
+and $d=\delta L_n(\theta_0)$, where $\theta_0=0$ on finite panels and
+$\pi$ on panel 4. Thus $\delta\Phi_n=\Phi_n(d+I)$. For positive modes
+of any $H^1$ function $f$, integration by parts and Bessel give
+$\sum_{j>0}j^2|f_j|^2\le(2/\pi)\|f'\|_2^2$ for Chebyshev coefficients
+$f_j$ in the panel variable. Angular $L^2$ norms use Lebesgue measure.
+Write $\Phi_n=P+E$ with the polynomial $P$ used in (E2), and choose
+a concrete cosine polynomial $Q$ approximating $PI$. For $N=N_n$ and
+$\mathcal T_N(f)=\sum_{j>N}|f_j|$ this gives
+\[
+ \begin{aligned}
+ \mathcal T_N(\delta\Phi_n)&\le |d|\mathcal T_N(\Phi_n)+\mathcal T_N(Q)\\
+ &\quad+\sqrt{\frac{2}{\pi N}}
+ \left(\|(PI-Q)'\|_2+
+ (\sqrt\pi\|E'\|_2+\|E\|_\infty)\|w\|_2\right).
+ \end{aligned}
+\]
+Indeed $\|I\|_\infty\le\sqrt\pi\|w\|_2$ and
+$\|E\|_\infty\le\|E\|_2/\sqrt\pi+\sqrt\pi\|E'\|_2$ by averaging.
+The identity term of a retained column contributes no tail.
+
+On an interior interval of half-length $h$, a function bounded by $M$
+and analytic on the filled ellipse of parameter $\varrho>1$ admits a degree
+$g-1$ polynomial with uniform error $e=2M/((\varrho-1)\varrho^{g-1})$
+by truncating its Chebyshev expansion. The $g$-node Gauss interpolant
+of the error has $L^2$ norm at most $\sqrt{2h}\,e$ by exactness on
+polynomial squares. Thus the triangle inequality bounds the interpolation error by $2\sqrt{2h}\,e$
+in $L^2$, or $4he$ after integration to any point of the interval.
+Apply the latter to $w$ to enclose $I$ at the nodes, accumulating
+integrals from the starting end. Apply the former to $(PI-Q)'$
+and add the weighted Euclidean norm of its node values. For the
+ellipse bound on $I$, integrate $w$ from the known end of the interval
+over a segment of length at most $h(1+(\varrho+\varrho^{-1})/2)$.
+
+At distance $s$ from an endpoint on panels 1 through 4, $|w|\le Ks$
+by $x'=(b-a)(\sin\theta)/2$ on positive finite panels and
+$y'=(\sin\theta)/2$ on the far panel, with the bounded differentiated
+factors above. Panel 0 uses the factor $\cos(\theta/2)$ at the right and $|w|\le K$
+at the left. Thus a collar of length $h$ adds at most $Kh^2/2$ to the
+integral radius and $K^2h^3/3$ to the squared norm, or $Kh$ and $K^2h$
+in the exceptional case. These integral radii also enclose partial
+collar integrals. For $(PI-Q)'$ use $|P'I|+|Pw|+|Q'|$ with
+$|P'|\le s\sum j^2|P_j|$ and similarly for $Q$. Summing the bounds over
+panels and maximizing over retained columns gives the leakage bound.
+
+\paragraph{Mode estimates for (E5).}
+For an omitted input of degree $k>N_m$ on panel $m$ the multiplier in
+the source integral is $(-1)^k\cos(k\phi)$. Differentiating at fixed
+$p,\lambda$ gives
+\[
+ \begin{aligned}
+ w&=-\lambda V^{-2}(\delta u-\delta u_0)x'/x &&(n<4),\\
+ w&=\frac{\lambda y'}{2\beta y\Omega(y)}
+ \left[\frac{\delta u}{V^2}+
+ \delta u_0\left(\frac{\Omega(y)}{c^2}-\frac1{V^2}\right)\right] &&(n=4).
+ \end{aligned}
+\]
+For the second line use $V^2-c^2=\lambda u(V+c)$ and $u=yW_4$ near
+zero. The scalar contribution is $\delta\widehat p=-\lambda\delta u_0/c^2$,
+and the pin contributes zero. For $m=0$ the $u_0$ density gives
+$|\delta u_0|=2C\sqrt{x_1}/(4k^2-1)$ by integrating
+$\cos(\phi/2)\cos(k\phi)$.
+
+Each finite panel contributes $\Phi_n I$ locally and
+$I(\pi)\Phi_h$ on all later panels $h>n$. The far panel has only the
+local contribution. Let $a_j$ be the $\ell^1$ norm of the column of
+$A_S$ for mode $j$ on the target panel. For $f=\Phi_n I$ we have
+\[
+ \sum_{J<j\le N}a_j |f_j|+\mathcal T_N(f)
+ \le \sqrt{\frac2\pi\left(\sum_{J<j\le N}\frac{a_j^2}{j^2}
+                                  +\frac1N\right)}
+ \,(\|\Phi_n\|_\infty+2\|\Phi_n'\|_\infty)\|w\|_2 .
+\]
+This uses a single Cauchy--Schwarz inequality and $\|I\|_2\le2\|w\|_2$
+by even reflection across the opposite endpoint and the Dirichlet
+Poincar\'e inequality on length $2\pi$.
+
+\paragraph{Self interaction.}
+To bound $\|w\|_2$ when $m=n$ write
+$G(\phi)=\Kodd(x,\xi)(d\mu/d\phi)/x$ at fixed target. Set
+$k_*=N_m+1$, $\Delta=1/k_*$. On each side of $\theta$ put
+$\phi=\theta\pm h z^2$, $0\le z\le1$, with $h$ the smaller of
+$\Delta$ and the distance to that endpoint. For $S=s(\theta)$,
+\[
+ \begin{aligned}
+ |t-S|&=\sin((\phi+\theta)/2)\,(hz^2/2)\operatorname{sinc}(hz^2/2),\\
+ \frac{|d\phi|}{\sqrt{|t-S|}}&=
+ \frac{2\sqrt{2h}\,dz}{\sqrt{\sin((\phi+\theta)/2)\operatorname{sinc}(hz^2/2)}} .
+ \end{aligned}
+\]
+In particular after removing the singularity the Jacobian contributes
+$2\sqrt h$ alongside the factor $\sqrt{2/\operatorname{sinc}}$.
+Here $\operatorname{sinc}(a)=\sin(a)/a$ with value one at zero, and
+$\operatorname{sinc}(a)\ge1-a^2/6$. The remaining density contains
+$(\sin\phi)/2$, so $\sin((\phi+\theta)/2)\ge(\sin\phi)/2$ by concavity
+suffices at the endpoints. Use
+\[
+ \Kodd(x,\xi)=
+ \frac{2\min(x,\xi)}{\sqrt{|x-\xi|}\sqrt{x+\xi}
+          (\sqrt{x+\xi}+\sqrt{|x-\xi|})}.
+\]
+The ratio $|x-\xi|/|t-S|$ is $b-a$ on a finite panel. On panel 4 put
+$l=\min(t,S)$, $H=\max(t,S)$. The ratio equals
+\[
+ \frac{R l^{-q}}{(x+\xi)H}\,\frac{1-(l/H)^q}{1-l/H}.
+\]
+The last quotient is increasing in $l/H$ by convexity and lies in
+$[1,q]$. These formulas give upper sums for the near integral with
+the cosine bounded by one. For small target angles one can instead
+use the absolute bounds on $W_0,W_4$ above. In particular after
+factoring $\lambda C\sqrt{x_1}$ out of the panel 0 norm, the bound
+on $|w|$ in the same units is $4/(\inf V)^2$ at the left collar.
+
+On either remaining interval, integration by parts against $\cos(k\phi)$
+costs the two endpoint magnitudes plus total variation, divided by $k_*$.
+For finite panels this numerator is bounded by twice $G$ at the inner
+cut. To see this, put
+\[
+ \mathcal L(r)=rD'(r)/D(r)
+ =\frac{r^2}{1-r^2}+\frac{r^2}{2v(1+v)}.
+\]
+For $\xi<x$ the logarithmic derivative of $G$ in $\log\xi$ is
+$2+\xi/(2(\xi-a))-\xi/(2(b-\xi))+\mathcal L(\xi/x)>0$, since
+$\mathcal L(\xi/x)\ge \xi^2/(b^2-\xi^2)$.
+For $\xi>x$ it is
+$a/(2(\xi-a))-\xi/(2(b-\xi))-\mathcal L(x/\xi)$.
+This is negative for $a=0$. Otherwise $b\le5a$, so
+$\xi/(2(b-\xi))\ge1/8$ and with $r=x/\xi$,
+\[
+ \frac{a}{2(\xi-a)}-\mathcal L(r)
+ \le \frac{r}{2(1+r)}-\frac{r^2}{4}
+ \le \frac{r(1-r)}2\le\frac18 .
+\]
+
+On panel 4 for $t>y$, $G$ is proportional to
+$\sqrt{t(1-t)}\,t^{-3q/4}\xi D(\xi/x)$ and decreases. For $t<y$,
+up to a positive constant, $G=F H_1$ with
+\[
+ v=\sqrt{\frac{1-(t/y)^q}{\Omega(t)}},\quad
+ F=\sqrt{\frac{2t(1-t)}{1-t/y}}\,
+       \frac{\Omega(t)^{-1/4}}{\sqrt{1+v}},\qquad
+ H_1=\sqrt{\frac{1-t/y}{1-(t/y)^q}}.
+\]
+Here $v$ decreases, $F$ increases from zero and $H_1$ decreases from
+one to $1/\sqrt q$. Thus up to the cut $t_*$,
+$\operatorname{Var}(F H_1)\le F(t_*)+F(t_*)(1-H_1(t_*))$.
+Including both endpoints costs at most $2F(t_*)$, hence at most
+$2\sqrt q$ times the terminal weight. Integrating the resulting
+squared bounds
+on the target boxes gives the required $L^2$ bounds.
+
+\paragraph{Low modes and transmission between panels.}
+Write $c_0=1$, $c_j=2$ for $j>0$ and
+\[
+ B_j^-(\eta)=\int_0^\eta \Phi_n(\theta)\cos(j\theta)\,d\theta,\qquad
+ B_j^+(\eta)=\int_\eta^\pi \Phi_n(\theta)\cos(j\theta)\,d\theta.
+\]
+Since $T_j(2s(\theta)-1)=(-1)^j\cos(j\theta)$, Fubini gives
+\[
+ f_j=\frac{(-1)^j c_j}{\pi}
+ \begin{cases}
+ \int_0^\pi w(\eta)B_j^+(\eta)\,d\eta & (n<4),\\
+ -\int_0^\pi w(\eta)B_j^-(\eta)\,d\eta & (n=4).
+ \end{cases}
+\]
+The estimates below give absolute integrability. We use the low modes
+$0\le j\le J$, with $J=(26,10,8,8,8)_n$ for $m=n$ and
+$J=(10,6,4,4,0)_n$ otherwise. When $n<4$ and either $n>m$ or $n=m=0$,
+split $B_j^+=B_j^-(\pi)-B_j^-$. The first term gives
+$I(\pi)(\Phi_n)_j$ on these low modes. Combine it with the transmission
+to all later panels. The norm for the common multiple is computed by
+applying $A_S$ to the indicated retained vector of $\Phi$ and adding
+the (E2) tails of later panels. Without this split use just the later
+panels. High local modes always use the unsplit $f$.
+
+For a weight $W$ in the source angle and any cosine polynomial $P_*$ of
+degree at most $N_m$,
+\[
+ \left|\int_0^\pi W(\phi)\cos(k\phi)\,d\phi\right|
+ \le\frac{\pi}{2}\sqrt{\frac2\pi}\,\|W-P_*\|_2
+ \qquad(k>N_m).
+\]
+This follows from Bessel's inequality, since $P_*$ contributes zero
+at these frequencies.
+It bounds $\delta u_0$ and, after integrating in the target angle,
+the weights for $I(\pi)$ and the low modes. In the latter case the
+factor $c_j/\pi$ changes $\pi/2$ to $c_j/2$. On panel 4 the
+$\delta u_0$ term is handled separately by absolute integration,
+using $\int_0^1 y^{q-1}dy=\beta$.
+
+For $m\ne n$ we also apply this inequality to the source kernel
+at fixed target to bound $w$. For $n<m$ use the rationalized
+$(D-1)/r^2$ in the difference at zero. For $n=4$ factor
+$x^{-5/2}/y$ out of the finite-source contribution to $\delta u/y$.
+On a target interval with $|x-x_c|\le h$ and smooth kernel
+$K(x,\phi)$ one may work at $x_c$ and increase the norm in the
+Bessel bound by
+\[
+ \frac{h}{k_*}
+ \left\|\sup_x |\partial_x\partial_\phi K(x,\cdot)|\right\|_2
+\]
+by integration by parts in $\phi$ and the mean value theorem.
+At adjacent endpoints use the absolute integral bounds and the
+vanishing angular Jacobian as in (E4), and at $y=0$ use the finite
+source bound for $W_4$. This produces bounds on $\|w\|_2$,
+$\int|w|$ and $\int|w B_j^\pm|$ by interval upper sums.
+For $n<m<4$ we bound the signed integrals $\int w$ and $\int w B_j^+$
+directly by integrating in the target angle first, as for $n=m$. For $n=4$ and $m<4$ the
+sole low mode is bounded by $\|\Phi_4\|_\infty\int|w|$.
+
+\paragraph{Bounds for reversing the integrals.}
+In a target integral put $T=V^{-2}$. Let $T_*$ be its cosine
+polynomial approximation with uniform error $\epsilon$, and use $P$
+as in (E2).
+Suppose $M$ bounds the integral of the absolute kernel in the target
+angle before multiplication by $T$ or $TB_j^\pm$. For finite targets,
+the kernel including the target differential is
+\[
+ \lambda C \left(\frac{\Kodd(x,\xi)}{x}-\xi^{-3/2}\right)
+ \frac{d\mu}{d\phi}\,\frac{dx}{x}.
+\]
+Replacing $T$ by $T_*$ costs at most $M\epsilon$. For the product
+with $B_j^\pm$, replacing also $\Phi_n$ by $P$ costs altogether at most
+\[
+ M\left(\pi\|\Phi_n\|_\infty\epsilon+
+ \sqrt{\pi}\|E\|_2((\inf V)^{-2}+\epsilon)\right).
+\]
+For an omitted source collar use the true bounds
+$M(\inf V)^{-2}$ or $M(\inf V)^{-2}\pi\|\Phi_n\|_\infty$.
+
+On a finite source panel $[a,b]$, $a>0$, put $h=b-a$. For $m=n$ use
+\[
+ M=\frac{\lambda Ch}2
+ \left(\frac{2\sqrt{2h}\,b}{a^2}+\frac{\log(b/a)}{\sqrt a}\right)
+\]
+by $\xi'\le h/2$ and $\int_a^b |x-\xi|^{-1/2}\,dx\le2\sqrt{2h}$.
+For an earlier target of width $h'$ and upper endpoint $b'\le a$ the
+absolute kernel times $dx$ is bounded by
+\[
+ \lambda C\frac{h b'}{2a^{5/2}}\,
+ \frac{5\sqrt2}{4\sqrt{1-x/b'}}\,dx .
+\]
+Indeed $(2+2v+v^2)/(1+v)\le5/2$ in the difference formula.
+Thus the integrated bound is
+\[
+ \frac{5\pi\lambda Ch b'\sqrt{h'b'}}{4\sqrt2\,a^{5/2}} .
+\]
+
+For $m=n=4$ consider the part with $\delta u$. Since
+$|dx|/x^2=dy/(2\beta y\Omega(y)x)$, scaling $x=\xi r$ and using
+$\xi\ge4t^{-q/2}$ gives
+\[
+ M(t)\le M_*\sqrt t
+ \left(D(1/2)\frac{|\log t|}{2\beta}+\frac{8\sqrt2}{3}+\frac{\pi}{2}\right),
+ \qquad M_*=\frac{\lambda C R^{1-p/2}}{16\beta}.
+\]
+Indeed in $\int_{4/\xi}^\infty \Kodd(r,1)\,dr/r^2$ use
+$D(1/2)/r$ below $1/2$ and $\xi/8\le t^{-q/2}$. On $[1/2,1]$
+use $r^{-2}\le1+6(1-r)$ against $(1-r)^{-1/2}$, and above $1$
+use $\int_1^\infty (r-1)^{-1/2}r^{-2}dr=\pi/2$.
+Globally $\sqrt t|\log t|\le2/e$, while on the left collar the
+maximum occurs at its right endpoint. For the omitted target piece
+$\theta\le\phi(1-(1-2^{-12})^2)$, $y/t\le2^{-20}$ by the sine bounds.
+Hence $r\ge r_*=2^{10q}\sqrt{16/17}$, and its contribution to $M$ is
+at most $2M_*/(3(r_*-1)^{3/2})$ by integrating $(r-1)^{-5/2}$.
+
+\paragraph{Cancellation at the origin.}
+For $m=n=0$ remove the common factor $\lambda C\sqrt{x_1}$ and put
+$G_0=G/\sqrt{x_1}$, $c_\phi=\cos(\phi/2)$, $s_\phi=\sin(\phi/2)$.
+The kernel for $w$ is now
+$(G_0-c_\phi)T(\theta)\cot(\theta/2)$.
+For $\theta<\phi$, $G_0=c_\phi D(s(\theta)/t)$, so the absolute
+integral before $T$ is bounded by
+$J_0=\int_0^1(D(r)-1)\,dr/r$, enclosed with $r=1-z^2$ by the
+rationalized difference formula. For $\theta>\phi$ put
+$\tau=s_\phi/\sin(\theta/2)$. Then
+\[
+ \int_\phi^\pi G_0\cot(\theta/2)\,d\theta
+ =c_\phi\int_{s_\phi}^1
+ \frac{4\tau^4\,d\tau}{\sqrt{1-\tau^2}(1+\tau^2+\sqrt{1-\tau^4})}
+ \le\frac{\pi}{2}
+\]
+by $1+\tau^2+\sqrt{1-\tau^4}\ge2$ and
+$\int_0^1 2\tau^2\,d\tau/\sqrt{1-\tau^2}=\pi/2$.
+For the remaining subtraction put $H(\phi)=-2\log s_\phi$. It is integrable in $\phi$.
+Away from the source collars, $\phi\ge a_*=2^{-34}$, take
+$M=J_0+\pi/2+H(a_*)$ for the approximation errors.
+
+For the transmitted integral add $H(\phi)$ to the weight before
+polynomial subtraction. Its omitted cosine integral is $\pi/k$ by
+the Fourier expansion of $-\log(1-e^{i\phi})$ in real part
+(obtain the boundary values by radial limits in $L^2$).
+This addition leaves
+\[
+ (1-c_\phi)H(\phi)+
+ c_\phi\int_\phi^\pi(1-T(\theta))\cot(\theta/2)\,d\theta
+\]
+in place of the subtraction on $\theta>\phi$.
+On the left collar the first term is bounded by
+$a_*^2|\log(a_*/4)|$ using $\sin(\phi/2)\ge\phi/4$. On the right
+collar the original subtraction and addition together cost at most
+$(1+(\inf V)^{-2})H(\pi-a_*)$. The integral displayed above is bounded by
+$\pi(1+\sup V)\lambda\sqrt{x_1}\|W_0\|_\infty/(\inf V)^2$ since
+$|V-1|\le\lambda\sqrt{x_1}\sin(\theta/2)\|W_0\|_\infty$.
+For the local low modes use instead $|B_j^-|\le\theta\|\Phi_0\|_\infty$
+and $\theta\cot(\theta/2)\le2$, giving the collar bound
+\[
+ (\inf V)^{-2}\|\Phi_0\|_\infty(\pi J_0+\pi^2/2+2\pi).
+\]
+The polynomial $T_*$ satisfies $T_*(0)=1$ by construction. For the
+transmitted integral expand $1-T_*$ in $1-\cos(j\theta)$ and use
+\[
+ (1-\cos(j\theta))\cot(\theta/2)
+ =\sin(j\theta)+2\sum_{i=1}^{j-1}\sin(i\theta).
+\]
+For the local integral the primitive of $P\cos(j\theta)$ is a
+linear term plus sines. Use
+$\sin(i\theta)\cot(\theta/2)=1+\cos(i\theta)+2\sum_{l=1}^{i-1}\cos(l\theta)$
+and $\theta\cot(\theta/2)=2\cos(\theta/2)/\operatorname{sinc}(\theta/2)$.
+These identities justify integration without division by a vanishing sine.
+
+\paragraph{Numerical bounds for the source weights.}
+For an interior source angle the target substitutions
+$\theta=\phi(1-z^2)$ and $\theta=\phi+(\pi-\phi)z^2$ cancel the
+diagonal square root by the same sine identity as above. On panel 4
+the first substitution uses $(1-2^{-12})z$ in place of $z$, with
+the omitted piece bounded above. On panel 0 above the diagonal use
+$\tau=1-(1-s_\phi)\sin^2(\pi z/2)$ in the $G_0$ integral. For
+$n<m<4$ use $\theta=\pi(1-z^2)$.
+After polynomial replacement the regular factors and their derivatives
+are enclosed by interval differentiation. In particular
+$\operatorname{sinc}(x)=\int_0^1\cos(ux)\,du$ decreases on $[0,\pi]$.
+Its derivative decreases on $[0,2]$, since
+$\operatorname{sinc}''(x)\le-1/3+x^2/10-x^4/168+x^6/6480<0$
+there by the cosine series. For the divided power
+$(1-(1-u)^q)/u=q\int_0^1(1-hu)^{q-1}\,dh$ the function decreases
+and its derivative increases on $[0,1]$. These integral formulas also
+give the Taylor bounds at zero.
+
+On a midpoint cell of half-width $h$ the integral error for $g$ is
+bounded by each available expression among
+\[
+ 2h\,\operatorname{osc}g,\qquad
+ \tfrac12 h^2\operatorname{osc}g',\qquad
+ h^3\sup|g''|/3 .
+\]
+For the middle bound subtract a linear function with slope the midpoint
+of the derivative range. Sum the errors on inner cells before taking
+their $L^2$ norm in the source variable. For the resulting midpoint
+formula minus $P_*$, enclose the value at a source cell center by
+$|a|\le A_0$ and the derivative on the cell by $b+[-e,e]$.
+At offset $v$ the residual is $a+bv$ up to $e|v|$. On half-width
+$h$ its squared integral is at most
+\[
+ 2h A_0^2+\frac{2h^3}{3}(|b|+e)^2+2e A_0h^2 .
+\]
+Use the collar suprema plus $\|P_*\|_{\mathcal A}$ on omitted source
+cells. The triangle inequality adds the inner error norm and at most
+$\sqrt\pi$ times each uniform replacement error to the square root
+of the summed squares. Thus polynomial fitting requires no accuracy
+assumption.
+
+Finally apply the column weights to the local low modes and to
+$\delta\widehat p$, and add the transmission and high mode bounds.
+The identity part cancels on omitted columns since $A$ is the
+identity on tails. The maximum of the five source bounds therefore
+controls all omitted input columns of $I-A\,DF(\bar z)$.
+
 \section{Finite Galerkin Estimates and the Continuum Spectral Count}
 \label{sec:stability}
+
+\noindent\textbf{Standing assumption for the remaining sections.}
+We assume the continuum kernel bounds and reference transfer estimates
+used below, including the weighted block bound for $K_2$.
+Numerical reproduction of their tabulated values alone does not justify
+these operator inequalities.
 
 \subsection{Linearized Operator, Admissible Weight, and \texorpdfstring{$m$}{m}-Dissipativity of \texorpdfstring{$A_0$}{A0}}
 
@@ -1223,7 +2100,7 @@ The calculations use the following inputs. Historical file names and certificate
 \item \emph{Linear estimates.} The finite estimates in \path{certs/coupled_a025_profile_stability_cert.json} require (G). The original finite dual-weighted residual calculation alone assumes a heuristic profile. For Stage~B we use \path{certs/part2_unconditional_morse0_cert.json}, including its joined reference, whole-line bounds, interval quadrature, error bounds for floating-point matrix operations and winding transfer. The gate recomputes the resolvent and exterior estimates from that archive, including the Gaussian integrals and the joined profile bounds at 50-digit interval precision with directed binary64 cell arithmetic. The arithmetic model includes NumPy and SciPy~\cite{Harris2020,Virtanen2020}, IEEE-754 rounding~\cite{Higham2002} and the matrix error estimates implemented by the verifier.
 \item \emph{Conditional calculations.} The files \path{certs/part2_lyapunov_riesz_cert.json} and \path{certs/part3_nonlinear_blowup_cert.json} list the LR assumptions under \texttt{conditional\_on}. LR uses sampled derivatives, grid estimates, complex quadrature and floating-point matrix norms. The archived LR nonlinear calculation propagates those assumptions. Neither file supplies a bound for Theorem~\ref{thm:nonlinear-blowup}.
 \item \emph{Replay.} The command \texttt{bash scripts/gate.sh} checks selected hashes, inequalities, finite data and cross-check reports. For Theorem~\ref{thm:original-count} the gate checks the archived norm bounds in the comparison inequalities. To recompute the trial functions and the spatial enclosures run \texttt{python3 scripts/certify\_part2\_winding.py --full}. For Theorem~\ref{thm:stageb-energy} the gate replays the scalar estimates from the archived adjoint bounds. The command \texttt{python3 scripts/certify\_part2\_energy.py --full} reconstructs those bounds and the $C^4$ inputs to the numerical comparison. Both commands use the checked degree-24 archive. For Theorem~\ref{thm:nonlinear-blowup}, \path{scripts/certify_part3_stageb.py} rebuilds \path{certs/part3_stageb.json} with rational arithmetic from the dyadics and checked estimates. The gate includes this calculation and a separate check of the closure inequalities. The rational checks include the two strict integrability inequalities in Lemma~\ref{lem:velocity-four} and the gap to the continuation threshold. Proposition~\ref{prop:lwp} is an analytic argument in the manuscript. Other analytic enclosures require their individual producers.
-\item \emph{Formal scope.} In Lean~4~\cite{deMoura2021}, \path{A025Reduction.lean} assumes (E1)--(E6) and finite inequalities checked separately by exact rational arithmetic. In (Q1) we bound the preconditioned finite residual box plus $Y_{\rm tail}$ by $232/10^{18}$. In (Q2) each retained column of the finite defect, including the Jacobian box radii and leakage, is bounded by $761/1000$. In (Q3) $Z_1\le761/1000$ bounds the omitted columns. The maximum of these two column bounds controls the $\ell^1$ operator norm. In (Q4) we bound $\|A_S\|_1$ by $a$ and $\max(a,1)C_2$ by $496\times10^5$. Lean proves (Q5), $S(r)<1$ throughout the stated interval with those rational budgets, and deduces the zero and local uniqueness. The profile interpretation, PDE and nonlinear evolution remain outside that formalization.
+\item \emph{Formal scope.} In Lean~4~\cite{deMoura2021}, \path{A025Reduction.lean} assumes (E1)--(E6) and finite inequalities checked separately by exact rational arithmetic. In (Q1) we bound the preconditioned finite residual box plus $Y_{\rm tail}$ by $232/10^{18}$. In (Q2) each retained column of the finite defect, including the Jacobian box radii and leakage, is bounded by $88/100$. In (Q3) $Z_1\le88/100$ bounds the omitted columns. The maximum of these two column bounds controls the $\ell^1$ operator norm. In (Q4) we bound $\|A_S\|_1$ by $a$ and $\max(a,1)C_2$ by $496\times10^5$. Lean proves (Q5), $S(r)<1$ throughout the stated interval with those rational budgets, and deduces the zero and local uniqueness. The profile interpretation, PDE and nonlinear evolution remain outside that formalization.
 \end{enumerate}
 
 \section{Concluding Remarks and Higher-\texorpdfstring{$\alpha$}{alpha} Outlook}

@@ -7,7 +7,7 @@ Checks:
   1. Lossless integer endpoint tuple decoding and directed lo/hi consistency.
   2. Source SHA-256 provenance verification across scripts/ and certs/.
   3. Exact standard-library Fractions verification of finite inequalities (Q1)-(Q5)
-     on the full 215 x 215 witness data via check_q1_q4_a025.verify_q1_q4.
+     on the full 231 x 231 witness data via check_q1_q4_a025.verify_q1_q4.
   4. Certified physical parameter enclosures and exact algebraic self-similar identities.
   5. Independent 60-digit iv check of closed-form Panel-0 phi_1(e_{N_0+1}).
   6. Independent convexity & radii-polynomial check S(r_lo)<1, S(r_hi)<1, S''>0,
@@ -81,7 +81,7 @@ def main():
             hash_ok = False
     checks["source_hashes"] = {"pass": hash_ok}
 
-    # 2. Exact rational (Q1)-(Q5) verification on stored 215 x 215 finite witness data
+    # 2. Exact rational (Q1)-(Q5) verification on stored 231 x 231 finite witness data
     q_summary = verify_q1_q4(REPO_ROOT, verbose=True)
     checks["exact_q1_q5"] = {"pass": q_summary["verdict"] == "Q1_Q5_EXACT_RATIONAL_PASS", "summary": q_summary}
 
@@ -170,7 +170,7 @@ def main():
         "S_1pct_lo_hi": hi(S_lo_1pct),
         "S_1pct_hi_hi": hi(S_hi_1pct),
         "infl_1pct_pass": bool(infl_1pct_pass),
-        "radius_ratio": float(hi(r_hi) / lo(r_lo)),
+        "radius_ratio": hi(r_hi / r_lo),
     }
 
     # 7. Independent higher-quadrature (nq=128, nq_int=64) residual spot-check at z_bar_exact

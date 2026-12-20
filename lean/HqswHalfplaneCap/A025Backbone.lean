@@ -111,7 +111,7 @@ theorem quadRadiiRatio_mono (Y Y' Z Z' Z2 Z2' r : ℝ)
 
 theorem pointwise_a025_nominal_interval (r : ℝ)
     (h_lo : (31 / 10 ^ 16 : ℝ) ≤ r) (h_hi : r ≤ (18 / 10 ^ 10 : ℝ)) :
-    quadRadiiRatio (232 / 10 ^ 18) (761 / 1000) (496 * 10 ^ 5) r < 1 := by
+    quadRadiiRatio (232 / 10 ^ 18) (88 / 100) (496 * 10 ^ 5) r < 1 := by
   apply quadRadiiRatio_endpoint_to_interval _ _ _ (31 / 10 ^ 16) (18 / 10 ^ 10) r
   · norm_num
   · norm_num
@@ -123,7 +123,7 @@ theorem pointwise_a025_nominal_interval (r : ℝ)
 theorem pointwise_a025_inflated_1pct_interval (r : ℝ)
     (h_lo : (31 / 10 ^ 16 : ℝ) ≤ r) (h_hi : r ≤ (18 / 10 ^ 10 : ℝ)) :
     quadRadiiRatio ((101 / 100) * (232 / 10 ^ 18))
-                   ((101 / 100) * (761 / 1000))
+                   ((101 / 100) * (88 / 100))
                    ((101 / 100) * (496 * 10 ^ 5)) r < 1 := by
   apply quadRadiiRatio_endpoint_to_interval _ _ _ (31 / 10 ^ 16) (18 / 10 ^ 10) r
   · norm_num

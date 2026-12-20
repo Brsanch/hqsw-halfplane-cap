@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from spectral_scope import VERDICT, require_scope, spectral_scope
 import math
 import os
 import sys
@@ -57,6 +58,7 @@ ALLOWED_C_BY = {"H2r", "H1", "kPhi"}
 ALLOWED_D_BY = {"W", "kPhi", "tQQ", "A1", "A2"}
 
 PROOF_MODULES = (
+    "spectral_scope.py",
     "a025_center.py", "analytic_iv_bounds.py", "certify_coupled_a025.py",
     "certify_part2_continuum_morse0.py", "certify_part2_lyapunov_riesz.py",
     "certify_part2_unconditional_morse0.py", "check_part2_unconditional_morse0.py",
@@ -176,7 +178,9 @@ def run_fast_check() -> None:
     assert not cert.get("uncertified_stage_B"), "stage-A certificate: UNCERTIFIED(v6-stage-B) inputs listed"
     assert all(v6_stage_a_pins(cert).values())
     assert cert["tier"] == "interval_cap"
-    assert cert["verdict"] == "UNCONDITIONAL_INTERVAL_CAP_CONTINUUM_MORSE0_PASS"
+    assert cert["verdict"] == VERDICT
+    require_scope(cert)
+    require_scope(report)
     assert cert["piece2_continuum_tail"]["all_cont_closed"] is True
     assert cert["piece2_continuum_tail"]["max_rho_schur_seg"] < 0.95
     # d >= ||QTQ|| (DESIGN_v5 §4.5). The former max_tpp_seg (t_pp = min(t_pN, t_Np)) bounded QTP, not QTQ.
@@ -202,7 +206,7 @@ def run_fast_check() -> None:
     assert all(v["pass"] is True for v in report["checks"].values())
 
     print(
-        f"[PASS] check_part2_unconditional_morse0 (--check): tier={cert['tier']}, "
+        f"[CONDITIONAL PASS] check_part2_unconditional_morse0 (--check): tier={cert['tier']}, "
         f"max_seg_c={cs['max_seg_contraction']:.4f}, "
         f"max_rho_seg={cert['piece2_continuum_tail']['max_rho_schur_seg']:.4f}, "
         f"winding=[{w_lo:.3e}, {w_hi:.3e}] ({time.time() - t0:.2f}s)"
@@ -242,12 +246,14 @@ def run_full_checks() -> None:
     for k, v in v6_pins.items():
         print(f"  [C2 pin] {k}: {'PASS' if v else 'FAIL'}", flush=True)
     all_closed = bool(cert["piece2_continuum_tail"]["all_cont_closed"])
+    require_scope(cert)
     tier = cert.get("tier")
     cs = cert["contour_summary"]
     w_lo, w_hi = cs["winding_iv"]
     c2_pass = (
         all_closed
         and tier == "interval_cap"
+        and cert["verdict"] == VERDICT
         and cs["winding_count"] == 0
         and w_lo > -0.25
         and w_hi < 0.25
@@ -359,6 +365,7 @@ def run_full_checks() -> None:
         "route_id": "hqsw-a025-fredholm-analytic-tail-and-iv-quadrature",
         "check_verdict": "CHECK_PASS_6_OF_6" if all_pass else "CHECK_FAIL",
         "cert_tier_verified": tier,
+        "spectral_scope": spectral_scope(),
         "hashes": hashes,
         "checks": {
             "C1_sha256_provenance": {"pass": c1_pass},
@@ -386,7 +393,7 @@ def run_full_checks() -> None:
         "elapsed_sec": time.time() - t0,
     }
     REPORT_JSON.write_text(json.dumps(out, indent=2) + "\n")
-    print(f"\nCross-check verdict: {out['check_verdict']} (saved {REPORT_JSON} in {time.time() - t0:.2f}s)", flush=True)
+    print(f"\nConditional arithmetic cross-check: {out['check_verdict']} (saved {REPORT_JSON} in {time.time() - t0:.2f}s)", flush=True)
     if not all_pass:
         sys.exit(1)
 

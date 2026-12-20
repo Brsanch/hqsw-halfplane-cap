@@ -7,7 +7,8 @@ Uses ONLY Python standard-library exact integer and fractions.Fraction arithmeti
 (zero floating-point operations in any inequality check, zero external imports).
 
 Verifies from certs/a025_part1_finite_data.json.gz and certs/a025_multipanel_cap.json:
-  - SHA-256 provenance of certs/a025_part1_finite_data.json.gz and producer scripts/seed.
+  - SHA-256 pins for the witness, producer, seed and the authoritative dyadic center.
+  - Exact equality of the three copies of the center and consistent scalar exports.
   - Nonnegativity of all radii and norm bounds (f_rad, J_rad, Y_tail, leak, Z1, C2, a).
   - (Q1)  sum_{i in S} (|sum_{j in S} A_S[i,j]*f_mid[j]| + sum_{j in S} |A_S[i,j]|*f_rad[j]) + Y_tail <= Y_rat
   - (Q2)  max_{j in S} sum_{i in S} (|delta_{i,j} - sum_{k in S} A_S[i,k]*J_mid[k,j]| + sum_{k in S} |A_S[i,k]|*J_rad[k,j]) + leak <= Z_rat
@@ -23,44 +24,93 @@ from fractions import Fraction
 import gzip
 import hashlib
 import json
+from math import gcd, isfinite
 from pathlib import Path
-import sys
 import time
 
 
-def dyadic_to_fraction(t: list[int] | tuple[int, ...]) -> Fraction:
-    """Convert an exact dyadic tuple [sign, man, exp] (or 4-tuple libmp) to Fraction."""
-    if len(t) < 3:
-        raise ValueError(f"Expected at least 3 elements in dyadic tuple, got {t}")
-    sign, man, exp = int(t[0]), int(t[1]), int(t[2])
-    if man < 0 or sign not in (0, 1):
-        raise ValueError(f"Invalid dyadic tuple: {t}")
-    if man == 0:
-        if sign != 0 or exp != 0:
-            raise ValueError(f"Non-finite or non-canonical zero dyadic tuple (inf/nan guard): {t}")
-        return Fraction(0)
-    val = Fraction(man << exp, 1) if exp >= 0 else Fraction(man, 1 << (-exp))
-    return -val if sign else val
+_DEGREES = (64, 32, 32, 48, 48)
+_DIM = sum(n + 1 for n in _DEGREES) + 2
+_CENTER = "a025_center_dyadics.json"
+_SEED = "step1_multipanel_newton50.json"
+_WITNESS = "a025_part1_finite_data.json.gz"
+_SOURCES = {
+    _CENTER, _SEED, _WITNESS, "certify_part1_pointwise_a025.py",
+    "check_q1_q4_a025.py", "rigorous_part1_bounds.py",
+    "rigorous_part1_velocity.py", "hqsw_interval.py",
+}
+
+
+def _integers(t, size: int) -> tuple[int, ...]:
+    """Check before comparison or conversion. JSON true and 1.0 both compare equal to 1."""
+    if not isinstance(t, (list, tuple)) or len(t) != size or any(type(v) is not int for v in t):
+        raise ValueError(f"Expected exactly {size} integers")
+    return tuple(t)
+
+
+def _validate_dyadic_finite(t, size: int = 3) -> tuple[int, int, int]:
+    """Witness triples and finite libmp endpoints use normalized odd mantissas."""
+    if size not in (3, 4):
+        raise ValueError("Expected a dyadic triple or a four-component libmp endpoint")
+    fields = _integers(t, size)
+    s, m, e = fields[:3]
+    if s not in (0, 1) or m < 0 or (m and m % 2 == 0):
+        raise ValueError(f"Invalid sign or noncanonical mantissa: {t}")
+    if m == 0 and (s or e):
+        raise ValueError(f"Nonfinite or noncanonical zero: {t}")
+    if size == 4 and fields[3] != m.bit_length():
+        raise ValueError(f"Inconsistent libmp bit count: {t}")
+    # Bound shifts before allocating integers. The 60-digit witness uses |e| < 300.
+    if abs(e) > 4096:
+        raise ValueError("Exponent outside the finite witness range")
+    return s, m, e
+
+
+def dyadic_to_fraction(t: list[int] | tuple[int, ...], *, size: int | None = None) -> Fraction:
+    """Accept either canonical encoding for callers that consume both formats."""
+    if size is None:
+        if not isinstance(t, (list, tuple)):
+            raise ValueError("Expected a dyadic tuple")
+        size = len(t)
+    s, m, e = _validate_dyadic_finite(t, size)
+    return _int_pow2_to_fraction(-m if s else m, e)
 
 
 def rat_pair_to_fraction(pair: list[int] | tuple[int, int]) -> Fraction:
-    if len(pair) != 2:
-        raise ValueError(f"Expected [num, den] rational pair, got {pair}")
-    num, den = int(pair[0]), int(pair[1])
-    if den <= 0:
-        raise ValueError(f"Rational denominator must be positive: {pair}")
+    """The producer writes Lean bounds using Fraction's reduced numerator and denominator."""
+    num, den = _integers(pair, 2)
+    if den <= 0 or gcd(num, den) != 1:
+        raise ValueError(f"Expected a reduced rational with positive denominator: {pair}")
     return Fraction(num, den)
 
 
-def _validate_dyadic_finite(t: list[int] | tuple[int, ...]) -> tuple[int, int, int]:
-    if len(t) < 3:
-        raise ValueError(f"Expected at least 3 elements in dyadic tuple, got {t}")
-    s, m, e = int(t[0]), int(t[1]), int(t[2])
-    if m < 0 or s not in (0, 1):
-        raise ValueError(f"Invalid dyadic tuple: {t}")
-    if m == 0 and (s != 0 or e != 0):
-        raise ValueError(f"Non-finite or non-canonical zero dyadic tuple (inf/nan guard): {t}")
-    return s, m, e
+def _exact_interval(raw) -> tuple[Fraction, Fraction]:
+    if not isinstance(raw, (list, tuple)) or len(raw) != 2:
+        raise ValueError("Expected two libmp endpoints")
+    lo, hi = (dyadic_to_fraction(t, size=4) for t in raw)
+    if lo > hi:
+        raise ValueError("Reversed interval")
+    return lo, hi
+
+
+def _packed_interval(entry: dict) -> tuple[Fraction, Fraction]:
+    """Only exact endpoints enter (Q1)-(Q5). Also check the printed binary64 enclosure."""
+    lo, hi = _exact_interval(entry["exact_iv"])
+    a, b = entry["lo"], entry["hi"]
+    if any(type(x) not in (int, float) or (type(x) is float and not isfinite(x)) for x in (a, b)):
+        raise ValueError("Expected finite numeric interval summaries")
+    if not Fraction(a) <= lo <= hi <= Fraction(b):
+        raise ValueError("Summary does not enclose its exact interval")
+    return lo, hi
+
+
+def validate_center(raw: list[list[int]]) -> list[list[int]]:
+    """Validate the 229 Chebyshev coefficients and the two parameters before use."""
+    if not isinstance(raw, list) or len(raw) != _DIM:
+        raise ValueError(f"Expected {_DIM} center entries")
+    for t in raw:
+        _validate_dyadic_finite(t)
+    return raw
 
 
 def _scale_dyadic_vec(vec: list[list[int]]) -> tuple[list[int], int]:
@@ -107,89 +157,132 @@ def _int_pow2_to_fraction(val_int: int, exp2: int) -> Fraction:
     return Fraction(val_int << exp2, 1) if exp2 >= 0 else Fraction(val_int, 1 << (-exp2))
 
 
+def _unique_fields(pairs) -> dict:
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Duplicate JSON key")
+    return obj
+
+
+def _check_layout(record: dict) -> None:
+    if record["alpha"] != "1/4" or _integers(record["N_list"], 5) != _DEGREES:
+        raise ValueError("Unexpected alpha or panel degrees")
+    if type(record["pin_panel"]) is not int or record["pin_panel"] != 3:
+        raise ValueError("Unexpected pin panel")
+    edges = [_integers(pair, 2) for pair in record["edges_frac"]]
+    # The Newton seed records the pin with a fixed decimal denominator.
+    if edges != [(0, 1), (1, 20), (1, 4), (1, 1), (4, 1)] or (
+        _integers(record["c_pin_frac"], 2) != (30647394, 100000000)
+    ):
+        raise ValueError("Unexpected panel layout or pin fraction")
+
+
+def _read_witness(root: Path) -> tuple[dict, dict, str]:
+    """Check every required source once, then parse the same bytes that were hashed."""
+    cap_path = root / "certs" / "a025_multipanel_cap.json"
+    cap = json.loads(cap_path.read_bytes(), object_pairs_hook=_unique_fields)
+    hashes = cap["source_hashes"]
+    if not isinstance(hashes, dict) or hashes.keys() != _SOURCES:
+        raise ValueError("Unexpected or missing source_hashes entries")
+    inputs = {}
+    for name, digest in hashes.items():
+        path = root / ("certs" if name == _WITNESS else "scripts") / name
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != digest:
+            raise AssertionError(f"SHA-256 mismatch for {name}")
+        if name in (_WITNESS, _SEED, _CENTER):
+            inputs[name] = raw
+
+    seed = json.loads(inputs[_SEED], object_pairs_hook=_unique_fields)
+    center = json.loads(inputs[_CENTER], object_pairs_hook=_unique_fields)
+    fdata = json.loads(gzip.decompress(inputs[_WITNESS]), object_pairs_hook=_unique_fields)
+    _check_layout(seed)
+    _check_layout(cap)
+    if type(cap["dps"]) is not int or cap["dps"] != 60:
+        raise ValueError("Unexpected certificate precision")
+    if fdata["schema"] != "hqsw_a025_part1_finite_data_v1":
+        raise ValueError("Unexpected finite data schema")
+    if type(fdata["dim"]) is not int or fdata["dim"] != _DIM or _integers(fdata["N_list"], 5) != _DEGREES:
+        raise ValueError("Unexpected finite data dimension or panel degrees")
+    validate_center(center)
+    if validate_center(fdata["z_bar"]) != center or validate_center(cap["z_bar_exact"]) != center:
+        raise AssertionError("Witness or summary disagrees with the pinned dyadic center")
+    return fdata, cap, hashes[_WITNESS]
+
+
+def _lean_bounds(record: dict) -> tuple[Fraction, ...]:
+    keys = ("Y", "Z", "Z2", "r_lo", "r_hi")
+    lr = record["lean_rationals"]
+    if not isinstance(lr, dict) or lr.keys() != set(keys):
+        raise ValueError("Expected exactly five Lean rationals")
+    return tuple(rat_pair_to_fraction(lr[k]) for k in keys)
+
+
+def _check_summary(cap: dict) -> dict[str, tuple[Fraction, Fraction]]:
+    """Validate both endpoints, including when a check needs only the upper one."""
+    bounds = cap["bounds"]
+    intervals = {k: _packed_interval(bounds[k]) for k in (
+        "Y_fin", "Y_tail", "Y", "Z0_fin", "Z0_leak", "Z0", "Z1", "Z", "C2", "Z2", "A_l1", "norm_A_afp",
+    )}
+    for k in ("r_max", "r_lo", "r_hi", "S_r_lo", "S_r_hi"):
+        intervals[k] = _packed_interval(cap["radii_check"][k])
+    for k in ("p", "beta_inf", "tilde_c_l", "tilde_c_theta", "lam0"):
+        _packed_interval(cap["certified_parameters"][k])
+    for j, (degree, tail, row) in enumerate(zip(
+        _DEGREES, bounds["Y_tail_by_panel"], cap["Z1_by_panel"], strict=True,
+    )):
+        if _integers((row["panel"], row["N"]), 2) != (j, degree):
+            raise ValueError("Unexpected panel index or degree")
+        _packed_interval(tail)
+        for key, value in row.items():
+            if key not in ("panel", "N"):
+                _packed_interval(value)
+    return intervals
+
+
+def _scalar_bounds(fdata: dict, intervals: dict) -> tuple[Fraction, ...]:
+    # r_max uses a lower endpoint. The other scalars are upper bounds.
+    names = ("Y_tail", "leak", "Z1", "C2", "a", "r_max")
+    values = tuple(dyadic_to_fraction(fdata[name], size=3) for name in names)
+    if values != (
+        intervals["Y_tail"][1], intervals["Z0_leak"][1], intervals["Z1"][1],
+        intervals["C2"][1], intervals["A_l1"][1], intervals["r_max"][0],
+    ):
+        raise AssertionError("Finite scalar bounds differ from the summary endpoints")
+    return values
+
+
 def verify_q1_q4(repo_root: Path | None = None, verbose: bool = True) -> dict:
     t0 = time.time()
     root = repo_root if repo_root is not None else Path(__file__).resolve().parent.parent
-    cert_dir = root / "certs"
-    scripts_dir = root / "scripts"
-    fdata_path = cert_dir / "a025_part1_finite_data.json.gz"
-    cap_path = cert_dir / "a025_multipanel_cap.json"
+    fdata, cap, fdata_sha = _read_witness(root)
+    dim = _DIM
+    for name in ("f_mid", "f_rad", "A_S", "J_mid", "J_rad"):
+        data = fdata[name]
+        if not isinstance(data, list) or len(data) != dim:
+            raise ValueError(f"{name} length mismatch")
+        if name in ("A_S", "J_mid", "J_rad") and any(
+            not isinstance(row, list) or len(row) != dim for row in data
+        ):
+            raise ValueError(f"{name} shape mismatch")
 
-    if not fdata_path.exists():
-        raise FileNotFoundError(f"Missing finite-data artifact: {fdata_path}")
-    if not cap_path.exists():
-        raise FileNotFoundError(f"Missing summary certificate: {cap_path}")
-
-    fdata_sha = hashlib.sha256(fdata_path.read_bytes()).hexdigest()
-    with gzip.open(fdata_path, "rt", encoding="utf-8") as fh:
-        fdata = json.load(fh)
-    cap = json.loads(cap_path.read_text(encoding="utf-8"))
-
-    # 1. Provenance & schema match against certs/a025_multipanel_cap.json
-    src_hashes = cap.get("source_hashes", {})
-    if src_hashes.get("a025_part1_finite_data.json.gz") != fdata_sha:
-        raise AssertionError("SHA-256 mismatch for a025_part1_finite_data.json.gz in a025_multipanel_cap.json")
-    for fname, expected_hex in src_hashes.items():
-        cand = (scripts_dir / fname) if (scripts_dir / fname).exists() else (cert_dir / fname)
-        if not cand.exists():
-            raise FileNotFoundError(f"Pinned source file not found: {fname}")
-        actual_hex = hashlib.sha256(cand.read_bytes()).hexdigest()
-        if actual_hex != expected_hex:
-            raise AssertionError(f"SHA-256 mismatch for {fname}: {actual_hex} != {expected_hex}")
-
-    N_list = list(fdata["N_list"])
-    if N_list != [64, 32, 32, 48, 48] or N_list != list(cap["N_list"]):
-        raise AssertionError(f"Unexpected N_list: {N_list}")
-    dim = sum(n + 1 for n in N_list) + 2
-    if dim != 231 or int(fdata["dim"]) != 231:
-        raise AssertionError(f"Expected card(finS) == 231, got {dim}")
-
-    z_bar_raw = fdata["z_bar"]
-    if z_bar_raw != cap.get("z_bar_exact"):
-        raise AssertionError("z_bar in finite_data does not match z_bar_exact in a025_multipanel_cap.json")
-
-    f_mid_raw = fdata["f_mid"]
-    f_rad_raw = fdata["f_rad"]
-    A_S_raw = fdata["A_S"]
-    J_mid_raw = fdata["J_mid"]
-    J_rad_raw = fdata["J_rad"]
-
-    if not (len(z_bar_raw) == len(f_mid_raw) == len(f_rad_raw) == dim):
-        raise AssertionError("Vector length mismatch in finite_data")
-    if any(len(r) != dim for r in A_S_raw) or len(A_S_raw) != dim:
-        raise AssertionError("A_S shape mismatch")
-    if any(len(r) != dim for r in J_mid_raw) or len(J_mid_raw) != dim:
-        raise AssertionError("J_mid shape mismatch")
-    if any(len(r) != dim for r in J_rad_raw) or len(J_rad_raw) != dim:
-        raise AssertionError("J_rad shape mismatch")
-
-    Y_tail = dyadic_to_fraction(fdata["Y_tail"])
-    leak = dyadic_to_fraction(fdata["leak"])
-    Z1 = dyadic_to_fraction(fdata["Z1"])
-    C2 = dyadic_to_fraction(fdata["C2"])
-    a_bound = dyadic_to_fraction(fdata["a"])
-    r_max = dyadic_to_fraction(fdata["r_max"])
-
-    lr = fdata["lean_rationals"]
-    if lr != cap.get("lean_rationals"):
+    intervals = _check_summary(cap)
+    Y_tail, leak, Z1, C2, a_bound, r_max = _scalar_bounds(fdata, intervals)
+    lean = _lean_bounds(fdata)
+    if lean != _lean_bounds(cap):
         raise AssertionError("lean_rationals mismatch between finite_data and a025_multipanel_cap.json")
-
-    Y_rat = rat_pair_to_fraction(lr["Y"])
-    Z_rat = rat_pair_to_fraction(lr["Z"])
-    Z2_rat = rat_pair_to_fraction(lr["Z2"])
-    r_lo_rat = rat_pair_to_fraction(lr["r_lo"])
-    r_hi_rat = rat_pair_to_fraction(lr["r_hi"])
+    Y_rat, Z_rat, Z2_rat, r_lo_rat, r_hi_rat = lean
 
     if any(x < 0 for x in (Y_tail, leak, Z1, C2, a_bound)):
         raise AssertionError("Negative scalar bound in finite_data")
 
     # Scale dyadic arrays to exact common-exponent integer grids (zero rounding)
-    A_int, eA = _scale_dyadic_mat(A_S_raw)
+    A_int, eA = _scale_dyadic_mat(fdata["A_S"])
     abs_A_int = [[abs(v) for v in row] for row in A_int]
-    fmid_int, efm = _scale_dyadic_vec(f_mid_raw)
-    frad_int, efr = _scale_dyadic_vec(f_rad_raw)
-    Jmid_int, eJm = _scale_dyadic_mat(J_mid_raw)
-    Jrad_int, eJr = _scale_dyadic_mat(J_rad_raw)
+    fmid_int, efm = _scale_dyadic_vec(fdata["f_mid"])
+    frad_int, efr = _scale_dyadic_vec(fdata["f_rad"])
+    Jmid_int, eJm = _scale_dyadic_mat(fdata["J_mid"])
+    Jrad_int, eJr = _scale_dyadic_mat(fdata["J_rad"])
 
     if any(v < 0 for v in frad_int):
         raise AssertionError("Negative entry in f_rad")
@@ -248,6 +341,11 @@ def verify_q1_q4(repo_root: Path | None = None, verbose: bool = True) -> dict:
             max_z0_fin_col = col_frac
 
     Z0_exact = max_z0_fin_col + leak
+    # The paper also quotes individual components. A valid combined
+    # bound cannot justify an understated component of the same sum.
+    for field, lhs in (("Y_fin", Y_fin_exact), ("Z0_fin", max_z0_fin_col), ("Z0", Z0_exact)):
+        if lhs > intervals[field][1]:
+            raise AssertionError(f"{field} upper endpoint is below the exact finite bound")
     q2_pass = (Z0_exact <= Z_rat)
     q3_pass = (Z1 <= Z_rat)
     Z_paper_sum = Z0_exact + Z1
@@ -271,52 +369,58 @@ def verify_q1_q4(repo_root: Path | None = None, verbose: bool = True) -> dict:
         raise AssertionError(f"(Q5) FAILED: S_lo={float(S_lo):.6f}, S_hi={float(S_hi):.6f}")
 
     # Verify cap["bounds"] upper endpoints lie <= Lean rationals and r_lo/r_hi intervals enclose Lean rationals:
-    b_cap = cap["bounds"]
-    rc_cap = cap["radii_check"]
-    Y_cap_hi = dyadic_to_fraction(b_cap["Y"]["exact_iv"][1])
-    Z_cap_hi = dyadic_to_fraction(b_cap["Z"]["exact_iv"][1])
-    Z2_cap_hi = dyadic_to_fraction(b_cap["Z2"]["exact_iv"][1])
-    r_lo_iv_a = dyadic_to_fraction(rc_cap["r_lo"]["exact_iv"][0])
-    r_lo_iv_b = dyadic_to_fraction(rc_cap["r_lo"]["exact_iv"][1])
-    r_hi_iv_a = dyadic_to_fraction(rc_cap["r_hi"]["exact_iv"][0])
-    r_hi_iv_b = dyadic_to_fraction(rc_cap["r_hi"]["exact_iv"][1])
+    Y_cap_hi, Z_cap_hi, Z2_cap_hi = (intervals[k][1] for k in ("Y", "Z", "Z2"))
+    r_lo_iv_a, r_lo_iv_b = intervals["r_lo"]
+    r_hi_iv_a, r_hi_iv_b = intervals["r_hi"]
     if not (Y_lhs_exact <= Y_cap_hi <= Y_rat and Z_paper_sum <= Z_cap_hi <= Z_rat and Z2_lhs_exact <= Z2_cap_hi <= Z2_rat):
         raise AssertionError("Mismatch between exact Q1-Q4 LHS, cap['bounds'] upper endpoints, and lean_rationals")
     if not (r_lo_iv_a <= r_lo_rat <= r_lo_iv_b and r_hi_iv_a <= r_hi_rat <= r_hi_iv_b):
         raise AssertionError("r_lo or r_hi interval in a025_multipanel_cap.json fails to enclose lean_rationals")
 
+    # Keep reported upper endpoints directed even after conversion to binary64.
+    # All pass decisions above use the exact rationals.
     elapsed = time.time() - t0
     summary = {
         "verdict": "Q1_Q5_EXACT_RATIONAL_PASS",
         "dim": dim,
         "finite_data_sha256": fdata_sha,
-        "Y_lhs_hi": float(Y_lhs_exact),
+        "Y_lhs_hi": upper_float(Y_lhs_exact),
         "Y_rat": [Y_rat.numerator, Y_rat.denominator],
-        "Z0_fin_hi": float(max_z0_fin_col),
-        "Z0_hi": float(Z0_exact),
-        "Z1_hi": float(Z1),
-        "Z0_plus_Z1_hi": float(Z_paper_sum),
+        "Z0_fin_hi": upper_float(max_z0_fin_col),
+        "Z0_hi": upper_float(Z0_exact),
+        "Z1_hi": upper_float(Z1),
+        "Z0_plus_Z1_hi": upper_float(Z_paper_sum),
         "Z_rat": [Z_rat.numerator, Z_rat.denominator],
-        "a_max_col_hi": float(a_exact_max),
-        "Z2_lhs_hi": float(Z2_lhs_exact),
+        "a_max_col_hi": upper_float(a_exact_max),
+        "Z2_lhs_hi": upper_float(Z2_lhs_exact),
         "Z2_rat": [Z2_rat.numerator, Z2_rat.denominator],
         "r_lo_rat": [r_lo_rat.numerator, r_lo_rat.denominator],
         "r_hi_rat": [r_hi_rat.numerator, r_hi_rat.denominator],
-        "S_r_lo": float(S_lo),
-        "S_r_hi": float(S_hi),
-        "S_r_lo_1pct": float(S_lo_1pct),
-        "S_r_hi_1pct": float(S_hi_1pct),
+        "S_r_lo": upper_float(S_lo),
+        "S_r_hi": upper_float(S_hi),
+        "S_r_lo_1pct": upper_float(S_lo_1pct),
+        "S_r_hi_1pct": upper_float(S_hi_1pct),
         "elapsed_sec": elapsed,
     }
     if verbose:
         print(f"=== Standalone Exact-Rational Checker (Q1)-(Q5): {summary['verdict']} ({elapsed:.2f}s) ===")
-        print(f"  (Q1)  Y_lhs  = {float(Y_lhs_exact):.6e} <= Y_rat  = {Y_rat.numerator}/{Y_rat.denominator} ({float(Y_rat):.6e})")
-        print(f"  (Q2)  Z0_lhs = {float(Z0_exact):.6f} (Z0_fin={float(max_z0_fin_col):.3e}, leak={float(leak):.6f}) <= Z_rat = {Z_rat}")
-        print(f"  (Q3)  Z1     = {float(Z1):.6f}, Z0 + Z1 = {float(Z_paper_sum):.6f} <= Z_rat = {Z_rat}")
-        print(f"  (Q4a) ||A_S||_1 = {float(a_exact_max):.6f} <= a = {float(a_bound):.6f}")
-        print(f"  (Q4)  max(a,1)*C2 = {float(Z2_lhs_exact):.6e} <= Z2_rat = {Z2_rat.numerator}/{Z2_rat.denominator} ({float(Z2_rat):.6e})")
-        print(f"  (Q5)  S(r_lo) = {float(S_lo):.6f} < 1, S(r_hi) = {float(S_hi):.6f} < 1 (1% infl: {float(S_lo_1pct):.6f}, {float(S_hi_1pct):.6f})")
+        print(f"  (Q1)  Y <= {summary['Y_lhs_hi']!r}, budget {Y_rat}")
+        print(f"  (Q2)  Z0 <= {summary['Z0_hi']!r}, finite part <= {summary['Z0_fin_hi']!r}")
+        print(f"  (Q3)  Z1 <= {summary['Z1_hi']!r}, Z0 + Z1 <= {summary['Z0_plus_Z1_hi']!r}, budget {Z_rat}")
+        print(f"  (Q4a) ||A_S||_1 <= {summary['a_max_col_hi']!r}")
+        print(f"  (Q4)  max(a,1)*C2 <= {summary['Z2_lhs_hi']!r}, budget {Z2_rat}")
+        print(f"  (Q5)  Endpoint ratios <= {summary['S_r_lo']!r}, {summary['S_r_hi']!r}")
+        print(f"        With 1% inflation <= {summary['S_r_lo_1pct']!r}, {summary['S_r_hi_1pct']!r}")
     return summary
+
+
+def upper_float(value: Fraction) -> float:
+    """Least binary64 upper endpoint for a finite nonnegative witness value."""
+    import math
+    nearest = float(value)
+    if not math.isfinite(nearest):
+        raise ValueError("Nonfinite summary")
+    return math.nextafter(nearest, math.inf) if nearest < value else nearest
 
 
 if __name__ == "__main__":

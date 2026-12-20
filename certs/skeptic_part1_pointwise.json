@@ -10,22 +10,22 @@
       "summary": {
         "verdict": "Q1_Q5_EXACT_RATIONAL_PASS",
         "dim": 231,
-        "finite_data_sha256": "f2d1340f6efc2f763cc59c7a0ed5c00960c667a648bb6c9fffb605ded083360a",
-        "Y_lhs_hi": 2.2478596372830296e-16,
+        "finite_data_sha256": "be1ae1a0fc6119f47987e742f43a6238e07a4005d1f3a9b69c82b9f0506d4ac7",
+        "Y_lhs_hi": 2.248930607543433e-16,
         "Y_rat": [
           29,
           125000000000000000
         ],
-        "Z0_fin_hi": 6.710052163824319e-06,
-        "Z0_hi": 0.00737658332067829,
-        "Z1_hi": 0.7515890711117212,
-        "Z0_plus_Z1_hi": 0.7589656544323995,
+        "Z0_fin_hi": 6.710052163824395e-06,
+        "Z0_hi": 0.007376583320678291,
+        "Z1_hi": 0.836830368434426,
+        "Z0_plus_Z1_hi": 0.8442069517551043,
         "Z_rat": [
-          761,
-          1000
+          22,
+          25
         ],
-        "a_max_col_hi": 44.23339383231907,
-        "Z2_lhs_hi": 48136478.87426576,
+        "a_max_col_hi": 44.233393832319074,
+        "Z2_lhs_hi": 48136478.87426577,
         "Z2_rat": [
           49600000,
           1
@@ -38,11 +38,11 @@
           9,
           5000000000
         ],
-        "S_r_lo": 0.8358388634374193,
-        "S_r_hi": 0.8502801288888889,
-        "S_r_lo_1pct": 0.8441972520717935,
-        "S_r_hi_1pct": 0.8587829301777777,
-        "elapsed_sec": 3.1840240955352783
+        "S_r_lo": 0.9548388634374194,
+        "S_r_hi": 0.9692801288888889,
+        "S_r_lo_1pct": 0.9643872520717937,
+        "S_r_hi_1pct": 0.9789729301777779,
+        "elapsed_sec": 2.968013048171997
       }
     },
     "lossless_decode": {
@@ -73,11 +73,11 @@
     "radii_convexity": {
       "pass": true,
       "tier": "interval_cap",
-      "Z0_plus_Z1_hi": 0.7589656544323995,
-      "S_r_lo_hi": 0.8314774048581625,
-      "S_r_hi_hi": 0.8456114412871689,
-      "S_1pct_lo_hi": 0.8397921789067441,
-      "S_1pct_hi_hi": 0.8540675557000406,
+      "Z0_plus_Z1_hi": 0.8442069517551043,
+      "S_r_lo_hi": 0.9167532496086221,
+      "S_r_hi_hi": 0.930852738669372,
+      "S_1pct_lo_hi": 0.9259207821047084,
+      "S_1pct_hi_hi": 0.9401612660560658,
       "infl_1pct_pass": true,
       "radius_ratio": 580645.1612903227
     },
@@ -93,45 +93,45 @@
         {
           "panel": 0,
           "k_checked": 65,
-          "heuristic_actual": 0.16723212721689765,
-          "certified_upper": 0.7515890711117212,
-          "ratio_cert_over_actual": 4.494286376785252,
+          "heuristic_actual": 0.16723211489050227,
+          "certified_upper": 0.836830368434426,
+          "ratio_cert_over_actual": 5.004005175574998,
           "pass": true
         },
         {
           "panel": 1,
           "k_checked": 33,
-          "heuristic_actual": 0.030853517917665853,
-          "certified_upper": 0.6804370299570331,
-          "ratio_cert_over_actual": 22.053790811563633,
+          "heuristic_actual": 0.030853670486461204,
+          "certified_upper": 0.7394098395559449,
+          "ratio_cert_over_actual": 23.96505271165072,
           "pass": true
         },
         {
           "panel": 2,
           "k_checked": 33,
-          "heuristic_actual": 0.01900823267787301,
-          "certified_upper": 0.36791980480557424,
-          "ratio_cert_over_actual": 19.35581340151944,
+          "heuristic_actual": 0.01900813352397251,
+          "certified_upper": 0.43139958899272185,
+          "ratio_cert_over_actual": 22.695526020408742,
           "pass": true
         },
         {
           "panel": 3,
           "k_checked": 49,
-          "heuristic_actual": 0.0025022967162668126,
-          "certified_upper": 0.09724205016306192,
-          "ratio_cert_over_actual": 38.861118879673775,
+          "heuristic_actual": 0.0025023569830862767,
+          "certified_upper": 0.11705245654380893,
+          "ratio_cert_over_actual": 46.7768816899348,
           "pass": true
         },
         {
           "panel": 4,
           "k_checked": 49,
-          "heuristic_actual": 0.0007625064707440235,
-          "certified_upper": 0.31731822175100227,
-          "ratio_cert_over_actual": 416.15151336535644,
+          "heuristic_actual": 0.0007624822822479491,
+          "certified_upper": 0.3344194285281088,
+          "ratio_cert_over_actual": 438.593048407858,
           "pass": true
         }
       ]
     }
   },
-  "elapsed_sec": 11.958697080612183
+  "elapsed_sec": 11.660727977752686
 }

@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24634322.svg)](https://doi.org/10.5281/zenodo.24634322)
 
-**Preprint.**
+**Working draft.** The profile enclosure in Part I is separate from the spectral estimates. The spectral count and nonlinear conclusions below remain conditional on the continuum kernel estimates and reference transfer in Section 4. The weighted block argument for $K_2$ and the transfer proof remain open for review. Public release is on hold.
 
 **Version scope.** The $1.2\times10^{-12}$ enclosure in the v3.0.0 manuscript was withdrawn after an error was found in the old center. The pointwise certificate below uses a rebuilt center and a different five-panel approximation. Its radii belong to that new center.
 
@@ -10,13 +10,13 @@ This revision accompanies the preprint
 
 > B. Sanchez, *Computer-Assisted Profile Enclosure, a Spectral Count, and Stable Blowup for Half-Plane 1D-gSQG* (2026, revised preprint).
 
-Existence of a finite-time self-similar blowup solution for the half-plane 1D-gSQG reduction, for every $\alpha \in (0, 1/2)$, is due to Hou, Qin, Sire, and Wu (arXiv:2603.11301). At $\alpha = 1/4$ this archive studies an enclosed self-similar profile. The continuum count gives exactly two simple symmetry eigenvalues, $0$ and $1$, for the original operator in $\operatorname{Re}z\ge-0.035$. Theorem 5.7 gives nonlinear stability and finite-time slope blowup using the degree-24 bounds. Proposition 5.5 proves the required weighted local well-posedness and continuation. Identification with the profile constructed in Hou–Qin–Sire–Wu remains open. The revised manuscript uses the current pointwise certificate. Some downstream Lean witnesses use earlier numerical inputs. See [the reduction and center comparison](lean/REDUCTION_STATUS.md) for the scope of the formal result.
+Existence of a finite-time self-similar blowup solution for the half-plane 1D-gSQG reduction, for every $\alpha \in (0, 1/2)$, is due to Hou, Qin, Sire, and Wu (arXiv:2603.11301). At $\alpha = 1/4$ this archive studies an enclosed self-similar profile. Under those spectral assumptions the continuum count gives exactly two simple symmetry eigenvalues, $0$ and $1$, for the original operator in $\operatorname{Re}z\ge-0.035$. Under the same assumptions Theorem 5.7 gives nonlinear stability and finite-time slope blowup using the degree-24 bounds. Proposition 5.5 proves the required weighted local well-posedness and continuation. Identification with the profile constructed in Hou–Qin–Sire–Wu remains open. The revised manuscript uses the current pointwise certificate. Some downstream Lean witnesses use earlier numerical inputs. See [the reduction and center comparison](lean/REDUCTION_STATUS.md) for the scope of the formal result.
 
 ## Overview of Results
 
 1. **Pointwise profile at $\alpha=1/4$** (`certs/a025_multipanel_cap.json`).
 
-   The Newton–Kantorovich calculation uses a main precision of 60 digits, degrees $(64,32,32,48,48)$ and dimension 231. It gives $Y\le 2.248\times10^{-16}$ and $Z\le 0.758966<1$. The radii polynomial passes at the two test radii $3.10\times10^{-15}$ and $1.80\times10^{-9}$. The parameter intervals imply
+   The Newton–Kantorovich calculation uses a main precision of 60 digits, degrees $(64,32,32,48,48)$ and dimension 231. It gives $Y\le 2.249\times10^{-16}$ and $Z\le 0.844207<1$. The radii polynomial passes at the two test radii $3.10\times10^{-15}$ and $1.80\times10^{-9}$. The parameter intervals imply
 
    - $p^* \in [0.87767257881667,\,0.87767257881669]$,
    - $\tilde c_\ell^* \in [2.64779614959918,\,2.64779614959923]$,
@@ -77,7 +77,13 @@ Requires Python 3.11+ with `numpy`, `scipy`, and `mpmath`.
 
 The gate checks archived hashes, arithmetic and witness data. It rebuilds the degree-24 Part III scalar bounds with exact rational arithmetic, including the integrability margins and the gap to the continuation threshold. The PDE argument is in the [manuscript](paper/hqsw_halfplane_a025_cap.pdf). Its computer-assisted inputs include the continuum estimates (E1)–(E6) and the archived linear enclosures. The two full commands below regenerate the spatial trial estimates for Theorems 4.8 and 4.9. The certificate producers perform the numerical enclosures. The alpha-box calculation is a historical diagnostic. Its original producer is unavailable, so the diagnostic report identifies the seed hash it can verify and records the missing producer separately.
 
-**Provenance of this revision.** The finite reference, comparison and cross-check were regenerated. Stage B imports three helpers from its producer. Relative to `f070767`, only the module description and the body of `main` changed in that file. Its imported code is byte-identical. The reference program also retains the same norm helpers. Its changes to the Woodbury solve apply only to the separate finite calculation. The original Stage B, Lyapunov–Riesz and historical Part III numerical data retain their original values and timings. Each of those three JSON files changes one input hash. The gate uses [the provenance record](certs/profile_transfer_provenance.json) to reconstruct and hash the original files, then checks all current pins. The large `D3_far_w` value is an unused diagnostic. The Stage B transfer consumes defects through order two.
+The degree-24 records use the field `spectral_scope` to identify the two outstanding Section 4 assumptions. The `interval_cap` tier describes the numerical method. A conditional pass checks the inequalities using those assumptions. The word `unconditional` in two historical filenames is retained for file compatibility.
+
+**Rebuilding Part I.** Run `python3 scripts/certify_part1_pointwise_a025.py` in a clean source export with a writable `certs/` directory. This reconstructs (E1)–(E6), writes the pointwise certificate and compressed finite witness, then checks (Q1)–(Q5). The 231 center coordinates come from `scripts/a025_center_dyadics.json` as exact dyadic triples. Only the layout and pin are taken from `step1_multipanel_newton50.json`. The proof no longer depends on reproducing a floating-point Newton step. Allow several hours with two workers.
+
+**Exact replay.** Run `python3 scripts/check_q1_q4_a025.py` to check source hashes, the center, all stored matrix entries and the rational inequalities, including a 1% increase of all three budgets at both radii. This fast check assumes the continuum enclosures. The Lean reduction assumes differentiability, (E1)–(E6) and the finite inequalities. The analytic estimates and the implementation of interval arithmetic in Python and mpmath remain external to Lean.
+
+**Revision of the profile bounds.** The earlier five-panel proof used inconsistent inner meshes, omitted the singular change of variables in a near integral and gave an incomplete mixed derivative bound. The corrected proof fixes each nested mesh on its outer cell, includes the full Jacobian and uses independent tangents and sign intervals. Its omitted-column estimate controls high retained modes and the remaining tail in one Cauchy–Schwarz inequality. The old witness is superseded.
 
 For an isolated finite comparison set `HQSW_CERT_DIR` to the same output directory for the three finite scripts below, starting with `step3_dwr_iv_cert.py`. The Step 1 inputs and pointwise enclosure come from the repository. Use a separate copy for full regeneration. Timings and hashes in a fresh run differ from this archived snapshot.
 

@@ -4,7 +4,7 @@ Rigorous operator bounds for Steps 2, 3, and 4 of the HQSW alpha = 1/4 five-pane
 self-similar profile certificate on unweighted ell^1(Idx):
 
   - Step 2 (E3 & E4):
-      Exact Fubini projection of all 215 columns of DF(z_bar)|_{S x S} in J_mid +/- J_rad
+      Exact Fubini projection of all 231 columns of DF(z_bar)|_{S x S} in J_mid +/- J_rad
       (with DualIV automatic differentiation for both the p and lam0 columns, complex
       Bernstein-ellipse + Cauchy p-disk quadrature remainders, and un-filtered closed-form
       trigonometric antiderivatives B_{q,r}^{+/-} +/- sqrt(pi)*||E_q||_{L^2}), plus all-column
@@ -81,7 +81,7 @@ _B_ANTIDERIV_TABLE_CACHE: dict[tuple, tuple[list[iv.mpf], list[list[tuple[int, i
 
 
 def _get_B_antideriv_table(p_cos_q: list[iv.mpf], r_max: int):
-    key = (id(p_cos_q), len(p_cos_q), r_max, iv.prec)
+    key = (tuple(c._mpi_ for c in p_cos_q), r_max, iv.prec)
     cached = _B_ANTIDERIV_TABLE_CACHE.get(key)
     if cached is not None:
         return cached
@@ -254,7 +254,7 @@ def _bound_w_columns_complex_open_panel(
                 dw = hm / (iv.sqrt(d_L + hm) + w0)
                 um_b = iv.mpf(0)
                 for jb in range(n_b):
-                    tau = iv.mpf([jb / n_b, (jb + 1) / n_b])
+                    tau = iv.mpf([jb, jb + 1]) / n_b
                     xi_r = am + dw * tau * (2 * w0 + dw * tau)
                     sdc = c_sqrt(xi_r - xc)
                     ssc = c_sqrt(xi_r + xc)
@@ -271,7 +271,7 @@ def _bound_w_columns_complex_open_panel(
                 dw = hm / (iv.sqrt(d_R + hm) + w0)
                 um_b = iv.mpf(0)
                 for jb in range(n_b):
-                    tau = iv.mpf([jb / n_b, (jb + 1) / n_b])
+                    tau = iv.mpf([jb, jb + 1]) / n_b
                     xi_r = bm - dw * tau * (2 * w0 + dw * tau)
                     sdc = c_sqrt(xc - xi_r)
                     ssc = c_sqrt(xc + xi_r)
@@ -475,8 +475,8 @@ def compute_rigorous_J_and_leak_iv(
 ) -> dict:
     """
     Certify:
-      - (E3) |(DF(z_bar) e_j)_i - J_mid[i][j]| <= J_rad[i][j] for all i, j in finS (215 x 215),
-      - (E4) tailNorm_S(DF(z_bar) e_j) <= leak for ALL 215 columns j in finS (including p and lam0).
+      - (E3) |(DF(z_bar) e_j)_i - J_mid[i][j]| <= J_rad[i][j] for all i, j in finS (231 x 231),
+      - (E4) tailNorm_S(DF(z_bar) e_j) <= leak for ALL 231 columns j in finS (including p and lam0).
     """
     t0 = time.time()
     old_mp, old_iv = mp.dps, iv.dps
@@ -566,7 +566,7 @@ def compute_rigorous_J_and_leak_iv(
     # Certified du0_cols[j] = DU'_0(z_bar)[e_j] for all j in 0..dim-1:
     du0_cols = [iv.mpf([v.a, v.b]) for v in du0_58]
 
-    # Initialize full 215 x 215 interval Jacobian J_iv = I - D(Phi_hat)
+    # Initialize full 231 x 231 interval Jacobian J_iv = I - D(Phi_hat)
     J_iv = [[iv.mpf(0)] * dim for _ in range(dim)]
     for i in range(n_coeff):
         J_iv[i][i] = iv.mpf(1)
@@ -799,7 +799,7 @@ def compute_rigorous_J_and_leak_iv(
                         for k_s, val_s in enumerate(rm):
                             du_pt[c0_s + k_s] = val_s
                             u_tot += val_s * a_panels[m_src][k_s]
-                    r4 = far_panel_basis_row_iv(None, xs, p_bar, Nf_4, gl_far, gl_mc, C_hp_loc, certify_rem=False)
+                    r4 = far_panel_basis_row_iv(None, xs, p_bar, Nf_4, gl_far, gl_mc, C_hp_loc, certify_rem=False, owner=x_sub_box)
                     for k_s in range(Nf_4 + 1):
                         val_4 = r4[k_s] + iv.mpf([-rem4_vec[k_s].b, rem4_vec[k_s].b])
                         du_pt[c4_0 + k_s] = val_4
@@ -811,7 +811,7 @@ def compute_rigorous_J_and_leak_iv(
                     for col in range(n_coeff):
                         w_row[col] = fac_u * (du_pt[col] - du0_cols[col])
 
-                    u4_pd = eval_u_far_poly_dual_p(None, xs, DualIV(p_bar, iv.mpf(1)), a_panels[4], gl_far, gl_mc, C_hp_loc, certify_rem=False)
+                    u4_pd = eval_u_far_poly_dual_p(None, xs, DualIV(p_bar, iv.mpf(1)), a_panels[4], gl_far, gl_mc, C_hp_loc, certify_rem=False, owner=x_sub_box)
                     du_dp = u4_pd.d + iv.mpf([-rem_p_d, rem_p_d])
                     w_row[n_coeff] = fac_u * (du_dp - du0_cols[n_coeff])
 
@@ -831,7 +831,7 @@ def compute_rigorous_J_and_leak_iv(
                         for k_s, val_s in enumerate(rm):
                             du_pt[c0_s + k_s] = val_s
                             u_tot += val_s * a_panels[m_src][k_s]
-                    r4 = far_panel_basis_row_iv(ys, None, p_bar, Nf_4, gl_far, gl_mc, C_hp_loc, certify_rem=False)
+                    r4 = far_panel_basis_row_iv(ys, None, p_bar, Nf_4, gl_far, gl_mc, C_hp_loc, certify_rem=False, owner=ts_box)
                     for k_s in range(Nf_4 + 1):
                         val_4 = r4[k_s] + iv.mpf([-rem4_vec[k_s].b, rem4_vec[k_s].b])
                         du_pt[c4_0 + k_s] = val_4
@@ -857,7 +857,7 @@ def compute_rigorous_J_and_leak_iv(
                         rm_d = fin_panel_basis_row_dual(m_src, x_d, N_list[m_src], edges_loc, gl68, C_hp_loc)
                         for k_s, ck_v in enumerate(a_panels[m_src]):
                             u_fin_d = u_fin_d + rm_d[k_s] * ck_v
-                    u_far_d = eval_u_far_poly_dual_p(ys, None, p_d, a_panels[4], gl_far, gl_mc, C_hp_loc, certify_rem=False)
+                    u_far_d = eval_u_far_poly_dual_p(ys, None, p_d, a_panels[4], gl_far, gl_mc, C_hp_loc, certify_rem=False, owner=ts_box)
                     u_far_d = DualIV(u_far_d.v + iv.mpf([-u4_bar_rem.b, u4_bar_rem.b]), u_far_d.d + iv.mpf([-rem_p_d, rem_p_d]))
                     u_tot_d = u_fin_d + u_far_d
                     u0_d = DualIV(Up0, du0_cols[n_coeff])
@@ -943,7 +943,7 @@ def compute_rigorous_J_and_leak_iv(
                     fubini_proj_q[r][col] += iv.make_mpf(loc_fub_mpi[r][col])
         print(f"  [Step 2] Panel {pm} ({len(subs)} subs) integrated in {time.time() - t_pan:.1f}s", flush=True)
 
-        # Add endpoint micro-collars [0, left_edge] and [pi - right_edge, pi] for all 215 columns:
+        # Add endpoint micro-collars [0, left_edge] and [pi - right_edge, pi] for all 231 columns:
         left_edge = subs[0][0]
         right_edge = iv.pi - subs[-1][1]
         B_sup_q = iv.pi * Phi_inf_panels[pm]
@@ -1411,8 +1411,8 @@ def _bessel_tail_mvt_dual(
 
 def _iv_asin_full(xv: iv.mpf) -> iv.mpf:
     """Certified outward-rounded monotone arcsin([xa, xb]) on [0, 1] via IVT endpoint check on iv.sin."""
-    xa = min(mp.mpf(1), max(mp.mpf(0), mp.mpf(xv.a)))
-    xb = min(mp.mpf(1), max(mp.mpf(0), mp.mpf(xv.b)))
+    xa = min(iv.mpf(1), max(iv.mpf(0), xv.a))
+    xb = min(iv.mpf(1), max(iv.mpf(0), xv.b))
     eps = mp.power(10, -(iv.dps - 2))
     pi_half_hi = (iv.pi * iv.mpf("0.5")).b
     pi_half_lo = (iv.pi * iv.mpf("0.5")).a
@@ -1423,9 +1423,9 @@ def _iv_asin_full(xv: iv.mpf) -> iv.mpf:
         lo_c = pi_half_lo
     else:
         lo_c = max(mp.mpf(0), mp.asin(xa) - eps)
-        if lo_c > 0 and not (iv.sin(iv.mpf([lo_c, lo_c])).b <= xa):
+        if lo_c > 0 and not (lo_c <= pi_half_lo and iv.sin(iv.mpf([lo_c, lo_c])).b <= xa):
             lo_c = max(mp.mpf(0), lo_c - 1000 * eps)
-            if lo_c > 0 and not (iv.sin(iv.mpf([lo_c, lo_c])).b <= xa):
+            if lo_c > 0 and not (lo_c <= pi_half_lo and iv.sin(iv.mpf([lo_c, lo_c])).b <= xa):
                 lo_c = mp.mpf(0)
 
     if xb >= mp.mpf(1):
@@ -1434,13 +1434,13 @@ def _iv_asin_full(xv: iv.mpf) -> iv.mpf:
         cand_hi = mp.asin(xb) + eps
         if cand_hi >= pi_half_lo:
             hi_c = pi_half_hi
-        elif iv.sin(iv.mpf([cand_hi, cand_hi])).a >= xb:
+        elif cand_hi >= 0 and iv.sin(iv.mpf([cand_hi, cand_hi])).a >= xb:
             hi_c = cand_hi
         else:
             cand_hi2 = cand_hi + 1000 * eps
             if cand_hi2 >= pi_half_lo:
                 hi_c = pi_half_hi
-            elif iv.sin(iv.mpf([cand_hi2, cand_hi2])).a >= xb:
+            elif cand_hi2 >= 0 and iv.sin(iv.mpf([cand_hi2, cand_hi2])).a >= xb:
                 hi_c = cand_hi2
             else:
                 hi_c = pi_half_hi
@@ -1519,12 +1519,12 @@ def _pow_gt1_dual(x_d, expo: iv.mpf):
 
 def _pow_secant_dual(u_d: DualIV, gamma: iv.mpf, one_minus_u_d: DualIV | None = None) -> DualIV:
     """
-    Exact monotone DualIV enclosure of g(u) = (1 - (1 - u)^gamma) / u for u in [0, 1] and gamma > 3:
+    Exact monotone DualIV enclosure of g(u) = (1 - (1 - u)^gamma) / u for u in [0, 1] and gamma >= 4:
       g(u)  = gamma * int_0^1 (1 - s*u)^(gamma - 1) ds  (strictly decreasing on [0, 1]),
       g'(u) = -gamma*(gamma-1) * int_0^1 s*(1 - s*u)^(gamma - 2) ds  (strictly increasing on [0, 1], since g'' > 0).
     """
-    if not (gamma.a > 3):
-        raise AssertionError(f"_pow_secant_dual requires gamma > 3, got {gamma}")
+    if not (gamma.a >= 4):
+        raise AssertionError(f"_pow_secant_dual requires gamma >= 4, got {gamma}")
     ua = min(mp.mpf(1), max(mp.mpf(0), u_d.v.a))
     ub = min(mp.mpf(1), max(mp.mpf(0), u_d.v.b))
     g2 = gamma * (gamma - iv.mpf(1)) / 2
@@ -1575,6 +1575,102 @@ def _make_phi_superboxes(a0_l: iv.mpf, a0_r: iv.mpf) -> list[tuple[iv.mpf, iv.mp
     for d_hi, d_lo in zip(reversed(r_pts[1:]), reversed(r_pts[:-1])):
         boxes.append((iv.pi - d_hi, iv.pi - d_lo))
     return boxes
+
+
+def _cs_high_and_tail(column_norms: list[iv.mpf], cutoff: int) -> iv.mpf:
+    """Weight for the L2 norm of the derivative on one output panel."""
+    # Apply Cauchy-Schwarz once on j > cutoff against (j*c_j). The latter's
+    # squared norm is at most 2/pi times the squared derivative norm.
+    # For j > N the tail block is the identity and sum 1/j^2 <= 1/N.
+    N = len(column_norms) - 1
+    s = iv.mpf(1) / N
+    for j in range(cutoff + 1, N + 1):
+        s += (column_norms[j] / j) ** 2
+    return iv.sqrt((iv.mpf(2) / iv.pi) * s)
+
+
+def _self_near_geometry(theta: iv.mpf, delta: iv.mpf, n_u: int = 16):
+    """Upper Darboux cells for |dt| / sqrt(|s-t|) on both sides of theta.
+
+    With s=sin²(theta/2), t=sin²(phi/2), phi=theta ± h*u² and z=h*u²/2,
+    |s-t| = sin((theta+phi)/2) * z * sinc(z). Thus cancellation against
+    |dphi| = 2*h*u du leaves 2*sqrt(h) * sqrt(2/sinc(z)) after extracting
+    the midpoint sine. This expression also bounds the limit at u=0.
+    """
+    if not (0 < delta.a and delta.b <= 1 and n_u >= 1):
+        raise ValueError("Invalid near-panel subdivision")
+    zero = iv.mpf(0)
+    for left, available in ((True, theta), (False, iv.pi - theta)):
+        h = iv.mpf([max(zero, min(delta.a, available.a)),
+                    max(zero, min(delta.b, available.b))])
+        if h.b == 0:
+            continue
+        for j in range(n_u):
+            u = iv.mpf([(iv.mpf(j) / n_u).a, (iv.mpf(j + 1) / n_u).b])
+            z = h * (u ** 2) / 2
+            shift = -z if left else z
+            phi = theta + 2 * shift
+            phi = iv.mpf([max(zero, phi.a), min(iv.pi.b, phi.b)])
+            t = iv.sin(phi / 2) ** 2
+            sin_mid = iv.sin(theta + shift)
+            half_sin = iv.sin(phi) / 2
+            if sin_mid.a > 0:
+                ratio = half_sin / iv.sqrt(sin_mid)
+            else:
+                # Concavity on [0, pi] gives sin(midpoint) >= sin(phi)/2.
+                ratio = iv.sqrt(iv.mpf([0, max(zero, half_sin.b)]))
+            diff = sin_mid * iv.sin(z)
+            ds = iv.mpf([max(zero, diff.a), max(zero, diff.b)])
+            # The alternating Taylor bound holds throughout 0 <= z <= 1/2.
+            sinc = iv.mpf([(1 - z ** 2 / 6).a, 1])
+            weight = 2 * iv.sqrt(h) * iv.sqrt(2 / sinc) * ratio / n_u
+            yield left, t, ds, iv.mpf([0, weight.b])
+
+
+def _finite_self_near(theta: iv.mpf, delta: iv.mpf, a: iv.mpf, width: iv.mpf) -> iv.mpf:
+    """Bound the near integral of xi*K(x,xi)/x against unit inputs.
+
+    Panel zero uses normalized x=s, xi=t (a=0, width=1), extracting
+    sqrt(X1) into pref0. The other finite panels use physical coordinates.
+    """
+    x = a + width * (iv.sin(theta / 2) ** 2)
+    total = iv.mpf(0)
+    for left, t, ds, weight in _self_near_geometry(theta, delta):
+        xi = a + width * t
+        ss = iv.sqrt(x + xi)
+        sd = iv.sqrt(width * ds)
+        # K = 2*min(x,xi) / (sd*ss*(sd+ss)). The weight absorbs 1/sqrt(ds).
+        ratio = iv.mpf([0, min(iv.mpf(1), (xi / x).b)]) if left else iv.mpf(1)
+        total += (2 * xi * ratio * iv.sqrt(width) * weight / (ss * (ss + sd))).b
+    return total
+
+
+def _far_spacing_factor(t_lo: iv.mpf, t_hi: iv.mpf, xi_sum: iv.mpf, q: iv.mpf) -> iv.mpf:
+    """Enclose |x-xi| / |s-t| for x(s)=sqrt(17*s^(-q)-1), 0<t_lo<=t_hi."""
+    if not (t_lo.a > 0 and q.a > 1):
+        raise AssertionError("Far-panel spacing requires positive coordinates and q>1")
+    r = min(iv.mpf(1), (t_lo / t_hi).a)
+    # (1-r^q)/(1-r) is increasing in r by convexity, is at least one,
+    # and tends to q at r=1. The lower endpoint suffices at both uses.
+    lower = ((1 - r ** q) / (1 - r)).a if r < 1 else q.a
+    secant = iv.mpf([max(iv.mpf(1), lower), q.b])
+    return 17 * (t_lo ** (-q)) * secant / (t_hi * xi_sum)
+
+
+def _far_self_near(theta: iv.mpf, delta: iv.mpf, q: iv.mpf, pref: iv.mpf) -> iv.mpf:
+    """Bound the near integral of pref*t^(-3q/4)*K(x,xi) dt."""
+    y = iv.sin(theta / 2) ** 2
+    x = iv.sqrt(17 * (y ** (-q)) - 1)
+    total = iv.mpf(0)
+    for left, t, ds, weight in _self_near_geometry(theta, delta):
+        xi = iv.sqrt(17 * (t ** (-q)) - 1)
+        lo, hi, smaller = (t, y, x) if left else (y, t, xi)
+        spacing = _far_spacing_factor(lo, hi, x + xi, q)
+        sd = iv.sqrt(spacing * ds)
+        ss = iv.sqrt(x + xi)
+        kernel = 2 * smaller / (iv.sqrt(spacing) * ss * (sd + ss))
+        total += (pref * (t ** (-3 * q / 4)) * kernel * weight).b
+    return total
 
 
 def compute_rigorous_Z1_iv(
@@ -1632,17 +1728,8 @@ def compute_rigorous_Z1_iv(
     cn_p = sum((abs(A_loc[row][n_coeff]) for row in range(dim)), iv.mpf(0))
     max_cn_panel = [max(cns, key=lambda x: x.b) for cns in cn_by_panel]
 
-    w_cs_full = [
-        iv.sqrt(sum(((cn_by_panel[qm][j] / j) ** 2 for j in range(1, N_list[qm] + 1)), iv.mpf(0))) * iv.sqrt(iv.mpf(2) / iv.pi)
-        + iv.sqrt(iv.mpf(2) / (iv.pi * N_list[qm]))
-        for qm in range(5)
-    ]
     J_off_cuts = [10, 6, 4, 4, 0]
-    w_cs_off = [
-        iv.sqrt(sum(((cn_by_panel[qm][j] / j) ** 2 for j in range(J_off_cuts[qm] + 1, N_list[qm] + 1)), iv.mpf(0))) * iv.sqrt(iv.mpf(2) / iv.pi)
-        + iv.sqrt(iv.mpf(2) / (iv.pi * N_list[qm]))
-        for qm in range(5)
-    ]
+    w_cs_off = [_cs_high_and_tail(cn_by_panel[q], J_off_cuts[q]) for q in range(5)]
 
     # Exact continuum rank-1 shift norms:
     # - norm_A_afp (Panel 0 self-panel rank-1 shift): low modes 0 <= j <= J_self_max_by_pm[0] on Panel 0
@@ -2173,7 +2260,9 @@ def compute_rigorous_Z1_iv(
     _var_box_trig_cache: dict = {}
 
     def _bessel_from_var_boxes(mids_arr, boxes_arr, phi_boxes_v, mids_v, dels_v, N_cut, a0_l, sup_l, a0_r, sup_r, bessel_in_rad, extra_unif_rad):
-        cache_key = (id(phi_boxes_v), N_cut)
+        # Midpoints and widths are determined by the immutable interval
+        # endpoints. A discarded grid's object ID can be reused by Python.
+        cache_key = (N_cut, tuple((pa._mpi_, pb._mpi_) for pa, pb in phi_boxes_v))
         cached_tr = _var_box_trig_cache.get(cache_key)
         if cached_tr is None:
             wts_mv = [mp.mpf((2 * d).mid) for d in dels_v]
@@ -2605,7 +2694,7 @@ def compute_rigorous_Z1_iv(
         H1_q = iv.sqrt(iv.mpf([0, int_sq_q.b]))
         H1_fq = (Phi_inf[qm] + 2 * Phip_inf[qm]) * H1_q
         if qm == 4:
-            return cn_by_panel[4][0] * (Phi_inf[4] * iv.mpf([0, int_b0_q.b])) + w_cs_full[4] * H1_fq
+            return cn_by_panel[4][0] * (Phi_inf[4] * iv.mpf([0, int_b0_q.b])) + w_cs_off[4] * H1_fq
         if m < 4 and qm < m:
             return _bound_off_fubini_qm_lt_m(m, qm, H1_fq)
         low_off_term = iv.mpf(0)
@@ -2630,7 +2719,9 @@ def compute_rigorous_Z1_iv(
 
     # 0.B: Rigorous H^1(theta) phi-IBP bound on Panel 0 via contiguous real boxes (zero 1.02, zero 5-pt sampling!):
     th_c0 = iv.mpf(1) / 64
-    dL0_collar_sup = (lam0 * 4 * C_hp_loc * iv.sqrt(X1)) / (Vmin0 ** 2)
+    # |du-du0| <= 4*C_hp*sqrt(x) for a unit coefficient input.
+    # sqrt(x)*cot(theta/2) <= sqrt(X1). pref0 is applied to the full norm.
+    dL0_collar_sup = 4 / (Vmin0 ** 2)
     int_sq_p0 = (th_c0 * (dL0_collar_sup ** 2)).b
 
     delta0 = iv.mpf(1) / k0
@@ -2662,65 +2753,13 @@ def compute_rigorous_Z1_iv(
             num_st = 2 * t
         return (num_st / (sd * ss * (sd + ss))) * (iv.sin(phi_sub) * iv.mpf("0.5"))
 
-    def _sin_phi_over_2sqrt_sin_mid(th_b: iv.mpf, phi_b: iv.mpf, arg_h: iv.mpf, is_left: bool) -> iv.mpf:
-        if th_b.a < mp.mpf("0.01"):
-            ph_h = iv.mpf([max(mp.mpf(0), (phi_b * iv.mpf("0.5")).a), max(mp.mpf(0), (phi_b * iv.mpf("0.5")).b)])
-            val = iv.cos(ph_h) * iv.sqrt(iv.sin(ph_h))
-            return iv.mpf([0, max(mp.mpf(0), val.b)])
-        if th_b.b > mp.mpf("2.95"):
-            bp = (iv.pi - phi_b) * iv.mpf("0.5")
-            bp_cl = iv.mpf([max(mp.mpf(0), bp.a), max(mp.mpf(0), bp.b)])
-            val = iv.cos(bp_cl) * iv.sqrt(iv.sin(bp_cl))
-            return iv.mpf([0, max(mp.mpf(0), val.b)])
-        mid_ang = (th_b - arg_h) if is_left else (th_b + arg_h)
-        sin_sum = iv.sin(mid_ang)
-        if not (sin_sum.a > 0):
-            raise AssertionError(f"_sin_phi_over_2sqrt_sin_mid non-positive sin_sum={sin_sum} on mid_ang={mid_ang}")
-        val = (iv.sin(phi_b) * iv.mpf("0.5")) / iv.sqrt(sin_sum)
-        return iv.mpf([max(mp.mpf(0), val.a), max(mp.mpf(0), val.b)])
-
     for ta, tb in p0_th_boxes:
         th_b = iv.mpf([ta.a, tb.b])
         i0 = max(0, int(mp.floor(mp.mpf(((ta / iv.pi) * 64).a))))
         i1 = min(63, int(mp.floor(mp.mpf(((tb / iv.pi) * 64).b))))
         vmin_loc = iv.mpf(min(V_boxes_64[0][ii].a for ii in range(i0, i1 + 1)))
 
-        s_th = iv.sin(th_b * iv.mpf("0.5")) ** 2
-        I_near = iv.mpf(0)
-        n_u = 16
-        for ju in range(n_u):
-            ub = iv.mpf([ju / n_u, (ju + 1) / n_u])
-            u2 = ub ** 2
-            hL_b = iv.mpf([min(ta.a, delta0.a), min(tb.b, delta0.b)])
-            phi_b = th_b - hL_b * u2
-            phi_b = iv.mpf([max(phi_b.a, mp.mpf(0)), max(phi_b.b, mp.mpf(0))])
-            t_ph = iv.sin(phi_b * iv.mpf("0.5")) ** 2
-            r_ts = iv.mpf([max(mp.mpf(0), (t_ph / s_th).a), min(mp.mpf(1), (t_ph / s_th).b)])
-            arg_h = hL_b * u2 * iv.mpf("0.5")
-            sinc_h = _sinc_half_dual(DualIV(arg_h, iv.mpf(0))).v
-            sp_rat = _sin_phi_over_2sqrt_sin_mid(th_b, phi_b, arg_h, True)
-            ss = iv.sqrt(s_th + t_ph)
-            sd = iv.sqrt(iv.mpf([0, max((s_th - t_ph).b, mp.mpf(0))]))
-            integrand = r_ts * ((2 * t_ph * iv.sqrt(2 / sinc_h)) / (ss * (ss + sd))) * sp_rat * (2 * hL_b * ub)
-            I_near += (integrand / n_u).b
-
-        if ta.a < (iv.pi - iv.mpf("1e-12")).a:
-            hR_b = iv.mpf([max(mp.mpf(0), min(delta0.a, (iv.pi - tb).a)), min(delta0.b, (iv.pi - ta).b)])
-            if hR_b.b > 0:
-                for ju in range(n_u):
-                    ub = iv.mpf([ju / n_u, (ju + 1) / n_u])
-                    u2 = ub ** 2
-                    phi_b = th_b + hR_b * u2
-                    phi_b = iv.mpf([min(phi_b.a, iv.pi.a), min(phi_b.b, iv.pi.b)])
-                    t_ph = iv.sin(phi_b * iv.mpf("0.5")) ** 2
-                    arg_h = hR_b * u2 * iv.mpf("0.5")
-                    sinc_h = _sinc_half_dual(DualIV(arg_h, iv.mpf(0))).v
-                    sp_rat = _sin_phi_over_2sqrt_sin_mid(th_b, phi_b, arg_h, False)
-                    ss = iv.sqrt(s_th + t_ph)
-                    sd = iv.sqrt(iv.mpf([0, max((t_ph - s_th).b, mp.mpf(0))]))
-                    integrand = ((2 * t_ph * iv.sqrt(2 / sinc_h)) / (ss * (ss + sd))) * sp_rat * (2 * hR_b * ub)
-                    I_near += (integrand / n_u).b
-
+        I_near = _finite_self_near(th_b, delta0, iv.mpf(0), iv.mpf(1))
         g_lo = iv.mpf(0) if (tb - delta0).b <= 0 else G0_sep_iv(iv.mpf([max(ta.a, delta0.a), tb.b]), True)
         g_hi = iv.mpf(0) if (ta + delta0).a >= iv.pi.b else G0_sep_iv(iv.mpf([ta.a, min(tb.b, (iv.pi - delta0).b)]), False)
         I_far = (iv.mpf(2) / k0) * (iv.mpf(g_lo.b) + iv.mpf(g_hi.b))
@@ -2730,7 +2769,7 @@ def compute_rigorous_Z1_iv(
 
     H1_dL_p0 = pref0 * iv.sqrt(iv.mpf([0, int_sq_p0]))
 
-    # 0.C: Cushion-free Bessel L^2 tail on cancellation-free R_0(phi) and W_{0,j}(phi) (j = 0..16):
+    # 0.C: Cushion-free Bessel L^2 tail on cancellation-free R_0(phi) and W_{0,j}(phi) (j = 0..26):
     #   - Branch 1 ([0, phi]): exact phi^4/phi^4-cancelled sinc representation;
     #   - Piece 2A (int_phi^pi (1 - c_phi * P_invV2(eta)) cot(eta/2) deta in R_0): exact closed-form log + trig sum;
     #   - Piece 2B (int_phi^pi G_0(eta, phi) cot(eta/2) F(eta) deta): exact tau = 1 - (1 - s_phi)*sin^2(pi*t/2) substitution;
@@ -3342,26 +3381,24 @@ def compute_rigorous_Z1_iv(
         term_p0_low += cn_by_panel[0][j] * (fac * pref0 * bt_wj)
 
     H1_fpsi_p0 = (Phi_inf[0] + 2 * Phip_inf[0]) * H1_dL_p0
-    w_cs_p0 = iv.sqrt(sum(((cn_by_panel[0][j] / j) ** 2 for j in range(J_cut_0 + 1, N0 + 1)), iv.mpf(0)))
-    term_p0_high = w_cs_p0 * iv.sqrt(iv.mpf(2) / iv.pi) * H1_fpsi_p0
-    term_p0_tail = iv.sqrt(iv.mpf(2) / (iv.pi * N0)) * H1_fpsi_p0
+    term_p0_joint = _cs_high_and_tail(cn_by_panel[0], J_cut_0) * H1_fpsi_p0
 
     term_p0_other = iv.mpf(0)
     for qm in range(1, 5):
         term_p0_other += bound_off_panel_bessel_rigorous(0, qm, du0_p0)
 
-    Z1_p0 = term_p0_rank1 + term_p0_low + term_p0_high + term_p0_tail + term_p0_other + term_p0_dp
+    Z1_p0 = term_p0_rank1 + term_p0_low + term_p0_joint + term_p0_other + term_p0_dp
     Z1_panels = [Z1_p0]
     breakdown = [{
         "panel": 0, "N": N0,
         "total": Z1_p0, "rank1": term_p0_rank1, "low": term_p0_low,
-        "high": term_p0_high, "tail": term_p0_tail, "other": term_p0_other, "dp": term_p0_dp,
+        "high_and_tail": term_p0_joint, "other": term_p0_other, "dp": term_p0_dp,
         "H1_dL": H1_dL_p0, "du0_exact": du0_p0,
     }]
     print(
-        f"  [Step 3] Panel 0 done ({time.time() - t0:.1f}s): total <= {float(mp.mpf(Z1_p0.b)):.5f} "
+        f"  [Step 3] Panel 0 done ({time.time() - t0:.1f}s): total ~ {float(mp.mpf(Z1_p0.b)):.5f} "
         f"(rank1={float(mp.mpf(term_p0_rank1.b)):.5f}, low={float(mp.mpf(term_p0_low.b)):.5f}, "
-        f"high={float(mp.mpf(term_p0_high.b)):.5f}, tail={float(mp.mpf(term_p0_tail.b)):.5f}, "
+        f"high_and_tail={float(mp.mpf(term_p0_joint.b)):.5f}, "
         f"other={float(mp.mpf(term_p0_other.b)):.5f})",
         flush=True,
     )
@@ -3393,38 +3430,7 @@ def compute_rigorous_Z1_iv(
             t_s = iv.sin(th_b * iv.mpf("0.5")) ** 2
             xb = aq_m = am + hm * t_s
 
-            I_near_m = iv.mpf(0)
-            n_u = 16
-            if tb.b > mp.mpf("1e-12"):
-                hL_b = iv.mpf([min(ta.a, delta_m.a), min(tb.b, delta_m.b)])
-                for ju in range(n_u):
-                    ub = iv.mpf([ju / n_u, (ju + 1) / n_u])
-                    u2 = ub ** 2
-                    phi_b = iv.mpf([max((th_b - hL_b * u2).a, mp.mpf(0)), max((th_b - hL_b * u2).b, mp.mpf(0))])
-                    xi_b = am + hm * (iv.sin(phi_b * iv.mpf("0.5")) ** 2)
-                    arg_h = hL_b * u2 * iv.mpf("0.5")
-                    sinc_h = _sinc_half_dual(DualIV(arg_h, iv.mpf(0))).v
-                    sp_rat = _sin_phi_over_2sqrt_sin_mid(th_b, phi_b, arg_h, True)
-                    ss = iv.sqrt(xb + xi_b)
-                    sd = iv.sqrt(iv.mpf([0, max((xb - xi_b).b, mp.mpf(0))]))
-                    integ = ((2 * (xi_b ** 2) * iv.sqrt(2 / (hm * sinc_h))) / (ss * (ss + sd))) * (hm * sp_rat) * (2 * hL_b * ub)
-                    I_near_m += (integ / n_u).b
-
-            if ta.a < (iv.pi - iv.mpf("1e-12")).a:
-                hR_b = iv.mpf([max(mp.mpf(0), min(delta_m.a, (iv.pi - tb).a)), min(delta_m.b, (iv.pi - ta).b)])
-                if hR_b.b > 0:
-                    for ju in range(n_u):
-                        ub = iv.mpf([ju / n_u, (ju + 1) / n_u])
-                        u2 = ub ** 2
-                        phi_b = iv.mpf([min((th_b + hR_b * u2).a, iv.pi.a), min((th_b + hR_b * u2).b, iv.pi.b)])
-                        xi_b = am + hm * (iv.sin(phi_b * iv.mpf("0.5")) ** 2)
-                        arg_h = hR_b * u2 * iv.mpf("0.5")
-                        sinc_h = _sinc_half_dual(DualIV(arg_h, iv.mpf(0))).v
-                        sp_rat = _sin_phi_over_2sqrt_sin_mid(th_b, phi_b, arg_h, False)
-                        ss = iv.sqrt(xb + xi_b)
-                        sd = iv.sqrt(iv.mpf([0, max((xi_b - xb).b, mp.mpf(0))]))
-                        integ = ((2 * xb * xi_b * iv.sqrt(2 / (hm * sinc_h))) / (ss * (ss + sd))) * (hm * sp_rat) * (2 * hR_b * ub)
-                        I_near_m += (integ / n_u).b
+            I_near_m = _finite_self_near(th_b, delta_m, am, hm)
 
             def _Km_sep_iv(th_sub: iv.mpf, left_side: bool) -> iv.mpf:
                 x_sub = am + hm * (iv.sin(th_sub * iv.mpf("0.5")) ** 2)
@@ -3443,14 +3449,15 @@ def compute_rigorous_Z1_iv(
             k_lo_b = mp.mpf(0) if (tb - delta_m).b <= 0 else _Km_sep_iv(iv.mpf([max(ta.a, delta_m.a), tb.b]), True).b
             k_hi_b = mp.mpf(0) if (ta + delta_m).a >= iv.pi.b else _Km_sep_iv(iv.mpf([ta.a, min(tb.b, (iv.pi - delta_m).b)]), False).b
 
-            du_b = (C_hp_loc / xb) * (iv.mpf(I_near_m) + (iv.mpf(2) / km) * iv.mpf(k_lo_b + k_hi_b))
+            # The near part already incorporates 1/x.
+            du_b = C_hp_loc * (I_near_m + (iv.mpf(2) / km) * (iv.mpf(k_lo_b) + iv.mpf(k_hi_b)) / xb)
             dL_b = (lam0 / (vmin_loc ** 2)) * (du_b + du0_m) * (hm * iv.sin(th_b) / (2 * xb))
             int_sq_m += ((tb - ta) * (dL_b ** 2)).b
 
         H1_dL_m = iv.sqrt(iv.mpf([0, int_sq_m]))
         H1_fpsi_m = (Phi_inf[m] + 2 * Phip_inf[m]) * H1_dL_m
 
-        # Low-mode Bessel adjoints W_tot_m and W_{m,j} (j = 0..8) on [a0_m, pi - a0_m] with dyadic endpoint grading:
+        # Low-mode Bessel adjoints W_tot_m and W_{m,j} (j = 0..J_cut_m) on [a0_m, pi - a0_m] with dyadic endpoint grading:
         J_cut_m = J_self_max_by_pm[m]
         M_tm = 64 if m == 1 else 52
         dt_m = iv.mpf(1) / (2 * M_tm)
@@ -3619,9 +3626,7 @@ def compute_rigorous_Z1_iv(
             )
             term_m_low += cn_by_panel[m][j] * (fac * bt_j)
 
-        w_cs_m = iv.sqrt(sum(((cn_by_panel[m][j] / j) ** 2 for j in range(J_cut_m + 1, Nm + 1)), iv.mpf(0)))
-        term_m_high = w_cs_m * iv.sqrt(iv.mpf(2) / iv.pi) * H1_fpsi_m
-        term_m_tail = iv.sqrt(iv.mpf(2) / (iv.pi * Nm)) * H1_fpsi_m
+        term_m_joint = _cs_high_and_tail(cn_by_panel[m], J_cut_m) * H1_fpsi_m
 
         term_m_rank1 = dL_self_shift * norm_A_after[m]
         term_m_other = iv.mpf(0)
@@ -3630,23 +3635,23 @@ def compute_rigorous_Z1_iv(
                 continue
             term_m_other += bound_off_panel_bessel_rigorous(m, qm, du0_m)
 
-        Z1_m = term_m_rank1 + term_m_low + term_m_high + term_m_tail + term_m_other + term_m_dp
+        Z1_m = term_m_rank1 + term_m_low + term_m_joint + term_m_other + term_m_dp
         Z1_panels.append(Z1_m)
         breakdown.append({
             "panel": m, "N": Nm,
             "total": Z1_m, "rank1": term_m_rank1, "low": term_m_low,
-            "high": term_m_high, "tail": term_m_tail, "other": term_m_other, "dp": term_m_dp,
+            "high_and_tail": term_m_joint, "other": term_m_other, "dp": term_m_dp,
             "H1_dL": H1_dL_m, "du0_bound": du0_m, "dL_self_shift": dL_self_shift,
         })
         print(
-            f"  [Step 3] Panel {m} done ({time.time() - t0:.1f}s): total <= {float(mp.mpf(Z1_m.b)):.5f} "
+            f"  [Step 3] Panel {m} done ({time.time() - t0:.1f}s): total ~ {float(mp.mpf(Z1_m.b)):.5f} "
             f"(rank1={float(mp.mpf(term_m_rank1.b)):.5f}, low={float(mp.mpf(term_m_low.b)):.5f}, "
-            f"high={float(mp.mpf(term_m_high.b)):.5f}, tail={float(mp.mpf(term_m_tail.b)):.5f}, "
+            f"high_and_tail={float(mp.mpf(term_m_joint.b)):.5f}, "
             f"other={float(mp.mpf(term_m_other.b)):.5f})",
             flush=True,
         )
 
-    # ---------------- PANEL 4 (m = 4, N4 = 32, k >= 33) ----------------
+    # ---------------- PANEL 4 (m = 4, N4 = 48, k >= 49) ----------------
     N4 = N_list[4]
     k4 = N4 + 1
     du0_4 = C_hp_loc * (iv.pi * iv.mpf("0.5")) * _bessel_tail_mvt_dual(
@@ -3688,51 +3693,11 @@ def compute_rigorous_Z1_iv(
         y_ib = yb ** ib
         xb = iv.sqrt(R / y_ib - iv.mpf(1))
 
-        I_near_4 = iv.mpf(0)
-        n_u = 16
         if ta.a <= (delta4 + iv.mpf("0.02")).b:
             w4_box_u = _bound_W4_tiny_collar_iv(iv.mpf(yb.b), iv.mpf([0, (y_ib / R).b]), ib, beta, C_hp_loc, iv.mpf(0), iv.mpf(1))
             du_b4 = yb * w4_box_u
         else:
-            hL_b = delta4
-            for ju in range(n_u):
-                ub = iv.mpf([ju / n_u, (ju + 1) / n_u])
-                u2 = ub ** 2
-                phi_b = th_b - hL_b * u2
-                eta_b = iv.sin(phi_b * iv.mpf("0.5")) ** 2
-                emib = eta_b ** (-ib)
-                xi_b = iv.sqrt(R * emib - iv.mpf(1))
-                arg_h = hL_b * u2 * iv.mpf("0.5")
-                sinc_h = _sinc_half_dual(DualIV(arg_h, iv.mpf(0))).v
-                sp_rat = _sin_phi_over_2sqrt_sin_mid(th_b, phi_b, arg_h, True)
-                r_ey = iv.mpf([max(mp.mpf(0), (eta_b / yb).a), min(mp.mpf(1), (eta_b / yb).b)])
-                sec_lb = ib * (r_ey ** (ib - iv.mpf(1)))
-                sq_core = iv.sqrt(((xi_b + xb) * yb * 2) / (R * emib * sinc_h * sec_lb))
-                ss = iv.sqrt(xb + xi_b)
-                sd = iv.sqrt(iv.mpf([0, max((xi_b - xb).b, mp.mpf(0))]))
-                integ = pref4_far * (eta_b ** yp_exp) * ((2 * xb * sq_core) / (ss * (ss + sd))) * sp_rat * (2 * hL_b * ub)
-                I_near_4 += (integ / n_u).b
-
-            if ta.a < (iv.pi - iv.mpf("1e-12")).a:
-                hR_b = iv.mpf([max(mp.mpf(0), min(delta4.a, (iv.pi - tb).a)), min(delta4.b, (iv.pi - ta).b)])
-                if hR_b.b > 0:
-                    for ju in range(n_u):
-                        ub = iv.mpf([ju / n_u, (ju + 1) / n_u])
-                        u2 = ub ** 2
-                        phi_b = iv.mpf([min((th_b + hR_b * u2).a, iv.pi.a), min((th_b + hR_b * u2).b, iv.pi.b)])
-                        eta_b = iv.sin(phi_b * iv.mpf("0.5")) ** 2
-                        emib = eta_b ** (-ib)
-                        xi_b = iv.sqrt(R * emib - iv.mpf(1))
-                        arg_h = hR_b * u2 * iv.mpf("0.5")
-                        sinc_h = _sinc_half_dual(DualIV(arg_h, iv.mpf(0))).v
-                        sp_rat = _sin_phi_over_2sqrt_sin_mid(th_b, phi_b, arg_h, False)
-                        r_ye = iv.mpf([max(mp.mpf(0), (yb / eta_b).a), min(mp.mpf(1), (yb / eta_b).b)])
-                        sec_lb = ib * (r_ye ** ib)
-                        sq_core = iv.sqrt(((xb + xi_b) * y_ib * eta_b * 2) / (R * sinc_h * sec_lb))
-                        ss = iv.sqrt(xb + xi_b)
-                        sd = iv.sqrt(iv.mpf([0, max((xb - xi_b).b, mp.mpf(0))]))
-                        integ = pref4_far * (eta_b ** yp_exp) * ((2 * xi_b * sq_core) / (ss * (ss + sd))) * sp_rat * (2 * hR_b * ub)
-                        I_near_4 += (integ / n_u).b
+            I_near_4 = _far_self_near(th_b, delta4, ib, pref4_far)
 
             def _K4_sep(th_sub: iv.mpf, p_sub: iv.mpf, left_side: bool) -> iv.mpf:
                 ys_s = iv.sin(th_sub * iv.mpf("0.5")) ** 2
@@ -3740,14 +3705,8 @@ def compute_rigorous_Z1_iv(
                 xs_s = iv.sqrt(R * (ys_s ** (-ib)) - iv.mpf(1))
                 xis_s = iv.sqrt(R * (es_s ** (-ib)) - iv.mpf(1))
                 dy_min = iv.sin(delta4 * iv.mpf("0.5")) * iv.sin(th_sub - delta4 * iv.mpf("0.5") if left_side else th_sub + delta4 * iv.mpf("0.5"))
-                if left_side:
-                    r_ey_s = iv.mpf([max(mp.mpf(0), (es_s / ys_s).a), min(mp.mpf(1), (es_s / ys_s).b)])
-                    dxi_min = (R * (es_s ** (-ib)) * ib * (r_ey_s ** ib) * (dy_min / ys_s)) / (xis_s + xs_s)
-                    mn_v = xs_s
-                else:
-                    r_ye_s = iv.mpf([max(mp.mpf(0), (ys_s / es_s).a), min(mp.mpf(1), (ys_s / es_s).b)])
-                    dxi_min = (R * (ys_s ** (-ib)) * ib * (r_ye_s ** ib) * (dy_min / es_s)) / (xs_s + xis_s)
-                    mn_v = xis_s
+                lo, hi, mn_v = (es_s, ys_s, xs_s) if left_side else (ys_s, es_s, xis_s)
+                dxi_min = dy_min * _far_spacing_factor(lo, hi, xs_s + xis_s, ib)
                 if not (dxi_min.a > 0):
                     raise AssertionError(f"_K4_sep non-positive dxi_min={dxi_min}")
                 sd = iv.sqrt(dxi_min)
@@ -3764,7 +3723,12 @@ def compute_rigorous_Z1_iv(
                 p_s = iv.mpf([(ta + delta4).a, iv.pi.b])
                 k4_hi = _K4_sep(th_s, p_s, False).b
 
-            du_b4 = (C_hp_loc / xb) * (iv.mpf(I_near_4) + (iv.mpf(2) / k4) * iv.mpf(k4_lo + k4_hi))
+            # Left of y the weight is F*H with F increasing from 0 and
+            # H=sqrt((1-r)/(1-r^q)) decreasing from 1 to 1/sqrt(q), r=t/y.
+            # Endpoint plus variation <= 2*F(end) <= 2*sqrt(q)*weight(end).
+            # Right of y the weight is decreasing to zero.
+            I_far_4 = (iv.mpf(2) / k4) * (iv.sqrt(ib) * k4_lo + iv.mpf(k4_hi))
+            du_b4 = (C_hp_loc / xb) * (I_near_4 + I_far_4)
 
         ysb_R = y_ib / R
         denom = 2 * beta * yb * (iv.mpf(1) - ysb_R)
@@ -4017,25 +3981,22 @@ def compute_rigorous_Z1_iv(
         # Note |(c_j / pi) int_0^pi B_{4,j}^-(th) w^{(du0)}(th) dth| <= c_j * Phi_inf[4] * du0_4_int = (2 * fac) * Phi_inf[4] * du0_4_int
         term_4_low += cn_by_panel[4][j] * (fac * bt_4j + (2 * fac) * Phi_inf[4] * du0_4_int)
 
-    w_cs_4 = iv.sqrt(sum(((cn_by_panel[4][j] / j) ** 2 for j in range(J_cut_4 + 1, N4 + 1)), iv.mpf(0)))
-    term_4_high = w_cs_4 * iv.sqrt(iv.mpf(2) / iv.pi) * H1_fpsi_4
-    term_4_tail = iv.sqrt(iv.mpf(2) / (iv.pi * N4)) * H1_fpsi_4
+    term_4_joint = _cs_high_and_tail(cn_by_panel[4], J_cut_4) * H1_fpsi_4
 
     term_4_other = iv.mpf(0)
     for qm in range(4):
         term_4_other += bound_off_panel_bessel_rigorous(4, qm, du0_4)
 
-    Z1_4 = term_4_low + term_4_high + term_4_tail + term_4_other + term_4_dp
+    Z1_4 = term_4_low + term_4_joint + term_4_other + term_4_dp
     Z1_panels.append(Z1_4)
     breakdown.append({
         "panel": 4, "N": N4,
-        "total": Z1_4, "low": term_4_low, "high": term_4_high, "tail": term_4_tail,
+        "total": Z1_4, "low": term_4_low, "high_and_tail": term_4_joint,
         "other": term_4_other, "dp": term_4_dp, "H1_dL": H1_dL_4, "du0_bound": du0_4,
     })
     print(
-        f"  [Step 3] Panel 4 done ({time.time() - t0:.1f}s): total <= {float(mp.mpf(Z1_4.b)):.5f} "
-        f"(low={float(mp.mpf(term_4_low.b)):.5f}, high={float(mp.mpf(term_4_high.b)):.5f}, "
-        f"tail={float(mp.mpf(term_4_tail.b)):.5f}, other={float(mp.mpf(term_4_other.b)):.5f})",
+        f"  [Step 3] Panel 4 done ({time.time() - t0:.1f}s): total ~ {float(mp.mpf(Z1_4.b)):.5f} "
+        f"(low={float(mp.mpf(term_4_low.b)):.5f}, high_and_tail={float(mp.mpf(term_4_joint.b)):.5f}, other={float(mp.mpf(term_4_other.b)):.5f})",
         flush=True,
     )
 
@@ -4094,25 +4055,50 @@ def _neg_div_bd(ib_bd: BiDualIV, w_pos: iv.mpf, u_box: iv.mpf, u_hi_only: iv.mpf
 
 
 def _mono_pow_zero_collar_bd(d0: iv.mpf, gamma_bd: BiDualIV, scale_inv: iv.mpf = iv.mpf(1)) -> BiDualIV:
-    """
-    Exact analytic BiDualIV enclosure of t^gamma(p) / scale_inv across ALL t in (0, d0],
-    where 0 < d0 <= 2^-25 and gamma(p) >= gamma_min >= 4 > 0 (so d0 <= exp(-2/gamma_min)):
-      - |t^gamma| <= d0^{gamma_min}
-      - |d/dp(t^gamma)| <= |gamma'| * |ln d0| * d0^{gamma_min}
-      - |d^2/dp^2(t^gamma)| <= (|gamma''|*|ln d0| + |gamma'|^2*(ln d0)^2) * d0^{gamma_min}.
-    Zero heuristic cushions!
-    """
-    g_min = iv.mpf(gamma_bd.v.a)
-    if not (g_min.a > 2 and d0.b < mp.mpf("1e-6")):
+    """Enclose t^gamma / scale_inv and both tangents on 0 <= t <= d0."""
+    g_min = gamma_bd.v.a
+    if not (g_min > 2 and 0 < d0.a and d0.b <= iv.mpf(2) ** (-25) and scale_inv.a > 0):
         raise AssertionError(f"Monotone collar hypothesis violated: g_min={g_min}, d0={d0}")
-    d0_pow = (d0 ** g_min) / scale_inv
-    ln_d0 = abs(iv.log(d0))
-    gp1 = abs(gamma_bd.d1)
-    gp2 = abs(gamma_bd.d12)
-    v_hi = d0_pow.b
-    d1_hi = (gp1 * ln_d0 * d0_pow).b
-    d2_hi = ((gp2 * ln_d0 + (gp1 ** 2) * (ln_d0 ** 2)) * d0_pow).b
-    return BiDualIV(iv.mpf([0, v_hi]), BiDualIV.sym(d1_hi), BiDualIV.sym(d1_hi), BiDualIV.sym(d2_hi))
+    # t^g |log t|^k increases for k=0,1,2 since g |log t| > 2.
+    power = d0.b ** g_min / scale_inv
+    log_abs = abs(iv.log(d0.b))
+    d1, d2 = abs(gamma_bd.d1), abs(gamma_bd.d2)
+    mixed = abs(gamma_bd.d12) * log_abs + d1 * d2 * (log_abs ** 2)
+    return BiDualIV(iv.mpf([0, power.b]), BiDualIV.sym(power * log_abs * d1),
+                    BiDualIV.sym(power * log_abs * d2), BiDualIV.sym(power * mixed))
+
+
+def _finite_source_jet_bd(x: BiDualIV, Q: BiDualIV, u: iv.mpf) -> BiDualIV:
+    """Integral of xi*K(x,xi)*g(xi) on [0,4], x=4+u*Q and |g|<=1.
+
+    Both tangents here are the p derivative at fixed y, u=1-y. The input
+    may change sign on every subinterval, including on the singular piece.
+    """
+    acc = BiDualIV(0)
+    for j in range(12):
+        xi = iv.mpf([j, j + 1]) / 4
+        sd, ss = (x - xi).sqrt(), (x + xi).sqrt()
+        jet = BiDualIV(2 * xi ** 2) / (sd * ss * (sd + ss))
+        acc = acc + jet * iv.mpf([-1, 1]) / 4
+
+    # Integrate absolute derivative bounds before applying the weight xi<=4.
+    # The singular part uses int_0^1 (v+u*Q)^(-1/2) dv and its p derivatives.
+    if not Q.v.a > 0:
+        raise AssertionError("Nonpositive finite-source separation at the join")
+    root = iv.sqrt(u)
+    q = Q.v.a
+    sing_v = 2 * iv.sqrt(1 + u * Q.v)
+    sing_d1 = root * abs(Q.d1) / iv.sqrt(q)
+    sing_d2 = root * abs(Q.d2) / iv.sqrt(q)
+    sing_d12 = root * (abs(Q.d12) / iv.sqrt(q) + abs(Q.d1 * Q.d2) / (2 * q * iv.sqrt(q)))
+    image = (x + iv.mpf([3, 4])).sqrt().inv()
+    last = BiDualIV(
+        BiDualIV.sym(sing_v + abs(image.v)),
+        BiDualIV.sym(sing_d1 + abs(image.d1)),
+        BiDualIV.sym(sing_d2 + abs(image.d2)),
+        BiDualIV.sym(sing_d12 + abs(image.d12)),
+    )
+    return acc + last * 4
 
 
 def compute_rigorous_C2_iv(
@@ -4280,7 +4266,7 @@ def compute_rigorous_C2_iv(
     W_fin_v, W_fin_d1, W_fin_d2 = iv.mpf(0), iv.mpf(0), iv.mpf(0)
     # Analytic collar on y in (0, 2^-30]:
     y_pow_fin_0 = _mono_pow_zero_collar_bd(d0_c, ib_bd * iv.mpf("1.25") - iv.mpf(1), iv.mpf(1))
-    r_wf0 = (half_ib_0 * 4) / ((DR - yb_R_0 * R).sqrt())
+    r_wf0 = (half_ib_0 * iv.mpf([0, 4])) / ((DR - yb_R_0 * R).sqrt())
     s1_wf0, s2_wf0 = (D1 - r_wf0).sqrt(), (D1 + r_wf0).sqrt()
     diff_wf0 = D2 / (s1_wf0 * s2_wf0 * (s1_wf0 + s2_wf0))
     ker_wf0 = (y_pow_fin_0 / ((DR - yb_R_0 * R).pow_iv(iv.mpf("1.25")))) * diff_wf0 * (C_hp_loc * iv.mpf(64) / 3)
@@ -4312,31 +4298,12 @@ def compute_rigorous_C2_iv(
         ya, yb = iv.mpf("0.5") + iv.mpf(ky) / 32, iv.mpf("0.5") + iv.mpf(ky + 1) / 32
         y_box = iv.mpf([ya.a, yb.b])
         u_box = iv.mpf(1) - y_box
-        su_box = iv.sqrt(iv.mpf([max(u_box.a, mp.mpf(0)), max(u_box.b, mp.mpf(0))]))
         y_bd = BiDualIV(y_box)
         y_m_ib = y_bd.pow_iv(-ib_bd)
         x_bd = (y_m_ib * R - iv.mpf(1)).sqrt()
         inv_yx = (y_bd * x_bd).inv() * C_hp_loc
-        acc_03 = BiDualIV(0)
-        for jx in range(12):
-            xia, xib = iv.mpf(3 * jx) / 12, iv.mpf(3 * (jx + 1)) / 12
-            xi_iv = iv.mpf([xia.a, xib.b])
-            sd, ss = (x_bd - xi_iv).sqrt(), (x_bd + xi_iv).sqrt()
-            acc_03 = acc_03 + ((D2 * (xi_iv ** 2)) / (sd * ss * (sd + ss))) * (xib - xia)
         Q_bd = (_pos_div_bd(ib_bd, -iv.log(y_box), u_box, (iv.mpf(1) - ya) if ky == 15 else None) * R) / (x_bd + iv.mpf(4))
-        Qv_lb = iv.mpf(Q_bd.v.a)
-        Qv_ub = iv.mpf(Q_bd.v.b)
-        sing_v34 = 2 * iv.sqrt(iv.mpf(1) + u_box.b * Qv_ub)
-        sing_d1_34 = su_box.b * abs(Q_bd.d1).b / iv.sqrt(Qv_lb)
-        sing_d12_34 = su_box.b * (abs(Q_bd.d12).b / iv.sqrt(Qv_lb) + iv.mpf("0.5") * (abs(Q_bd.d1).b ** 2) / (Qv_lb ** iv.mpf("1.5")))
-        img_bd = (x_bd + iv.mpf([3, 4])).sqrt().inv() * iv.mpf([0, 1])
-        ker_34 = BiDualIV(
-            iv.mpf([0, (sing_v34 + abs(img_bd.v).b).b]),
-            BiDualIV.sym(sing_d1_34 + abs(img_bd.d1).b),
-            BiDualIV.sym(sing_d1_34 + abs(img_bd.d1).b),
-            BiDualIV.sym(sing_d12_34 + abs(img_bd.d12).b),
-        ) * iv.mpf(4)
-        tot_y = inv_yx * (acc_03 + ker_34)
+        tot_y = inv_yx * _finite_source_jet_bd(x_bd, Q_bd, u_box)
         W_fin_v = max(W_fin_v, iv.mpf(abs(tot_y.v).b), key=lambda x: x.b)
         W_fin_d1 = max(W_fin_d1, iv.mpf(abs(tot_y.d1).b), key=lambda x: x.b)
         W_fin_d2 = max(W_fin_d2, iv.mpf(abs(tot_y.d12).b), key=lambda x: x.b)
@@ -4472,9 +4439,9 @@ def compute_rigorous_C2_iv(
             om_eta = D1 - BiDualIV(eta_box).pow_iv(ib_bd) / R
             xi_sc = eta_over_y.pow_iv(ib_bd * iv.mpf("-0.5")) * om_eta.sqrt()
             w_ln = iv.log(iv.mpf(1) + u_s)
-            if float(u_s.a) == 0.0:
+            if u_s.a == 0:
                 u_hi = iv.mpf(u_s.b)
-                wl_over_u = iv.mpf([(iv.log(iv.mpf(1) + u_hi) / u_hi).a, 1]) if float(u_hi.b) > 0 else iv.mpf(1)
+                wl_over_u = iv.mpf([(iv.log(iv.mpf(1) + u_hi) / u_hi).a, 1]) if u_hi.b > 0 else iv.mpf(1)
             else:
                 wl_over_u = w_ln / u_s
             exp_int = BiDualIV(0)
@@ -4672,6 +4639,7 @@ def compute_rigorous_C2_iv(
     mp.dps, iv.dps = old_mp, old_iv
     return {
         "C2": C2_out,
+        # Display diagnostics only. All bounds consumed by the certificate are intervals.
         "C2_panels_hi": [float(v.b) for v in C2_panels],
         "C2_phat_hi": float(C2_phat.b),
         "r_max": r_max_out,

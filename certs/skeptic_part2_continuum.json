@@ -1,10 +1,10 @@
 {
   "skeptic_verdict": "SKEPTIC_PASS_4_OF_4",
   "hashes": {
-    "a025_multipanel_cap.json": "005a7155de09c98e2b7ff183ed40573317827e6aa66f4ab58a77ab1eb714af84",
+    "a025_multipanel_cap.json": "596eeda98263d4fc92208f66224a3c46c55a3a7f474a0cc46e93827a8df346d2",
     "step1_multipanel_newton50.json": "ce767bd976de596545ea9b7ee564b232df1bfc7f6e31d7cdb3411961f19d64bc",
     "certify_part2_continuum_morse0.py": "7e61fdaae002722994e05803ac527942d5a3530611fc226a66143986dd6dd67b",
-    "part2_continuum_morse0_cert.json": "3ea9160f4583bcae1fb8035ca82860be6a30cc94abfec612699e611d4d551b7c"
+    "part2_continuum_morse0_cert.json": "e48c9d8270ce94437ac6693448f9da296925ce833e195f9fd0849800d72017a0"
   },
   "checks": {
     "S1_sha256_provenance": {
@@ -18,20 +18,20 @@
     "S3_iv50_winding_and_continuum_closure": {
       "pass": true,
       "recomputed_winding_iv": [
-        -0.00041132923755151914,
-        0.0004113292375515092
+        -0.0004113402029259066,
+        0.0004113402029258757
       ],
       "winding_count": 0,
-      "max_continuum_rho_schur": 0.9491150436645976,
+      "max_continuum_rho_schur": 0.9491150436645908,
       "max_continuum_T_pp": 0.5107337602354042,
-      "outer_T_ub_at_sigma0": 0.8335217408831941,
+      "outer_T_ub_at_sigma0": 0.8335217408831938,
       "outer_T_ub_at_Tc": 0.8751788654398034
     },
     "S4_outer_1pct_inflation": {
       "pass": true,
-      "outer_sigma0_infl_1pct": 0.841856958292026,
+      "outer_sigma0_infl_1pct": 0.8418569582920257,
       "outer_Tc_infl_1pct": 0.8839306540942015
     }
   },
-  "elapsed_sec": 0.00156402587890625
+  "elapsed_sec": 0.0012290477752685547
 }

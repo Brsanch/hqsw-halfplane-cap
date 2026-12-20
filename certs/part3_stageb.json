@@ -30,11 +30,11 @@
     "weight": "31/25"
   },
   "input_sha256": {
-    "a025_multipanel_cap.json": "005a7155de09c98e2b7ff183ed40573317827e6aa66f4ab58a77ab1eb714af84",
-    "certify_part3_stageb.py": "03265f76e459ccbc5d8a213bfca84868d11104a508135d8665678963dc475f6d",
-    "part2_stageb_energy.json": "173a31e1a324a387dba1d4e5932bbe87207e40c56682b5cd264b11d0b416ecff",
-    "part2_stageb_resolvent.json": "0c32a96cc03f5704da5cf4ae7a57b5c6bff7fb3b9ea6a5eb3e58d3bd7ecfd17e",
-    "part2_stageb_winding.json": "990d4b25b6814fd4fdd00a092328c9618add1059c9330507ac581d0d8156cf72"
+    "a025_multipanel_cap.json": "596eeda98263d4fc92208f66224a3c46c55a3a7f474a0cc46e93827a8df346d2",
+    "certify_part3_stageb.py": "c6cfdb03cc07eb47848dc184ffb6825639f636b7c1216b28f6ac3dd6f0d232fe",
+    "part2_stageb_energy.json": "a9b18b1ca9f7f7a9e5c90822629367232575ecc402cb14a8b1d6b6b98917baad",
+    "part2_stageb_resolvent.json": "78c78313430779292d7e58d0245bb4807284150d6f0e06348c8ec95d5eb73cfd",
+    "part2_stageb_winding.json": "c596c812df3e6e179ccb599c39142737b182b5a17572da6306ca8f15cad2294f"
   },
   "inputs": "Pointwise enclosure and degree-24 Theorems 4.7-4.9",
   "panel_l1_ub": [
@@ -58,5 +58,18 @@
       13000,
       50000000
     ]
+  },
+  "spectral_scope": {
+    "applies_to": [
+      "degree_24_deflation",
+      "original_count",
+      "riesz_and_energy",
+      "part_iii"
+    ],
+    "assumptions": {
+      "reference_transfer": "The reference operator estimates transfer to the enclosed profile in the stated spaces.",
+      "weighted_K2": "The continuum kernel estimates hold, including the weighted block bound for K2."
+    },
+    "theorem_status": "conditional"
   }
 }

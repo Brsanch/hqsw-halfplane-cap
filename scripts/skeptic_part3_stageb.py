@@ -7,6 +7,7 @@ archived energy constants and squared inequalities for square roots.
 from fractions import Fraction as Q
 import hashlib
 import json
+from spectral_scope import require_scope
 from pathlib import Path
 
 CERTS = Path(__file__).resolve().parents[1] / "certs"
@@ -18,6 +19,8 @@ def check(condition, label):
 
 
 def replay(stage, witness):
+    require_scope(stage)
+    require_scope(witness)
     check("conditional_on" not in witness, "unexpected legacy assumption")
     check(stage["beta"] == "0.03", "Lyapunov shift")
     lo = Q(stage["energy"]["c_P_lb"])
@@ -81,4 +84,4 @@ if __name__ == "__main__":
         "energy provenance",
     )
     replay(json.loads(raw), proof)
-    print("[PASS] Degree-24 nonlinear inequalities and continuation gap checked.")
+    print("[CONDITIONAL PASS] Degree-24 nonlinear inequalities and continuation gap checked.")

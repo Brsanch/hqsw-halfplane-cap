@@ -1,10 +1,10 @@
 # hqsw-halfplane-cap
 
-> Preprint. Not peer reviewed.
+> Working draft. Public release is on hold. All spectral and nonlinear conclusions assume the continuum kernel and reference transfer estimates of Section 4, including the weighted block bound for K2.
 >
 > Computer-Assisted Profile Enclosure, a Spectral Count, and Stable Blowup for Half-Plane 1D-gSQG. Revised preprint, December 2026. The enclosure in v3.0.0 is withdrawn. The present calculation uses a different center.
 >
-> Hou, Qin, Sire and Wu proved existence for alpha in (0,1/2). Identification of the enclosed profile with theirs remains open. Theorem 5.7 proves nonlinear stability and finite-time slope blowup using the enclosed profile and the degree-24 computational inputs.
+> Hou, Qin, Sire and Wu proved existence for alpha in (0,1/2). Identification of the enclosed profile with theirs remains open. Under those assumptions Theorem 5.7 gives nonlinear stability and finite-time slope blowup using the enclosed profile and the degree-24 computational inputs.
 
 ## Target Problem
 - Model: One-dimensional reduction of the inviscid generalized Surface Quasi-Geostrophic (1D-gSQG) equation on the upper half-plane at exponent alpha = 1/4, as studied in Hou, Qin, Sire, and Wu, "Self-similar blow-up profile for the one-dimensional reduction of generalized SQG with infinite energy" (arXiv:2603.11301, 2026).
@@ -13,7 +13,7 @@
 
 ## Results and assumptions
 
-1. Pointwise profile at alpha = 1/4, certs/a025_multipanel_cap.json. Degrees (64,32,32,48,48) give 231 finite coordinates. The residual is projected by continuum integration. Y <= 2.248e-16, Z0 + Z1 <= 0.758966, Z2 <= 4.813648e7. The existence and uniqueness radii about z_bar_exact are 3.10e-15 and 1.80e-9. The profile has p in [0.87767257881667,0.87767257881669], tilde_c_l in [2.64779614959918,2.64779614959923] and tilde_c_theta in [0.32389807479959,0.32389807479962]. See lean/REDUCTION_STATUS.md for the analytic inputs and the earlier center error.
+1. Pointwise profile at alpha = 1/4, certs/a025_multipanel_cap.json. Degrees (64,32,32,48,48) give 231 finite coordinates. The fixed center is scripts/a025_center_dyadics.json. The residual is projected by continuum integration with inner meshes fixed per target cell. The earlier five-panel witness is superseded. Y <= 2.249e-16, Z0 + Z1 <= 0.844207, Z2 <= 4.813648e7. The existence and uniqueness radii about z_bar_exact are 3.10e-15 and 1.80e-9. The profile has p in [0.87767257881667,0.87767257881669], tilde_c_l in [2.64779614959918,2.64779614959923] and tilde_c_theta in [0.32389807479959,0.32389807479962]. See lean/REDUCTION_STATUS.md for the analytic inputs and the earlier center error.
 
    The normalized velocity parameters satisfy lambda_0* in [3.1358625517798,3.1358625517799] and b_* in [1.0156998433576,1.0156998433577].
 

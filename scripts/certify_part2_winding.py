@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 from fractions import Fraction
 import json
+from spectral_scope import require_scope, spectral_scope
 import math
 from pathlib import Path
 
@@ -85,6 +86,7 @@ def metadata():
     inputs = [sr.SOURCE, sr.RESULT, Path(sr.__file__), Path(space.__file__),
               Path(__file__), sr.ROOT / "scripts/certify_part2_continuum_morse0.py"]
     return {
+        "spectral_scope": spectral_scope(),
         "input_hashes": {p.name: aib.sha256_file(p) for p in inputs},
         "gamma": "0.035", "radius": 23, "real_space_rule": space.ORDER,
         "x_powers_of_two": [-160, 248], "columns": 560, "trial_degree": 11,
@@ -123,6 +125,8 @@ def summary(rows):
 
 
 def prerequisites(stage, bounds):
+    require_scope(stage)
+    require_scope(bounds)
     norms = bounds["gaussian_norms_ub"]
     arc = bounds["woodbury"]
     require(Fraction(norms["X"]["F"]) <= Fraction("1.021")
@@ -215,4 +219,4 @@ if __name__ == "__main__":
         print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     else:
         mode = "full spatial verification" if options.full else "scalar replay"
-        print(f"Stage B original count 2 ({mode}), ratio <= {result['max_relative_error_ub']}")
+        print(f"Conditional Stage B original count 2 ({mode}), ratio <= {result['max_relative_error_ub']}")

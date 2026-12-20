@@ -8,9 +8,9 @@
   "verdict": "SKEPTIC_PART3_NONLINEAR_BLOWUP_CONDITIONAL_PASS",
   "iv_dps": 50,
   "input_hashes_verified": {
-    "a025_multipanel_cap.json": "005a7155de09c98e2b7ff183ed40573317827e6aa66f4ab58a77ab1eb714af84",
+    "a025_multipanel_cap.json": "596eeda98263d4fc92208f66224a3c46c55a3a7f474a0cc46e93827a8df346d2",
     "step1_multipanel_newton50.json": "ce767bd976de596545ea9b7ee564b232df1bfc7f6e31d7cdb3411961f19d64bc",
-    "part2_lyapunov_riesz_cert.json": "5339fc261622c66b406527dd4e912d8eecc60a6a8e53d8ddbc9025d19c803d78",
+    "part2_lyapunov_riesz_cert.json": "4d9e3d2618af916bbeb9fe680f09cfb690fcea63fd57167d2abf11f303e20046",
     "part3_c4_ball_5panel_iv.py": "c7dd626dba79b240749050cc0984b466b01b8a127535b5b2461327756d044245",
     "certify_part3_nonlinear_blowup.py": "9263935ffa6122685bba55baaa50793b5ed27ddf1322237d92d58ba661b03da6"
   },
@@ -23,16 +23,16 @@
   },
   "reverified_inequalities": {
     "gamma_3_lb": 0.3525648570566004,
-    "margin_nl_lb": 0.007500000000000001,
-    "mod_invert_ratio_ub": 9.218128133269386e-20,
-    "blowup_int_ub": 1.1716982874122186e-37,
+    "margin_nl_lb": 0.0075,
+    "mod_invert_ratio_ub": 9.218128133269689e-20,
+    "blowup_int_ub": 1.1716982874121804e-37,
     "ift_self_map_ratio_ub": 0.39999999999999997,
-    "ift_contraction_ub": 1.6694309037453626e-28,
+    "ift_contraction_ub": 1.6694309037455254e-28,
     "init_energy_sqrt_over_delta_boot_ub": 0.40000034890003433,
     "n_unstable_modes": 2,
     "n_modulation_params": 2,
     "codimension": 0,
     "zero_magic_constants": true
   },
-  "elapsed_sec": 1.810776948928833
+  "elapsed_sec": 1.3549787998199463
 }

@@ -10,6 +10,7 @@ import argparse
 from fractions import Fraction as F
 import hashlib
 import json
+from spectral_scope import require_scope, spectral_scope
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -208,6 +209,7 @@ def evolution(weight, bootstrap_h):
 
 
 def derive(energy):
+    require_scope(energy)
     paths = [
         PROFILE,
         ENERGY,
@@ -217,6 +219,7 @@ def derive(energy):
     ]
     bounds = closure()
     return {
+        "spectral_scope": spectral_scope(),
         "input_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
         "evolution": evolution(WEIGHT, bounds["S"] * F(bounds["delta_boot"])),
         "inputs": "Pointwise enclosure and degree-24 Theorems 4.7-4.9",
@@ -246,5 +249,5 @@ if __name__ == "__main__":
     else:
         verify(checked)
         print(
-            "Stage B Part III scalar bounds rebuilt. See Proposition 5.5 for the evolution proof."
+            "Conditional Stage B Part III scalar bounds rebuilt. See Proposition 5.5 for the evolution proof."
         )

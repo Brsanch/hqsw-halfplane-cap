@@ -10,6 +10,7 @@ import argparse
 from fractions import Fraction
 import hashlib
 import json
+from spectral_scope import VERDICT, require_scope, spectral_scope
 import math
 from pathlib import Path
 
@@ -198,11 +199,13 @@ def derive():
         raw = SOURCE.read_bytes()
         stage = json.loads(raw)
         cross = json.loads(SOURCE.with_name("check_part2_unconditional.json").read_bytes())
+        require_scope(stage)
+        require_scope(cross)
         require(cross["check_verdict"] == "CHECK_PASS_6_OF_6"
                 and cross["hashes"][SOURCE.name] == hashlib.sha256(raw).hexdigest(),
                 "Stage B source differs from the checked archive")
         require(stage["tier"] == "interval_cap" and stage["contour_summary"]["winding_count"] == 0
-                and stage["verdict"] == "UNCONDITIONAL_INTERVAL_CAP_CONTINUUM_MORSE0_PASS"
+                and stage["verdict"] == VERDICT
                 and all(v6_stage_a_pins(stage).values()), "degree-24 prerequisites")
         for src in (aib.A025_CERT_PATH, aib.A025_PROF_PATH):
             require(stage["input_hashes"][src.name] == aib.sha256_file(src), "profile provenance")
@@ -227,6 +230,7 @@ def derive():
         def phi(radius):
             return iv.mpf(outer["eval_Phi_W"](radius)[0])
         return {
+            "spectral_scope": spectral_scope(),
             "input_sha256": hashlib.sha256(raw).hexdigest(),
             "scope": "deflated half-plane, original exterior and two-sided energy tail",
             "gamma": "0.035",
@@ -254,4 +258,4 @@ if __name__ == "__main__":
         print(json.dumps(derive(), indent=2, sort_keys=True, allow_nan=False))
     else:
         verify()
-        print("Stage B resolvent bounds verified.")
+        print("Conditional Stage B resolvent bounds verified.")

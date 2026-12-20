@@ -9,7 +9,7 @@ Index set `ι = (Fin 5 × ℕ) ⊕ Fin 2`: the Chebyshev coefficient `a_{m,k}` o
 `N = (64, 32, 32, 48, 48)`, together with both scalars: `|S| = 231`.
 
 `a025_unique_zero_of_finite_data` fixes the certified radii constants of the rebuilt α = 1/4
-pointwise CAP as exact rationals (`Y ≤ 2.32·10⁻¹⁶`, `Z ≤ 0.761`, `Z₂ ≤ 4.96·10⁷`,
+pointwise CAP as exact rationals (`Y ≤ 2.32·10⁻¹⁶`, `Z ≤ 0.88`, `Z₂ ≤ 4.96·10⁷`,
 `r ∈ [3.1·10⁻¹⁵, 1.8·10⁻⁹]`) and discharges the radii inequality in Lean
 (`pointwise_a025_nominal_interval`). What remains outside Lean is listed in
 `lean/REDUCTION_STATUS.md`: (E1)–(E6) about the continuum operator `F` (verified in 60-digit
@@ -79,13 +79,13 @@ theorem a025_unique_zero_of_finite_data
       Ytail ≤ 232 / 10 ^ 18)
     (hQ2 : ∀ j ∈ finS, ∑ i ∈ finS,
       (|(if i = j then (1 : ℝ) else 0) - ∑ k ∈ finS, AS i k * Jmid k j| +
-        ∑ k ∈ finS, |AS i k| * Jrad k j) + leak ≤ 761 / 1000)
-    (hQ3 : Z1 ≤ 761 / 1000)
+        ∑ k ∈ finS, |AS i k| * Jrad k j) + leak ≤ 88 / 100)
+    (hQ3 : Z1 ≤ 88 / 100)
     (hQ4a : ∀ j ∈ finS, ∑ i ∈ finS, |AS i j| ≤ a) (hQ4 : max a 1 * C2 ≤ 496 * 10 ^ 5) :
     ∃ z, F z = 0 ∧ z ∈ closedBall zbar (31 / 10 ^ 16) ∧
       ∀ q ∈ closedBall zbar (18 / 10 ^ 10), F q = 0 → q = z :=
   nk_unique_zero_of_finite_data finS F zbar AS fmid frad Jmid Jrad Ytail leak Z1 C2 a
-    (232 / 10 ^ 18) (761 / 1000) (496 * 10 ^ 5) (31 / 10 ^ 16) (18 / 10 ^ 10)
+    (232 / 10 ^ 18) (88 / 100) (496 * 10 ^ 5) (31 / 10 ^ 16) (18 / 10 ^ 10)
     hE1 hE2 hE3 hE4 hE5 hdiff hE6 hQ1 hQ2 hQ3 hQ4a hQ4
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (pointwise_a025_nominal_interval _ le_rfl (by norm_num))

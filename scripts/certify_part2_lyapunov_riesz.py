@@ -30,6 +30,7 @@ certificate, across the Part-I ball B_{r_lo}(z_bar)
 from __future__ import annotations
 
 import json
+from spectral_scope import VERDICT, require_scope
 from functools import lru_cache
 import math
 import os
@@ -169,7 +170,8 @@ def verify_upstream_inputs() -> dict:
     # A stage-A certificate lists its UNCERTIFIED(v6-stage-B) inputs and is not an interval CAP (IMPL_A_R1 F2).
     # Checked first so the failure names its cause (IMPL_A_R2 R2-4).
     assert p2["tier"] == "interval_cap" and p2.get("uncertified_stage_B") == [], "upstream Part-II cert is stage A (uncertified inputs listed)"
-    assert p2["verdict"] == "UNCONDITIONAL_INTERVAL_CAP_CONTINUUM_MORSE0_PASS"
+    assert p2["verdict"] == VERDICT
+    require_scope(p2)
 
     sha_cap = aib.sha256_file(cap_path)
     sha_mp50 = aib.sha256_file(mp50_path)

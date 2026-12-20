@@ -34,8 +34,21 @@
     },
     "Yt_X": "1.87083"
   },
-  "input_sha256": "278aaacdef616b61b016ed6b59eec97ceb93f442836e06b4c66988e4cce42792",
+  "input_sha256": "d8be73796f3cd009d6fa894d4f06f34b631754f957bc4d2212411a2485689928",
   "scope": "deflated half-plane, original exterior and two-sided energy tail",
+  "spectral_scope": {
+    "applies_to": [
+      "degree_24_deflation",
+      "original_count",
+      "riesz_and_energy",
+      "part_iii"
+    ],
+    "assumptions": {
+      "reference_transfer": "The reference operator estimates transfer to the enclosed profile in the stated spaces.",
+      "weighted_K2": "The continuum kernel estimates hold, including the weighted block bound for K2."
+    },
+    "theorem_status": "conditional"
+  },
   "woodbury": {
     "R_def_X_ub": "0.45493",
     "Yt_R0_X_ub": "0.09012",

@@ -4,6 +4,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 echo "=== hqsw-halfplane-cap deterministic verification gate ==="
+python3 -m unittest discover -s "$REPO_ROOT/scripts" -p 'test_part1_*.py'
 python3 "$REPO_ROOT/scripts/verify_all.py"
 python3 "$REPO_ROOT/scripts/skeptic_part2_continuum_morse0.py" --check
 python3 "$REPO_ROOT/scripts/check_part2_unconditional_morse0.py" --check

@@ -7,15 +7,15 @@
   "beta_w": 1.24,
   "gamma_sep": 0.035,
   "rank_r": 48,
-  "peel_error_ub": 1.6990997872553732e-12,
+  "peel_error_ub": 1.6990997872553379e-12,
   "panels": 20,
   "degree": 20,
   "deflation_shift": -0.5,
   "matrix_sha256": {
-    "L": "1efbaba391c79c840ccd5870ef3e718b221ae642f0cb42a5800370bae65de75b",
-    "A0": "b9d9d23e38a74458f86b29a5176e7bc719c677ab1847344efa22f325b786967d",
-    "F2": "745cead45803dc28980b4793090cc8ccb2969ec47bc97ee0fd8a96afba12af82",
-    "L_def": "f2ac8d18f598c93dd944b0e228a37028b13ee5eda7e9a846cdbef7e040953cbc"
+    "L": "e07638427b918198187948ad42706543243b533316a1ea73238638c0ec1e7501",
+    "A0": "05ebe275c79fc6674771ad54b97af8bded044da31968c8bb88cc6a56ff2e6aa5",
+    "F2": "4cec8e9ff9fd66d35f7f0ba8a3d6d81c33473066d288993bc0b2415e0f14bea2",
+    "L_def": "f0e3b8aeca042852d390f9d509d8b112d78e1c3055a8c5def203b8c2c97eee94"
   },
   "input_hashes": {
     "step1_hp_newton.json": "edb4b55ef1b697bcd15159ac708e5532710e6ca56a3e89b55a8b903093042031",
@@ -24,22 +24,22 @@
   },
   "symmetry_mode_verification": {
     "lam_one": [
-      1.0000111702480827,
+      1.0000111702480787,
       0.0
     ],
     "lam_zero": [
-      0.002792642831327705,
+      0.0027926428313480808,
       0.0
     ],
-    "cos_sim_time_shift_eta1pp": 0.9999999997243306,
-    "cos_sim_scaling_eta0pp": 0.9999746835054899,
+    "cos_sim_time_shift_eta1pp": 0.9999999997243305,
+    "cos_sim_scaling_eta0pp": 0.9999746835054893,
     "pass": true
   },
   "rump_cholesky_dissipativity": {
-    "sym_max_A0_ub": -0.1619930087550673,
-    "sym_max_A1_ub": -0.09436014900663561,
-    "gamma1_cert_lb": 0.09436014900663561,
-    "gap_cert_lb": 0.05936014900663561
+    "sym_max_A0_ub": -0.1619930087550674,
+    "sym_max_A1_ub": -0.09436014900663674,
+    "gamma1_cert_lb": 0.09436014900663674,
+    "gap_cert_lb": 0.059360149006636734
   },
   "dwr_iv_60dps": {
     "t0": {
@@ -48,17 +48,17 @@
         0.0
       ],
       "dps": 60,
-      "rY_ub": 1.000734938558138e-06,
-      "rZ_ub": 1.0011476096860758e-06,
-      "dwr_quad_err_ub": 1.6878047114169948e-11,
-      "iv_M_dwr_defect_ub": 3.955178076542453e-09,
-      "M_dwr_inv_ub": 5.456507904051149,
-      "dwr_contraction_ub": 9.209519748341599e-11,
+      "rY_ub": 1.000734941164424e-06,
+      "rZ_ub": 1.0011476084845818e-06,
+      "dwr_quad_err_ub": 1.687804713787071e-11,
+      "iv_M_dwr_defect_ub": 3.9551764112828135e-09,
+      "M_dwr_inv_ub": 5.456507904053865,
+      "dwr_contraction_ub": 9.209519761278524e-11,
       "dwr_margin_lb": 0.9999999999079048,
-      "M_inv_cert_ub": 5.456507904553668,
-      "woodbury_resolvent_ub": 221.54443197363176,
-      "elapsed_sec": 13.71655011177063,
-      "woodbury_peeled_ub": 221.54443189022575
+      "M_inv_cert_ub": 5.456507904556384,
+      "woodbury_resolvent_ub": 221.54443197365285,
+      "elapsed_sec": 10.925580024719238,
+      "woodbury_peeled_ub": 221.54443189024684
     },
     "t_worst_0.12": {
       "z": [
@@ -66,18 +66,18 @@
         0.12
       ],
       "dps": 60,
-      "rY_ub": 1.0007359412784024e-06,
-      "rZ_ub": 1.0009929834082316e-06,
-      "dwr_quad_err_ub": 1.6875457225073016e-11,
-      "iv_M_dwr_defect_ub": 6.726604081762456e-09,
-      "M_dwr_inv_ub": 5.698792834080867,
-      "dwr_contraction_ub": 9.61697347060843e-11,
+      "rY_ub": 1.0007359394724363e-06,
+      "rZ_ub": 1.0009929863815024e-06,
+      "dwr_quad_err_ub": 1.6875457244744134e-11,
+      "iv_M_dwr_defect_ub": 6.72660517968287e-09,
+      "M_dwr_inv_ub": 5.698792834082945,
+      "dwr_contraction_ub": 9.616973481822098e-11,
       "dwr_margin_lb": 0.9999999999038303,
-      "M_inv_cert_ub": 5.698792834628919,
-      "woodbury_resolvent_ub": 208.5856202426231,
-      "elapsed_sec": 16.676142692565918,
-      "woodbury_peeled_ub": 208.58562016868905
+      "M_inv_cert_ub": 5.698792834630997,
+      "woodbury_resolvent_ub": 208.5856202426036,
+      "elapsed_sec": 13.385284185409546,
+      "woodbury_peeled_ub": 208.58562016866955
     }
   },
-  "total_elapsed_sec": 33.29004216194153
+  "total_elapsed_sec": 29.49935269355774
 }

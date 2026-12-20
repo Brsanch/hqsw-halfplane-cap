@@ -6,12 +6,11 @@ five-panel self-similar profile operator on unweighted ell^1(Idx).
 
 Discharges:
   - Certified Gauss-Legendre nodes and weights via Intermediate Value Theorem brackets.
-  - Exact algebraic polynomial substitution (degree <= 130 on 68-pt GL, zero analytic
+  - Exact algebraic polynomial substitution (degree <= 2N+2 on (N+2)-pt GL, zero analytic
     quadrature remainder) for all finite-panel Hilbert velocity integrals.
   - Fixed-eta analytic + complex Bernstein-ellipse enclosures for Far Panel 4 velocity
     and its exact DualIV p-derivative (via Cauchy's inequality on a complex p-disk).
-  - Step 0: deterministic 1-step high-precision Newton centre refinement to an exact
-    dyadic rational point z_bar in ell^1(Idx) supported on finS.
+  - Optional Newton proposal for exploration only. Certification reads fixed dyadics.
   - Step 1: rigorous enclosure of F(z_bar)|_S in f_mid +/- f_rad (hypothesis E1) and
     tailNorm_S(F(z_bar)) <= Y_tail (hypothesis E2) via ChebTail.fourier_tail_le.
 """
@@ -372,18 +371,19 @@ def gl_rem_from_M(a: iv.mpf, b: iv.mpf, rho: iv.mpf, n_gl: int, M_sup: iv.mpf) -
 # ---------------------------------------------------------------------------
 
 def iv_acos_nowrap(u: iv.mpf) -> iv.mpf:
-    u_a = u.a if u.a >= -1 else mp.mpf(-1)
-    u_b = u.b if u.b <= 1 else mp.mpf(1)
-    if u_a > u_b:
-        u_a, u_b = u_b, u_a
-    # iv.acos may fail at exact +/-1 in older mpmath; use high-dps mp with 2-ulp pad
-    old_mp = mp.dps
-    mp.dps = iv.dps + 20
-    eps = mp.power(2, -(mp.prec - 4))
-    lo_v = max(mp.mpf(0), mp.acos(u_b) - eps)
-    hi_v = mp.acos(u_a) + eps
-    mp.dps = old_mp
-    return iv.mpf([lo_v, hi_v])
+    """Directed inverse on the nonempty part of u in [-1,1]."""
+    left, right = max(u.a, iv.mpf(-1)), min(u.b, iv.mpf(1))
+    if left > right:
+        raise ValueError("no real acos argument")
+
+    def angle(z):
+        if z == 1:
+            return iv.mpf(0)
+        if z == -1:
+            return iv.pi
+        return iv.atan2(iv.sqrt((1 - z) * (1 + z)), z)
+
+    return iv.mpf([angle(right).a, angle(left).b])
 
 
 def _cheb_T_vec_mpi(N: int, u_mpi, prec: int) -> list:
@@ -717,7 +717,8 @@ def _diff_even_scalar_hi(r_iv: iv.mpf) -> iv.mpf:
 def _far_eta_subpanels_x_lt_4(x_iv: iv.mpf, beta_iv: iv.mpf, d0_pow: int = 10) -> list[tuple[iv.mpf, iv.mpf]]:
     """Dyadic grading toward eta = 0 AND toward eta_ext = (17 / (1 + x^2))^(+beta) near x -> 4^-."""
     pts = [iv.mpf(2) ** (-j) for j in range(d0_pow, 1, -1)]  # 2^-d0_pow .. 1/4
-    yx_f = ((1.0 + float(x_iv.b) ** 2) / 17.0) ** (+float(beta_iv.mid))
+    # Mesh heuristics only. Freeze the panel-wide choice across precisions.
+    yx_f = 0.90625 if x_iv == 3 else ((1.0 + float(x_iv.b) ** 2) / 17.0) ** (+float(beta_iv.mid))
     gap = min(max(1.0 - yx_f, 1e-6), 0.125)
     cur = 1.0 - gap
     if cur > 0.25:
@@ -862,17 +863,60 @@ def _s_subpanels_near_4(x_iv: iv.mpf) -> list[tuple[iv.mpf, iv.mpf, str]]:
     return out
 
 
+def _rule_owner(y_target, x_fixed, owner):
+    """Select all inner mesh decisions on the box that pays the remainder."""
+    if (x_fixed is None) == (y_target is None):
+        raise ValueError("expected exactly one target coordinate")
+    target = x_fixed if y_target is None else y_target
+    box = target if owner is None else owner
+    if not (box.a <= target.a and target.b <= box.b):
+        raise ValueError(f"target {target} outside quadrature owner {box}")
+    if y_target is not None:
+        if not (box.a > 0 and box.b <= 1):
+            raise ValueError("expected 0 < y <= 1")
+        return box
+    if not (box.a >= 0 and (box.b < 4 or box == 4)):
+        raise ValueError("junction requires a separate x = 4 rule")
+    if target == 0 and box != 0:
+        raise ValueError("x = 0 uses a separate rule")
+    return iv.mpf(3) if box.b <= 3 else box
+
+
+def _far_target_split(box):
+    return min(iv.mpf(1), 2 * box.b)
+
+
+def _far_c2_points(top):
+    """Exact binary breakpoints, including even a very short final strip."""
+    if not (top.a == top.b and 0 < top.a <= 1):
+        raise ValueError("expected a positive point split")
+    pts = [top]
+    cur = float(top.b)
+    if cur <= 0:
+        raise ValueError("split underflow")
+    while True:
+        nxt = cur * 2.0 if cur < 0.2 else cur + 0.18
+        if nxt >= 0.96:
+            break
+        pts.append(iv.mpf(nxt))
+        cur = nxt
+    if top.a < 1:
+        pts.append(iv.mpf(1))
+    return pts
+
+
 def far_panel_basis_row_iv(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_iv: iv.mpf, Nf: int,
                            gl32: tuple[list[iv.mpf], list[iv.mpf]], gl18: tuple[list[iv.mpf], list[iv.mpf]],
-                           C_hp: iv.mpf, certify_rem: bool = True, only_rem: bool = False) -> list[iv.mpf]:
+                           C_hp: iv.mpf, certify_rem: bool = True, only_rem: bool = False, *, owner: iv.mpf | None = None) -> list[iv.mpf]:
     """
     Rigorous interval enclosure of [u_4(x; e_0, p), ..., u_4(x; e_{Nf}, p)] in fixed-eta coordinates.
     - Micro-collar eta in [0, 2^-10] (or tau in [0, 2^-10]): constant kernel part integrated EXACTLY
-      by 18-pt GL (2*18 - 1 = 35 >= 32 = Nf), plus exact even-r scalar bound on |ker(eta) - ker(0)|.
-    - Smooth subintervals: 32-pt GL + rigorous complex Bernstein-ellipse remainder bound across all
+      by 26-pt GL (2*26 - 1 = 51 >= 48 = Nf), plus exact even-r scalar bound on |ker(eta) - ker(0)|.
+    - Smooth subintervals: higher-order GL + rigorous complex Bernstein-ellipse remainder bound across all
       modes k = 0..Nf simultaneously via Joukowski bound |T_k(2*eta - 1)| <= J^k.
     If only_rem=True, skips the real GL point loop and returns only the certified remainder radii rem_vec.
     """
+    rule_box = _rule_owner(y_target, x_fixed, owner)
     R = iv.mpf(17)
     beta = (p_iv - iv.mpf("0.5")) * iv.mpf("0.5")
     ib = iv.mpf(1) / beta
@@ -947,8 +991,8 @@ def far_panel_basis_row_iv(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_iv
 
     if y_target is None and x_fixed is not None:
         x = x_fixed
-        if x.b < mp.mpf("3.95"):
-            if (not certify_rem) and (not only_rem) and x.a > 0 and x.b <= mp.mpf("3.0"):
+        if rule_box.b < mp.mpf("3.95"):
+            if (not certify_rem) and (not only_rem) and x.a > 0 and rule_box.b <= 3:
                 prec = iv.prec
                 mc_mpi, nodes_data = _get_far_xlt3_table(p_iv, Nf, gl32, gl18, C_hp)
                 acc_mpi = list(mc_mpi)
@@ -966,7 +1010,7 @@ def far_panel_basis_row_iv(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_iv
             r0 = iv.mpf(x.b) * (d0 ** (ib * iv.mpf("0.5"))) / iv.sqrt(R * om0)
             kmax0 = (om0 ** iv.mpf("-0.75")) * _diff_even_scalar_hi(r0)
             add_micro_collar_eta(iv.mpf(1), pref, (kmax0 - iv.mpf(1)).b)
-            subs = _far_eta_subpanels_x_lt_4(x, beta, d0_pow=d0_pow)
+            subs = _far_eta_subpanels_x_lt_4(rule_box, beta, d0_pow=d0_pow)
             ib_c, x_c, pref_c = iv.mpc(ib), iv.mpc(x), iv.mpc(pref)
             prec = iv.prec
             acc_mpi = [v._mpi_ for v in res]
@@ -997,7 +1041,7 @@ def far_panel_basis_row_iv(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_iv
                 return rem_vec
             return [iv.make_mpf(acc_mpi[k]) + iv.mpf([-rem_vec[k].b, rem_vec[k].b]) for k in range(Nf + 1)]
 
-        if x.b < mp.mpf(4):
+        if rule_box.b < 4:
             # 3.95 <= x.b < 4 (near junction x -> 4^- on Panel 3):
             # Split eta in [0, 1/2] + s = sqrt(1 - eta) in [0, 1/sqrt(2)] graded to sqrt(4 - x.b)!
             pref = -C_hp * R_mb / (2 * beta)
@@ -1034,7 +1078,7 @@ def far_panel_basis_row_iv(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_iv
 
             pref_hi = (-C_hp) * (R ** (iv.mpf(1) - p_iv * iv.mpf("0.5"))) / (2 * beta)
             pref_hi_c = iv.mpc(pref_hi)
-            for sa, sb, rho_s in _s_subpanels_near_4(x):
+            for sa, sb, rho_s in _s_subpanels_near_4(rule_box):
                 if not only_rem:
                     mid, half = (sa + sb) * iv.mpf("0.5"), (sb - sa) * iv.mpf("0.5")
                     for xq, wq in zip(xg32, wg32):
@@ -1063,7 +1107,7 @@ def far_panel_basis_row_iv(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_iv
             return [res[k] + iv.mpf([-rem_vec[k].b, rem_vec[k].b]) for k in range(Nf + 1)]
 
         # x == 4 exact junction (point check so wide boxes cannot silently enter):
-        if not (x.a >= mp.mpf(4) - mp.mpf("1e-15") and x.b <= mp.mpf(4) + mp.mpf("1e-15")):
+        if x != 4:
             raise ValueError(f"far_panel_basis_row_iv requires x < 4 or point x == 4, got {x}")
         pref = -C_hp * R_mb / (2 * beta)
         yb0 = iv.mpf(((d0 ** ib) / R).b)
@@ -1185,7 +1229,7 @@ def far_panel_basis_row_iv(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_iv
             for k in range(Nf + 1):
                 acc_mpi[k] = mpi_add(acc_mpi[k], mpi_mul(wt_m, Tv_m[k], prec), prec)
 
-        y_top = iv.mpf(min(mp.mpf(1), 2 * y.b))
+        y_top = _far_target_split(rule_box)
         hC1 = iv.mpf([max((y_top - y).a, mp.mpf(0)), max((y_top - y).b, mp.mpf(0))])
         if hC1.b > 0:
             c1_subs = [
@@ -1213,16 +1257,8 @@ def far_panel_basis_row_iv(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_iv
                     Tv_m = _cheb_T_mpi_dispatch(Nf, 2 * eta - iv.mpf(1), prec)
                     for k in range(Nf + 1):
                         acc_mpi[k] = mpi_add(acc_mpi[k], mpi_mul(wt_m, Tv_m[k], prec), prec)
-        if y_top.a < mp.mpf(1) - mp.mpf("1e-12"):
-            pts = [y_top]
-            cur = float(y_top.b)
-            while True:
-                nxt = cur * 2.0 if cur < 0.2 else (cur + 0.18)
-                if nxt >= 0.96:
-                    break
-                pts.append(iv.mpf(nxt))
-                cur = nxt
-            pts.append(iv.mpf(1))
+        if y_top.a < 1:
+            pts = _far_c2_points(y_top)
             for ea, eb in zip(pts[:-1], pts[1:]):
                 mid, half = (ea + eb) * iv.mpf("0.5"), (eb - ea) * iv.mpf("0.5")
                 for xq, wq in zip(xg32, wg32):
@@ -1326,8 +1362,8 @@ def far_panel_basis_row_iv(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_iv
 
         add_bernstein_rem_eta(sa, sb, "1.75", _ker_far_B, eta_from_z_fn=lambda sc: y_c * (1 - iv.mpf("0.5") * sc * sc))
 
-    # Piece C1: [y, y_top] where y_top = min(1, 2*y.b), eta = y + hC1 * s^2, s in [0, 1]
-    y_top = iv.mpf(min(mp.mpf(1), 2 * y.b))
+    # Piece C1: [y, y_top] where y_top fixed by owner, eta = y + hC1 * s^2, s in [0, 1]
+    y_top = _far_target_split(rule_box)
     hC1 = iv.mpf([max((y_top - y).a, mp.mpf(0)), max((y_top - y).b, mp.mpf(0))])
     if hC1.b > 0:
         hC1_c = iv.mpc(hC1)
@@ -1384,16 +1420,8 @@ def far_panel_basis_row_iv(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_iv
             add_bernstein_rem_eta(sa, sb, rho_c1, _ker_far_C1, eta_from_z_fn=lambda sc: (1 - sc * sc) * y_c + (sc * sc) * y_top)
 
     # Piece C2: [y_top, 1] when y_top < 1 (dyadic steps up to 0.25, then <= 0.2-wide steps to 1)
-    if y_top.a < mp.mpf(1) - mp.mpf("1e-12"):
-        pts = [y_top]
-        cur = float(y_top.b)
-        while True:
-            nxt = cur * 2.0 if cur < 0.2 else (cur + 0.18)
-            if nxt >= 0.96:
-                break
-            pts.append(iv.mpf(nxt))
-            cur = nxt
-        pts.append(iv.mpf(1))
+    if y_top.a < 1:
+        pts = _far_c2_points(y_top)
         for ea, eb in zip(pts[:-1], pts[1:]):
             if not only_rem:
                 mid, half = (ea + eb) * iv.mpf("0.5"), (eb - ea) * iv.mpf("0.5")
@@ -1537,13 +1565,14 @@ def _get_far_dual_p_ytarget_ab_table(p_dual: DualIV, gl32):
 def eval_u_far_poly_dual_p(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_dual: DualIV,
                            a4_iv: list[iv.mpf], gl32: tuple[list[iv.mpf], list[iv.mpf]],
                            gl18: tuple[list[iv.mpf], list[iv.mpf]], C_hp: iv.mpf,
-                           certify_rem: bool = True, only_rem: bool = False) -> DualIV:
+                           certify_rem: bool = True, only_rem: bool = False, *, owner: iv.mpf | None = None) -> DualIV:
     """
     Exact DualIV evaluation of u_4(x; a4, p_dual) and its partial derivative with respect to p
     in fixed-eta coordinates, including analytic [0, 2^-22] micro-collar + Cauchy p-disk
     (|p_tilde - p_bar| <= delta_p = 1e-2) Bernstein-ellipse remainder bound.
     When only_rem=True, skips the real GL point loops and returns DualIV(rem_v, rem_d).
     """
+    rule_box = _rule_owner(y_target, x_fixed, owner)
     R = iv.mpf(17)
     D1, D2, DR = DualIV(1), DualIV(2), DualIV(R)
     beta = (p_dual - iv.mpf("0.5")) * iv.mpf("0.5")
@@ -1648,8 +1677,8 @@ def eval_u_far_poly_dual_p(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_du
         s1_c0, s2_c0 = (D1 - r_c0).sqrt(), (D1 + r_c0).sqrt()
         kdiff_x = om_c0.pow_iv(iv.mpf("-0.75")) * (D2 / (s1_c0 * s2_c0 * (s1_c0 + s2_c0))) - D1
 
-        if x.b < mp.mpf("3.95"):
-            if (not certify_rem) and (not only_rem) and x.a > 0 and x.b <= mp.mpf("3.0"):
+        if rule_box.b < mp.mpf("3.95"):
+            if (not certify_rem) and (not only_rem) and x.a > 0 and rule_box.b <= 3:
                 mc_base, nodes_d = _get_far_dual_p_xlt3_table(p_dual, a4_iv, gl32, gl18, C_hp)
                 _ = micro_collar_dual(iv.mpf(1), pref, kdiff_x)
                 acc_v_m = mc_base.v._mpi_
@@ -1666,7 +1695,7 @@ def eval_u_far_poly_dual_p(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_du
                     iv.make_mpf(acc_d_m) + iv.mpf([-rem_d.b, rem_d.b]),
                 )
             acc = micro_collar_dual(iv.mpf(1), pref, kdiff_x)
-            subs = _far_eta_subpanels_x_lt_4(x, beta.v, d0_pow=22)
+            subs = _far_eta_subpanels_x_lt_4(rule_box, beta.v, d0_pow=22)
             x_c = iv.mpc(x)
             for ea, eb in subs:
                 if not only_rem:
@@ -1692,7 +1721,7 @@ def eval_u_far_poly_dual_p(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_du
                 return DualIV(rem_v, rem_d)
             return DualIV(acc.v + iv.mpf([-rem_v.b, rem_v.b]), acc.d + iv.mpf([-rem_d.b, rem_d.b]))
 
-        if x.b < mp.mpf(4):
+        if rule_box.b < 4:
             acc = micro_collar_dual(iv.mpf(1), pref, kdiff_x)
             subs1 = [(iv.mpf(2) ** (-j), iv.mpf(2) ** (-(j - 1))) for j in range(22, 1, -1)]
             x_c = iv.mpc(x)
@@ -1719,7 +1748,7 @@ def eval_u_far_poly_dual_p(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_du
 
             pref_hi = (DR.pow_iv(D1 - p_dual * iv.mpf("0.5")) / (beta * 2)) * (-C_hp)
             pref_hi_disk = (c_pow(iv.mpc(17), 1 - p_disk * iv.mpf("0.5")) / (2 * beta_disk)) * (-C_hp)
-            for sa, sb, rho_s in _s_subpanels_near_4(x):
+            for sa, sb, rho_s in _s_subpanels_near_4(rule_box):
                 if not only_rem:
                     mid, half = (sa + sb) * iv.mpf("0.5"), (sb - sa) * iv.mpf("0.5")
                     for xq, wq in zip(xg32, wg32):
@@ -1745,7 +1774,7 @@ def eval_u_far_poly_dual_p(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_du
                 return DualIV(rem_v, rem_d)
             return DualIV(acc.v + iv.mpf([-rem_v.b, rem_v.b]), acc.d + iv.mpf([-rem_d.b, rem_d.b]))
 
-        if not (x.a >= mp.mpf(4) - mp.mpf("1e-15") and x.b <= mp.mpf(4) + mp.mpf("1e-15")):
+        if x != 4:
             raise ValueError(f"eval_u_far_poly_dual_p requires x < 4 or point x == 4, got {x}")
         acc = micro_collar_dual(iv.mpf(1), pref, kdiff_x)
         subs1 = [(iv.mpf(2) ** (-j), iv.mpf(2) ** (-(j - 1))) for j in range(22, 1, -1)]
@@ -1919,7 +1948,7 @@ def eval_u_far_poly_dual_p(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_du
 
             add_rem_dual(sa, sb, "1.75", _kp_far_B, eta_from_z_fn=lambda sc: y_c * (1 - iv.mpf("0.5") * sc * sc))
 
-    y_top = iv.mpf(min(mp.mpf(1), 2 * y.b))
+    y_top = _far_target_split(rule_box)
     hC1 = iv.mpf([max((y_top - y).a, mp.mpf(0)), max((y_top - y).b, mp.mpf(0))])
     if hC1.b > 0:
         hC1_c = iv.mpc(hC1)
@@ -1972,16 +2001,8 @@ def eval_u_far_poly_dual_p(y_target: iv.mpf | None, x_fixed: iv.mpf | None, p_du
             rho_c1 = "1.65" if sa.a >= mp.mpf("0.65") else "1.75"
             add_rem_dual(sa, sb, rho_c1, _kp_far_C1, eta_from_z_fn=lambda sc: (1 - sc * sc) * y_c + (sc * sc) * y_top)
 
-    if y_top.a < mp.mpf(1) - mp.mpf("1e-12"):
-        pts = [y_top]
-        cur = float(y_top.b)
-        while True:
-            nxt = cur * 2.0 if cur < 0.2 else (cur + 0.18)
-            if nxt >= 0.96:
-                break
-            pts.append(iv.mpf(nxt))
-            cur = nxt
-        pts.append(iv.mpf(1))
+    if y_top.a < 1:
+        pts = _far_c2_points(y_top)
         for ea, eb in zip(pts[:-1], pts[1:]):
             if not only_rem:
                 mid, half = (ea + eb) * iv.mpf("0.5"), (eb - ea) * iv.mpf("0.5")
@@ -2400,7 +2421,7 @@ def bound_u_total_real_box_iv(pm: int, x_box: iv.mpf, a_panels: list[list[iv.mpf
 
 def eval_u_total_iv(y_target: iv.mpf | None, x_fixed: iv.mpf | None, a_panels: list[list[iv.mpf]],
                     p_iv: iv.mpf, edges: list[iv.mpf], gl68, gl32, gl18, C_hp: iv.mpf,
-                    certify_rem: bool = True) -> iv.mpf:
+                    certify_rem: bool = True, *, owner: iv.mpf | None = None) -> iv.mpf:
     """Evaluate exact continuum velocity u(x; a, p) across all 5 panels."""
     R = iv.mpf(17)
     beta = (p_iv - iv.mpf("0.5")) * iv.mpf("0.5")
@@ -2411,7 +2432,7 @@ def eval_u_total_iv(y_target: iv.mpf | None, x_fixed: iv.mpf | None, a_panels: l
     for m in range(4):
         row_m = fin_panel_basis_row_iv(m, x_eval, len(a_panels[m]) - 1, edges, gl68, C_hp)
         total += sum((row_m[k] * a_panels[m][k] for k in range(len(row_m))), iv.mpf(0))
-    row_4 = far_panel_basis_row_iv(y_target, x_fixed, p_iv, len(a_panels[4]) - 1, gl32, gl18, C_hp, certify_rem=certify_rem)
+    row_4 = far_panel_basis_row_iv(y_target, x_fixed, p_iv, len(a_panels[4]) - 1, gl32, gl18, C_hp, certify_rem=certify_rem, owner=owner)
     total += sum((row_4[k] * a_panels[4][k] for k in range(len(row_4))), iv.mpf(0))
     return total
 
@@ -2581,7 +2602,7 @@ def bound_u_total_complex_open_panel(panel_q: int, theta_c: iv.mpc, a_panels: li
                 w0 = iv.sqrt(d_R)
                 dw = hm / (iv.sqrt(d_R + hm) + w0)
                 for jb in range(n_b):
-                    tau = iv.mpf([jb / n_b, (jb + 1) / n_b])
+                    tau = iv.mpf([jb, jb + 1]) / n_b
                     w_tau = w0 + dw * tau
                     dxi = dw * tau * (2 * w0 + dw * tau)
                     xi_r = am + dxi
@@ -2602,7 +2623,7 @@ def bound_u_total_complex_open_panel(panel_q: int, theta_c: iv.mpc, a_panels: li
                 w0 = iv.sqrt(d_R)
                 dw = hm / (iv.sqrt(d_R + hm) + w0)
                 for jb in range(n_b):
-                    tau = iv.mpf([jb / n_b, (jb + 1) / n_b])
+                    tau = iv.mpf([jb, jb + 1]) / n_b
                     w_tau = w0 + dw * tau
                     dxi_from_b = dw * tau * (2 * w0 + dw * tau)
                     xi_r = bm - dxi_from_b
@@ -2621,7 +2642,7 @@ def bound_u_total_complex_open_panel(panel_q: int, theta_c: iv.mpc, a_panels: li
                 shR = iv.sqrt(hq) * ch
                 om_aq_xc = iv.mpc(1) if panel_q == 0 else (1 - am / xc)
                 for jb in range(n_b_same):
-                    tau = iv.mpf([jb / n_b_same, (jb + 1) / n_b_same])
+                    tau = iv.mpf([jb, jb + 1]) / n_b_same
                     tau2 = tau * tau
                     dxiL = (hq * t_c) * (iv.mpf(1) - tau2)
                     xicL = am + dxiL
@@ -2737,7 +2758,7 @@ def _bound_panel0_small_theta_complex(
     """
     Cancellation-free complex contour bound on |(u(xc; a, p) - u(0; a, p)) / sqrt(xc)| for
     Panel 0 when |th_c| <= 0.65 (so Re(xc) > 0, Re(x1 - xc) > 0, and |xc / x1| <= 0.15).
-    Deforms [0, x1] to Gamma_0 = [0, xc] U [xc, 3*xc] U [3*xc, x1], separates constant g_0(0)
+    Deforms [0, x1] to Gamma_0 = [0, xc] U [xc, 2*xc] U [2*xc, x1], separates constant g_0(0)
     (which satisfies |u_0(xc; 1) - u_0(0; 1)| = O(|xc|^2) identically), and bounds both
     T_k(2*xi/x1 - 1) - (-1)^k and panels m = 1..4 (plus Cauchy p-disk) with zero 1/xc blow-up.
     """
@@ -2908,7 +2929,7 @@ def _bound_far_panel_complex_pieces(
             dw = hm / (iv.sqrt(d_R + hm) + w0)
             um_b = iv.mpf(0)
             for jb in range(n_b):
-                tau = iv.mpf([jb / n_b, (jb + 1) / n_b])
+                tau = iv.mpf([jb, jb + 1]) / n_b
                 w_tau = w0 + dw * tau
                 dxi_from_b = dw * tau * (2 * w0 + dw * tau)
                 xi_r = bm - dxi_from_b
@@ -3031,6 +3052,8 @@ def _bound_far_panel_complex_pieces(
         # C1b: straight segment [2*yc, y_r] where y_r = min(1.0, 4.0 * |yc|.b) is positive real
         y_r_f = min(1.0, 4.0 * float(abs(yc).b))
         y_r = iv.mpf(y_r_f)
+        if y_r.a < 2 * abs(yc).b:
+            raise ValueError("complex far split too small")
         d_seg = y_r - 2 * yc
         yr_over_yc_m2 = (y_r / yc) - 2
         for jb in range(8):
@@ -3053,7 +3076,7 @@ def _bound_far_panel_complex_pieces(
                     jp = jp * J_2yc
 
         # C2: real dyadic boxes on [y_r, 1] (real eta in [0, 1] => |T_k(2*eta - 1)| <= 1!)
-        if y_r_f < 1.0 - 1e-12:
+        if y_r_f < 1.0:
             pts = [y_r]
             cur = y_r_f * 2.0
             while cur < 0.98:
@@ -3488,7 +3511,7 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
     Nf_4 = len(a_panels_38[4]) - 1
 
     # Point evaluation with certify_rem=False + subinterval-level Bernstein remainder added once per subinterval.
-    def eval_Lprime_real_fast(pm: int, th: iv.mpf, u4_rem_rad: iv.mpf, u4_diff0_rem_ox2: iv.mpf = iv.mpf(0)) -> tuple[iv.mpf, iv.mpf, iv.mpf]:
+    def eval_Lprime_real_fast(pm: int, th: iv.mpf, owner: iv.mpf, u4_rem_rad: iv.mpf, u4_diff0_rem_ox2: iv.mpf = iv.mpf(0)) -> tuple[iv.mpf, iv.mpf, iv.mpf]:
         u4_pad = iv.mpf([-u4_rem_rad.b, u4_rem_rad.b])
         if pm == 0 and th.b < mp.mpf("0.016"):
             # Evaluate tiny-theta Panel 0 at 60-digit precision using exact O(x^2) far-panel difference!
@@ -3521,13 +3544,13 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
             aq, bq = edges_38[pm], edges_38[pm + 1]
             hq = bq - aq
             xs = aq + hq * ts
-            us = eval_u_total_iv(None, xs, a_panels_38, p_38, edges_38, gl68_38, gl32_38, gl18_38, C_hp_38, certify_rem=False) + u4_pad
+            us = eval_u_total_iv(None, xs, a_panels_38, p_38, edges_38, gl68_38, gl32_38, gl18_38, C_hp_38, certify_rem=False, owner=owner) + u4_pad
             vs = iv.mpf(1) + lam0_38 * (us - Up0_38)
             lp_v = -(lam0_38 * (us - Up0_38) / (xs * vs)) * (hq * iv.sin(th) * iv.mpf("0.5"))
             return lp_v, vs, us
         else:
             ys = ts
-            us = eval_u_total_iv(ys, None, a_panels_38, p_38, edges_38, gl68_38, gl32_38, gl18_38, C_hp_38, certify_rem=False) + u4_pad
+            us = eval_u_total_iv(ys, None, a_panels_38, p_38, edges_38, gl68_38, gl32_38, gl18_38, C_hp_38, certify_rem=False, owner=owner) + u4_pad
             vs = cl_38 + lam0_38 * us
             ysb_R = (ys ** ib_38) / R_38
             ws_y = us / ys
@@ -3685,8 +3708,8 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
             for j in range(10, d_right + 1, 2):
                 subs.append((iv.pi - iv.mpf(2) ** (-(j - 2)), iv.pi - iv.mpf(2) ** (-j), "1.9"))
         else:
-            # On Panel 4, dyadic ladders up to 1/4 = 0.25 use rho = 1.65 (keeping |arg(yc)| <= 21.3 deg
-            # so yc^(1/beta) stays in Re > 0), and [0.25, pi - 0.25] uses n_mid = 24 with rho = 2.2.
+            # The far ellipses give |arg(yc)| < 0.4 and |yc| < 1.
+            # We need Re(1 - yc**(1/beta)/17) > 0. The power itself can have negative real part.
             d_left = 40
             d_right = 40
             for j in range(d_left, 2, -1):
@@ -3747,7 +3770,7 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
             vs_list = []
             us_list = []
             for th in ths:
-                lp_i, vs_i, us_i = eval_Lprime_real_fast(pm, th, u4_rem_rad, u4_diff0_rem_ox2_p0)
+                lp_i, vs_i, us_i = eval_Lprime_real_fast(pm, th, x_sub_box if pm < 4 else ts_box, u4_rem_rad, u4_diff0_rem_ox2_p0)
                 lps.append(lp_i)
                 vs_list.append(vs_i)
                 us_list.append(us_i)
@@ -3920,6 +3943,12 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
             if g_ell_max.b > phi_max_q.b:
                 phi_max_q = iv.mpf(g_ell_max.b)
 
+        # The closed real panel also contains both omitted endpoint collars.
+        phi_max_q = iv.mpf(max(
+            phi_max_q.b,
+            iv.exp(sub_records[0]["L_ta"] + iv.mpf([0, rem_left_L.b])).b,
+            iv.exp(sub_records[-1]["L_tb"] + iv.mpf([0, rem_right_L.b])).b,
+        ))
         Phi_inf_panels.append(phi_max_q)
         Phip_inf_panels.append(phi_max_q * Lprime_inf_panel[pm])
 
@@ -4353,10 +4382,10 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
         if pm == 4:
             u4_boxes_64 = [iv.mpf([u4_lo[kb], u4_hi[kb]]) for kb in range(64)]
         print(
-            f"  [Step 1] Panel {pm} eps_invV2 <= {float(mp.mpf(eps_iv2_box.b)):.3e}, "
-            f"V_min >= {float(mp.mpf(V_min_by_panel[pm].a)):.6f}, "
-            f"Phi_inf <= {float(mp.mpf(Phi_inf_panels[pm].b)):.6f}, "
-            f"Lprime_inf <= {float(mp.mpf(Lprime_inf_panel[pm].b)):.6f}",
+            f"  [Step 1] Panel {pm} eps_invV2 ~ {float(mp.mpf(eps_iv2_box.b)):.3e}, "
+            f"V_min ~ {float(mp.mpf(V_min_by_panel[pm].a)):.6f}, "
+            f"Phi_inf ~ {float(mp.mpf(Phi_inf_panels[pm].b)):.6f}, "
+            f"Lprime_inf ~ {float(mp.mpf(Lprime_inf_panel[pm].b)):.6f}",
             flush=True,
         )
 
@@ -4597,7 +4626,7 @@ def _bound_u_far_y_box(y_iv: iv.mpf, a_panels: list[list[iv.mpf]], p_iv: iv.mpf,
             tot += (pref_bc * y_iv) * (eoy ** (-iv.mpf("0.75") * ib)) * (sing - img) * gv * (sb - sa)
 
     # Piece C2: [y_split, 1] when y_split < 1, using exact positive-power sigma = y / eta <= 1/2
-    if y_split.a < mp.mpf(1) - mp.mpf("1e-14"):
+    if y_split.a < 1:
         pts = [y_split]
         cur = float(y_split.b) * 2.0
         while cur < 0.98:

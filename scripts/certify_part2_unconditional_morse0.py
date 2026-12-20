@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-Unconditional Interval-CAP Continuum Morse=0 Certification for HQSW Half-Plane alpha = 1/4
+Conditional interval computation of continuum Morse=0 for HQSW Half-Plane alpha = 1/4
 on L^2((0, inf), (1 + x^2)^{31/25} dx).
 
 Route: hqsw-a025-fredholm-analytic-tail-and-iv-quadrature
 Coupled directly to: certs/a025_multipanel_cap.json (SHA-256 pinned)
                      + step1_multipanel_newton50.json (SHA-256 pinned)
 
-The three proof components are evaluated together.
+The arithmetic tier records the three numerical checks. The theorem assumes the
+weighted K2 and reference transfer estimates of Section 4.
   [Piece 1] 40-digit mpmath.iv Analytic Outer Half-Plane Closure (Re(z) >= -0.035, |z + 0.035| >= R_c*):
             Weighted dissipativity W_0(x) = sqrt(-D_2(x) - 0.035) + exact exponential-oscillation
             delta-splitting of K_2 + rigorous box-sum enclosure of ||K_134 - F_2||_HS and
@@ -38,6 +39,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from spectral_scope import VERDICT, spectral_scope
 import math
 import os
 import sys
@@ -1537,7 +1539,7 @@ def main():
     if all_cont_closed:
         tier = "float_stage_A" if stage_a else "interval_cap"
         verdict = ("STAGE_A_CONTINUUM_MORSE0_PASS_WITH_UNCERTIFIED_INPUTS" if stage_a
-                   else "UNCONDITIONAL_INTERVAL_CAP_CONTINUUM_MORSE0_PASS")
+                   else VERDICT)
     else:
         tier = "partial_building_block"
         verdict = "PARTIAL_P1_P3_CLOSED_P2_BAND_CLOSED_INTERMEDIATE_GAP"
@@ -1552,14 +1554,15 @@ def main():
         "route_id": "hqsw-a025-fredholm-analytic-tail-and-iv-quadrature",
         "tier": tier,
         "verdict": verdict,
+        "spectral_scope": spectral_scope(),
         "uncertified_stage_B": list(UNCERTIFIED_STAGE_B),
-        "honest_piece_status": {
+        "arithmetic_piece_status": {
             "piece1_outer_half_plane": ("CLOSED_IV_PLANCHEREL_2ND_ORDER_EXCEPT_GRID_NORMS_SEE_uncertified_stage_B"
-                                        if stage_a else "CLOSED_IV_PLANCHEREL_2ND_ORDER_RIGOROUS"),
+                                        if stage_a else "CLOSED_IV_PLANCHEREL_2ND_ORDER_COMPUTED"),
             "piece2_continuum_tail": (
                 ("STAGE_A_PASS_UNCERTIFIED_INPUTS_SEE_uncertified_stage_B" if stage_a else "CLOSED_FULL_UNIFORM_SEGMENTS")
                 if all_cont_closed else f"PARTIAL_{t_cont_closed_points}_OF_{len(vert_nodes)}_VERT_POINTS_CLOSED"),
-            "piece3_interval_quadrature": "CLOSED_IV_KRAWCZYK_BERNSTEIN_RUMP_DIRECT_UQ_LEMMA_IB_Q2X_RIGOROUS",
+            "piece3_interval_quadrature": "CLOSED_IV_KRAWCZYK_BERNSTEIN_RUMP_DIRECT_UQ_LEMMA_IB_Q2X_COMPUTED",
         },
         "input_hashes": {
             "a025_multipanel_cap.json": ivp["a025_sha256"],

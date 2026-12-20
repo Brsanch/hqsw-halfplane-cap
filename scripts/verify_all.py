@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from spectral_scope import VERDICT, require_scope
 import math
 import sys
 import time
@@ -116,7 +117,7 @@ def verify_quad_radii(name: str, Y: iv.mpf, Z: iv.mpf, Z2: iv.mpf, r_lo: iv.mpf,
     S_lo_i = (f_iv * Y) / r_lo + (f_iv * Z) + (f_iv * Z2) * r_lo
     S_hi_i = (f_iv * Y) / r_hi + (f_iv * Z) + (f_iv * Z2) * r_hi
     assert float(S_lo_i.b) < 1.0 and float(S_hi_i.b) < 1.0, f"{name}: inflated S(r) >= 1"
-    return float(S_lo.b), float(S_hi.b), float(S_lo_i.b), float(S_hi_i.b)
+    return tuple(iv_hi(x) for x in (S_lo, S_hi, S_lo_i, S_hi_i))
 
 
 def verify_profile_endpoints(cap):
@@ -134,6 +135,48 @@ def verify_profile_endpoints(cap):
     assert Fraction("3.1358625517798") <= l <= u <= Fraction("3.1358625517799")
     assert 0 < a <= b and Fraction("1.0156998433576") <= a*l <= b*u <= Fraction("1.0156998433577")
     assert 0 < exact(cap["bounds"]["C2"]["exact_iv"][1]) <= 1088239
+
+
+def verify_profile_limits(cap):
+    """Check the displayed upper bounds against the lossless endpoints."""
+    from check_q1_q4_a025 import dyadic_to_fraction as exact, rat_pair_to_fraction
+    bounds = cap["bounds"]
+    limits = {"Y_fin": "1.791e-16", "Y": "2.249e-16", "Z0_fin": "6.711e-6",
+              "Z0_leak": ".007370", "Z0": ".007377", "Z1": ".836831", "Z": ".844207",
+              "C2": "1088239", "A_l1": "44.233394", "Z2": "48136480"}
+    for key, limit in limits.items():
+        assert 0 <= exact(bounds[key]["exact_iv"][1]) <= Fraction(limit), key
+    panel_limits = (".836831", ".739410", ".431400", ".117053", ".334420")
+    for row, limit in zip(cap["Z1_by_panel"], panel_limits, strict=True):
+        total = exact(row["total"]["exact_iv"][1])
+        assert 0 < total <= Fraction(limit) and total <= exact(bounds["Z1"]["exact_iv"][1])
+    budget = {k: rat_pair_to_fraction(v) for k, v in cap["lean_rationals"].items()}
+    assert budget == dict(Y=Fraction("2.32e-16"), Z=Fraction(".88"), Z2=49600000,
+                          r_lo=Fraction("3.1e-15"), r_hi=Fraction("1.8e-9"))
+    for key, raw, nominal, inflated in (
+        ("r_lo", ".916754", ".954839", ".964388"), ("r_hi", ".930853", ".969281", ".978973")
+    ):
+        r = budget[key]
+        y, z, z2 = (exact(bounds[name]["exact_iv"][1]) for name in ("Y", "Z", "Z2"))
+        assert y/r + z + z2*r <= exact(cap["radii_check"]["S_" + key]["exact_iv"][1]) <= Fraction(raw)
+        ratio = budget["Y"]/r + budget["Z"] + budget["Z2"]*r
+        assert ratio <= Fraction(nominal) and ratio * Fraction("1.01") <= Fraction(inflated) < 1
+    # Recompute the entire rational parameter image. Test the displayed
+    # intervals independently of the SHA-256 check on the pre-repair inputs.
+    p, lam = map(exact, cap["z_bar_exact"][-2:])
+    r = budget["r_lo"]
+    beta = (p - Fraction(1, 2))/2
+    tcl = (1/(2*beta+r), 1/(2*beta-r))
+    tct = tuple((x-2)/2 for x in tcl)
+    for name, actual, left, right in (
+        ("p", (p-r, p+r), ".87767257881667", ".87767257881669"),
+        ("beta_inf", (beta-r/2, beta+r/2), ".18883628940833", ".18883628940835"),
+        ("tilde_c_l", tcl, "2.64779614959918", "2.64779614959923"),
+        ("tilde_c_theta", tct, ".32389807479959", ".32389807479962"),
+        ("lam0", (lam-r, lam+r), "3.1358625517798", "3.1358625517799"),
+    ):
+        lo, hi = map(exact, cap["certified_parameters"][name]["exact_iv"])
+        assert Fraction(left) <= lo <= actual[0] <= actual[1] <= hi <= Fraction(right), name
 
 
 def verify_finite_reference(pc, step3):
@@ -302,41 +345,23 @@ def verify_transport_domain(cap, stage_b):
     assert Fraction(*cap["edges_frac"][4]) <= Fraction(32, 8)
 
 
-def verify_source_revision():
-    """Reconstruct the three pre-revision byte streams from their original input pins."""
-    import ast
+def profile_inputs(cap):
+    """Exact data defining the profile ball used by the downstream calculations."""
+    return {
+        **{k: cap[k] for k in ("alpha", "edges_frac", "N_list", "pin_panel", "c_pin_frac",
+                                "z_bar_exact", "certified_parameters")},
+        "radii": {k: cap["radii_check"][k]["exact_iv"] for k in ("r_lo", "r_hi")},
+    }
+
+
+def verify_profile_identity(cap):
+    """Compare to the archived five-panel inputs, independently of the new witness."""
     proof = json.loads((CERT_DIR / "profile_transfer_provenance.json").read_text())
-    # The coupled script imports two norm routines from the reference
-    # program. The finite-only DWR solve and main are never called on import.
-    reference = proof["finite_reference"]
-    assert reference["name"] == "step3_dwr_iv_cert.py"
-    ref = (SCRIPTS_DIR / reference["name"]).read_bytes()
-    assert hashlib.sha256(ref).hexdigest() == reference["current_sha256"]
-    dwr, driver = ast.parse(ref).body[-3:-1]
-    assert [dwr.name, driver.name] == ["certify_dwr_point_iv", "main"]
-    assert not dwr.decorator_list and not driver.decorator_list
-    lines = ref.splitlines(keepends=True)
-    retained = b"".join(lines[:dwr.lineno-1] + lines[driver.end_lineno:])
-    assert hashlib.sha256(retained).hexdigest() == reference["unchanged_outside_dwr_and_main_sha256"]
-    before, after = proof["original_sha256"], proof["current_sha256"]
-    key = "certify_coupled_a025.py"
-    source = (SCRIPTS_DIR / key).read_bytes()
-    assert hashlib.sha256(source).hexdigest() == after[key]
-    nodes = ast.parse(source).body
-    doc, cli, guard = nodes[0], nodes[-2], nodes[-1]
-    assert isinstance(doc.value.value, str) and isinstance(cli, ast.FunctionDef) and cli.name == "main"
-    assert ast.dump(guard) == ast.dump(ast.parse('if __name__ == "__main__": main()').body[0])
-    lines = source.splitlines(keepends=True)
-    body = b"".join(lines[doc.end_lineno:cli.lineno-1] + lines[cli.end_lineno:])
-    assert hashlib.sha256(body).hexdigest() == proof["imported_body_sha256"]
-    for name in ("part2_unconditional_morse0_cert.json", "part2_lyapunov_riesz_cert.json",
-                 "part3_nonlinear_blowup_cert.json"):
-        raw = (CERT_DIR / name).read_bytes()
-        assert hashlib.sha256(raw).hexdigest() == after[name]
-        assert json.loads(raw)["input_hashes"][key] == after[key] and raw.count(after[key].encode()) == 1
-        original = raw.replace(after[key].encode(), before[key].encode())
-        assert hashlib.sha256(original).hexdigest() == before[name]
-        key = name
+    require_scope(proof)
+    assert proof["base_commit"] == "3110361de9b7e80ee0e37adc12b95d58050643b9"
+    assert proof["center_sha256"] == cap["source_hashes"]["a025_center_dyadics.json"]
+    raw = json.dumps(profile_inputs(cap), sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(raw).hexdigest() == proof["profile_inputs_sha256"]
 
 
 def main():
@@ -351,17 +376,6 @@ def main():
     assert p1["verdict"] == "CERTIFIED_NK_CAP_PASS"
     seed_sha = hashlib.sha256((SCRIPTS_DIR / "step1_multipanel_newton50.json").read_bytes()).hexdigest()
     assert seed_sha == p1["source_hashes"]["step1_multipanel_newton50.json"]
-    s1 = verify_quad_radii(
-        "Part1-Pointwise",
-        decode_entry(p1["bounds"]["Y"]),
-        decode_entry(p1["bounds"]["Z"]),
-        decode_entry(p1["bounds"]["Z2"]),
-        decode_entry(p1["radii_check"]["r_lo"]),
-        decode_entry(p1["radii_check"]["r_hi"]),
-        infl=1.01,
-    )
-    print(f"[PASS] Part 1 Pointwise alpha=1/4 CAP: S_nom<=({s1[0]:.4f}, {s1[1]:.4f}), S_1pct<=({s1[2]:.4f}, {s1[3]:.4f})")
-
     # 1b. Exact-rational (Q1)-(Q5) on the stored finite witness data, including the
     # check that the constants hard-coded in lean/HqswHalfplaneCap/A025Reduction.lean are the
     # certified rationals. (Re-checks the finite algebra only; E1-E6 are not re-derived here.)
@@ -371,7 +385,19 @@ def main():
     assert q["verdict"] == "Q1_Q5_EXACT_RATIONAL_PASS"
     check_a025_lean_constants(p1)
     verify_profile_endpoints(p1)
-    print(f"[PASS] Part 1 exact-rational (Q1)-(Q5) + Lean constants: Z0+Z1<={q['Z0_plus_Z1_hi']:.6f}, S<=({q['S_r_lo']:.4f}, {q['S_r_hi']:.4f})")
+    verify_profile_limits(p1)
+    s1 = verify_quad_radii(
+        "Part1-Pointwise",
+        decode_entry(p1["bounds"]["Y"]),
+        decode_entry(p1["bounds"]["Z"]),
+        decode_entry(p1["bounds"]["Z2"]),
+        decode_entry(p1["radii_check"]["r_lo"]),
+        decode_entry(p1["radii_check"]["r_hi"]),
+        infl=1.01,
+    )
+    print(f"[PASS] Part 1 pointwise ratios {s1[:2]}, with 1% inflation {s1[2:]}")
+    print(f"[PASS] Part 1 exact-rational (Q1)-(Q5) + Lean constants, "
+          f"Z0+Z1 <= {q['Z0_plus_Z1_hi']}, budget ratios <= ({q['S_r_lo']}, {q['S_r_hi']})")
 
     # 2. Legacy collocation arithmetic only.
     pb = json.loads((CERT_DIR / "a025_box_continuation_cert.json").read_text())
@@ -403,8 +429,8 @@ def main():
     assert skc["algebraic_iv_report"]["pass"] and skc["inflation_10pct_check"]["pass"]
     a0, r0, r12 = verify_finite_comparison(pc, json.loads(step_path.read_text()))
     print(f"[CONDITIONAL PASS] Part 2 N=400 under (G) only: sym(A0)<={a0:.6f}, ||R||<={r0:.3f} / {r12:.3f}")
-    verify_source_revision()
-    print("[PASS] Archived Stage B, LR and Part III numerical payloads match the original SHA-256 pins")
+    verify_profile_identity(p1)
+    print("[PASS] Exact profile center, layout, radii and parameter intervals match the archived inputs")
 
     # 4. Part-II Hybrid Continuum Morse=0 Certificate (v1.0 archived baseline)
     p2 = json.loads((CERT_DIR / "part2_continuum_morse0_cert.json").read_text())
@@ -435,13 +461,15 @@ def main():
         f"max_rho_Schur<={math.ceil(cs2['max_continuum_rho_schur'] * 1e4) / 1e4:.4f}"
     )
 
-    # 5. Part-II Unconditional Interval-CAP Continuum Morse=0 Certificate (v2.0 primary)
+    # 5. Stage B arithmetic under the two analytic assumptions in Section 4.
     p2u = json.loads((CERT_DIR / "part2_unconditional_morse0_cert.json").read_text())
     # A stage-A certificate lists its UNCERTIFIED(v6-stage-B) inputs and is not an interval CAP (IMPL_A_R1 F2).
     # Checked first so the failure names its cause (IMPL_A_R2 R2-4).
-    assert p2u.get("uncertified_stage_B") == [], "Part-II unconditional cert is stage A (uncertified inputs listed)"
+    assert p2u.get("uncertified_stage_B") == [], "Part-II cert is stage A (uncertified inputs listed)"
     assert p2u["tier"] == "interval_cap"
-    assert p2u["verdict"] == "UNCONDITIONAL_INTERVAL_CAP_CONTINUUM_MORSE0_PASS"
+    assert p2u["verdict"] == VERDICT
+    require_scope(p2u)
+    print("[ASSUMPTIONS] Stage B through Part III require the weighted K2 bound and reference transfer.")
     assert a025_sha == p2u["input_hashes"]["a025_multipanel_cap.json"]
     assert seed_sha == p2u["input_hashes"]["step1_multipanel_newton50.json"]
     aib_sha = hashlib.sha256((SCRIPTS_DIR / "analytic_iv_bounds.py").read_bytes()).hexdigest()
@@ -473,6 +501,7 @@ def main():
     wu_iv = -(iv.mpf(csu["d_arg_vert_iv"]) + iv.mpf(csu["d_arg_arc_iv"])) / iv.pi
     assert float(wu_iv.a) > -0.25 and float(wu_iv.b) < 0.25
     cross = json.loads((CERT_DIR / "check_part2_unconditional.json").read_text())
+    require_scope(cross)
     assert cross["check_verdict"] == "CHECK_PASS_6_OF_6" and cross["cert_tier_verified"] == p2u["tier"]
     assert sorted(key.split("_")[0] for key in cross["checks"]) == [f"C{i}" for i in range(1, 7)]
     assert all(check["pass"] is True for check in cross["checks"].values())
@@ -480,7 +509,7 @@ def main():
     assert cross["hashes"]["part2_unconditional_morse0_cert.json"] == p2u_sha
     wu_mag = math.ceil(max(abs(float(wu_iv.a)), abs(float(wu_iv.b))) * 1e5) / 1e5
     print(
-        f"[PASS] Part 2 Stage B fixed degree-24 deflation only, Morse=0 (tier={p2u['tier']}, polygon transfer checked): "
+        f"[CONDITIONAL PASS] Part 2 Stage B fixed degree-24 deflation only, Morse=0 (tier={p2u['tier']}, polygon transfer checked): "
         f"Phi_W(R_c*)<={math.ceil(p1u['Phi_W_at_Rc_star'] * 1e4) / 1e4:.4f}, "
         f"max_rho_seg<={math.ceil(p2t['max_rho_schur_seg'] * 1e4) / 1e4:.4f}, "
         f"max_seg_c<={math.ceil(csu['max_seg_contraction'] * 1e4) / 1e4:.4f}, "
@@ -499,7 +528,7 @@ def main():
     assert Fraction(wb["original_resolvent_ub"]) <= 383
     assert Fraction(wb["two_sided_integral_ub"]) <= 19238
     assert energy["min_abs_t"] == 100 and Fraction(energy["two_sided_integral_ub"]) <= Fraction("9.91")
-    print("[PASS] Stage B resolvent <= 240.26, original exterior |z+0.035| >= 23, "
+    print("[CONDITIONAL PASS] Stage B resolvent <= 240.26, original exterior |z+0.035| >= 23, "
           "two-sided energy tails <= 19238 (23) and 9.91 (100).")
 
     # Replay the continuous determinant comparison with archived spatial bounds.
@@ -510,7 +539,7 @@ def main():
     assert require_strict_int(winding["quadrature_nodes"], "quadrature_nodes") == 251600
     assert len(winding["segments"]) == 17 and winding["worst_segment"] == 0
     assert Fraction(winding["max_relative_error_ub"]) <= Fraction("0.34970")
-    print("[PASS] Original half-plane spectral count 2, Stage B comparison <= 0.34970 "
+    print("[CONDITIONAL PASS] Original half-plane spectral count 2, Stage B comparison <= 0.34970 "
           "(archived spatial bounds, 17 upper intervals).")
 
     # Degree-24 projections and energy. The --full producer also rebuilds
@@ -525,12 +554,12 @@ def main():
     assert Fraction(band["finite_ub"]) <= 53006 and Fraction(band["whole_line_ub"]) <= 72243
     assert Fraction(band["stable_finite_ub"]) <= 44810 and Fraction(band["C_P_ub"]) <= 64047
     assert Fraction(band["c_P_lb"]) >= Fraction("0.033")
-    print("[PASS] Stage B P0 <= 23.933, P1 <= 17.444, finite energy <= 53006, "
+    print("[CONDITIONAL PASS] Stage B P0 <= 23.933, P1 <= 17.444, finite energy <= 53006, "
           "stable whole-line <= 64047.")
 
     import certify_part3_stageb
     certify_part3_stageb.verify(stage_energy)
-    print("[PASS] Part III degree-24 estimates rebuilt at radius 3e-29. "
+    print("[CONDITIONAL PASS] Part III degree-24 estimates rebuilt at radius 3e-29. "
           "Evolution proved analytically in Proposition 5.5.")
 
     # The remaining LR runs are separate historical comparisons.
@@ -748,7 +777,7 @@ def main():
         checked += 1
     print(f"[PASS] SHA-256 manifest verified ({checked} files pinned in certs/SHA256SUMS.txt)")
 
-    print(f"\nALL_CERTIFICATES_VERIFIED_OK ({time.time() - t0:.2f}s)")
+    print(f"\nALL_ARITHMETIC_CHECKS_PASSED_WITH_STATED_ASSUMPTIONS ({time.time() - t0:.2f}s)")
 
 
 if __name__ == "__main__":

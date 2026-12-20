@@ -54,16 +54,16 @@ because changing the center or the operator changes the meaning of a radius.
 The Lean implication takes these bounds as hypotheses. The pointwise driver
 `scripts/certify_part1_pointwise_a025.py` uses `rigorous_part1_velocity.py`
 and `rigorous_part1_bounds.py` to enclose the continuum map directly.
-Some historical comments in the drivers still say 215. The stored dimensions,
-loop ranges and exact checker use 231. Here is how the computation treats
+The driver reads the 231 exact dyadic coordinates from
+`scripts/a025_center_dyadics.json`. Here is how the computation treats
 the issues raised by the collocation experiment.
 
 | Input | Construction and scope |
 |---|---|
-| E1, E3 | Enclose the residual and finite Jacobian by integrating against the cosine basis. Fubini projection, Gauss–Legendre remainders on complex ellipses and endpoint estimates replace interpolation. The derivative includes the p and λ₀ columns. |
+| E1, E3 | Enclose the residual and finite Jacobian by integrating against the cosine basis. The inner partition is fixed on the target cell used for the remainder. Fubini projection, Gauss–Legendre remainders on complex ellipses and endpoint estimates replace interpolation. The derivative includes the p and λ₀ columns. |
 | E2 | Subtract explicit cosine polynomials and bound the remaining tail by the derivative error in L² and a Fourier tail inequality, including the far endpoint. No extrapolation from the last four coefficients is used. Y_tail ≤ 4.587 × 10⁻¹⁷. |
 | E4 | Bound the projected derivative tails for every finite column, including both scalars, by polynomial subtraction, interval integration and the H¹ tail bound. Leakage ≤ 0.007370. |
-| E5 | Bound all omitted input columns using Bessel estimates, interval Taylor remainders and real-box upper sums. Z₁ ≤ 0.751590. |
+| E5 | Bound all omitted input columns using the singular Jacobian, a variation estimate, a joint high-mode and tail bound, Bessel estimates, interval Taylor remainders and real-box upper sums. Z₁ ≤ 0.836831. |
 | E6 | Bound the second derivative over the radius-10⁻⁶ ball for coefficient, p and λ₀ directions and their mixed pairs. C₂ ≤ 1.088239 × 10⁶. |
 
 These inputs depend on the analytic estimates, their implementation and the
@@ -78,16 +78,16 @@ the finite inequalities with integers and rational arithmetic on
 
 | Check | Enclosure from the witness | Rational budget used in Lean |
 |---|---|---|
-| Q1 | Y_fin ≤ 1.790 × 10⁻¹⁶ and Y ≤ 2.248 × 10⁻¹⁶ | 232 / 10¹⁸ |
-| Q2 | Z₀,fin ≤ 6.711 × 10⁻⁶ and Z₀ ≤ 0.007377 | 761 / 1000 |
-| Q3 | Z₁ ≤ 0.751590 | 761 / 1000 |
+| Q1 | Y_fin ≤ 1.791 × 10⁻¹⁶ and Y ≤ 2.249 × 10⁻¹⁶ | 232 / 10¹⁸ |
+| Q2 | Z₀,fin ≤ 6.711 × 10⁻⁶ and Z₀ ≤ 0.007377 | 88 / 100 |
+| Q3 | Z₁ ≤ 0.836831 | 88 / 100 |
 | Q4a, Q4 | ‖A_S‖₁ ≤ 44.233394 and max(a, 1) C₂ ≤ 4.813648 × 10⁷ | 496 × 10⁵ for Z₂ |
 
 Lean bounds the maximum of the finite and tail column estimates.
-The checker also verifies Z₀ + Z₁ ≤ 0.758966 using the unrounded inputs.
+The checker also verifies Z₀ + Z₁ ≤ 0.844207 using the unrounded inputs.
 At r_lo = 31 / 10¹⁶ and r_hi = 18 / 10¹⁰ the rational budgets give
-S(r_lo) ≤ 0.835839 and S(r_hi) ≤ 0.850281. Inflating all three budgets by
-1% gives upper bounds 0.844198 and 0.858783. Convexity gives (Q5)
+S(r_lo) ≤ 0.954839 and S(r_hi) ≤ 0.969281. Inflating all three budgets by
+1% gives upper bounds 0.964388 and 0.978973. Convexity gives (Q5)
 throughout the interval. The zero lies in the smaller closed ball and is
 unique in the larger one, conditional on the stated inputs.
 
