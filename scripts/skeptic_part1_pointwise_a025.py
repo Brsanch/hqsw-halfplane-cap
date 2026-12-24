@@ -9,7 +9,7 @@ Checks:
   3. Exact standard-library Fractions verification of finite inequalities (Q1)-(Q5)
      on the full 231 x 231 witness data via check_q1_q4_a025.verify_q1_q4.
   4. Certified physical parameter enclosures and exact algebraic self-similar identities.
-  5. Independent 60-digit iv check of closed-form Panel-0 phi_1(e_{N_0+1}).
+  5. Padded numerical Gamma spot check of Panel-0 phi_1(e_{N_0+1}).
   6. Independent convexity & radii-polynomial check S(r_lo)<1, S(r_hi)<1, S''>0,
      plus 1% witness inflation stress test.
   7. Independent higher-quadrature (nq=128, nq_int=64) residual spot-check of z_bar_exact.
@@ -122,20 +122,22 @@ def main():
         "lam0_lo": lo(lam_c), "lam0_hi": hi(lam_c),
     }
 
-    # 5. Independent closed-form Panel-0 phi_1(e_{N0+1}) check
+    # 5. Numerical overlap only. The padding around mp.gamma has no error proof.
+    # The certified normalization uses the interval AGM in the pointwise producer.
     N0 = cap["N_list"][0]
     k0 = N0 + 1
     c0_mp = mp.power(2, mp.mpf("-0.5")) * mp.gamma(mp.mpf("1.25")) / (mp.pi * mp.gamma(mp.mpf("0.75")))
     c0_iv = iv.mpf([c0_mp - mp.mpf("1e-65"), c0_mp + mp.mpf("1e-65")])
     X1 = iv.mpf(1) / 20
-    phi1_exact = 8 * c0_iv * iv.sqrt(X1) / (4 * k0 * k0 - 1)
+    phi1_estimate = 8 * c0_iv * iv.sqrt(X1) / (4 * k0 * k0 - 1)
     du0_stored = verify_iv_entry("Z1_panel0_du0_exact", cap["Z1_by_panel"][0]["du0_exact"])
-    phi1_match = (lo(phi1_exact) <= hi(du0_stored)) and (lo(du0_stored) <= hi(phi1_exact))
+    phi1_match = (lo(phi1_estimate) <= hi(du0_stored)) and (lo(du0_stored) <= hi(phi1_estimate))
     checks["panel0_phi1_closed_form"] = {
         "pass": bool(phi1_match),
-        "tier": "interval_cap",
+        "tier": "diagnostic",
+        "method": "padded mp.gamma, binary64 overlap",
         "k0": k0,
-        "independent_hi": hi(phi1_exact),
+        "independent_hi": hi(phi1_estimate),
         "stored_hi": hi(du0_stored),
     }
 

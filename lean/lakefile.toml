@@ -1,5 +1,5 @@
 name = "hqsw_halfplane_cap"
-version = "3.0.0"
+version = "3.0.0-dev.1"
 keywords = ["math"]
 defaultTargets = ["HqswHalfplaneCap"]
 

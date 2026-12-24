@@ -167,8 +167,7 @@ def verify_upstream_inputs() -> dict:
 
     assert cap["verdict"] == "CERTIFIED_NK_CAP_PASS"
     assert cap["tier"] == "interval_cap"
-    # A stage-A certificate lists its UNCERTIFIED(v6-stage-B) inputs and is not an interval CAP (IMPL_A_R1 F2).
-    # Checked first so the failure names its cause (IMPL_A_R2 R2-4).
+    # Reject an incomplete numerical record before reading its bounds.
     assert p2["tier"] == "interval_cap" and p2.get("uncertified_stage_B") == [], "upstream Part-II cert is stage A (uncertified inputs listed)"
     assert p2["verdict"] == VERDICT
     require_scope(p2)
@@ -230,6 +229,11 @@ def _compute_idiff_iv(p_val: iv.mpf) -> iv.mpf:
     return acc
 
 
+def velocity_extrema(cells):
+    """Retain the interval endpoints until all comparisons and later ratios are complete."""
+    return min(x.a for x in cells), max(x.b for x in cells)
+
+
 def compute_iv_profile_ball_bounds(up: dict) -> dict:
     """
     Compute W_0 bounds, V_bar and a characteristic identity diagnostic.
@@ -248,7 +252,7 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
     if gb is None:
         gb = aib.certify_global_profile_bounds_iv(ivp, n_sub=120)
 
-    # Certified reference ODE defect bounds Delta_0..Delta_3 (D5 §7.1 + v8 §3.2)
+    # Certified reference ODE defect bounds Delta_0..Delta_3 (Section 4)
     deltas = up.get("deltas")
     if deltas is None:
         if ivp.get("is_c3_zref"):
@@ -283,8 +287,7 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
             ivp_mid[_pk] = iv.mpf(ivp[_pk].mid)
     tct_mid_iv = ivp_mid["tct_iv"]
     min_V_bar = math.inf
-    v_over_x_min_iv = iv.mpf("1e9")
-    v_over_x_max_iv = iv.mpf(0)
+    velocity_cells = []
     # Global box check on Panels 0..3 via identity v_bar(x)/x = tct * f0(x) / (f0(x) + x*f1(x))
     for m in range(4):
         a_e = ivp_mid["edges_iv"][m].a
@@ -299,10 +302,7 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
             f0_b = aib.eval_cheb_01_box_iv(dc_m[0], dc_m[1], dc_m[2], t_b.a, t_b.b)
             f1_b = aib.eval_cheb_01_box_iv(dc_m[1], dc_m[2], dc_m[3], t_b.a, t_b.b) / h_e
             vx_b = tct_mid_iv * f0_b / (f0_b + x_b * f1_b)
-            if lo(vx_b) < v_over_x_min_iv.a:
-                v_over_x_min_iv = vx_b
-            if hi(vx_b) > v_over_x_max_iv.b:
-                v_over_x_max_iv = vx_b
+            velocity_cells.append(vx_b)
             min_V_bar = min(min_V_bar, lo(vx_b / tct_mid_iv))
     # Panel 4: y in [0, 1] covers ALL of [4, inf]
     step_y4 = iv.mpf(1) / 120
@@ -311,12 +311,10 @@ def compute_iv_profile_ball_bounds(up: dict) -> dict:
         yr = min(iv.mpf(1).b, ((k + 1) * step_y4).b) if k < 119 else iv.mpf(1).b
         res_4 = aib.eval_panel_far_by_y_iv(ivp_mid, yl, yr)
         vx_b = res_4["v_over_x"]
-        if lo(vx_b) < v_over_x_min_iv.a:
-            v_over_x_min_iv = vx_b
-        if hi(vx_b) > v_over_x_max_iv.b:
-            v_over_x_max_iv = vx_b
+        velocity_cells.append(vx_b)
         min_V_bar = min(min_V_bar, lo(vx_b / tct_mid_iv))
 
+    v_over_x_min_iv, v_over_x_max_iv = velocity_extrema(velocity_cells)
     max_ode_res = 0.0
     for xv in np.logspace(-6, 6, 49):
         th0, th1, _, _, v0, _, _ = aib.eval_point_iv(ivp_mid, float(xv))
@@ -1605,8 +1603,8 @@ def lr_auxiliary_norms(ivp: dict, gb: dict, sys_d: dict, prof: dict, eval_prof) 
     w_prop = np.where(m_le, np.exp((psi_tmax - psi_g) + 0.035 * (float(tau_breaks[-1]) - tau)), 0.0)
 
     def _prop_functional_abs(wp: np.ndarray, split: bool = False) -> "float | tuple[float, float]":
-        """Phase-free propagation functional ||nu||_2 / sqrt(2(gamma_inf - 0.035)) (v6 fix, DESIGN_v6_schur2 §4.4a,
-        DESIGN_v6_hight O-v6h-5). nu(sigma) = int_{s <= b} |Phi(b, s)| |K_def,tau(s, sigma)| ds with |Phi(b, s)| = wp(s).
+        """Phase-free propagation functional ||nu||_2 / sqrt(2(gamma_inf - 0.035)) (Section 4).
+        nu(sigma) = int_{s <= b} |Phi(b, s)| |K_def,tau(s, sigma)| ds with |Phi(b, s)| = wp(s).
 
         The ABSOLUTE tau-measure kernel is used, so the bound holds for every Im z (the old signed integral of
         wp * K_sm at zero frequency could cancel at t = 0 and not at t != 0). The K_2 tau-kernel is
@@ -1626,7 +1624,7 @@ def lr_auxiliary_norms(ivp: dict, gb: dict, sys_d: dict, prof: dict, eval_prof) 
         return part_sm + part_k2
 
     Qhi_prop_ub = _prop_functional_abs(w_prop)
-    # Pin (IMPL_A_R1 F7d): record the K_sm / K_2 split of the absolute functional; the checker re-adds it.
+    # Record the K_sm / K_2 split of the absolute functional; the checker re-adds it.
     Qhi_prop_sm_ub, Qhi_prop_k2_ub = _prop_functional_abs(w_prop, split=True)
 
     # Helper: compute ||1_{passive} T(z)||_2 upper bound for passive far-tail panels (tau < tau_A_lo or tau > tau_A_hi)
@@ -1714,9 +1712,9 @@ def lr_auxiliary_norms(ivp: dict, gb: dict, sys_d: dict, prof: dict, eval_prof) 
         "Qhi_Kdef_ub": Qhi_Kdef_ub,
         "Kdef_Qhi_ub": Kdef_Qhi_ub,
         "Qhi_prop_ub": Qhi_prop_ub,
-        "Qhi_prop_split": {"sm": Qhi_prop_sm_ub, "k2": Qhi_prop_k2_ub, "functional": "absolute (DESIGN_v6_schur2 §4.4a)"},
+        "Qhi_prop_split": {"sm": Qhi_prop_sm_ub, "k2": Qhi_prop_k2_ub, "functional": "absolute kernel (Section 4)"},
         "passive_u_ub": passive_u_ub,
-        # Grid data for the v6 kernel constants (V6Kernels): Theorems A1/A2, Lemma T/T*, H2r (DESIGN_v6_hight).
+        # Grid data for the v6 kernel constants (V6Kernels): Theorems A1/A2, Lemma T/T*, H2r.
         "v6_grid": dict(
             xg=xg, tau=tau, dtau=dtau, v0=v0, v1=v1, W0=W0, D2=D2, w2h=w2h, sv=sv, th1=th1,
             a1=a1, a3=a3, a4=a4, da1=da1, da3=da3, da4=da4, b_y=b_y, db_y=db_y,
@@ -1955,7 +1953,7 @@ def make_continuum_tail_helper(sys_d: dict, gb: dict, norms: dict, p1_mid: dict,
         act_pp = _perp_bound_from_norms((h_act ** 2) * t_Np, h_act * t_Np, h_act, is_act=True)
         t_pp_split = math.hypot(act_pp, passive_u_safe) if math.isfinite(act_pp) else math.inf
         # d >= ||QTQ||. t_pN is NOT a candidate: it is seeded with ||H^j PTP|| (H2T_op, HT_op) and bounds QTP only
-        # (QQ finding, reviews/QQ_FINDING_REVIEW.md). t_Np >= ||TQ|| and kappa_W0*Phi_W >= ||T|| remain valid candidates.
+        # on the retained input space. t_Np >= ||TQ|| and kappa_W0*Phi_W >= ||T|| remain valid candidates.
         # A second candidate uses the full mesh, without the passive
         # cut. On Q inputs, ||H^j P T Q|| <= h_max^j ||T Q||. The
         # exterior terms are full-input bounds on disjoint outputs.

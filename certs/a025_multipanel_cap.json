@@ -2494,9 +2494,9 @@
   },
   "source_hashes": {
     "a025_center_dyadics.json": "b9c35d50b7e1663bb31f6bb771c365290a5beadaf7ba8f75b4bc8c54ca859e46",
-    "hqsw_interval.py": "5b5d962e73a8992c3dd2619c81fce781bceab4f85e295943005689a9de16f6d6",
+    "hqsw_interval.py": "8afc24f6392c04dd9e0d749ce3d28f35be057d083616773dbf60c4fbdeb9cfa7",
     "certify_part1_pointwise_a025.py": "7585c805dc57ef31dc9af39365c773591176e5f1258c7f64b5c7249d08b10c36",
-    "rigorous_part1_velocity.py": "d7ba09b3d494e57bb88d3c4daad3cd4920e53c0f35916bd24868936054943948",
+    "rigorous_part1_velocity.py": "56faaaac6ed6ffbb6d917d447a5d201d9b9c74ccd93c5cb047d26e6507c312ee",
     "rigorous_part1_bounds.py": "97aaea6b8cfc2cf49b1e60a784fcb179266135ec4c765f9c248e6c20d1002592",
     "check_q1_q4_a025.py": "09aedc9dff3606959f47993d0d63324bb21b9197f792a219f96e1e2290ef7d0f",
     "step1_multipanel_newton50.json": "ce767bd976de596545ea9b7ee564b232df1bfc7f6e31d7cdb3411961f19d64bc",

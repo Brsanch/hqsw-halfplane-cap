@@ -111,9 +111,9 @@
     "lr_auxiliary_bounds": "The separate LR floating point and complex quadrature estimates hold on their full domains."
   },
   "input_hashes": {
-    "a025_multipanel_cap.json": "596eeda98263d4fc92208f66224a3c46c55a3a7f474a0cc46e93827a8df346d2",
+    "a025_multipanel_cap.json": "39222e295b7810a346f570a719f06e4381e1ec51a6f114a224aa4a0f54d258ce",
     "step1_multipanel_newton50.json": "ce767bd976de596545ea9b7ee564b232df1bfc7f6e31d7cdb3411961f19d64bc",
-    "part2_lyapunov_riesz_cert.json": "f073ec1f8db2c9a501056bd23484baa1a0d8fc7a008ab8c57208eec8a67f191c",
+    "part2_lyapunov_riesz_cert.json": "cf1f09e6b5195d39fcca77596839fd1cb0a59f0c9599929eeb23252eed2d9757",
     "part3_c4_ball_5panel_iv.py": "c7dd626dba79b240749050cc0984b466b01b8a127535b5b2461327756d044245",
     "certify_part3_nonlinear_blowup.py": "9263935ffa6122685bba55baaa50793b5ed27ddf1322237d92d58ba661b03da6"
   },
@@ -373,5 +373,5 @@
       ]
     }
   },
-  "elapsed_sec": 273.7903881072998
+  "elapsed_sec": 284.0723488330841
 }

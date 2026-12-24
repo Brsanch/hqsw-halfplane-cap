@@ -77,6 +77,15 @@ class MatrixTests(unittest.TestCase):
         tail = dict(vert_nodes_table=[dict(t=0.),dict(t=20.)],vert_segments_table=[row],iota_inflow=.005)
         cert = dict(contour_summary=cs,piece2_continuum_tail=tail)
         self.assertTrue(mb.replay_contour(cert))
+        for record, field, value in (
+            (row, "ok", "false"), (row, "ok", 1),
+            (p, "shift", 0.0), (p, "shift", False), (a, "shift", False),
+            (cs, "n_vert_points", 2.0), (cs, "n_arc_segments", True),
+            (cs, "winding_count", False),
+        ):
+            with self.subTest(field=field, value=value), patch.dict(record, {field: value}):
+                with self.assertRaises(ValueError):
+                    mb.replay_contour(cert)
         for record,field,value in ((row,"tb",19.),(p,"shift",1),(p,"sigma",.001),
                                    (a,"a",.9),(row,"d_seg",.91),(row,"rho_seg",.2),(p,"eps_end",.003)):
             with patch.dict(record,{field:value}), self.assertRaises(ValueError):

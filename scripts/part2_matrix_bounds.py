@@ -225,6 +225,9 @@ def replay_contour(cert):
     arc = cs["arc_steps"]
     args = [iv.mpf(x) for x in cs["node_args"]]
     n = len(nodes)
+    for key in ("n_vert_points", "n_vert_segments", "n_arc_points", "n_arc_segments"):
+        if type(cs[key]) is not int:
+            raise ValueError("contour counts must be integers")
     if (n < 2 or not arc or len(rows) != n-1 or len(args) != n+len(arc)
             or n != cs["n_vert_points"] or n-1 != cs["n_vert_segments"]
             or len(arc)+1 != cs["n_arc_points"] or len(arc) != cs["n_arc_segments"]
@@ -232,7 +235,7 @@ def replay_contour(cert):
             or arc[0]["a"] != 1 or arc[-1]["b"] != 0):
         raise ValueError("incomplete contour")
     for a, b, row in zip(nodes, nodes[1:], rows):
-        if not (row["ok"] and row["ta"] == a["t"] < b["t"] == row["tb"]
+        if not (row["ok"] is True and row["ta"] == a["t"] < b["t"] == row["tb"]
                 and 0 <= row["seg_c"] < 0.65 and 0 <= row["rho_seg"] < 0.95):
             raise ValueError("bad or uncovered vertical segment")
         if row["d_seg"] is None:
@@ -253,7 +256,7 @@ def replay_contour(cert):
             raise ValueError("bad or uncovered arc segment")
     steps = [r["polygon"] for r in rows]+arc
     for a, b, s in zip(args, args[1:], steps):
-        if phase_shift(a, b, iv.mpf(s["phase_iv"])) != s["shift"]:
+        if type(s["shift"]) is not int or phase_shift(a, b, iv.mpf(s["phase_iv"])) != s["shift"]:
             raise ValueError("wrong winding shift")
         inv = iv.mpf(s["inv_end"])
         cost = inv*s["delta_fro"]/2

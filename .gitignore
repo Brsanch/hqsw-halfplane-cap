@@ -3,6 +3,9 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
+# Private development history
+/AI_USAGE.md
+
 # Diagnostics / scratch
 diag_*.py
 proto_*.py

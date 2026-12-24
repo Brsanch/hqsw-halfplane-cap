@@ -18,10 +18,10 @@ depends only on the standard axioms `propext`, `Classical.choice` and `Quot.soun
 
 The active input is `z_bar_exact` in `certs/a025_multipanel_cap.json`. Each triple
 `[s,m,e]` denotes (−1)ˢ m 2ᵉ. The last two coordinates are p and λ₀.
-The Newton seed only initializes the computation. The following history matters
+The Newton file supplies only the layout and normalization pin. The following history matters
 because changing the center or the operator changes the meaning of a radius.
 
-* **Withdrawn enclosure.** The original velocity quadrature lacked a remainder
+* **Withdrawn enclosure in v1.0.0, v1.0.1, v1.0.2, v2.0.0 and v2.0.1.** The original velocity quadrature lacked a remainder
   bound at the far nodes. The reported radius 1.2 × 10⁻¹² at the published
   center is withdrawn. For a direct comparison, read the decimal entries
   `a_str`, `p_str` and `lam0_str` of
@@ -94,9 +94,10 @@ unique in the larger one, conditional on the stated inputs.
 ## Separate parameter-box experiment
 
 `certs/a025_box_continuation_cert.json` covers [0.24994999, 0.24995001],
-which excludes 1/4. Its original producer is named `step3_certify_box_iv.py`
-in the record, now `scripts/certify_part1_alpha_box.py`. It uses the legacy
-collocation approach. The heuristic endpoint and midpoint checks in
+which excludes 1/4. The original producer, `step3_certify_box_iv.py`,
+is unavailable. The current record was regenerated with
+`scripts/certify_part1_alpha_box.py`. Its digest identifies this
+implementation of the legacy collocation calculation. The heuristic endpoint and midpoint checks in
 `certs/skeptic_part1_box.json` cannot supply uniform continuum enclosures.
 A uniform version of E1–E6 and the finite checks would be needed to
 claim continuation. No pointwise result here depends on the box.

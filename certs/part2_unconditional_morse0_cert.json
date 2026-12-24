@@ -27,24 +27,24 @@
     "piece3_interval_quadrature": "CLOSED_IV_KRAWCZYK_BERNSTEIN_RUMP_DIRECT_UQ_LEMMA_IB_Q2X_COMPUTED"
   },
   "input_hashes": {
-    "a025_multipanel_cap.json": "596eeda98263d4fc92208f66224a3c46c55a3a7f474a0cc46e93827a8df346d2",
+    "a025_multipanel_cap.json": "39222e295b7810a346f570a719f06e4381e1ec51a6f114a224aa4a0f54d258ce",
     "step1_multipanel_newton50.json": "ce767bd976de596545ea9b7ee564b232df1bfc7f6e31d7cdb3411961f19d64bc",
     "spectral_scope.py": "a87832405119285ae32d6eecc1f5930219d4d64b4d87518df85230adcff7e5b9",
     "a025_center.py": "fcb500b4f43839cd8cf72cade8eaffb4d827b036a2c390d4b78aff7c276e7409",
-    "analytic_iv_bounds.py": "8e3b7cce7a68ac2377f0104f3f33373acfcb3e71caa00bcc06666ebef54ca33c",
+    "analytic_iv_bounds.py": "917a17926d9a62829102df21c51c3cc0149216b91f9ea2a8cf328253efc62280",
     "certify_coupled_a025.py": "addb880484b38a4f1e29e2866a4e0ebc2e5cd63953b58056a71be198eb63c0fa",
-    "certify_part2_continuum_morse0.py": "7e61fdaae002722994e05803ac527942d5a3530611fc226a66143986dd6dd67b",
-    "certify_part2_lyapunov_riesz.py": "f6d6c444ec0c949e622d24344dde2ae5e9b46f6bf5efabf3ae64cc45a16d3b90",
-    "certify_part2_unconditional_morse0.py": "9f5d9cc9ee07d7095da0d266eb8bd8dadce9dbcd5a0d36507a032d34f7bda682",
-    "check_part2_unconditional_morse0.py": "f7899e8f1f6e131c771e3448e53eb5f3cf7f6cc4bd9921870c921cff70b35cfd",
+    "certify_part2_continuum_morse0.py": "0be057e20335086b5d96e4caf4d84ee832fd89303959a035ed360f8717160bc2",
+    "certify_part2_lyapunov_riesz.py": "52ea2ee353c813e2d5cab799065b4ea64f3455064e4c370e66c131e9c27bb761",
+    "certify_part2_unconditional_morse0.py": "18e5ee61b6e453e9758c94ed10d4007fcdf4e83232509cc605012946e874f1af",
+    "check_part2_unconditional_morse0.py": "2ce7e3f93ba35249c3d8b182001c9ba630b43b9e648571f159d93994dc425042",
     "check_q1_q4_a025.py": "09aedc9dff3606959f47993d0d63324bb21b9197f792a219f96e1e2290ef7d0f",
-    "hqsw_interval.py": "5b5d962e73a8992c3dd2619c81fce781bceab4f85e295943005689a9de16f6d6",
-    "rigorous_part1_velocity.py": "d7ba09b3d494e57bb88d3c4daad3cd4920e53c0f35916bd24868936054943948",
-    "part2_b1_truncation.py": "c4f585da81c2c599bf7b2031eb312547c2681ef7b22c22265a9c1113e889fcbe",
+    "hqsw_interval.py": "8afc24f6392c04dd9e0d749ce3d28f35be057d083616773dbf60c4fbdeb9cfa7",
+    "rigorous_part1_velocity.py": "56faaaac6ed6ffbb6d917d447a5d201d9b9c74ccd93c5cb047d26e6507c312ee",
+    "part2_b1_truncation.py": "824c0998be4181fb027f31c5f36ab1fd98d0f6221a1b87cf7a032ec647431a42",
     "part2_collars.py": "35244ea997fe025631e8d4526f430ba9e241f3769c5e95f8af4f778dc49a136c",
     "part2_inflow.py": "78e8529d5b069495d7ce4a26596040d174fcbef4b05d0de23a298cb60de4d3df",
-    "part2_integrals.py": "13810d682966a0fd9eb2c4774223f05710fc3ccd6f0443300baec442bfe48451",
-    "part2_matrix_bounds.py": "f686a43ea0ec8ba717897bce7f11e524c9e88ae37d908a0610a6799d2d1bb858",
+    "part2_integrals.py": "6df4a51a80eaed4011458457e0a267a01f8d6abc663bb5d94135da3542da0687",
+    "part2_matrix_bounds.py": "177af71848c9e0cf08e4be4a6f986abfa51ea1d859b767ef7c6194a2ead9959d",
     "part2_node_bounds.py": "4f0b05ac716b5d4bc25b157c7be87036afed042ea4b7d91a3f070aba3c40ec6b",
     "part2_real_boxes.py": "3a1ceb880a2d7542fa6384d6be6d3d8e33014e6d9631be409b865870bd6e8714",
     "part2_zref_deltas.py": "4cd994efbf7e1a67d146283e3873448d8a99b53770efda7a7dc6028d84c58f04"
@@ -336,7 +336,7 @@
       "col_d2_w": 2.04318896343917e-08,
       "col_d3_w": 1.551929112119208e-07
     },
-    "elapsed_sec": 13719.17209482193
+    "elapsed_sec": 13678.844684123993
   },
   "ball_perturbation_lr": {
     "r_lo_ub": 3.1000000000000003e-15,
@@ -11296,7 +11296,7 @@
     "Qhi_prop_split": {
       "sm": 0.0026786482124135165,
       "k2": 0.0003458374774248017,
-      "functional": "absolute (DESIGN_v6_schur2 \u00a74.4a)"
+      "functional": "absolute kernel (Section 4)"
     },
     "n_vert_points_cont_closed": 295,
     "n_vert_points_total": 295,
@@ -11304,7 +11304,7 @@
     "max_rho_schur_cont": 0.38030715318649577,
     "max_rho_schur_seg": 0.9170476389583917,
     "max_tQQ_seg": 0.6901556071973445,
-    "QQ_block_bound": "v6 (DESIGN_v6_hight \u00a74, \u00a76): b = min(t_Np^W, kappa_W0*Phi_W, b^{A1}, b^{A2}) + eps_prof (||PTQ||; A1/A2 seeded by ||PTP H^k||); c = min(H2r[Lemma T], H1, kappa_W0*Phi_W) + eps_prof (||QTP||; seeded by ||H^k PTP||; c_hi corrected); d = min(t_Np^W, kappa_W0*Phi_W, t_QQ^{H2}[N2^Q = h_max^2*b_ref], d^{A1}[h c_ref], d^{A2}[h^2 c_ref]) + eps_prof (||QTQ||). max_tQQ_seg is d over Schur-route segments only. The deprecated t_pp = min(t_pN, t_Np) bounded QTP, not QTQ.",
+    "QQ_block_bound": "Section 4: b = min(t_Np^W, kappa_W0*Phi_W, b^{A1}, b^{A2}) + eps_prof (||PTQ||; A1/A2 seeded by ||PTP H^k||); c = min(H2r[Lemma T], H1, kappa_W0*Phi_W) + eps_prof (||QTP||; seeded by ||H^k PTP||; c_hi corrected); d = min(t_Np^W, kappa_W0*Phi_W, t_QQ^{H2}[N2^Q = h_max^2*b_ref], d^{A1}[h c_ref], d^{A2}[h^2 c_ref]) + eps_prof (||QTQ||). max_tQQ_seg is d over Schur-route segments only. The deprecated t_pp = min(t_pN, t_Np) bounded QTP, not QTQ.",
     "vert_nodes_table": [
       {
         "t": 0.0,
@@ -26492,5 +26492,5 @@
       "rump_eps_det": 1.4261586277700906e-05
     }
   ],
-  "elapsed_sec": 19975.675540208817
+  "elapsed_sec": 19890.976764917374
 }

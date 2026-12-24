@@ -42,7 +42,7 @@
         "S_r_hi": 0.9692801288888889,
         "S_r_lo_1pct": 0.9643872520717937,
         "S_r_hi_1pct": 0.9789729301777779,
-        "elapsed_sec": 2.968013048171997
+        "elapsed_sec": 2.9506139755249023
       }
     },
     "lossless_decode": {
@@ -65,7 +65,8 @@
     },
     "panel0_phi1_closed_form": {
       "pass": true,
-      "tier": "interval_cap",
+      "tier": "diagnostic",
+      "method": "padded mp.gamma, binary64 overlap",
       "k0": 65,
       "independent_hi": 1.762326618402432e-05,
       "stored_hi": 1.762326618402432e-05
@@ -133,5 +134,5 @@
       ]
     }
   },
-  "elapsed_sec": 11.660727977752686
+  "elapsed_sec": 11.78003215789795
 }

@@ -80,9 +80,15 @@ def contour(tail, phi, kw2):
 
 
 def frozen_system(data):
-    system = {key: np.asarray(v, dtype=float) for key, v in data.items()}
+    require(isinstance(data, dict) and set(data) == {"centers", "sig_g", "D_shift", "C_u", "C_v"},
+            "Stage B Gaussian fields")
+    system = {}
+    for key, value in data.items():
+        raw = np.asarray(value, dtype=object)
+        require(all(type(x) in (int, float) for x in raw.flat), "Gaussian numeric input")
+        system[key] = np.asarray(value, dtype=float)
     require(np.array_equal(system["centers"], np.arange(-18, 7))
-            and system["sig_g"] == 1.5
+            and system["sig_g"].shape == () and system["sig_g"] == 1.5
             and np.array_equal(system["D_shift"], np.diag([1.5, .5])),
             "Stage B Gaussian parameters")
     for key in ("C_u", "C_v"):
@@ -204,7 +210,7 @@ def derive():
         require(cross["check_verdict"] == "CHECK_PASS_6_OF_6"
                 and cross["hashes"][SOURCE.name] == hashlib.sha256(raw).hexdigest(),
                 "Stage B source differs from the checked archive")
-        require(stage["tier"] == "interval_cap" and stage["contour_summary"]["winding_count"] == 0
+        require(stage["tier"] == "interval_cap" and same_json(stage["contour_summary"]["winding_count"], 0)
                 and stage["verdict"] == VERDICT
                 and all(v6_stage_a_pins(stage).values()), "degree-24 prerequisites")
         for src in (aib.A025_CERT_PATH, aib.A025_PROF_PATH):
@@ -245,9 +251,16 @@ def derive():
         mp.dps, iv.dps = old
 
 
+def same_json(left, right):
+    """Compare records without treating true, 1 and 1.0 as interchangeable."""
+    return json.dumps(left, sort_keys=True, allow_nan=False) == json.dumps(
+        right, sort_keys=True, allow_nan=False
+    )
+
+
 def verify():
     result = derive()
-    require(json.loads(RESULT.read_bytes()) == result, "Stage B resolvent replay mismatch")
+    require(same_json(json.loads(RESULT.read_bytes()), result), "Stage B resolvent replay mismatch")
     return result
 
 

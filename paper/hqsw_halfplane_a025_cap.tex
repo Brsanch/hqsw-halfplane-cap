@@ -7,7 +7,7 @@
 \usepackage[hidelinks]{hyperref}
 
 \hypersetup{
-  pdftitle={Computer-Assisted Profile Enclosure, a Spectral Count, and Stable Blowup for Half-Plane 1D-gSQG},
+  pdftitle={Nonlinear Stability and Finite-Time Blowup for the Half-Plane 1D Generalized SQG Equation at α=1/4: A Computer-Assisted Proof},
   pdfauthor={Bryan Sanchez},
   pdfkeywords={1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, spectral count, nonlinear stability}
 }
@@ -36,7 +36,7 @@
 \newcommand{\Knl}{K_{\mathrm{nl}}}
 \newcommand{\Kdef}{K_{\mathrm{def}}}
 
-\title{Computer-Assisted Profile Enclosure, a Spectral Count, and Stable Blowup for Half-Plane 1D-gSQG\thanks{Preprint. Not peer reviewed.}}
+\title{Nonlinear Stability and Finite-Time Blowup\\for the Half-Plane 1D Generalized SQG Equation\\at \(\alpha=1/4\): A Computer-Assisted Proof\thanks{Preprint.}}
 \author{Bryan Sanchez\thanks{Independent researcher, Albuquerque, NM, USA.}}
 \date{Revised preprint, December 2026}
 
@@ -44,7 +44,7 @@
 \maketitle
 
 \begin{abstract}
-At $\alpha=1/4$ we enclose a self-similar profile for the half-plane one-dimensional generalized surface quasi-geostrophic reduction studied by Hou, Qin, Sire and Wu~\cite{HQSW2026}. We give a computer-assisted proof relying on interval arithmetic, exact rational checks and explicit error bounds for floating-point matrix products. The heuristic parameter-box tests and the finite Galerkin calculation conditional on a numerical profile play no role in this proof. For the enclosed profile, the weighted-$L^2$ spectrum of the original linearization in $\operatorname{Re}z\ge-0.035$ consists of the two simple symmetry eigenvalues $0$ and $1$. We prove stability and finite-time slope blowup for odd perturbations of weighted $H^4$ norm at most $3\cdot10^{-29}$. Evolving the full rescaled field in the coordinate $y=\operatorname{arsinh}x$ gives local well-posedness and continuation. A five-panel Chebyshev projection with 231 finite coordinates gives existence and local uniqueness radii of $3.10\times10^{-15}$ and $1.80\times10^{-9}$. Lean~4 verifies the profile reduction given explicit analytic inputs. A degree-24 compression excludes spectrum for a fixed rank-two deflation. Comparing two analytic determinants by whole-line residual estimates recovers the original count. The individual projection norms are at most $23.933$ at zero and $17.444$ at one. The stable Lyapunov upper bound at shift $0.03$ is $64047$.
+Hou, Qin, Sire and Wu~\cite{HQSW2026} proved the existence of finite-time self-similar blowup for the half-plane one-dimensional generalized surface quasi-geostrophic reduction at every $0<\alpha<1/2$. At $\alpha=1/4$ we enclose a profile and prove its stability using interval arithmetic, exact rational checks and error bounds for floating-point matrix products. The heuristic parameter-box tests and the finite Galerkin calculation conditional on a numerical profile play no role in this proof. A five-panel Chebyshev projection with 231 finite coordinates gives existence and local uniqueness radii of $3.10\times10^{-15}$ and $1.80\times10^{-9}$. Lean~4 verifies the profile reduction given explicit analytic and finite-dimensional inputs. For this profile the weighted-$L^2$ spectrum of the linearization in $\operatorname{Re}z\ge-0.035$ consists of the simple symmetry eigenvalues $0$ and $1$. A degree-24 compression excludes spectrum there for a fixed rank-two deflation. Whole-line residual estimates then recover the original spectral count and bound the two projection norms by $23.933$ and $17.444$, respectively. The stable Lyapunov upper bound at shift $0.03$ is $64047$. For odd perturbations of norm at most $3\cdot10^{-29}$ in the gauged weighted space $H^4_w$, the slope at the origin diverges in finite time. In modulated similarity variables the solution converges to the enclosed profile in $H^3_w$.
 \end{abstract}
 
 \noindent\textbf{Keywords:} 1D generalized SQG, self-similar blowup, computer-assisted proof, radii-polynomial method, spectral count, nonlinear stability.
@@ -55,7 +55,7 @@ At $\alpha=1/4$ we enclose a self-similar profile for the half-plane one-dimensi
 \section{Introduction}
 \label{sec:intro}
 
-We study the odd half-line transport problem associated with the one-dimensional generalized surface quasi-geostrophic reduction of Hou, Qin, Sire and Wu~\cite{HQSW2026}. At $\alpha=1/4$ we use the normalization
+We study the odd half-line transport problem obtained by the one-dimensional reduction of generalized surface quasi-geostrophic flow in the upper half-plane. Hou, Qin, Sire and Wu~\cite[Theorem~1.2 of the preprint]{HQSW2026} proved that this reduced equation admits a finite-time self-similar blowup solution with a smooth profile for every $0<\alpha<1/2$. At $\alpha=1/4$ we use the normalization
 \[
  \theta_t+b_* U[\theta]\,\theta_x=0,\qquad b_*=\tcT^*\lambda_0^*>0,
 \]
@@ -66,11 +66,11 @@ with $U$ given by~\eqref{eq:U-op}. The coefficient is fixed by the background pr
 \end{equation}
 into the active-scalar equation yields a nonlocal nonlinear integro-differential profile equation for an odd profile $\Theta : [0,\infty) \to \R$ together with its scaling parameters $(\tcL, \tcT)$ and far-field algebraic decay exponent $p \in (1/2, 1)$.
 
-The De Gregorio model has been studied by a computer-assisted argument~\cite{ChenHouHuang2021} and an analytic fixed-point argument~\cite{HuangTongWei2023}. For the SQG equation, Castro, C\'ordoba, and G\'omez-Serrano construct global smooth solutions~\cite{CastroCordobaGomezSerrano2020}, a different problem from the one treated here. In the half-plane setting at $\alpha = 1/4$, the nonlocal Biot--Savart kernel is weakly singular of order $|x-y|^{-1/2}$ rather than Hilbert-transform type, and the profile exhibits an algebraic far-field tail $\Theta(x) \sim c_\infty x^{1-p}$ with $p \approx 0.8777$ and slow characteristic growth $\beinf = (p - 1/2)/2 \approx 0.1888$. This combination poses two distinct analytical difficulties. First, a single-domain Chebyshev representation in a compactified coordinate suffers from slow convergence near $x = 0$ and large operator-norm tails in the Newton--Kantorovich contraction estimate $Z_1$. Second, on any compact interval inside the half-line, the squared kernel of the nonlocal term has a positive multiple of $|x-y|^{-1}$ along the diagonal, by the formula for $K_2$ in Section~\ref{sec:stability}. The other terms are locally bounded. Thus the kernel is not Hilbert--Schmidt. We bound it on pairs of cells before comparing the resulting positive matrix with a weighted vector.
+The De Gregorio model has been studied by a computer-assisted argument~\cite{ChenHouHuang2021} and an analytic fixed-point argument~\cite{HuangTongWei2023}. For the SQG equation, Castro, C\'ordoba, and G\'omez-Serrano construct global smooth solutions~\cite{CastroCordobaGomezSerrano2020}, a different problem from the one treated here. In the half-plane reduction at $\alpha = 1/4$, the Biot--Savart kernel has a weak singularity of order $|x-y|^{-1/2}$, and the profile exhibits an algebraic far-field tail $\Theta(x) \sim c_\infty x^{1-p}$ with $p \approx 0.8777$ and slow characteristic growth $\beinf = (p - 1/2)/2 \approx 0.1888$. This combination poses two distinct analytical difficulties. First, a single-domain Chebyshev representation in a compactified coordinate suffers from slow convergence near $x = 0$ and large operator-norm tails in the Newton--Kantorovich contraction estimate $Z_1$. Second, on any compact interval inside the half-line, the squared kernel of the nonlocal term has a positive multiple of $|x-y|^{-1}$ along the diagonal, by the formula for $K_2$ in Section~\ref{sec:stability}. The other terms are locally bounded. Thus the kernel is not Hilbert--Schmidt. We bound it on pairs of cells before comparing the resulting positive matrix with a weighted vector.
 
-\paragraph{Relation to Hou--Qin--Sire--Wu.} The existence result of~\cite{HQSW2026} holds throughout $\alpha\in(0,1/2)$. Our uniqueness statement at $\alpha=1/4$ is local. Identification with their profile remains open.
+\paragraph{Relation to Hou--Qin--Sire--Wu.} Our contribution at $\alpha=1/4$ is a quantitative enclosure with local uniqueness, a spectral count and a stability theorem for odd perturbations in a specified weighted space. Whether the enclosed profile agrees with the one constructed in~\cite{HQSW2026} remains open. All blowup statements here concern the one-dimensional reduction.
 
-\paragraph{Revision note.} We withdraw the radius-$1.2\times10^{-12}$ enclosure in v3.0.0. Its quadrature failed to enclose far-node velocities. Even after correcting the quadrature, the interpolated and continuum derivatives showed a measured preconditioned discrepancy of about $0.07232$ in column~64. Section~\ref{sec:profile} uses a different center and direct continuum projections. The archived parameter-box experiment on $[0.24994999,0.24995001]$ uses the older collocation method. Its endpoint and midpoint checks are heuristic, and the interval excludes $1/4$.
+\paragraph{Revision note.} We withdraw the radius-$1.2\times10^{-12}$ profile enclosure, the uniform parameter-box enclosure and the spectral conclusions that depended on these inputs in versions v1.0.0, v1.0.1, v1.0.2, v2.0.0 and v2.0.1. The old quadrature failed to enclose velocities at the far nodes. Even after correcting the quadrature, the interpolated and continuum derivatives showed a measured preconditioned discrepancy of about $0.07232$ in column~64. Section~\ref{sec:profile} uses a different center and direct continuum projections. We fix the constant Chebyshev coefficient of panel~3 as in the numerical implementation. The v2.0.1 text incorrectly described a point-value normalization. The separate collocation experiment on $[0.24994999,0.24995001]$ is a heuristic diagnostic. This interval excludes $1/4$.
 
 \paragraph{Scope of the spectral results.}
 The argument uses two comparisons. A positive matrix controls the
@@ -3361,7 +3361,13 @@ The shifted transport semigroup generated by $A_0+0.03$ is given by translation 
 \[
  \frac1{2\pi}\int_\R\|W R_0(-0.03+it)h\|^2\,dt\le\frac{\|h\|^2}{2k}.
 \]
-This yields $I_{23}(h)\le(A+B_r\|W^{-1}Y\|)^2\|h\|^2/(2k)$. For $|t|\ge100$ the full kernel satisfies
+Using the bounds before display rounding, the radius-$23$ calculation in
+\path{certs/part2_stageb_resolvent.json} gives
+\[
+ I_{23}(h)\le\frac{(A+B_r\|W^{-1}Y\|)^2}{2k}\|h\|^2
+ \le 19031.92464\|h\|^2 .
+\]
+For $|t|\ge100$ the full kernel satisfies
 \[
  \|W R_0 \Knl W^{-1}\|\le\theta=
  \Phi_W(100)+\frac{(\|WX\|+E_X(100))\|W^{-1}Y\|}{100}\le0.36903 .
@@ -3592,9 +3598,14 @@ Here the right residual is paired with $T$. The script uses separate extrema in 
  M+\frac{x|z+1/2|}{(1-\mu)|z(z-1)|}
  \sqrt{(|z|y_1+y_2)^2+|z-1|^2 y_2^2},
 \]
-which bounds $\|R\|$ by Woodbury. The two-sided integral divided by $2\pi$ is at most $26409.724$.
+which bounds $\|R\|$ by Woodbury. Write $B_{\rm lo}$ for the upper endpoint of the interval sum enclosing this two-sided integral divided by $2\pi$. We obtain $B_{\rm lo}\le26408.26313$.
 
-For $3/2\le |t|<23$ bound $\|Rh\|$ by a multiplier times $\|W R_0 h\|$. The Schur argument gives multiplier $0.356M$ for $R_d$ through $19.375$, since the last factor $1/(kw^2)$ is replaced by $1/w$. Beyond that radius use $86\ge1/(w(1-0.96716))$. Multiplication by $1+8.566x\|S_0^{-1}\|_F/(1-\mu)$ gives at most $179.08129$ for $R$. The transport Plancherel inequality in Theorem~\ref{thm:stageb-exterior} holds also at shift $\gamma$, since $-D_*-\gamma\ge kW^2$. The total boundary integral for $|t|<23$ is therefore bounded by $42444.777\|h\|^2$.
+For $3/2\le |t|<23$ bound $\|Rh\|$ by a multiplier times $\|W R_0 h\|$. The Schur argument gives multiplier $0.356M$ for $R_d$ through $19.375$, since the last factor $1/(kw^2)$ is replaced by $1/w$. Beyond that radius use $86\ge1/(w(1-0.96716))$. Multiplying by $1+8.566x\|S_0^{-1}\|_F/(1-\mu)$ and taking the largest upward-rounded binary64 bound on this band gives a multiplier $m_{\rm hi}\le179.08129$ for $R$. The transport Plancherel inequality in Theorem~\ref{thm:stageb-exterior} holds also at shift $\gamma$, since $-D_*-\gamma\ge kW^2$. In \path{scripts/certify_part2_energy.py} we combine $B_{\rm lo}$ and $m_{\rm hi}$ before rounding either to its displayed decimal. The resulting bound in \path{certs/part2_stageb_energy.json} is
+\[
+ \frac1{2\pi}\int_{|t|<23}\|R(-\gamma+it)h\|^2\,dt
+ \le \left(B_{\rm lo}+\frac{m_{\rm hi}^2}{2(0.999999999)}\right)\|h\|^2
+ \le 42443.31598\|h\|^2 .
+\]
 
 \paragraph{Individual residues.}
 Consider the two functions
@@ -3629,13 +3640,17 @@ Put $\delta=\gamma-\beta=0.005$ and $P_\delta(t)=\delta/(\pi(\delta^2+t^2))$. Su
  \sum_{j=0,1} P_j\left(\frac1{it-j-\beta}-\frac1{it-j-\gamma-\delta}\right).
 \]
 For a unit vector, Jensen's inequality bounds the squared norm of the convolution by the convolution of the squared norm. Integrating over $|t|<23$ gives at most the boundary band bound plus
-$383^2\delta(1+\log(46/\delta))/\pi\le2364.269$ after normalization. Indeed at distance $s$ from either endpoint the mass from beyond that endpoint is at most $\min(1,\delta/s)$, to be integrated for $0<s<46$.
+$383^2\delta(1+\log(46/\delta))/\pi\le2364.26810$ after normalization. Indeed at distance $s$ from either endpoint the mass from beyond that endpoint is at most $\min(1,\delta/s)$, to be integrated for $0<s<46$.
 
-On $E_s$ the correction vanishes. For arbitrary data use the triangle inequality in normalized $L^2(dt)$, adding for each $j$ at most
+For $h\in E_s$ the pole correction vanishes. Adding the two outward-rounded bounds gives, for $\|h\|=1$,
+\[
+ J(h)\le 42443.31598+2364.26810=44807.58408<44807.585 .
+\]
+For any unit vector, the normalized $L^2$ norm of the convolution on $|t|<23$ is at most $\sqrt{44807.58408}$. By the triangle inequality the pole correction adds for each $j$ at most
 \[
  \|P_j\|\sqrt{1/(2a)+1/(2b)-2/(a+b)},\qquad a=j+\beta,\quad b=j+\gamma+\delta .
 \]
-This follows by integrating the squared difference of the two exponentials on the positive half-line. Squaring yields the stated finite bounds. Add only $I_{23}$ from Theorem~\ref{thm:stageb-exterior} on the new line. For clarity the new enclosures, rounded outwards before addition, give
+This follows by integrating the squared difference of the two exponentials on the positive half-line. Substituting the projection bounds $23.93237$ and $17.44390$ and squaring the sum gives $J(h)\le53003.587$. On the new line we add only $I_{23}$ from Theorem~\ref{thm:stageb-exterior}, since it already includes $I_{100}$. For unit vectors the resulting upper bounds are
 \[
  \begin{aligned}
  53003.587+19031.925&=72035.512<72243 &&\text{for general data},\\
@@ -3644,7 +3659,12 @@ This follows by integrating the squared difference of the two exponentials on th
 \]
 We keep the latter ceiling $64047$ in Part~III.
 
-The bounded perturbation of the transport generates a strongly continuous semigroup. The invariant restriction to $E_s$ has uniformly bounded resolvent throughout $\operatorname{Re}z\ge-\gamma$ by the same pole removal. The Hilbert-space resolvent criterion gives exponential stability after the shift by $\beta$, hence Plancherel gives the asserted time integral. For the lower bound use $\|D_*\|_\infty\le2.001$ and $\|\Knl\|\le3.956+1.021\cdot8.566$. The derivative of the squared shifted norm is bounded below by $-2(2.001+3.956+1.021\cdot8.566+\beta)$ times that norm. Integrate on domain data and extend by density.
+As a bounded perturbation of the transport generator, $L$ generates a strongly continuous semigroup. The Riesz projections commute with this semigroup, so $E_s$ is a closed invariant Hilbert subspace. Write $L_s$ for the generator of the restriction. Removing the two simple poles gives a uniformly bounded resolvent of $L_s$ throughout $\operatorname{Re}z\ge-\gamma$. Since $\beta<\gamma$, for every $\operatorname{Re}\lambda>0$ we have
+\[
+ (\lambda-L_s-\beta)^{-1}=((\lambda-\beta)-L_s)^{-1},
+ \qquad \operatorname{Re}(\lambda-\beta)>-\gamma .
+\]
+The uniform resolvent bound on this entire open right half-plane gives exponential stability of $e^{s(L_s+\beta)}$ by the Hilbert-space criterion in~\cite[Ch.~III, Theorem~2.16, (III.22)]{Eisner2010}. Plancherel applied to $e^{s(L_s+\beta)}h$ extended by zero to $s<0$ now gives the asserted time integral. For the lower bound use $\|D_*\|_\infty\le2.001$ and $\|\Knl\|\le3.956+1.021\cdot8.566$. The derivative of the squared shifted norm is bounded below by $-2(2.001+3.956+1.021\cdot8.566+\beta)$ times that norm. Integrate on domain data and extend by density.
 \end{proof}
 
 \section{Nonlinear Stability and Finite-Time Blowup}
@@ -3689,7 +3709,7 @@ and we set $P_{\rm sym}^*=P_1^*+P_0^*$. Write $\psi_{\rm sum}^*$ for the sum of 
 E_P(h) := \int_0^\infty e^{2\beta_{\mathrm{lyap}} s}\,\|e^{s L^*} h\|_{L^2}^2\,ds
 = \frac{1}{2\pi}\int_{-\infty}^\infty \|(-\beta_{\mathrm{lyap}} + i t - L^*)^{-1} h\|_{L^2}^2\,dt \qquad (h \in E_s^*),
 \end{equation}
-at $\beta_{\rm lyap}=0.03$. On $E_s^*$ the two projected poles are removed. The remaining uniform half-plane resolvent bound gives exponential stability after shifting by $0.03$ by the Hilbert-space resolvent criterion. Plancherel then gives~\eqref{eq:plancherel-lyapunov}. Differentiating the time integral on the generator domain gives $\operatorname{Re}\langle L^*h,h\rangle_{E_P}=-\beta_{\rm lyap}E_P(h)-\|h\|_2^2/2$.
+at $\beta_{\rm lyap}=0.03$. On $E_s^*$ the two projected poles are removed. The same shift as in Theorem~\ref{thm:stageb-energy} gives a uniform bound on the open right half-plane for the resolvent of the restricted generator shifted by $0.03$. Under (L1)--(L4), exponential stability of the shifted semigroup follows from~\cite[Ch.~III, Theorem~2.16]{Eisner2010}. Plancherel then gives~\eqref{eq:plancherel-lyapunov}. Differentiating the time integral on the generator domain gives $\operatorname{Re}\langle L^*h,h\rangle_{E_P}=-\beta_{\rm lyap}E_P(h)-\|h\|_2^2/2$.
 
 The bounds below use \path{certs/part2_lyapunov_riesz_cert.json}. The $L^2$ norm is that of $h=w_2^{1/2}\eta''$, equivalently of its unitary characteristic transform $\psi$, without the additional multiplier $W_0$.
 
@@ -4104,10 +4124,10 @@ The initial scaling cancels, the slope is multiplied by $J/K$ and the limiting s
 \section{Computational Verification and Trusted Computing Base}
 \label{sec:tcb}
 
-The calculations use the following inputs. Historical file names and certificate labels describe the corresponding runs. The hypotheses in the statements above govern the scope of this revision.
+We describe which calculations enter the theorems and how to reproduce them. The tested numerical environment used Python~3.13.9, mpmath~1.3.0, NumPy~2.4.4 and SciPy~1.17.0 on arm64 macOS~26.6.2, with Apple Accelerate for NumPy and a single thread per numerical library. The formal checks used Lean and Mathlib at version~4.29.0. The accompanying README gives the commands and starting files for replay and for reconstruction in a separate directory.
 
 \begin{enumerate}
-\item \emph{Profile.} The pointwise driver uses \texttt{mpmath.iv}~\cite{mpmath} with a 60-digit main precision and separate working precisions for substeps. A floating-point inverse helps choose the center. The resulting dyadics and the finite matrix are checked as data. The validation of (E1)--(E6) depends on the continuum estimates and their implementation. The parameter-box run and its heuristic checks play no role.
+\item \emph{Profile.} The pointwise driver uses \texttt{mpmath.iv}~\cite{mpmath} with a 60-digit main precision and separate working precisions for substeps. The driver starts from the 231 exact dyadics of Section~\ref{sec:profile-integration}. It reads the panel layout and normalization from the stored Newton data. Reproducing the original numerical search is unnecessary. The validation of (E1)--(E6) depends on the continuum estimates and their implementation. The kernel constant is enclosed by the arithmetic--geometric mean iteration in Section~\ref{sec:profile-integration}. The comparison using padded Gamma values in \path{scripts/skeptic_part1_pointwise_a025.py} is a diagnostic. The collocation calculation for the nearby parameter box is also a diagnostic. Its original producer is unavailable.
 \item \emph{Linear estimates.} The finite estimates in \path{certs/coupled_a025_profile_stability_cert.json} require (G). The original finite dual-weighted residual calculation alone assumes a heuristic profile. For Stage~B we use \path{certs/part2_unconditional_morse0_cert.json}, including its joined reference, whole-line bounds, interval quadrature, error bounds for floating-point matrix operations and winding transfer. The gate recomputes the resolvent and exterior estimates from that archive, including the Gaussian integrals and the joined profile bounds at 50-digit interval precision with directed binary64 cell arithmetic. The arithmetic model includes NumPy and SciPy~\cite{Harris2020,Virtanen2020}, IEEE-754 rounding~\cite{Higham2002} and the matrix error estimates implemented by the verifier.
 We use binary64 round-to-nearest with gradual underflow, classical
 dot products (including fused multiply-add), correctly rounded real
@@ -4120,22 +4140,21 @@ the archived spatial defects through the profile ball with
 \path{scripts/check_part2_transfer.py}. Its \texttt{--full} option
 regenerates the velocity defects. Rebuilding the entire contour
 requires \path{scripts/certify_part2_unconditional_morse0.py}.
+The historical degree-27 calculation on 76 panels in
+\path{certs/part2_continuum_morse0_cert.json} uses unverified error factors.
+It is a diagnostic. The degree-24 proof on 69 panels uses none of its
+numerical conclusions.
 \item \emph{Conditional calculations.} The files \path{certs/part2_lyapunov_riesz_cert.json} and \path{certs/part3_nonlinear_blowup_cert.json} list the LR assumptions under \texttt{conditional\_on}. LR uses sampled derivatives, grid estimates, complex quadrature and floating-point matrix norms. The archived LR nonlinear calculation propagates those assumptions. Neither file supplies a bound for Theorem~\ref{thm:nonlinear-blowup}.
-\item \emph{Replay.} The command \texttt{bash scripts/gate.sh} checks selected hashes, inequalities, finite data and cross-check reports. For Theorem~\ref{thm:original-count} the gate checks the archived norm bounds in the comparison inequalities. To recompute the trial functions and the spatial enclosures run \texttt{python3 scripts/certify\_part2\_winding.py --full}. For Theorem~\ref{thm:stageb-energy} the gate replays the scalar estimates from the archived adjoint bounds. The command \texttt{python3 scripts/certify\_part2\_energy.py --full} reconstructs those bounds and the $C^4$ inputs to the numerical comparison. Both commands use the checked degree-24 archive. For Theorem~\ref{thm:nonlinear-blowup}, \path{scripts/certify_part3_stageb.py} rebuilds \path{certs/part3_stageb.json} with rational arithmetic from the dyadics and checked estimates. The gate includes this calculation and a separate check of the closure inequalities. The rational checks include the two strict integrability inequalities in Lemma~\ref{lem:velocity-four} and the gap to the continuation threshold. Proposition~\ref{prop:lwp} is an analytic argument in the manuscript. Other analytic enclosures require their individual producers.
-\item \emph{Formal scope.} In Lean~4~\cite{deMoura2021}, \path{A025Reduction.lean} assumes (E1)--(E6) and finite inequalities checked separately by exact rational arithmetic. In (Q1) we bound the preconditioned finite residual box plus $Y_{\rm tail}$ by $232/10^{18}$. In (Q2) each retained column of the finite defect, including the Jacobian box radii and leakage, is bounded by $88/100$. In (Q3) $Z_1\le88/100$ bounds the omitted columns. The maximum of these two column bounds controls the $\ell^1$ operator norm. In (Q4) we bound $\|A_S\|_1$ by $a$ and $\max(a,1)C_2$ by $496\times10^5$. Lean proves (Q5), $S(r)<1$ throughout the stated interval with those rational budgets, and deduces the zero and local uniqueness. The profile interpretation, PDE and nonlinear evolution remain outside that formalization.
+\item \emph{Replay.} The command \texttt{bash scripts/gate.sh} checks the file inventory and digests in \path{certs/SHA256SUMS.txt}, runs the tests and verifies inequalities, finite data and cross-check reports. The finite profile check uses the stored continuum enclosures. Run \path{scripts/certify_part1_pointwise_a025.py} in a separate copy to regenerate them. For Theorem~\ref{thm:original-count} the gate checks the archived norm bounds in the comparison inequalities. To recompute the trial functions and the spatial enclosures run \texttt{python3 scripts/certify\_part2\_winding.py --full}. For Theorem~\ref{thm:stageb-energy} the gate replays the scalar estimates from the archived adjoint bounds. The command \texttt{python3 scripts/certify\_part2\_energy.py --full} reconstructs those bounds and the $C^4$ inputs to the numerical comparison. Both commands use the checked degree-24 archive. For Theorem~\ref{thm:nonlinear-blowup}, \path{scripts/certify_part3_stageb.py} rebuilds \path{certs/part3_stageb.json} with rational arithmetic from the dyadics and checked estimates. The gate includes this calculation and a separate check of the closure inequalities. The rational checks include the two strict integrability inequalities in Lemma~\ref{lem:velocity-four} and the gap to the continuation threshold. Proposition~\ref{prop:lwp} is an analytic argument in the manuscript. To reconstruct all numerical records in a new directory, use \path{scripts/rebuild.py} as described in the README. This recomputes the contour using the stored Gaussian columns by default.
+\item \emph{Formal scope.} In Lean~4~\cite{deMoura2021}, \path{lean/HqswHalfplaneCap/A025Reduction.lean} assumes differentiability on the larger closed ball, (E1)--(E6) and the finite inequalities (Q1)--(Q4) checked separately by exact rational arithmetic. In (Q1) we bound the preconditioned finite residual box plus $Y_{\rm tail}$ by $232/10^{18}$. In (Q2) each retained column of the finite defect, including the Jacobian box radii and leakage, is bounded by $88/100$. In (Q3) $Z_1\le88/100$ bounds the omitted columns. The maximum of these two column bounds controls the $\ell^1$ operator norm. In (Q4) we bound $\|A_S\|_1$ by $a$ and $\max(a,1)C_2$ by $496\times10^5$. Lean proves (Q5), $S(r)<1$ throughout the stated interval with those rational budgets, and deduces the zero and local uniqueness. The profile interpretation, PDE and nonlinear evolution remain outside that formalization.
 \end{enumerate}
 
-\section{Concluding Remarks and Higher-\texorpdfstring{$\alpha$}{alpha} Outlook}
+\section{Concluding Remarks}
 \label{sec:conclusion}
 
 The profile enclosure is local to the specified dyadic center. The Stage~B calculation gives the two simple symmetry eigenvalues of the original operator in the specified half-plane. The two projections at the enclosed profile suffice for modulation and the stable energy bound closes the nonlinear estimate. The weighted fourth-derivative estimate allows continuation of the rescaled solution from the order-three bound. Thus the blowup theorem requires no additional local evolution hypothesis.
 
-\begin{remark}[Higher-$\alpha$ outlook toward $\alpha \to 1/2^-$]
-\label{rem:a045-xspace}
-Approaching the singular limit $\alpha \to 1/2^-$, the unweighted $\ell^1$ compactified operator encounters an asymptotic obstruction, while $\theta$-space principal/remainder splits hit a Sobolev regularity ceiling at $\frac{3}{2} + 2\alpha$. Bypassing any $\theta$-space split via a weighted-Hilbert $\ell^2_s$ formulation using direct $x$-space Riesz convolution $(M h)(x) = -C_{\mathrm{hp}}[F(x) - (1-2\alpha)\int_0^1 F(t x)\,dt]$ ($F = R_{1-2\alpha}\tilde{h}$) provides a natural mechanism for extending the computer-assisted profile and stability analysis to higher exponents $\alpha \in (1/4, 1/2)$ in future companion work.
-\end{remark}
-
-Other open problems include a uniform continuum proof for the nearby parameter box and identification of the enclosed profile with that of~\cite{HQSW2026}.
+Open questions include identification of the enclosed profile with that of~\cite{HQSW2026}, a uniform continuum enclosure for the nearby parameter box and extension of the stability argument to $1/4<\alpha<1/2$. The present quadratures and spectral estimates are specific to $\alpha=1/4$.
 
 \section*{Declarations}
 
@@ -4145,10 +4164,10 @@ Other open problems include a uniform continuum proof for the nearby parameter b
 \noindent\textbf{Competing Interests.} The author declares no competing interests.
 
 \medskip
-\noindent\textbf{Data Availability.} The revised certificates and scripts accompany this manuscript. The project repository is \url{https://github.com/Brsanch/hqsw-halfplane-cap}. The Zenodo concept DOI is \url{https://doi.org/10.5281/zenodo.24634322}. The archived v3.0.0 release predates these corrections.
+\noindent\textbf{Data Availability.} The revised certificates and scripts accompany this manuscript. Use the files from the same Git commit as the manuscript and cite that commit. The project repository is \url{https://github.com/Brsanch/hqsw-halfplane-cap}. The correction in Section~\ref{sec:intro} applies to both the earlier preprint at \url{https://zenodo.org/records/24661925} and the v2.0.1 software archive at \url{https://zenodo.org/records/24640947}. The earlier data cannot verify this revision.
 
 \medskip
-\noindent\textbf{Use of AI-Assisted Tools.} AI coding assistants were used during software development, numerical exploration and manuscript drafting. The scope of the computational and formal checks is specified in Section~\ref{sec:tcb}.
+\noindent\textbf{Use of AI.} AI assistants helped develop the enclosure and stability arguments, write and test verification code, explore numerical bounds, draft the manuscript and check revisions. Section~\ref{sec:tcb} specifies which steps the programs verify and which require mathematical proof.
 
 \begin{thebibliography}{10}
 
@@ -4170,6 +4189,12 @@ L.~de~Moura and S.~Ullrich,
 in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput.\ Sci.\ \textbf{12699}, Springer, 2021, pp.~625--635,
 \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
 
+\bibitem{Eisner2010}
+T.~Eisner,
+\emph{Stability of Operators and Operator Semigroups},
+Birkh\"auser, Basel, 2010,
+\href{https://doi.org/10.1007/978-3-0346-0195-5}{doi:10.1007/978-3-0346-0195-5}.
+
 \bibitem{Harris2020}
 C.~R.~Harris et~al.,
 \emph{Array programming with NumPy},
@@ -4185,7 +4210,9 @@ SIAM, Philadelphia, PA, 2002,
 \bibitem{HQSW2026}
 T.~Y.~Hou, X.~Qin, Y.~Sire, and Y.~Wu,
 \emph{Self-similar blow-up profile for the one-dimensional reduction of generalized SQG with infinite energy},
-arXiv:2603.11301 (2026).
+Discrete Contin.\ Dyn.\ Syst.\ \textbf{56} (2026), 379--421,
+\href{https://doi.org/10.3934/dcds.2026111}{doi:10.3934/dcds.2026111}.
+Preprint \href{https://arxiv.org/abs/2603.11301v1}{arXiv:2603.11301v1}.
 
 \bibitem{HuangTongWei2023}
 D.~Huang, J.~Tong, and D.~Wei,
@@ -4203,12 +4230,6 @@ S.~M.~Rump,
 \emph{Verification of positive definiteness},
 BIT Numer.\ Math.\ \textbf{46} (2006), 433--452,
 \href{https://doi.org/10.1007/s10543-006-0056-1}{doi:10.1007/s10543-006-0056-1}.
-
-\bibitem{Trefethen2008}
-L.~N.~Trefethen,
-\emph{Is Gauss quadrature better than Clenshaw--Curtis?},
-SIAM Rev.\ \textbf{50} (2008), no.~1, 67--87,
-\href{https://doi.org/10.1137/060659831}{doi:10.1137/060659831}.
 
 \bibitem{Virtanen2020}
 P.~Virtanen et~al.,

@@ -426,7 +426,7 @@ def complete(ivp,d,gb,integrals,allowance):
     }
     result = {k:float(v.valid().h) for k,v in terms.items()}
     result.update(plancherel_lam=1.5,Qhi_prop_split={
-        "sm":float(sm.h),"k2":float(k2.h),"functional":"absolute (DESIGN_v6_schur2 §4.4a)"},
+        "sm":float(sm.h),"k2":float(k2.h),"functional":"absolute kernel (Section 4)"},
         trace_costs=traces,raw={k:float(v.valid().h) for k,v in e.items()})
     return result
 

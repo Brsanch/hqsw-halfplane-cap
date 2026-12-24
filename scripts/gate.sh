@@ -3,17 +3,20 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+python="${HQSW_PYTHON:-python3}"
+
 echo "=== hqsw-halfplane-cap deterministic verification gate ==="
-python3 -m unittest discover -s "$REPO_ROOT/scripts" -p 'test_part1_*.py'
-python3 "$REPO_ROOT/scripts/verify_all.py"
-python3 "$REPO_ROOT/scripts/skeptic_part2_continuum_morse0.py" --check
-python3 "$REPO_ROOT/scripts/check_part2_unconditional_morse0.py" --check
-python3 "$REPO_ROOT/scripts/skeptic_part3_stageb.py"
+"$python" "$REPO_ROOT/scripts/archive_manifest.py"
+"$python" -m unittest discover -s "$REPO_ROOT/scripts" -p 'test_*.py'
+"$python" "$REPO_ROOT/scripts/verify_all.py"
+"$python" "$REPO_ROOT/scripts/skeptic_part2_continuum_morse0.py" --check
+"$python" "$REPO_ROOT/scripts/check_part2_unconditional_morse0.py" --check
+"$python" "$REPO_ROOT/scripts/skeptic_part3_stageb.py"
 echo "Historical LR nonlinear cross-check under (L1)-(L4)"
-python3 "$REPO_ROOT/scripts/skeptic_part3_nonlinear_blowup.py" --check
+"$python" "$REPO_ROOT/scripts/skeptic_part3_nonlinear_blowup.py" --check
 
 # Hygiene check: zero hardcoded local paths or agent chatter across public tree
-python3 - "$REPO_ROOT" <<'PY'
+"$python" - "$REPO_ROOT" <<'PY'
 import re, sys
 from pathlib import Path
 

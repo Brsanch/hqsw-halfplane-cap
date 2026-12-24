@@ -1,5 +1,5 @@
 {
-  "certificate_sha256": "7f1aaf763a131964634150dd73591644a4abd02ec8f7490b808a90d3d640c1fa",
+  "certificate_sha256": "99a0cea279be294823a5d39e9c77ff260a45f2956ca5feff0bb40c6d9c6f9e89",
   "conditional_on": "G",
   "unverified_transfer_inputs": [
     "raw_center_integral_velocity_and_joins",
@@ -154,5 +154,5 @@
     },
     "pass": true
   },
-  "elapsed_sec": 0.03627300262451172
+  "elapsed_sec": 0.03464484214782715
 }

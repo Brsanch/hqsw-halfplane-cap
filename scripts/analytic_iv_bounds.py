@@ -1,25 +1,15 @@
 #!/usr/bin/env python3
-"""
-Rigorous 40-digit mpmath.iv Analytic Bounds for HQSW alpha=1/4 Continuum Morse=0 CAP.
+"""Interval helpers for the half-plane profile at alpha = 1/4.
 
-Provides ZERO-float64-leak interval enclosures for:
-  1. 5-panel Chebyshev profile Theta(x) and derivatives (th0, th1, th2, th3, v0, v1, v2)
-     on both point intervals and interval boxes [a, b] in [0, inf] (Panel 4 via y in [0, 1]).
-  2. Global dissipativity gap D_2(x) <= -gamma_0, W_0(x) = sqrt(-D_2(x) - 0.035),
-     v'(x) in [vp_min, vp_max], ||D_2||_inf, ||d_tau D_2||_inf, and oscillation rates on ALL of [0, inf].
-  3. Piece 1: Analytic outer half-plane bound ||T(z)||_2 <= Phi(|z|) < 1 for ALL
-     Re(z) >= -0.035, |z + 0.035| >= R_c*, via weighted dissipativity W_0 +
-     exact exponential-oscillation delta-splitting of K_2 + rigorous box enclosure
-     of ||K_134 - F_2||_HS, ||W_0^{-1} A_0 (K_134 - F_2)||_2, and ||K_2||_Schur.
-  4. Piece 2: Rigorous continuum L^2((0,inf)) \\ V_N tail bounds:
-       - Interior Q_int via exact elementary H^1(tau) and H^2(tau) Legendre Poincare:
-           C_1(p) = 1 / sqrt((2p+3)(2p+7))  (p >= 3),
-           C_2(p) = 1 / sqrt((2p+1)(2p+3)(2p+5)(2p+7))  (p >= 4),
-         plus panel-localized delta-splitting for K_2 and K_2^*.
-       - Low-x tail Q_lo (x < x_min) via exact causal identity + analytic Schur/HS bound.
-       - High-x tail Q_hi (x > x_max) via exact causal propagation through tau_max + analytic Schur/HS bound.
-  5. Certified profile perturbation bound ||Delta T(z)||_2 across a025_multipanel_cap.json's
-     certified ball of radius radii_check.r_lo about z_bar_exact.
+These routines evaluate the five-panel profile and its derivatives, bound
+the transport coefficients, and supply inputs for quadrature and resolvent
+estimates. They use mpmath intervals and binary64 values. See Section 6 for
+the arithmetic assumptions and Section 4 for the analytic estimates.
+
+For the degree-24 calculation, the exterior estimate bounds the operator
+after conjugation by the weight W_0. The panelwise Legendre constants and
+their outward rounding are computed by legendre_poincare_constants in
+certify_part2_unconditional_morse0.py.
 """
 from __future__ import annotations
 

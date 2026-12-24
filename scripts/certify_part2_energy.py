@@ -26,7 +26,8 @@ Q = iv.mpf
 def adjoint_lines(rows):
     require(len(rows) == len(adj.BANDS), "incomplete adjoint cover")
     for row, (a, b, k) in zip(rows, adj.BANDS, strict=True):
-        require((row["left"], row["right"], row["order"]) == (a, b, k), "adjoint interval")
+        require(sr.same_json([row["left"], row["right"], row["order"]], [a, b, k]),
+                "adjoint interval")
         require(
             all(isinstance(row[key], str) and 0 < Fraction(row[key]) < 100 for key in KEYS),
             "invalid adjoint norm",
@@ -273,7 +274,8 @@ def verify(exterior, winding, *, full=False, emit=False):
             return derive(stage, winding, exterior, rows)
         cert = json.loads(ARCHIVE.read_bytes())
         require(
-            cert == derive(stage, winding, exterior, cert["adjoint"]), "energy replay mismatch"
+            sr.same_json(cert, derive(stage, winding, exterior, cert["adjoint"])),
+            "energy replay mismatch",
         )
         if full:
             check_trials(cert["adjoint"], computed)

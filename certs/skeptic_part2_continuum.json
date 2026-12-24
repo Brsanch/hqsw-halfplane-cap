@@ -1,10 +1,20 @@
 {
-  "skeptic_verdict": "SKEPTIC_PASS_4_OF_4",
+  "mission": "Historical degree-27 hybrid diagnostic at alpha = 1/4",
+  "tier": "diagnostic",
+  "unverified_assumptions": [
+    "The profile perturbation factors 100, 50 and 10 suffice throughout the rectangle.",
+    "Ten times the order 32 versus 36 discrepancies at two frequencies covers quadrature error.",
+    "The sampled dissipation and kernel norms, the K2 estimate 0.92 and the tail estimates suffice.",
+    "Floating-point Cholesky and the power iteration factor 1.02 suffice for the inverse and segment estimates."
+  ],
+  "skeptic_verdict": "HYBRID_DIAGNOSTIC_PASS_4_OF_4",
   "hashes": {
-    "a025_multipanel_cap.json": "596eeda98263d4fc92208f66224a3c46c55a3a7f474a0cc46e93827a8df346d2",
+    "a025_multipanel_cap.json": "39222e295b7810a346f570a719f06e4381e1ec51a6f114a224aa4a0f54d258ce",
     "step1_multipanel_newton50.json": "ce767bd976de596545ea9b7ee564b232df1bfc7f6e31d7cdb3411961f19d64bc",
-    "certify_part2_continuum_morse0.py": "7e61fdaae002722994e05803ac527942d5a3530611fc226a66143986dd6dd67b",
-    "part2_continuum_morse0_cert.json": "e48c9d8270ce94437ac6693448f9da296925ce833e195f9fd0849800d72017a0"
+    "certify_part2_continuum_morse0.py": "0be057e20335086b5d96e4caf4d84ee832fd89303959a035ed360f8717160bc2",
+    "hqsw_interval.py": "8afc24f6392c04dd9e0d749ce3d28f35be057d083616773dbf60c4fbdeb9cfa7",
+    "skeptic_part2_continuum_morse0.py": "fe5cf004361b3e07269702758454cfd469a481519ccbb75f18089fce3c3d8582",
+    "part2_continuum_morse0_cert.json": "426390ddcb4c09c2fe56f11ecd8a5f767e68f5fcf3a559471663b7a3fcbacb5b"
   },
   "checks": {
     "S1_sha256_provenance": {
@@ -15,11 +25,11 @@
       "beta_w": 1.24,
       "beta_upper_lb": 1.3644540385580899
     },
-    "S3_iv50_winding_and_continuum_closure": {
+    "S3_iv50_winding_and_recorded_estimates": {
       "pass": true,
       "recomputed_winding_iv": [
-        -0.0004113402029259066,
-        0.0004113402029258757
+        -0.000411340202925942,
+        0.0004113402029259028
       ],
       "winding_count": 0,
       "max_continuum_rho_schur": 0.9491150436645908,
@@ -33,5 +43,5 @@
       "outer_Tc_infl_1pct": 0.8839306540942015
     }
   },
-  "elapsed_sec": 0.0012290477752685547
+  "elapsed_sec": 0.0011341571807861328
 }

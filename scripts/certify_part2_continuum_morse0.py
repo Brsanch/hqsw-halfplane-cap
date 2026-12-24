@@ -1,30 +1,14 @@
 #!/usr/bin/env python3
-"""
-Part II Full Continuum Spectral Stability (Morse Index = 0) Certificate
-for the HQSW Half-Plane 1D-gSQG Self-Similar Profile at alpha = 1/4
-on the FULL infinite-dimensional Hilbert space L^2((0, inf), (1 + x^2)^{31/25} dx).
+"""Historical degree-27 hybrid diagnostic for the half-plane profile at alpha = 1/4.
 
-Coupled directly to the 60-digit mpmath.iv Part-I profile CAP:
-  a025_multipanel_cap.json (SHA-256 pinned) + step1_multipanel_newton50.json (SHA-256 pinned).
+The 76-panel experiment combines floating-point quadrature, sampled operator
+norms and interval phase arithmetic around a rectangular contour. The driver
+records its unverified assumptions in certs/part2_continuum_morse0_cert.json.
+Passing these checks gives no continuum spectral conclusion.
 
-Architecture:
-  1. Unitary characteristic-coordinate representation psi(tau) = sqrt(v(x)) w_2(x)^{1/2} g_2(x)
-     on L^2(R, dtau), where tau(x) = (1/tct) log(Theta(x)) and dtau/dx = 1/v(x) identically.
-  2. Exact 1-line closed-form kernels for K_1, K_2, K_3, K_4 and smooth rank-2 deflation
-     tilde_U_2 in Dom(A_0) shifting {1, 0} -> {-1/2, -1/2}.
-  3. Exact local-dissipation integrating-factor majorant W_{-0.035}(tau, sigma) =
-     exp(int_sigma^tau (D_2(u) + 0.035) du) (4x sharper than global 1/gap_0 = 7.88),
-     yielding:
-       - Analytic outer half-plane closure ||T(z)||_{L^2} < 1 for ALL Re(z) >= -0.035
-         outside the compact rectangle [-0.035, sigma_0] x [-T_c, T_c];
-       - Panel-weighted H^{3/2} (small |z|) + zero-|z|-growth resolvent-identity H^1
-         (intermediate |z|) + exterior-domain (tau not in [tau_min, tau_max]) continuum
-         Block-Schur bounds rho_Schur^cont(z) < 1 and ||T_{perp,perp}(z)|| < 1 on the
-         FULL infinite-dimensional complement L^2(R, dtau) \ V_N.
-  4. Rump-verified ||(I_N - T_NN(z))^{-1}||_2, Lipschitz segment covering, and 50-digit
-     mpmath.iv Rump-LU determinant winding_count = 0 around the closed rectangle Gamma.
-
-Outputs: certs/part2_continuum_morse0_cert.json
+The degree-24 calculation in Section 4 uses the profile evaluator defined
+here. It has its own enclosure and transfer argument and uses no output
+from this diagnostic.
 """
 from __future__ import annotations
 
@@ -47,6 +31,7 @@ from mpmath import iv, mp
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from a025_center import certified_center_strs
+from hqsw_interval import decode, hi, lo
 from numpy.polynomial.legendre import legvander
 from scipy.linalg import lu, svd
 from scipy.special import gamma as Gamma, roots_jacobi, roots_legendre
@@ -64,18 +49,11 @@ def sha256_file(p: Path) -> str:
 
 
 def decode_exact_iv(obj: dict):
-    lo_t, hi_t = obj["exact_iv"]
-
-    def _from_tuple(t):
-        s, m, e, _ = t
-        val = mp.ldexp(mp.mpf(m), int(e))
-        return -val if s else val
-
-    return iv.mpf([_from_tuple(lo_t), _from_tuple(hi_t)])
+    return decode(obj["exact_iv"])
 
 
 # ---------------------------------------------------------------------------
-# 1. Exact 5-Panel Profile Loader & Evaluator (SHA-256 Pinned to Part I)
+# 1. Five-panel profile loader and floating-point evaluator
 # ---------------------------------------------------------------------------
 
 def _cheb_deriv_coeffs_01_mp(c: list) -> list:
@@ -109,10 +87,9 @@ def load_a025_certified_profile() -> dict:
     expected_sha = a025["source_hashes"]["step1_multipanel_newton50.json"]
     assert prof_sha == expected_sha, f"SHA-256 mismatch: {prof_sha} != {expected_sha}"
 
-    prof_json = json.loads(prof_raw)
     edges = [num / den for num, den in a025["edges_frac"]]
     N_list = [int(n) for n in a025["N_list"]]
-    # Certified centre z_bar_exact from the Part-I CAP (not the Newton seed; see a025_center.py):
+    # The coefficients come from the Part I dyadic center.
     a_all_mp = [mp.mpf(s) for s in certified_center_strs(a025)[0]]
     panels_mp = []
     off = 0
@@ -496,9 +473,9 @@ def build_tau_fredholm_system(
     tilde_U2_Q = np.column_stack([tu1_Q, tu0_Q])
     F_def_Q = F_Knl_Q - tilde_U2_Q @ F2_coeff
 
-    # Exact A_0 F_2 = [tu1 - Knl_u1, -Knl_u0] @ F2_coeff and W_{-0.035} |A_0 F_2|!
+    # Evaluate A_0 F_2 = [tu1 - Knl_u1, -Knl_u0] @ F2_coeff and W_{-0.035} |A_0 F_2|.
     A0_tilde_U2_Q = np.column_stack([tu1_Q - Knl_u1_Q[:, 0], -Knl_u0_Q[:, 0]])
-    # Apply W_{-0.035} (exact real integrating factor at z = -0.035 + 0j) to |A0_tilde_U2_Q| and |tilde_U2_Q|!
+    # Apply the real integrating factor at z = -0.035 to |A0_tilde_U2_Q| and |tilde_U2_Q|.
     W_A0U2_Q = apply_R0(-0.035 + 0j, np.abs(A0_tilde_U2_Q)).real
     W_U2_Q = apply_R0(-0.035 + 0j, np.abs(tilde_U2_Q)).real
     G_V2 = F2_coeff @ F2_coeff.T
@@ -507,7 +484,7 @@ def build_tau_fredholm_system(
     W_F2_norm = math.sqrt(float(np.max(np.linalg.eigvalsh(((W_U2_Q.T * wt_all[None, :]) @ W_U2_Q) @ G_V2))))
     F2_norm = float(svd(U2_N @ F2_coeff, compute_uv=False)[0])
 
-    # Panel-weighted eps2 * A0_F2 and eps2 * F2 (exact on Q nodes!)
+    # Evaluate panel-weighted eps2 * A0_F2 and eps2 * F2 at quadrature nodes.
     lp1_denom = 2.0 * math.sqrt((p_max + 1) * (p_max + 2))
     lp2_denom = 4.0 * math.sqrt(p_max * (p_max + 1) * (p_max + 2) * (p_max + 3))
     h_q = np.repeat(2.0 * he_arr, nq)
@@ -545,11 +522,11 @@ def build_tau_fredholm_system(
 
 
 # ---------------------------------------------------------------------------
-# 3. Rump-Verified Matrix Inverse & 50-Digit mpmath.iv LU Determinant
+# 3. Inverse residual and 50-digit interval phase calculations
 # ---------------------------------------------------------------------------
 
 def power_norm_est(A: np.ndarray, n_iter: int = 12) -> float:
-    """Fast 12-step power iteration estimate of ||A||_2 (verified rigorously via Cholesky below!)."""
+    """Estimate the largest singular value by power iteration."""
     n = A.shape[1]
     v = np.ones(n, dtype=np.complex128)
     v /= math.sqrt(n)
@@ -581,7 +558,7 @@ def rump_verify_inverse_and_det(M: np.ndarray, extra_pert_ub: float = 0.0):
     rho_inv = float(np.linalg.norm(res_fl, "fro")) + gamma_n * float(np.linalg.norm(abs_prod_RM, "fro"))
     assert rho_inv < 1e-3, f"Rump inverse check failed: rho_inv={rho_inv}"
 
-    # Fast power-iteration estimate + verified Cholesky SPD proof of ||R||_2 <= sqrt(mu + err_RhR)
+    # Screen the power-iteration estimate using floating-point Cholesky.
     RhR = R.conj().T @ R
     err_RhR = gamma_n * float(np.linalg.norm(np.abs(R).T @ np.abs(R), "fro"))
     s_est = power_norm_est(R, n_iter=12)
@@ -633,7 +610,7 @@ def wrap_diff_iv(a_iv, b_iv):
 
 
 # ---------------------------------------------------------------------------
-# 4. Exact Local-Dissipation Continuum Bounds & Outer Closure
+# 4. Sampled local dissipation, kernel norms and exterior estimates
 # ---------------------------------------------------------------------------
 
 def compute_continuum_analytic_bounds(prof: dict, eval_prof, x_of_tau, beta_w: float, sys_f: dict):
@@ -660,7 +637,7 @@ def compute_continuum_analytic_bounds(prof: dict, eval_prof, x_of_tau, beta_w: f
     lp1_denom = 2.0 * math.sqrt((p_c + 1) * (p_c + 2))
     lp2_denom = 4.0 * math.sqrt(p_c * (p_c + 1) * (p_c + 2) * (p_c + 3))
 
-    # Fine uniform grid on [tau_min, tau_max] for exact local dissipation operator W_{-0.035} and HS norms
+    # Sample W_{-0.035} and Hilbert-Schmidt norms on a uniform grid.
     ng = 900
     tg = np.linspace(tau_min, tau_max, ng)
     dtg = tg[1] - tg[0]
@@ -683,16 +660,16 @@ def compute_continuum_analytic_bounds(prof: dict, eval_prof, x_of_tau, beta_w: f
     M_tau_ub = float(np.max(np.abs(M_x))) * 1.01
     dM_dtau_ub = float(np.max(np.abs(dM_dtau_x))) * 1.02
 
-    # Exact local dissipation operator W_{-0.035}(tau, sigma) = exp(int_sigma^tau (D_2(u) + 0.035) du) for tau >= sigma
+    # Approximate W_{-0.035}(tau, sigma) = exp(int_sigma^tau (D_2(u) + 0.035) du) for tau >= sigma.
     rate = D2_x + gamma_sep  # strictly <= -0.1268
     cum_rate = np.cumsum(rate) * dtg
     W_mat = np.tril(np.exp(np.clip(cum_rate[:, None] - cum_rate[None, :], -700.0, 0.0))) * dtg
     M_diss_col = np.sum(W_mat, axis=0)  # int_sigma^inf W(tau, sigma) dtau
-    # Exact local dissipation weight for K_2 (evaluated on tau_test)
+    # Interpolate the sampled local dissipation weight for K_2.
     def m_diss_of_tau(t_arr: np.ndarray) -> np.ndarray:
         return np.interp(t_arr, tg, M_diss_col)
 
-    # 1. Exact K_2 delta-splitting with LOCAL DISSIPATION W_{-0.035} and panel weights!
+    # 1. K_2 delta splitting with local dissipation and panel weights.
     t_gl, w_gl = roots_legendre(24)
     t_j0, w_j0 = roots_jacobi(24, -0.5, 0.0)
     t_j1, w_j1 = roots_jacobi(24, 0.0, -0.5)
@@ -718,7 +695,7 @@ def compute_continuum_analytic_bounds(prof: dict, eval_prof, x_of_tau, beta_w: f
     # Actually even tighter: ||W |B| ||_2 <= ||W^{1/2}|| * ... OR simply:
     #   Row sum of W|B| at tau <= int_{-inf}^tau W(tau, sigma) * S_row_B(sigma) dsigma!
     #   Col sum of W|B| at tau' = int M_diss_col(sigma) * |B(sigma, tau')| dsigma!
-    # We compute BOTH the exact row sum of W|B| (via W_mat @ S_row_B on tg!) AND the exact col sum with M_diss_col!
+    # Estimate row and column integrals with W_mat and M_diss_col.
 
     def measure_W_K2_split(delta: float):
         Sr_s = np.zeros(len(tau_test))
@@ -857,7 +834,7 @@ def compute_continuum_analytic_bounds(prof: dict, eval_prof, x_of_tau, beta_w: f
     k2_030 = measure_W_K2_split(0.030)
     k2_08 = measure_W_K2_split(0.08)
 
-    # 2. Exact local-dissipation HS norms for K_1 + K_3 + K_4!
+    # 2. Sampled Hilbert-Schmidt norms for K_1 + K_3 + K_4.
     X, R = xx[:, None], xx[None, :]
     diff = np.abs(X - R)
     dtau_mat = np.abs(tg[:, None] - tg[None, :])
@@ -886,11 +863,11 @@ def compute_continuum_analytic_bounds(prof: dict, eval_prof, x_of_tau, beta_w: f
     K2_full_ub = 0.92
     loc3 = np.abs(2.0 * v0_x * th2_x / np.maximum(np.abs(th1_x), 1e-30))
     # ||W |f_3 v K_odd| || <= sqrt(max(W (loc3 * Sr_K2)) * max(M_diss_col * loc3 * Sc_K2))
-    # Conservative exact bound using max(M_diss_col * loc3) * K2_full_ub:
+    # Use the sampled maximum and the assumed K2_full_ub.
     W_dK3_sing_ub = math.sqrt(float(np.max(W_mat @ loc3)) * float(np.max(M_diss_col * loc3))) * K2_full_ub * 1.05
     W_A0_K134_total_ub = W_A0_K134_sm_ub + W_K1_jump_ub + W_dK3_sing_ub
 
-    # Panel-weighted eps1 * W @ |A_0 K134| (exact col sum uses M_diss_col_e1 = eps1_tg @ W_mat!):
+    # Panel-weighted eps1 * W @ |A_0 K134| with sampled column sums.
     M_diss_col_e1 = eps1_tg @ W_mat
     pw_e1_W_A0K134_sm = float(np.linalg.norm(eps1_tg[:, None] * (W_mat @ np.abs(A0_K134_sm)), "fro")) * 1.05
     pw_e1_W_K1_jump = math.sqrt(float(np.max(eps1_tg * (W_mat @ np.abs(v0_x * v2_x)))) * float(np.max(M_diss_col_e1 * np.abs(v0_x * v2_x)))) * 1.05
@@ -984,7 +961,7 @@ def compute_continuum_analytic_bounds(prof: dict, eval_prof, x_of_tau, beta_w: f
 
 def continuum_tail_bounds_at_z(z: complex, bnd: dict, sys_f: dict) -> tuple[float, float, float]:
     """
-    Exact panel-weighted + local-dissipation continuum L^2(R, dtau) \ V_N bounds on:
+    Estimate the three blocks involving the orthogonal complement of V_N:
       (||T_{perp,N}(z)||_2, ||T_{N,perp}(z)||_2, ||T_{perp,perp}(z)||_2).
     """
     gap0 = bnd["gap0_lb"]
@@ -1050,17 +1027,13 @@ def continuum_tail_bounds_at_z(z: complex, bnd: dict, sys_f: dict) -> tuple[floa
 
 
 # ---------------------------------------------------------------------------
-# 5. Main Full-Continuum Certification Driver
+# 5. Historical diagnostic
 # ---------------------------------------------------------------------------
 
 def profile_pert_bound_from_r_lo(r_lo_ub: float, gap0_lb: float, bw_iv, sigma_0: float, T_c: float, gamma_sep: float) -> dict:
-    """Profile perturbation bound across the certified Part-I ball.
+    """Historical estimate using multipliers 100, 50 and 10 without proof.
 
-    Mirrors EXACTLY the eps_prof derivation in scripts/certify_part2_unconditional_morse0.py
-    ("Profile perturbation bound across the Part-I ball", ~lines 989-998); re-implemented here
-    rather than imported because that module is heavy. R is the largest |z + gamma_sep| on the
-    marched contour [-gamma_sep, sigma_0] x [-T_c, T_c], rounded up.
-    The x100 / x50 / x10 multipliers are uncited envelope constants (TCB item).
+    R is the rounded contour radius for this rectangular experiment only.
     """
     R_pert = float(math.ceil(math.hypot(sigma_0 + gamma_sep, T_c)))
     R0_ub = 1.0 / gap0_lb
@@ -1075,7 +1048,13 @@ def profile_pert_bound_from_r_lo(r_lo_ub: float, gap0_lb: float, bw_iv, sigma_0:
 
 def main():
     t0 = time.time()
-    print("=== HQSW Half-Plane alpha=1/4 Part-II FULL CONTINUUM Morse=0 CAP ===", flush=True)
+    # Only the historical driver needs the diagnostic labels.
+    from skeptic_part2_continuum_morse0 import diagnostic_scope
+
+    scope = diagnostic_scope()
+    print(scope["mission"], flush=True)
+    for item in scope["unverified_assumptions"]:
+        print(f"  Unverified assumption: {item}", flush=True)
     prof = load_a025_certified_profile()
     eval_prof = make_a025_profile_evaluator(prof)
     x_of_tau = build_tau_x_inverter(prof, eval_prof)
@@ -1100,21 +1079,21 @@ def main():
         flush=True,
     )
 
-    print("Measuring quadrature error enclosure (nq=32 vs nq=36)...", flush=True)
+    print("Comparing quadrature orders 32 and 36 at two frequencies...", flush=True)
     sys_ref = build_tau_fredholm_system(prof, eval_prof, x_of_tau, beta_w, tau_breaks, p_max=p_max, nq=36, nq_sing=36)
     quad_err_0 = float(svd(eval_T(-0.035 + 0j) - sys_ref["eval_T"](-0.035 + 0j), compute_uv=False)[0])
     quad_err_10 = float(svd(eval_T(-0.035 + 10j) - sys_ref["eval_T"](-0.035 + 10j), compute_uv=False)[0])
     print(f"  quad_err(t=0)={quad_err_0:.3e}, quad_err(t=10)={quad_err_10:.3e}", flush=True)
     del sys_ref
 
-    print("Computing exact local-dissipation continuum bounds & outer half-plane closure...", flush=True)
+    print("Sampling local dissipation and estimating exterior norms...", flush=True)
     bnd = compute_continuum_analytic_bounds(prof, eval_prof, x_of_tau, beta_w, sys_f)
     print(f"  gamma_0 >= {bnd['gamma0_lb']:.6f}, gap_0 >= {bnd['gap0_lb']:.6f}", flush=True)
     print(f"  ||W K_nl Q_N||_2 <= {bnd['W_Knl_QN_ub']:.4f} (K2={bnd['W_K2_QN_ub']:.4f}, K134={bnd['W_K134_QN_ub']:.4f}, ext/gap={bnd['ext_R_ub']/bnd['gap0_lb']:.4f})", flush=True)
-    print(f"  OUTER CLOSURE: sigma_0={bnd['sigma_0']:.1f} (||T||<={bnd['outer_T_ub_at_sigma0']:.4f}), T_c={bnd['T_c']:.1f} (||T||<={bnd['outer_T_ub_at_Tc']:.4f})", flush=True)
+    print(f"  Exterior estimates: sigma_0={bnd['sigma_0']:.1f} (||T||<={bnd['outer_T_ub_at_sigma0']:.4f}), T_c={bnd['T_c']:.1f} (||T||<={bnd['outer_T_ub_at_Tc']:.4f})", flush=True)
 
-    # Profile perturbation across the certified Part-I ball (r_lo from a025_multipanel_cap.json radii_check.r_lo)
-    r_lo_ub = float(prof["r_lo_iv"].b)
+    # Use the outward binary64 radius in the historical perturbation estimate.
+    r_lo_ub = hi(prof["r_lo_iv"])
     pert = profile_pert_bound_from_r_lo(
         r_lo_ub, bnd["gap0_lb"], iv.mpf(31) / 25, bnd["sigma_0"], bnd["T_c"], bnd["gamma_sep"]
     )
@@ -1151,14 +1130,14 @@ def main():
 
         def eval_pt(z: complex):
             Tz = eval_T(z)
-            # Fast certified upper bound on ||T_NN(z)||_2 via power iteration * 1.02 (only used for Lipschitz step!)
+            # Heuristic estimate for the Lipschitz step. The factor 1.02 is unverified.
             T_op = power_norm_est(Tz, n_iter=10) * 1.02
             inv_ub, arg_iv, rho_inv, eps_det = rump_verify_inverse_and_det(
                 np.eye(N, dtype=np.complex128) - Tz, extra_pert_ub=extra_pert_ub
             )
             tpn, tnp, tpp, tglob = continuum_tail_bounds_at_z(z, bnd, sys_f)
             if tglob < 0.95:
-                # Neumann homotopy I - s*T(z) - (1-s)*T_NN(z) is certified invertible for ALL s in [0, 1]!
+                # Use the estimated Neumann ratio on this part of the contour.
                 rho_eff = tglob
             else:
                 assert tpp < 1.0, f"||T_pp|| >= 1 at z={z}: {tpp}"
@@ -1226,17 +1205,18 @@ def main():
     iv.dps = 50
     d_arg_half = leg_L1["d_arg_iv"] + leg_L2["d_arg_iv"] + leg_Top["d_arg_iv"] + leg_R["d_arg_iv"]
     winding_iv = -d_arg_half / iv.pi
-    w_lo, w_hi = float(winding_iv.a), float(winding_iv.b)
+    w_lo, w_hi = lo(winding_iv), hi(winding_iv)
     assert w_lo > -0.1 and w_hi < 0.1, f"Winding interval does not enclose unique integer 0: [{w_lo}, {w_hi}]"
-    winding_count = 0
+    winding_count = math.ceil(w_lo)
+    assert winding_count == math.floor(w_hi), "Diagnostic winding interval misses an integer"
 
     sup_inv = max(leg_L1["max_inv_ub"], leg_L2["max_inv_ub"], leg_Top["max_inv_ub"], leg_R["max_inv_ub"])
     max_rho = max(leg_L1["max_rho_schur"], leg_L2["max_rho_schur"], leg_Top["max_rho_schur"], leg_R["max_rho_schur"])
     max_tpp = max(leg_L1["max_tpp"], leg_L2["max_tpp"], leg_Top["max_tpp"], leg_R["max_tpp"])
     max_seg = max(leg_L1["max_seg_c"], leg_L2["max_seg_c"], leg_Top["max_seg_c"], leg_R["max_seg_c"])
 
-    print("\n=== FULL CONTINUUM MORSE=0 CERTIFICATION PASS ===", flush=True)
-    print(f"  winding_iv              = [{w_lo:+.6e}, {w_hi:+.6e}] => CERTIFIED winding_count = {winding_count}", flush=True)
+    print("\n=== Historical degree-27 diagnostic passed with unverified assumptions ===", flush=True)
+    print(f"  winding_iv              = [{w_lo:+.6e}, {w_hi:+.6e}] => diagnostic winding_count = {winding_count}", flush=True)
     print(f"  sup ||(I-T_NN)^-1||_2  <= {sup_inv:.4f}", flush=True)
     print(f"  max continuum rho_Schur = {max_rho:.4f} < 1", flush=True)
     print(f"  max continuum ||T_pp||  = {max_tpp:.4f} < 1", flush=True)
@@ -1245,9 +1225,8 @@ def main():
     print(f"  Total elapsed: {time.time() - t0:.2f}s", flush=True)
 
     out = {
-        "mission": "Part-II Full Continuum Spectral Stability (Morse Index = 0) CAP at alpha = 1/4",
-        "tier": "continuum_fredholm_schur_cap",
-        "verdict": "CERTIFIED_CONTINUUM_MORSE0_PASS",
+        **scope,
+        "verdict": "HYBRID_DIAGNOSTIC_PASS",
         "alpha": "1/4",
         "beta_w_exact": "31/25",
         "gamma_sep": gamma_sep,
@@ -1255,6 +1234,8 @@ def main():
             "a025_multipanel_cap.json": prof["a025_sha256"],
             "step1_multipanel_newton50.json": prof["prof_sha256"],
             "certify_part2_continuum_morse0.py": sha256_file(Path(__file__)),
+            "hqsw_interval.py": sha256_file(Path(__file__).with_name("hqsw_interval.py")),
+            "skeptic_part2_continuum_morse0.py": sha256_file(Path(__file__).with_name("skeptic_part2_continuum_morse0.py")),
         },
         "discretization": {
             "coordinate": "unitary_characteristic_tau = log(Theta(x))/tilde_c_theta",
@@ -1275,11 +1256,10 @@ def main():
             "C_K_pert": pert["C_K_pert"],
             "C_A0_pert": pert["C_A0_pert"],
             "pert_derivation": (
-                "profile_pert_ub = eps_prof mirroring scripts/certify_part2_unconditional_morse0.py: "
+                "Historical estimate for profile_pert_ub = "
                 "R0_ub*(C_K_pert*r_lo_ub) + (C_A0_pert*r_lo_ub/(1-C_A0_pert*r_lo_ub))*10, R0_ub=1/gap0_lb, "
                 "C_K_pert=(C_H1+C_H2+20)*100, C_A0_pert=50*(1+(R+2)*R0_ub), R=ceil(hypot(sigma_0+gamma_sep,T_c)), "
-                "r_lo_ub = upper endpoint of certified Part-I radii_check.r_lo. The x100/x50/x10 multipliers are "
-                "uncited envelope constants (TCB item)."
+                "r_lo_ub rounds the Part I radius upwards. The multipliers 100, 50 and 10 are assumed."
             ),
             "extra_pert_ub": extra_pert_ub,
         },
@@ -1291,17 +1271,17 @@ def main():
             "max_continuum_rho_schur": max_rho,
             "max_continuum_T_pp": max_tpp,
             "max_seg_contraction": max_seg,
-            "d_arg_left_0_10_iv": [float(leg_L1["d_arg_iv"].a), float(leg_L1["d_arg_iv"].b)],
-            "d_arg_left_10_Tc_iv": [float(leg_L2["d_arg_iv"].a), float(leg_L2["d_arg_iv"].b)],
-            "d_arg_top_iv": [float(leg_Top["d_arg_iv"].a), float(leg_Top["d_arg_iv"].b)],
-            "d_arg_right_iv": [float(leg_R["d_arg_iv"].a), float(leg_R["d_arg_iv"].b)],
+            "d_arg_left_0_10_iv": [lo(leg_L1["d_arg_iv"]), hi(leg_L1["d_arg_iv"])],
+            "d_arg_left_10_Tc_iv": [lo(leg_L2["d_arg_iv"]), hi(leg_L2["d_arg_iv"])],
+            "d_arg_top_iv": [lo(leg_Top["d_arg_iv"]), hi(leg_Top["d_arg_iv"])],
+            "d_arg_right_iv": [lo(leg_R["d_arg_iv"]), hi(leg_R["d_arg_iv"])],
             "winding_iv": [w_lo, w_hi],
             "winding_count": winding_count,
         },
         "elapsed_sec": time.time() - t0,
     }
     out_path = CERT_DIR / "part2_continuum_morse0_cert.json"
-    out_path.write_text(json.dumps(out, indent=2))
+    out_path.write_text(json.dumps(out, indent=2, allow_nan=False) + "\n")
     print(f"Wrote {out_path}", flush=True)
 
 

@@ -62,7 +62,7 @@
         1.014297328416647
       ],
       "certified_winding": 1,
-      "elapsed_sec": 626.2087137699127
+      "elapsed_sec": 684.0655579566956
     },
     "gamma0_circle": {
       "center": 0.02,
@@ -81,7 +81,7 @@
         1.2221730882250343
       ],
       "certified_winding": 1,
-      "elapsed_sec": 1292.8527359962463
+      "elapsed_sec": 1615.9044859409332
     },
     "psi1_riesz_ub": 24.463568727321615,
     "psi0_riesz_ub": 47.05864098982188,
@@ -169,15 +169,15 @@
       2.2714150108742617
     ],
     "global_halfplane_winding_count": 2,
-    "elapsed_sec": 11806.798376083374
+    "elapsed_sec": 13081.922633171082
   },
   "input_hashes": {
-    "part2_unconditional_morse0_cert.json": "beb14de8cde30e88b6a1582e88f98589475ce62a39ad64f591c34cdb19a61042",
-    "a025_multipanel_cap.json": "596eeda98263d4fc92208f66224a3c46c55a3a7f474a0cc46e93827a8df346d2",
+    "part2_unconditional_morse0_cert.json": "8799eb301bdfbb548d4631da8d6b338ee5231080b0c4be933e47972983f6287d",
+    "a025_multipanel_cap.json": "39222e295b7810a346f570a719f06e4381e1ec51a6f114a224aa4a0f54d258ce",
     "step1_multipanel_newton50.json": "ce767bd976de596545ea9b7ee564b232df1bfc7f6e31d7cdb3411961f19d64bc",
-    "analytic_iv_bounds.py": "8e3b7cce7a68ac2377f0104f3f33373acfcb3e71caa00bcc06666ebef54ca33c",
-    "certify_part2_unconditional_morse0.py": "9f5d9cc9ee07d7095da0d266eb8bd8dadce9dbcd5a0d36507a032d34f7bda682",
-    "certify_part2_lyapunov_riesz.py": "f6d6c444ec0c949e622d24344dde2ae5e9b46f6bf5efabf3ae64cc45a16d3b90"
+    "analytic_iv_bounds.py": "917a17926d9a62829102df21c51c3cc0149216b91f9ea2a8cf328253efc62280",
+    "certify_part2_unconditional_morse0.py": "18e5ee61b6e453e9758c94ed10d4007fcdf4e83232509cc605012946e874f1af",
+    "certify_part2_lyapunov_riesz.py": "52ea2ee353c813e2d5cab799065b4ea64f3455064e4c370e66c131e9c27bb761"
   },
-  "elapsed_sec": 15412.277793169022
+  "elapsed_sec": 17088.703835248947
 }

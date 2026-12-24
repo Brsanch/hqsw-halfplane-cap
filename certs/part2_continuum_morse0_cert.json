@@ -1,14 +1,22 @@
 {
-  "mission": "Part-II Full Continuum Spectral Stability (Morse Index = 0) CAP at alpha = 1/4",
-  "tier": "continuum_fredholm_schur_cap",
-  "verdict": "CERTIFIED_CONTINUUM_MORSE0_PASS",
+  "mission": "Historical degree-27 hybrid diagnostic at alpha = 1/4",
+  "tier": "diagnostic",
+  "unverified_assumptions": [
+    "The profile perturbation factors 100, 50 and 10 suffice throughout the rectangle.",
+    "Ten times the order 32 versus 36 discrepancies at two frequencies covers quadrature error.",
+    "The sampled dissipation and kernel norms, the K2 estimate 0.92 and the tail estimates suffice.",
+    "Floating-point Cholesky and the power iteration factor 1.02 suffice for the inverse and segment estimates."
+  ],
+  "verdict": "HYBRID_DIAGNOSTIC_PASS",
   "alpha": "1/4",
   "beta_w_exact": "31/25",
   "gamma_sep": 0.035,
   "input_hashes": {
-    "a025_multipanel_cap.json": "596eeda98263d4fc92208f66224a3c46c55a3a7f474a0cc46e93827a8df346d2",
+    "a025_multipanel_cap.json": "39222e295b7810a346f570a719f06e4381e1ec51a6f114a224aa4a0f54d258ce",
     "step1_multipanel_newton50.json": "ce767bd976de596545ea9b7ee564b232df1bfc7f6e31d7cdb3411961f19d64bc",
-    "certify_part2_continuum_morse0.py": "7e61fdaae002722994e05803ac527942d5a3530611fc226a66143986dd6dd67b"
+    "certify_part2_continuum_morse0.py": "0be057e20335086b5d96e4caf4d84ee832fd89303959a035ed360f8717160bc2",
+    "hqsw_interval.py": "8afc24f6392c04dd9e0d749ce3d28f35be057d083616773dbf60c4fbdeb9cfa7",
+    "skeptic_part2_continuum_morse0.py": "fe5cf004361b3e07269702758454cfd469a481519ccbb75f18089fce3c3d8582"
   },
   "discretization": {
     "coordinate": "unitary_characteristic_tau = log(Theta(x))/tilde_c_theta",
@@ -24,11 +32,11 @@
     "quad_err_0": 0.0016945234556412197,
     "quad_err_10": 0.0012532623834714972,
     "profile_pert_ub": 1.1417253494509542e-09,
-    "r_lo_ub": 3.1e-15,
+    "r_lo_ub": 3.1000000000000003e-15,
     "pert_R": 86.0,
     "C_K_pert": 2654.8856548856547,
     "C_A0_pert": 34736.900982398045,
-    "pert_derivation": "profile_pert_ub = eps_prof mirroring scripts/certify_part2_unconditional_morse0.py: R0_ub*(C_K_pert*r_lo_ub) + (C_A0_pert*r_lo_ub/(1-C_A0_pert*r_lo_ub))*10, R0_ub=1/gap0_lb, C_K_pert=(C_H1+C_H2+20)*100, C_A0_pert=50*(1+(R+2)*R0_ub), R=ceil(hypot(sigma_0+gamma_sep,T_c)), r_lo_ub = upper endpoint of certified Part-I radii_check.r_lo. The x100/x50/x10 multipliers are uncited envelope constants (TCB item).",
+    "pert_derivation": "Historical estimate for profile_pert_ub = R0_ub*(C_K_pert*r_lo_ub) + (C_A0_pert*r_lo_ub/(1-C_A0_pert*r_lo_ub))*10, R0_ub=1/gap0_lb, C_K_pert=(C_H1+C_H2+20)*100, C_A0_pert=50*(1+(R+2)*R0_ub), R=ceil(hypot(sigma_0+gamma_sep,T_c)), r_lo_ub rounds the Part I radius upwards. The multipliers 100, 50 and 10 are assumed.",
     "extra_pert_ub": 0.016945235698137547
   },
   "continuum_analytic_bounds": {
@@ -79,25 +87,25 @@
     "max_seg_contraction": 0.8461988391194895,
     "d_arg_left_0_10_iv": [
       0.6471334472473084,
-      0.6494246118522188
+      0.6494246118522189
     ],
     "d_arg_left_10_Tc_iv": [
-      -0.39135896381343416,
+      -0.3913589638134342,
       -0.3910754462574053
     ],
     "d_arg_top_iv": [
-      -0.00814482734522746,
+      -0.008144827345227462,
       -0.008141653177620256
     ],
     "d_arg_right_iv": [
-      -0.24892191944828482,
+      -0.24892191944828485,
       -0.24891524905755505
     ],
     "winding_iv": [
-      -0.0004113402029258926,
-      0.0004113402029258926
+      -0.00041134020292589267,
+      0.00041134020292589267
     ],
     "winding_count": 0
   },
-  "elapsed_sec": 3441.7792460918427
+  "elapsed_sec": 3350.822609901428
 }

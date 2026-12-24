@@ -1,16 +1,18 @@
-# Computer-Assisted Profile Enclosure, a Spectral Count, and Stable Blowup for Half-Plane 1D-gSQG
+# Nonlinear Stability and Finite-Time Blowup for the Half-Plane 1D Generalized SQG Equation at α=1/4: A Computer-Assisted Proof
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24634322.svg)](https://doi.org/10.5281/zenodo.24634322)
+**Preprint.**
 
-**Working draft.** Section 4 gives the weighted block proof for $K_2$ and the transfer from the joined reference to the enclosed profile. These results use interval enclosures and finite matrix error bounds. Public release is on hold.
+Bryan Sanchez, independent researcher ([ORCID](https://orcid.org/0009-0000-6080-5407)).
 
-**Version scope.** The $1.2\times10^{-12}$ enclosure in the v3.0.0 manuscript was withdrawn after an error was found in the old center. The pointwise certificate below uses a rebuilt center and a different five-panel approximation. Its radii belong to that new center.
+**Working draft, version 3.0.0.dev1.** Cite this revision by its Git commit. The manuscript, code and numerical evidence must come from the same commit. The earlier [preprint](https://zenodo.org/records/24661925) and [software](https://zenodo.org/records/24640947) are superseded. This draft has no version DOI.
+
+**Correction to earlier releases.** We withdraw the $1.2\times10^{-12}$ profile enclosure, the uniform parameter enclosure and all spectral conclusions relying on those inputs in v1.0.0, v1.0.1, v1.0.2, v2.0.0 and [v2.0.1](https://zenodo.org/records/24640947). See the [earlier manuscript](https://github.com/Brsanch/hqsw-halfplane-cap/blob/v2.0.1/paper/hqsw_halfplane_a025_cap.tex). The present proof treats only $\alpha=1/4$ at a rebuilt center. The nearby parameter box excludes $1/4$ and remains a diagnostic. The earlier internal draft numbered 3.0.0 also used a superseded enclosure.
 
 This revision accompanies the preprint
 
-> B. Sanchez, *Computer-Assisted Profile Enclosure, a Spectral Count, and Stable Blowup for Half-Plane 1D-gSQG* (2026, revised preprint).
+> B. Sanchez, *Nonlinear Stability and Finite-Time Blowup for the Half-Plane 1D Generalized SQG Equation at α=1/4: A Computer-Assisted Proof* (2026, revised preprint).
 
-Existence of a finite-time self-similar blowup solution for the half-plane 1D-gSQG reduction, for every $\alpha \in (0, 1/2)$, is due to Hou, Qin, Sire, and Wu (arXiv:2603.11301). At $\alpha = 1/4$ this archive studies an enclosed self-similar profile. The continuum count gives exactly two simple symmetry eigenvalues, $0$ and $1$, for the original operator in $\operatorname{Re}z\ge-0.035$. Theorem 5.7 gives nonlinear stability and finite-time slope blowup using the degree-24 bounds. Proposition 5.5 proves the required weighted local well-posedness and continuation. Identification with the profile constructed in Hou–Qin–Sire–Wu remains open. The revised manuscript uses the current pointwise certificate. Some downstream Lean witnesses use earlier numerical inputs. See [the reduction and center comparison](lean/REDUCTION_STATUS.md) for the scope of the formal result.
+Existence of a finite-time self-similar blowup solution for the half-plane 1D-gSQG reduction, for every $\alpha \in (0, 1/2)$, is due to [Hou, Qin, Sire, and Wu](https://doi.org/10.3934/dcds.2026111), [Theorem 1.2](https://arxiv.org/html/2603.11301v1). At $\alpha = 1/4$ this archive studies an enclosed self-similar profile. The continuum count gives exactly two simple symmetry eigenvalues, $0$ and $1$, for the original operator in $\operatorname{Re}z\ge-0.035$. Theorem 5.7 gives nonlinear stability and finite-time slope blowup using the degree-24 bounds. Proposition 5.5 proves the required weighted local well-posedness and continuation. Identification with the profile constructed in Hou–Qin–Sire–Wu remains open. The revised manuscript uses the current pointwise certificate. Some downstream Lean witnesses use earlier numerical inputs. See [the reduction and center comparison](lean/REDUCTION_STATUS.md) for the scope of the formal result.
 
 ## Overview of Results
 
@@ -48,7 +50,7 @@ Existence of a finite-time self-similar blowup solution for the half-plane 1D-gS
 
    **Projection norms and energy.** Theorem 4.9 and `certs/part2_stageb_energy.json` use the same degree-24 columns. The individual projections satisfy $\|P_0\|\le23.933$ and $\|P_1\|\le17.444$. On $\operatorname{Re}z=-0.03$, the normalized two-sided integral for $|t|<23$ is at most $53006\|h\|^2$ for all data and $44810\|h\|^2$ on the stable space. Adding the tail at 23 once gives a stable upper bound of $44807.585+19031.925=63839.510$. Part III uses the bounds $0.033$ and $64047$. The Poisson transfer accounts for the poles at zero and one. The separate scalar comparison in the energy archive uses earlier radii and is included only for reproducibility.
 
-   The earlier hybrid continuum computation is preserved in `certs/part2_continuum_morse0_cert.json`.
+   The historical degree-27, 76-panel hybrid calculation in `certs/part2_continuum_morse0_cert.json` is a diagnostic. Its profile, quadrature, operator and floating-point assumptions remain unverified. Its checker verifies recorded arithmetic only. The degree-24 proof uses none of its conclusions.
 
 5. **Historical degree-20 Lyapunov and Riesz comparison** (`certs/part2_lyapunov_riesz_cert.json`, `interval_cap_with_float64_auxiliaries`).
 
@@ -56,12 +58,12 @@ Existence of a finite-time self-similar blowup solution for the half-plane 1D-gS
 
 6. **Nonlinear stability and finite-time blowup** ($\alpha=1/4$, [rational certificate](certs/part3_stageb.json)).
 
-   Part III uses the two projections and stable energy from item 4 at the enclosed profile. The profile equation and the odd kernel give the derivative estimates. The linear part of the initial change of scale lies in the two symmetry directions and disappears under the stable projection. The energy estimate keeps one level-two norm in the nonlinear terms. For every odd $H^4_w$ perturbation of norm at most $3\cdot10^{-29}$, the initial energy square root is at most $0.066$ times the bootstrap radius $10^{-23}$ after modulation. The dissipation margin is at least $0.0129$.
+   Part III uses the two projections and stable energy from item 4 at the enclosed profile. The profile equation and the odd kernel give the derivative estimates. The linear part of the initial change of scale lies in the two symmetry directions and disappears under the stable projection. The energy estimate keeps one level-two norm in the nonlinear terms. For every odd perturbation in the gauged space $H^4_w$ of norm at most $3\cdot10^{-29}$, the initial energy square root is at most $0.066$ times the bootstrap radius $10^{-23}$ after modulation. The dissipation margin is at least $0.0129$.
 
-   Proposition 5.5 evolves the full rescaled field $f$ in $y=\operatorname{arsinh} x$. The unknown $(1+x^2)^{(b+1/2)/2} f^{\prime\prime}$ satisfies a transport equation on the line. Odd kernel cancellation gives the fourth velocity derivative estimate for $1<b<3/2$, including $b=31/25$. The order-three bound then gives continuation in $H^4_w$. The rescaled perturbation decays in $H^3_w$ and the physical slope diverges in finite time. Conditions (L1)–(L4) apply only to item 5 and the older calculation in [the LR nonlinear archive](certs/part3_nonlinear_blowup_cert.json).
+   Proposition 5.5 evolves the full rescaled field $f$ in $y=\operatorname{arsinh} x$. The unknown $(1+x^2)^{(b+1/2)/2} f^{\prime\prime}$ satisfies a transport equation on the line. Odd kernel cancellation gives the fourth velocity derivative estimate for $1<b<3/2$, including $b=31/25$. The order-three bound then gives continuation in $H^4_w$. The modulated perturbation decays in $H^3_w$ and the physical slope diverges in finite time. Conditions (L1)–(L4) apply only to item 5 and the older calculation in [the LR nonlinear archive](certs/part3_nonlinear_blowup_cert.json).
 
 7. **Lean 4 Modules (`lean/`):**
-   - `lean/HqswHalfplaneCap/A025Backbone.lean` (Lean 4 `v4.29.0`, Mathlib, standard axioms `propext`, `Classical.choice`, `Quot.sound`): checks quadratic radii-polynomial convexity, self-similar parameter identities, Neumann/Block-Schur monotonicity, linear homotopy contraction, Part-III Lyapunov square completion and norm bound, and rational closure witnesses for Parts I–IIIb (for Part III, these are rational-arithmetic checks on archived decimal bounds, not a PDE or blowup formalization). Additional modules (`NKReductionMain.lean`, `A025Reduction.lean`, `ChebTail.lean`) formalize the infinite-dimensional $\ell^1$ reduction modulo hypotheses `(E1)`–`(E6)` and `(Q1)`–`(Q4)` in `lean/REDUCTION_STATUS.md`.
+   - `lean/HqswHalfplaneCap/A025Backbone.lean` (Lean 4 `v4.29.0`, Mathlib, standard axioms `propext`, `Classical.choice`, `Quot.sound`): checks quadratic radii-polynomial convexity, self-similar parameter identities, Neumann/Block-Schur monotonicity, linear homotopy contraction, Part-III Lyapunov square completion and norm bound, and rational closure witnesses for Parts I–IIIb (for Part III, these are rational-arithmetic checks on archived decimal bounds, not a PDE or blowup formalization). Additional modules (`NKReductionMain.lean`, `A025Reduction.lean`, `ChebTail.lean`) formalize the infinite-dimensional $\ell^1$ reduction modulo hypotheses `(E1)`–`(E6)` and `(Q1)`–`(Q4)` in `lean/REDUCTION_STATUS.md`. Lean proves `(Q5)` for the rational budgets.
    - `lean/tail_lemma/` (pure Lean 4 `v4.29.0`, zero Mathlib, `Audit.lean` verifies all 35 theorems depend only on `[]` or `[propext]`): formalizes the algebraic Mellin-tail inversion, Fubini remainder, block-triangular preconditioner, and non-calculus radii-convexity lemmas with typed interfaces for the analytic calculus steps.
 
 ## Repository Layout
@@ -74,11 +76,24 @@ Existence of a finite-time self-similar blowup solution for the half-plane 1D-gS
 
 ## Reproduction
 
-Requires Python 3.11+ with `numpy`, `scipy`, and `mpmath`.
+### Replay the archived evidence
 
-The gate checks archived hashes, arithmetic and witness data. It rebuilds the degree-24 Part III scalar bounds with exact rational arithmetic, including the integrability margins and the gap to the continuation threshold. The PDE argument is in the [manuscript](paper/hqsw_halfplane_a025_cap.pdf). Its computer-assisted inputs include the continuum estimates (E1)–(E6) and the archived linear enclosures. The two full commands below regenerate the spatial trial estimates for Theorems 4.8 and 4.9. The certificate producers perform the numerical enclosures. The alpha-box calculation is a historical diagnostic. Its original producer is unavailable, so the diagnostic report identifies the seed hash it can verify and records the missing producer separately.
+Run `bash scripts/gate.sh` in the unmodified distribution. This command verifies the complete digest inventory, runs all unit tests, checks the exact finite witness and replays the bounds and comparisons below. It uses archived continuum estimates for (E1)–(E6), reference velocity defects and spatial trial data. It also reconstructs the degree-24 Part III scalar bounds and the gap to the continuation threshold using rational arithmetic. The operator and evolution proofs are in the [manuscript](paper/hqsw_halfplane_a025_cap.pdf).
 
-The degree-24 records use the field `spectral_scope` to identify the analytic estimates in Section 4 and the computational inputs. The historical filenames containing `unconditional` are retained for compatibility. The manuscript gives the operator arguments. The numerical checks use outward interval arithmetic, IEEE binary64 with gradual underflow and classical matrix products.
+The tested environment used Python 3.13.9, mpmath 1.3.0, NumPy 2.4.4 and SciPy 1.17.0 with Apple Accelerate on arm64 macOS 26.6.2. Use Python 3.11 or later. The adjoint reconstruction requires SciPy 1.12.0 or later for the relative tolerance argument of the GMRES solver. Other versions and BLAS implementations can change numerical proposals. The matrix error bounds assume ordinary binary64 products and gradual underflow as specified in Section 6. Use one BLAS thread for reproducibility.
+
+```bash
+python3 -m pip install mpmath==1.3.0 numpy==2.4.4 scipy==1.17.0
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export BLIS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+bash scripts/gate.sh
+```
+
+The manifest covers the manuscript source, distributed PDF, project metadata, Lean sources, scripts, tests, seeds and numerical records. The file list is fixed independently in `scripts/archive_manifest.py`. The hashes detect changes within this distribution. Obtain the original files from a trusted commit. Rebuild the PDF in a separate copy because its metadata can change.
+
+The degree-24 records use `spectral_scope` to describe the computational and analytic inputs. The filenames containing `unconditional` are historical. The original alpha-box producer is unavailable. The current diagnostic comes from `scripts/certify_part1_alpha_box.py`, whose digest identifies only that implementation. The padded Gamma comparison is a numerical spot check. The proof uses interval arithmetic and the arithmetic–geometric mean.
+
+**Provenance of this revision.** The degree-24 contour and the historical degree-20 comparison retain their numerical values and timings from the full reconstruction. After that run, we corrected the module description in `analytic_iv_bounds.py` and tightened the checks on contour flags, sizes and winding shifts in `part2_matrix_bounds.py`. The routines computing the bounds are unchanged. The input hashes in those two records identify the files used for revalidation. We replayed the contour with the stricter checks, repeated its six cross-checks and regenerated the downstream records. The full reconstruction command below computes the contour and historical comparison anew.
 
 **Kernel and reference replay.** Run `python3 scripts/check_part2_transfer.py` to reconstruct the real cells, all 5,148 weighted inequalities and the transfer from archived nonlocal velocity defects. The replay applies both positive matrix products with directed sums, independently of the binary32 table and BLAS. Add `--full` to recompute the spatial defects as well. Rebuilding the entire contour requires the degree-24 producer below.
 
@@ -88,54 +103,38 @@ The degree-24 records use the field `spectral_scope` to identify the analytic es
 
 **Revision of the profile bounds.** The earlier five-panel proof used inconsistent inner meshes, omitted the singular change of variables in a near integral and gave an incomplete mixed derivative bound. The corrected proof fixes each nested mesh on its outer cell, includes the full Jacobian and uses independent tangents and sign intervals. Its omitted-column estimate controls high retained modes and the remaining tail in one Cauchy–Schwarz inequality. The old witness is superseded.
 
-For an isolated finite comparison set `HQSW_CERT_DIR` to the same output directory for the three finite scripts below, starting with `step3_dwr_iv_cert.py`. The Step 1 inputs and pointwise enclosure come from the repository. Use a separate copy for full regeneration. Timings and hashes in a fresh run differ from this archived snapshot.
+### Spatial reconstruction with archived inputs
 
 ```bash
-# Fast provenance & closure-inequality consistency gate on archived certificates
-bash scripts/gate.sh
-
-# Provenance, exact finite witness and closure inequalities
-python3 scripts/verify_all.py
-
-# Replay Theorem 4.7 from the degree-24 archive, or print the derived JSON with --emit
+python3 scripts/check_part2_transfer.py --full
 python3 scripts/part2_stageb_resolvent.py
-
-# Regenerate and check all spatial bounds for Theorem 4.8 (about three minutes)
 python3 scripts/certify_part2_winding.py --full
-
-# Rebuild the adjoint trials and the C^4 inputs to the scalar comparison.
-# This and the winding command both use the checked degree-24 archive.
 python3 scripts/certify_part2_energy.py --full
-
-# Rebuild current Part III scalar estimates from checked degree-24 inputs
 python3 scripts/certify_part3_stageb.py
 python3 scripts/skeptic_part3_stageb.py
+```
 
-# Historical C^4 comparison only (~4 min)
-python3 scripts/skeptic_part3_nonlinear_blowup.py --check-c4-only
+These commands recompute the velocity-defect intervals, winding trials, adjoint trials, fourth-derivative inputs and scalar closure while retaining the archived contour. The historical conditional calculation has its own checker, `python3 scripts/skeptic_part3_nonlinear_blowup.py --check`.
 
-# Upstream certificates. The continuum stages take several hours.
-python3 scripts/certify_part1_pointwise_a025.py
-python3 scripts/step3_dwr_iv_cert.py
-python3 scripts/certify_coupled_a025.py
-python3 scripts/skeptic_verify_coupled.py
-python3 scripts/certify_part2_unconditional_morse0.py
-python3 scripts/check_part2_unconditional_morse0.py
-python3 scripts/certify_part2_lyapunov_riesz.py
+### Reconstruct the entire numerical archive
 
-# Historical nonlinear calculation under (L1)-(L4) and its cross-check (~4 min)
-python3 scripts/certify_part3_nonlinear_blowup.py
-python3 scripts/skeptic_part3_nonlinear_blowup.py
+Allow many hours for the continuum calculations. Choose a new directory under an existing parent. The driver verifies the source distribution, copies the code, manuscript, frozen inputs and profile provenance into that directory, then generates all 19 numerical records there. It refuses to overwrite an existing directory. The source archive remains unchanged.
 
-# Optional historical collocation diagnostic only
-python3 scripts/certify_part1_alpha_box.py 1 100000000
-python3 scripts/skeptic_part1_alpha_box.py
+```bash
+HQSW_PART1_WORKERS=2 python3 scripts/rebuild.py ../hqsw-rebuilt
+```
 
-# Build all Lean 4 modules (rational closure witnesses + ell^1 NK reduction; Mathlib v4.29.0)
+The proof begins with `scripts/a025_center_dyadics.json`. The optional exploratory seed search uses an external module, `hqsw_halfplane_clean`, which is absent from the distribution. Neither reconstruction nor replay requires it. The default reconstruction reads the two pairs of Gaussian columns from the source contour record using `--fixed-deflation` and rebuilds the contour and all bounds. Pass `--refit` to the driver to propose new columns from the finite system. The resulting witness may differ and must pass every check again.
+
+The driver uses `--emit` on `part2_stageb_resolvent.py`, `certify_part2_winding.py`, `certify_part2_energy.py` and `certify_part3_stageb.py` in that order. Each new record is checked against its own inputs before the next calculation. The historical conditional and diagnostic records are regenerated separately. Times and dependent hashes change. A new manifest is written only in the new directory and the gate runs there. Compare numerical values with the original evidence separately from those digest changes.
+
+### Lean checks
+
+Build the reduction and the independent tail package in a separate copy using Lean 4.29.0 and Mathlib v4.29.0.
+
+```bash
 (cd lean && lake build)
-
-# Build and audit the pure Lean 4 tail_lemma package (zero Mathlib)
-cd lean/tail_lemma && lake build && lake env lean Audit.lean
+(cd lean/tail_lemma && lake build && lake env lean Audit.lean)
 ```
 
 ## License

@@ -1,14 +1,18 @@
 cff-version: 1.2.0
-message: "Cite this revised preprint by commit. The concept DOI also covers the earlier v3.0.0 release, whose profile enclosure is withdrawn."
-title: "Computer-Assisted Profile Enclosure, a Spectral Count, and Stable Blowup for Half-Plane 1D-gSQG"
-abstract: "Preprint. Not peer reviewed."
-doi: "10.5281/zenodo.24634322"
+message: >-
+  Cite this development preprint by its Git commit. We withdraw the earlier
+  profile enclosure, uniform parameter box and dependent spectral claims in
+  v1.0.0, v1.0.1, v1.0.2, v2.0.0 and v2.0.1.
+version: "3.0.0.dev1"
+title: "Nonlinear Stability and Finite-Time Blowup for the Half-Plane 1D Generalized SQG Equation at α=1/4: A Computer-Assisted Proof"
+abstract: "Preprint."
 license: "MIT"
 repository-code: "https://github.com/Brsanch/hqsw-halfplane-cap"
 authors:
   - family-names: "Sanchez"
     given-names: "Bryan"
-    affiliation: "Independent Researcher"
+    affiliation: "Independent researcher"
+    orcid: "https://orcid.org/0009-0000-6080-5407"
 keywords:
   - "1D generalized SQG"
   - "self-similar blowup"

@@ -1119,13 +1119,9 @@
     },
     "convexity_note": "Convexity checks the stored scalar polynomial only. The collocation inputs lack continuum error bounds."
   },
-  "historical_source": {
-    "name": "step3_certify_box_iv.py",
-    "sha256": "71b7430b5816265f00fad078b235403b21530f6693fa81cbb4de026862748092",
-    "status": "Original producer unavailable. These are historical collocation data only. The revised tilde_c_theta interval was recalculated from the archived alpha and tilde_c_l intervals using 2*alpha*tilde_c_l - 1."
-  },
   "source_hashes": {
+    "certify_part1_alpha_box.py": "733a18101637c49ae02605717cee04961ef7e8ed9b127439397cf9e8bd4a0ef3",
     "box_anchor50.json": "d96657dc850d47200eb3f23853b68517c1bb2ba00b48ecc0dc666b0de694d1e1"
   },
-  "elapsed_sec": 2054.295149087906
+  "elapsed_sec": 1164.483685016632
 }

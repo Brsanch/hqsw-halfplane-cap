@@ -22,6 +22,15 @@ class EnergyTests(unittest.TestCase):
     def tearDown(self):
         mp.dps, iv.dps = self.old
 
+    def test_adjoint_poles_are_ordered_and_typed(self):
+        rows = self.cert["adjoint"]
+        ce.adjoint_lines(rows)
+        with self.assertRaises(ValueError):
+            ce.adjoint_lines([rows[1], rows[0], *rows[2:]])
+        for key, value in (("order", True), ("order", 1.0), ("left", False)):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                ce.adjoint_lines([{**rows[0], key: value}, *rows[1:]])
+
     def test_log_kernel_scaling_and_orientation(self):
         for sign in (-1, 1):
             for t in [2.0**-95, 2.0**-9, 0.125, 0.25, 4.0, 20.0]:
@@ -122,6 +131,36 @@ class EnergyTests(unittest.TestCase):
         rows[-1]["left"] = 0.8
         with self.assertRaises(ValueError):
             ce.adjoint_lines(rows)
+
+    def test_printed_boundary_sum_and_line_transfer(self):
+        # Reconstruct the boundary total before either factor is rounded to print.
+        stage = json.loads(ce.sr.SOURCE.read_bytes())
+        winding = json.loads(ce.cw.ARCHIVE.read_bytes())
+        _, low, _, multiplier = ce.vertical(stage, winding, ce.adjoint_lines(self.cert["adjoint"]))
+        k = iv.mpf(".999999999")
+        self.assertEqual(ce.upper(low), self.cert["low_band_ub"])
+        self.assertEqual(ce.upper(multiplier), self.cert["high_multiplier_ub"])
+        boundary = low + iv.mpf(multiplier)**2 / (2*k)
+        band = self.cert["energy"]
+        self.assertEqual(ce.upper(boundary), band["boundary_band_ub"])
+        self.assertEqual((band["boundary_band_ub"], band["poisson_spill_ub"]),
+                         ("42443.31598", "2364.26810"))
+        subtotal = Fraction(band["boundary_band_ub"]) + Fraction(band["poisson_spill_ub"])
+        self.assertEqual(subtotal, Fraction("44807.58408"))
+        self.assertLess(subtotal, Fraction("44807.585"))
+        # Independent positive formula for the two L2 pole corrections.
+        total = iv.sqrt(iv.mpf("44807.58408"))
+        for j, row in enumerate(self.cert["projections"]):
+            a, b = j + iv.mpf(".03"), j + iv.mpf(".04")
+            total += iv.mpf(row["projection_ub"])*(b-a) / iv.sqrt(2*a*b*(a+b))
+        self.assertLess((total**2).b, iv.mpf("53003.587"))
+        paper = (ce.sr.ROOT / "paper/hqsw_halfplane_a025_cap.tex").read_text()
+        for text in (self.cert["low_band_ub"], self.cert["high_multiplier_ub"],
+                     "42443.31598+2364.26810=44807.58408<44807.585",
+                     "53003.587+19031.925", "44807.585+19031.925"):
+            self.assertIn(text, paper)
+        for stale in ("26409.724", "42444.777"):
+            self.assertNotIn(stale, paper)
 
     def test_finite_transfer_and_single_tail(self):
         result = ce.energy_bounds(iv.mpf(100), self.cert["projections"], self.ext)

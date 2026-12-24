@@ -54,6 +54,19 @@ class ResolventTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 sr.frozen_system({**self.source["deflation"], key: value})
 
+    def test_rebuild_with_archived_columns(self):
+        from certify_part2_unconditional_morse0 import archived_columns
+        columns = archived_columns(sr.SOURCE)
+        for key, values in zip(("C_u", "C_v"), columns, strict=True):
+            self.assertEqual(values.tolist(), self.source["deflation"][key])
+
+    def test_numeric_types_in_stored_columns(self):
+        data = self.source["deflation"]
+        for value in (True, "1.0", None, float("inf")):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                data["C_u"][0][0] = value
+                sr.frozen_system(data)
+
     def test_exact_gram(self):
         system = sr.frozen_system(self.source["deflation"])
         # One Gaussian at each of two neighboring centers, in the first column.

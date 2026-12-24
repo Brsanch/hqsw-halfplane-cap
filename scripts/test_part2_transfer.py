@@ -10,6 +10,8 @@ import numpy as np
 
 import analytic_iv_bounds as aib
 import check_part2_transfer as transfer
+import certify_part2_lyapunov_riesz as lr
+import part2_zref_deltas as joined
 from part2_integrals import Sums, _pair, span_tables, weighted_norm
 from part2_real_boxes import Box
 from part2_matrix_bounds import replay_contour
@@ -39,6 +41,31 @@ class TransferChecks(unittest.TestCase):
         self.assertGreaterEqual(result.b, 2*iv.mpf(b)-1)
         with self.assertRaises(ValueError):
             aib.eval_cheb_01_box_iv([], [], [], -2, -1)
+
+    def test_velocity_extrema_before_binary_rounding(self):
+        # These endpoints differ by less than one ulp of the binary64 export.
+        step = iv.mpf(2)**-80
+        a, b = 1 + step, 1 + 2*step
+        self.assertEqual(lr.hi(a), lr.hi(b))
+        self.assertEqual(lr.lo(a), lr.lo(b))
+        for cells in ([a, b], [b, a]):
+            self.assertEqual(lr.velocity_extrema(cells), (a.a, b.b))
+
+    def test_velocity_cell_selection(self):
+        cap = json.loads(aib.A025_CERT_PATH.read_bytes())
+        stage = json.loads(transfer.SOURCE.read_bytes())
+        profile = joined.build_ivp_from_zref(cap, joined.build_localized_c3_zref(cap), dps=40)
+        gb = aib.certify_global_profile_bounds_iv(profile, n_sub=120)
+        with patch.object(lr, "velocity_extrema", wraps=lr.velocity_extrema) as select:
+            ball = lr.compute_iv_profile_ball_bounds(
+                dict(cap=cap, ivp=profile, gb=gb, deltas=stage["reference_deltas_iv"]))
+        select.assert_called_once()
+        cells, = select.call_args.args
+        self.assertEqual(len(cells), 4*80 + 120)
+        low, high = lr.velocity_extrema(cells)
+        self.assertTrue(all(low <= x.a and high >= x.b for x in cells))
+        self.assertEqual(lr.lo(low), ball["v_over_x_min_lb"])
+        self.assertEqual(ball["delta_K_op_ub"], stage["ball_perturbation_lr"]["delta_K_op_ub"])
 
     def test_normalized_nonnegative_gram(self):
         m = np.array([[0, 3], [4, 0]], dtype=np.float32)

@@ -118,7 +118,8 @@ def summary(rows):
     require(len(rows) == len(ENDS)-1, "incomplete vertical contour")
     ratios = []
     for a, b, row in zip(ENDS, ENDS[1:], rows):
-        require((row["left"], row["right"]) == (a, b), "wrong segment")
+        require(sr.same_json([row["left"], row["right"]], [float(a), float(b)]),
+                "wrong segment")
         ratios.append(margin(float(a), float(b), row))
     return {"max_relative_error_ub": sr.upper(max(ratios)),
             "worst_segment": ratios.index(max(ratios)), "original_count": 2}
@@ -161,6 +162,14 @@ def reconstruct(stage):
     return space.integrate(profile, system, scales, ENDS, trial, moment)
 
 
+def check_record(cert):
+    # The reference mesh in Theorem 4.8 has 3145 cells. Full replay also
+    # reconstructs the mesh and compares the node count with the archived one.
+    expected = dict(metadata(), quadrature_nodes=3145 * space.ORDER,
+                    segments=cert["segments"], **summary(cert["segments"]))
+    require(sr.same_json(cert, expected), "winding metadata or summary mismatch")
+
+
 def check_bounds(cert, computed):
     count, *values = computed
     require(count == cert["quadrature_nodes"], "changed spatial mesh")
@@ -184,6 +193,7 @@ def make_certificate(computed):
         row = dict(zip(FIELDS, map(coarse, norms), strict=True))
         rows.append(dict(left=float(a), right=float(b), **row))
     cert = dict(metadata(), quadrature_nodes=count, segments=rows, **summary(rows))
+    check_record(cert)
     check_bounds(cert, computed)
     return cert
 
@@ -199,9 +209,7 @@ def verify(bounds, *, full=False, emit=False):
         if emit:
             return make_certificate(reconstruct(stage))
         cert = json.loads(ARCHIVE.read_bytes())
-        require(all(cert[k] == v for k, v in metadata().items()), "winding input mismatch")
-        require(all(cert[k] == v for k, v in summary(cert["segments"]).items()),
-                "winding summary mismatch")
+        check_record(cert)
         if full:
             check_bounds(cert, reconstruct(stage))
         return cert

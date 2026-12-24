@@ -30,11 +30,11 @@
     "weight": "31/25"
   },
   "input_sha256": {
-    "a025_multipanel_cap.json": "596eeda98263d4fc92208f66224a3c46c55a3a7f474a0cc46e93827a8df346d2",
-    "certify_part3_stageb.py": "78f0f7a65b4c5f139d67707a0c3981c92e8c9c218be3e1347035c92f9dce6500",
-    "part2_stageb_energy.json": "53f4bd4147291a8575cbb4c61cb3c6fffd36a70b5745cb9e9d897b185368c427",
-    "part2_stageb_resolvent.json": "a89d296d266b9ebcfbb70a2caa5c37e2343f7a81e1886c8fa560c0d38bb3de29",
-    "part2_stageb_winding.json": "37538fd00ec957a3e1773a9063031bbf714884444270c6ed7c4c0ce2e96bc789"
+    "a025_multipanel_cap.json": "39222e295b7810a346f570a719f06e4381e1ec51a6f114a224aa4a0f54d258ce",
+    "certify_part3_stageb.py": "ac09f0448875554a7b22c1c094315b0e1dd9c56b4cbfd114c5c9179aea0f533f",
+    "part2_stageb_energy.json": "f1f3b948ee1a33b41a6290ff7e4eaa764a11fe7eeafb8feceda75098fff04abd",
+    "part2_stageb_resolvent.json": "acc37caf9a18aab676d753305e841cafe38e60805fb405186c1e6f5129857386",
+    "part2_stageb_winding.json": "738aef02537fe52f317c370e1d5e509d66be3cd4b60377203b4c7c5643bcb779"
   },
   "inputs": "Pointwise enclosure and degree-24 Theorems 4.7-4.9",
   "panel_l1_ub": [

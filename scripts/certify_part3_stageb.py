@@ -232,7 +232,10 @@ def derive(energy):
 
 def verify(energy):
     result = derive(energy)
-    require(result == json.loads(ARCHIVE.read_bytes()), "Part III replay mismatch")
+    # Numeric equality alone accepts bools and floats in integer fields.
+    archived = json.loads(ARCHIVE.read_bytes())
+    require(json.dumps(result, sort_keys=True, allow_nan=False) ==
+            json.dumps(archived, sort_keys=True, allow_nan=False), "Part III replay mismatch")
     return result
 
 

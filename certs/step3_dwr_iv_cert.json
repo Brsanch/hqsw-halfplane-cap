@@ -57,7 +57,7 @@
       "dwr_margin_lb": 0.9999999999079048,
       "M_inv_cert_ub": 5.456507904556384,
       "woodbury_resolvent_ub": 221.54443197365285,
-      "elapsed_sec": 10.925580024719238,
+      "elapsed_sec": 11.126849174499512,
       "woodbury_peeled_ub": 221.54443189024684
     },
     "t_worst_0.12": {
@@ -75,9 +75,9 @@
       "dwr_margin_lb": 0.9999999999038303,
       "M_inv_cert_ub": 5.698792834630997,
       "woodbury_resolvent_ub": 208.5856202426036,
-      "elapsed_sec": 13.385284185409546,
+      "elapsed_sec": 13.622458934783936,
       "woodbury_peeled_ub": 208.58562016866955
     }
   },
-  "total_elapsed_sec": 29.49935269355774
+  "total_elapsed_sec": 29.86947798728943
 }

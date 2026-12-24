@@ -3,14 +3,14 @@
 Certified Stage-B B1 Truncation, Quadrature, Interpolation & Surrogate Error Enclosures
 at p = 24 (P = 69 panels, N = 1725, nq/nq_u/nq_sub = 104/96/88, rho = 5/4) for HQSW alpha = 1/4.
 
-Implements DESIGN_v8_stageB.md §2 and §5 (with D5 §§5.2, 5.3, 7.2-7.4, 8):
+Enclosures for the compression in Section 4 include
   1. Certified block-spectral Gram error G_rig := max_e ||B_{Q,e}^T D_e B_{Q,e} - I||_1^up
      (replaces float G_err; yields ||proj_W D^{-1/2}||_2 <= sqrt(1 + G_rig)).
   2. Common univalent log-x domains for all Krawczyk inversions. The
      argument principle gives existence on the filled ellipses.
   3. Lemma X (|P_l(xi(t))| <= exp(9*pi*l/80) <= 1.4239422^l) & Lemma MK (per-node,
      off-panel certified M_K[i, e'] -> per-entry Q1 injected into F_Knl_rad).
-  4. Exact D5 §7.3 per-entry Q2 on same-branch pairs and
+  4. Exact per-entry Q2 on same-branch pairs and
      source-x substitution Q2-x (r = x_i -/+ w^2) on the 8 join-pair rules (injected into F_Knl_rad).
   5. Direct U_Q(F) - R(F) local Volterra decomposition (nu_loc(e)) with Lemma I-B
      (complex target arcs and a real Riemann cover of the source).
@@ -478,7 +478,7 @@ def _cbox_enclose_dd(
     valid throughout the complex plane:
       1. Direct complex division dd_dir = (x_b - x_a) / dtau wherever |dtau|_lo > 1e-6;
       2. Complex FTC enclosure v_0(x(hull(tau_a, tau_b))) via Krawczyk inversion of the convex
-         tau-hull (100% rigorous in C: tau_a + t*dtau stays inside hull(tau_a, tau_b), so
+         tau-hull (tau_a + t*dtau stays inside hull(tau_a, tau_b), so
          x(tau_a + t*dtau) stays inside Krawczyk's x_hull, and int_0^1 v_0(...) dt lies in the
          convex box v_0(x_hull)) whenever dd_dir is unavailable, non-RHP, or wide from cancellation;
       3. Componentwise intersection where both are available.
@@ -973,7 +973,7 @@ def certify_b1_truncation_v8(
 ) -> dict:
     """
     Compute ALL certified B1 quadrature, interpolation, projection, and surrogate error bounds
-    for Stage B at p = 24, matching DESIGN_v8_stageB.md §§1-2 & §5.
+    for Stage B at p = 24 in Section 4.
     """
     t0 = time.time()
     old_mp, old_iv = mp.dps, iv.dps
@@ -1152,7 +1152,7 @@ def certify_b1_truncation_v8(
             _up(pref_ep * MK_ep)[:, None] * leg_lem_vec[None, :]
         )
 
-    # 5. Exact D5 §7.3 Per-Entry Q2 + Q2-x on the 8 Join Pairs -> Q2_rad_mat (Q, N)
+    # 5. Exact Per-Entry Q2 + Q2-x on the 8 Join Pairs -> Q2_rad_mat (Q, N)
     #    For every near rule (e_row, e_col, side), cover dE_{5/4} in t_u (or t_w) with n_q2_arcs = 16
     #    vectorized across all nq = 104 nodes in e_row!
     Q2_rad_mat = np.zeros((Q, N), dtype=np.float64)
@@ -1323,7 +1323,7 @@ def certify_b1_truncation_v8(
         )
 
     # 6. Lemma I-B (direct arc box-iv on dE_{5/4} + exact real-interval Riemann cover of s in [0, 1])
-    #    & Direct U_Q(F) - R(F) local Volterra norm nu_loc(e) (DESIGN_v8 §2.2-§2.3)!
+    #    & Direct U_Q(F) - R(F) local Volterra norm nu_loc(e).
     nu_loc = np.zeros(P, dtype=np.float64)
     two_gap0_dn = _dn(2.0 * gap0_lb)
     for e in range(P):
@@ -1515,7 +1515,7 @@ def certify_b1_truncation_v8(
 
         def _integrate_join_pair_boxes(side: str) -> list[CBox]:
             """
-            8 join-pair analytic x-form (DESIGN_v8 §2.3(3), R2-doc-1) with shifted cancellation-free r_g:
+            8 join-pair analytic x-form with shifted cancellation-free r_g:
               - left:  r_g = r_b - s*hx_c + s*(1-s)*dw^2, dw = hx_c / (w_hi + w_lo)
               - right: r_g = r_b + s*hx_c - s*(1-s)*dw^2, dw = hx_c / (w_hi + w_lo)
             """
@@ -1756,7 +1756,7 @@ def certify_b1_truncation_v8(
         F2_env_e = _up((_up(U_sm_env_all[e, :] * D_shift_diag) @ V_sm_proj_ub.T) * (1.0 + 16.0 * _EPS))
         M_F_c[e, :] = _up(M_F_c[e, :] + F2_env_e)
 
-    # Local Volterra Lemma I-B bound eta_I_loc (DESIGN_v8 §2.2):
+    # Local Volterra Lemma I-B bound eta_I_loc:
     # ||I_n F_e - F_e||_{L^2(e)} <= sqrt(h_e * pi / 4) * FAC_I * ||M_F_c[e, :]||_2
     # eta_I_loc = proj_norm_ub * sqrt(sum_e nu_loc[e]^2 * ||I_n F_e - F_e||_{L^2(e)}^2)
     panel_MF_l2 = _up(np.linalg.norm(M_F_c, axis=1) * (1.0 + 8.0 * N * _EPS))

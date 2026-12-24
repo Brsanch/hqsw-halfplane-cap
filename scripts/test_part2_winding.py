@@ -20,6 +20,17 @@ class WindingTests(unittest.TestCase):
     def tearDown(self):
         iv.dps, mp.dps = self.old
 
+    def test_published_mesh_and_typed_counts(self):
+        cw.check_record(self.cert)
+        for key, value in (("quadrature_nodes", 251599), ("quadrature_nodes", 251601),
+                           ("columns", "560"), ("original_count", 2.0),
+                           ("radius", 22), ("radius", 24)):
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                cw.check_record({**self.cert, key: value})
+        self.cert["segments"][0]["left"] = False
+        with self.assertRaises(ValueError):
+            cw.check_record(self.cert)
+
     def test_no_gap_or_shortcut(self):
         segments = self.cert["segments"]
         with self.assertRaises(ValueError):

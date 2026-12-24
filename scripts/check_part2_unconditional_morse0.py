@@ -50,7 +50,7 @@ OUT_DIR = Path(os.environ["HQSW_CERT_DIR"]) if os.environ.get("HQSW_CERT_DIR") e
 CERT_JSON = OUT_DIR / "part2_unconditional_morse0_cert.json"
 REPORT_JSON = OUT_DIR / "check_part2_unconditional.json"
 
-# Candidate labels each block may take (input-class discipline, DESIGN_v6_hight §4/§6; IMPL_A_R1 F7c).
+# Candidate labels each block may take (Section 4).
 # b >= ||PTQ||: route W, kappa*Phi_W, adjoint A1/A2 seeded by ||PTP H^k||. d >= ||QTQ||: those plus t_QQ (seeded by
 # h^2 b) and the Q-input adjoint A1/A2 (seeded by h^k c). A c-only label (H2r, H1) is never a b or d bound.
 ALLOWED_B_BY = {"W", "kPhi", "A1", "A2"}
@@ -199,7 +199,7 @@ def run_fast_check() -> None:
     require_scope(report)
     assert cert["piece2_continuum_tail"]["all_cont_closed"] is True
     assert cert["piece2_continuum_tail"]["max_rho_schur_seg"] < 0.95
-    # d >= ||QTQ|| (DESIGN_v5 §4.5). The former max_tpp_seg (t_pp = min(t_pN, t_Np)) bounded QTP, not QTQ.
+    # d >= ||QTQ||. The former max_tpp_seg (t_pp = min(t_pN, t_Np)) bounded QTP, not QTQ.
     assert cert["piece2_continuum_tail"]["max_tQQ_seg"] < 0.90
     assert cert["piece1_outer_half_plane"]["Phi_W_at_Rc_star"] < 0.95
     cs = cert["contour_summary"]
@@ -257,7 +257,7 @@ def run_full_checks() -> None:
     )
     print(f"[C1] SHA-256 provenance: {'PASS' if c1_pass else 'FAIL'}", flush=True)
 
-    # [C2] Tier, uniform segment closure & winding=0 audit, plus the v6 stage-A pins (IMPL_A_R1 F2, F7b-d)
+    # [C2] Tier, uniform segment closure & winding=0 audit, including the block bounds
     v6_pins = v6_stage_a_pins(cert)
     for k, v in v6_pins.items():
         print(f"  [C2 pin] {k}: {'PASS' if v else 'FAIL'}", flush=True)

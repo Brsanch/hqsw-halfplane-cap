@@ -1,14 +1,15 @@
 {
   "tier": "diagnostic",
-  "producer_verified": false,
-  "input_sha256": "ba83edb0434eaa3e2155db8da05998b1adc27c86068bd7c5621cb4382d9847fd",
+  "producer_verified": true,
+  "input_sha256": "081b11f4a12c038a693a95b19d910ec57e563efba609ad45dae7e199efc19548",
   "verdict": "DIAGNOSTIC_PASS",
   "box_verdict": "ALPHA_BOX_DIAGNOSTIC_PASS",
   "checks": {
     "available_source_hashes": {
       "pass": true,
       "verified": [
-        "box_anchor50.json"
+        "box_anchor50.json",
+        "certify_part1_alpha_box.py"
       ]
     },
     "lossless_decode_and_identities": {
@@ -139,5 +140,5 @@
       }
     }
   },
-  "elapsed_sec": 181.2016670703888
+  "elapsed_sec": 151.44400930404663
 }

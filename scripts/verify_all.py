@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-from spectral_scope import VERDICT, require_scope
 import math
 import sys
 import time
@@ -20,6 +19,11 @@ from fractions import Fraction
 from pathlib import Path
 from mpmath import iv, mp
 from mpmath.libmp import to_float, round_ceiling, round_floor
+
+from archive_manifest import verify as verify_manifest
+from hqsw_interval import decode as decode_iv_tuple
+from spectral_scope import VERDICT, require_scope
+from skeptic_part2_continuum_morse0 import require_diagnostic_scope
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CERT_DIR = REPO_ROOT / "certs"
@@ -75,15 +79,6 @@ def check_a025_lean_constants(cap: dict) -> None:
         num, den = int(lr[key][0]), int(lr[key][1])
         if den <= 0 or _eval_lean_rat_expr(expr) != Fraction(num, den):
             raise AssertionError(f"A025Reduction.lean constant {key} = {expr} differs from certified lean_rationals {lr[key]}")
-
-
-def decode_iv_tuple(pair) -> iv.mpf:
-    lo_t, hi_t = pair
-    def _ft(t):
-        s, m, e, _ = t
-        v = mp.ldexp(mp.mpf(m), int(e))
-        return -v if s else v
-    return iv.mpf([_ft(lo_t), _ft(hi_t)])
 
 
 def require_strict_int(val, label: str) -> int:
@@ -368,6 +363,8 @@ def main():
     if not __debug__:
         raise RuntimeError("verification requires Python assertions")
     t0 = time.time()
+    checked = verify_manifest(REPO_ROOT)
+    print(f"[PASS] SHA-256 manifest verified ({checked} files pinned in certs/SHA256SUMS.txt)")
     mp.dps = 70
     iv.dps = 60
 
@@ -434,12 +431,11 @@ def main():
 
     # 4. Part-II Hybrid Continuum Morse=0 Certificate (v1.0 archived baseline)
     p2 = json.loads((CERT_DIR / "part2_continuum_morse0_cert.json").read_text())
-    assert p2["verdict"] == "CERTIFIED_CONTINUUM_MORSE0_PASS"
     assert a025_sha == p2["input_hashes"]["a025_multipanel_cap.json"]
     assert seed_sha == p2["input_hashes"]["step1_multipanel_newton50.json"]
     iv.dps = 50
     sk2 = json.loads((CERT_DIR / "skeptic_part2_continuum.json").read_text())
-    assert sk2["skeptic_verdict"] == "SKEPTIC_PASS_4_OF_4"
+    require_diagnostic_scope(p2, sk2)
     assert sk2["hashes"]["part2_continuum_morse0_cert.json"] == hashlib.sha256(
         (CERT_DIR / "part2_continuum_morse0_cert.json").read_bytes()
     ).hexdigest()
@@ -457,14 +453,12 @@ def main():
     assert bnd2["outer_T_ub_at_sigma0"] < 1.0 and bnd2["outer_T_ub_at_Tc"] < 1.0
     w_mag = math.ceil(max(abs(float(w_iv.a)), abs(float(w_iv.b))) * 1e7) / 1e7
     print(
-        f"[DIAGNOSTIC] Part 2 archived v1.0 hybrid baseline: winding_iv=[-{w_mag:.3e}, +{w_mag:.3e}], "
+        f"[DIAGNOSTIC] Historical degree-27 hybrid with unverified assumptions: winding_iv=[-{w_mag:.3e}, +{w_mag:.3e}], "
         f"max_rho_Schur<={math.ceil(cs2['max_continuum_rho_schur'] * 1e4) / 1e4:.4f}"
     )
 
-    # 5. Stage B arithmetic under the two analytic assumptions in Section 4.
+    # 5. Section 4, degree-24 calculation. Reject incomplete inputs before replay.
     p2u = json.loads((CERT_DIR / "part2_unconditional_morse0_cert.json").read_text())
-    # A stage-A certificate lists its UNCERTIFIED(v6-stage-B) inputs and is not an interval CAP (IMPL_A_R1 F2).
-    # Checked first so the failure names its cause (IMPL_A_R2 R2-4).
     assert p2u.get("uncertified_stage_B") == [], "Part-II cert is stage A (uncertified inputs listed)"
     assert p2u["tier"] == "interval_cap"
     assert p2u["verdict"] == VERDICT
@@ -489,7 +483,7 @@ def main():
     assert p2u["piece3_interval_quadrature"]["max_rump_eps_det"] < 1e-3
     assert p2t["all_cont_closed"] is True
     assert p2t["max_rho_schur_seg"] < .95
-    assert p2t["max_tQQ_seg"] < 0.90  # d >= ||QTQ|| (DESIGN_v5 §4.5); replaces max_tpp_seg
+    assert p2t["max_tQQ_seg"] < 0.90  # d >= ||QTQ||
     assert csu["max_seg_contraction"] < .65
     assert csu["max_arc_seg_contraction"] < .45
     assert require_strict_int(csu["winding_count"], "winding_count") == 0
@@ -764,20 +758,6 @@ def main():
     assert require_strict_int(sk3_rv["n_modulation_params"], "sk3.n_modulation_params") == n_mod_3
     assert require_strict_int(sk3_rv["codimension"], "sk3.codimension") == codim_3 == 0
     print("[CONDITIONAL PASS] Part 3b Cross-Check Report: SKEPTIC_PART3_NONLINEAR_BLOWUP_CONDITIONAL_PASS")
-
-    # 9. Verify release SHA-256 manifest
-    manifest = CERT_DIR / "SHA256SUMS.txt"
-    assert manifest.exists(), "Missing certs/SHA256SUMS.txt"
-    checked = 0
-    for line in manifest.read_text().splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        expected_hex, rel_path = line.split("  ", 1)
-        actual_hex = hashlib.sha256((CERT_DIR.parent / rel_path).read_bytes()).hexdigest()
-        assert actual_hex == expected_hex, f"SHA-256 mismatch for {rel_path}"
-        checked += 1
-    print(f"[PASS] SHA-256 manifest verified ({checked} files pinned in certs/SHA256SUMS.txt)")
 
     print(f"\nALL_ARITHMETIC_CHECKS_PASSED_WITH_STATED_ASSUMPTIONS ({time.time() - t0:.2f}s)")
 

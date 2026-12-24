@@ -739,6 +739,12 @@ def _far_eta_subpanels_x_lt_4(x_iv: iv.mpf, beta_iv: iv.mpf, d0_pow: int = 10) -
     return list(zip(clean[:-1], clean[1:]))
 
 
+def _rule_key(rule):
+    """Cache the exact quadrature rule, including all node and weight endpoints."""
+    nodes, weights = rule
+    return tuple((x._mpi_, w._mpi_) for x, w in zip(nodes, weights, strict=True))
+
+
 _FAR_XLT3_CACHE: dict = {}
 
 
@@ -752,7 +758,7 @@ def _get_far_xlt3_table(p_iv: iv.mpf, Nf: int, gl32, gl18, C_hp: iv.mpf):
     xg18, wg18 = gl18
     if 2 * len(xg18) - 1 < Nf:
         raise ValueError(f"Micro-collar GL rule too low for Nf={Nf}: 2*{len(xg18)}-1 < {Nf}")
-    key = (prec, p_iv._mpi_, C_hp._mpi_, Nf, len(xg32), xg32[0]._mpi_, len(xg18), xg18[0]._mpi_)
+    key = (prec, p_iv._mpi_, C_hp._mpi_, Nf, _rule_key(gl32), _rule_key(gl18))
     cached = _FAR_XLT3_CACHE.get(key)
     if cached is not None:
         return cached
@@ -798,7 +804,7 @@ def _get_far_ytarget_ab_table(p_iv: iv.mpf, gl32, gl18):
     prec = iv.prec
     xg32, wg32 = gl32
     xg18, wg18 = gl18
-    key = (prec, p_iv._mpi_, len(xg32), xg32[0]._mpi_, len(xg18), xg18[0]._mpi_)
+    key = (prec, p_iv._mpi_, _rule_key(gl32), _rule_key(gl18))
     cached = _FAR_YTARGET_AB_CACHE.get(key)
     if cached is not None:
         return cached
@@ -1481,7 +1487,7 @@ def _get_far_dual_p_xlt3_table(p_dual: DualIV, a4_iv: list[iv.mpf], gl32, gl18, 
         raise ValueError(f"Micro-collar GL rule too low for deg(a4)={len(a4_iv)-1}: 2*{len(xg18)}-1 < {len(a4_iv)-1}")
     key = (
         prec, p_dual.v._mpi_, p_dual.d._mpi_, C_hp._mpi_,
-        tuple(c._mpi_ for c in a4_iv), len(xg32), xg32[0]._mpi_, len(xg18), xg18[0]._mpi_,
+        tuple(c._mpi_ for c in a4_iv), _rule_key(gl32), _rule_key(gl18),
     )
     cached = _FAR_DUAL_P_XLT3_CACHE.get(key)
     if cached is not None:
@@ -1526,7 +1532,7 @@ _FAR_DUAL_P_YTARGET_AB_CACHE: dict = {}
 def _get_far_dual_p_ytarget_ab_table(p_dual: DualIV, gl32):
     prec = iv.prec
     xg32, wg32 = gl32
-    key = (prec, p_dual.v._mpi_, p_dual.d._mpi_, len(xg32), xg32[0]._mpi_)
+    key = (prec, p_dual.v._mpi_, p_dual.d._mpi_, _rule_key(gl32))
     cached = _FAR_DUAL_P_YTARGET_AB_CACHE.get(key)
     if cached is not None:
         return cached
@@ -2517,7 +2523,7 @@ _COMPLEX_FAR_ETA_CACHE: dict = {}
 
 def _get_complex_far_eta_table(p_iv: iv.mpf, a4_vec: list[iv.mpf], C_hp: iv.mpf):
     prec = iv.prec
-    key = (prec, p_iv._mpi_, C_hp._mpi_, len(a4_vec), a4_vec[0]._mpi_, a4_vec[-1]._mpi_)
+    key = (prec, p_iv._mpi_, C_hp._mpi_, tuple(c._mpi_ for c in a4_vec))
     cached = _COMPLEX_FAR_ETA_CACHE.get(key)
     if cached is not None:
         return cached
@@ -4097,7 +4103,7 @@ def compute_rigorous_F_and_Ytail_iv(z_bar: list[iv.mpf], edges: list[iv.mpf], N_
         tau_q = iv.sqrt(iv.mpf(2) / (iv.pi * Nov)) * iv.mpf(Ep_L2.b)
         tau_panels.append(iv.mpf(tau_q.b))
 
-        # For k = N_q + 1 .. Nov: |Phi_hat_{q,k}| = |(-1)^k p_{q,k} + (2/pi)*int_0^pi E_q cos(k*th) dth|
+        # For k = N_q + 1 .. Nov: |Phi_hat_{q,k}| = |(-1)^k (p_{q,k} + (2/pi)*int_0^pi E_q cos(k*th) dth)|
         # Note by Bessel's inequality on E'_q, sum_{k = N_q + 1}^{Nov} |(2/pi) int E_q cos(k*th)|
         # <= sqrt(sum_{k=N_q+1}^{Nov} 1/k^2) * sqrt(2/pi) * ||E'_q||_{L^2} <= sqrt(2/(pi*N_q)) * ||E'_q||_{L^2}.
         tail_mid_p = sum((abs(p_cos_q[k]) for k in range(Nm + 1, Nov + 1)), iv.mpf(0))

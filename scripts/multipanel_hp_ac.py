@@ -20,8 +20,6 @@ import numpy as np
 from scipy.special import roots_jacobi, roots_legendre, gamma as Gamma
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from multipanel_f64 import MultiPanelHP, cheb_T, c0_const, C_hp_const, lobatto_01, dct_lobatto_mat
 
 
@@ -188,7 +186,17 @@ class MultiPanelHPAc(MultiPanelHP):
 
 
 def seed_from_clean(mp_hp: MultiPanelHPAc):
-    from hqsw_halfplane_clean import solve_hp_clean  # optional initial seed generator
+    """Optional historical search. The pointwise proof starts with frozen coordinates."""
+    try:
+        from hqsw_halfplane_clean import solve_hp_clean
+    except ModuleNotFoundError as error:
+        if error.name != "hqsw_halfplane_clean":
+            raise
+        raise RuntimeError(
+            "The exploratory seed generator requires hqsw_halfplane_clean, which is "
+            "outside this archive. Use certify_part1_pointwise_a025.py to reconstruct "
+            "the profile enclosure from the supplied exact dyadics."
+        ) from error
     sol = solve_hp_clean(mp_hp.alpha, N=48, max_iter=50, tol=1e-13)
     a48 = sol["a"]
     p0 = float(sol["p"])

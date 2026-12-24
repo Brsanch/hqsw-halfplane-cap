@@ -17,7 +17,7 @@ The historical filename is retained for compatibility.
             Graded tau-mesh pinning all 4 profile junctions x in {0.05, 0.25, 1.0, 4.0}.
             Proved Legendre Poincare constants (v6 stage A, exact rationals exported upward):
               C_1^SL(p) = 1/(2 sqrt((p+1)(p+2))),  C_2^CS(p) = (1/4) (max_{j>=p-1} r(j))^{1/2}  (p = 24),
-            with block bounds b, c, d from DESIGN_v6_hight (adjoint Theorems A1/A2, H2r with the exact tent Lemma T/T*),
+            with block bounds b, c, d from Section 4 (adjoint Theorems A1/A2, H2r with the exact tent Lemma T/T*),
             causal + analytic Schur/HS bounds on Q_lo (x < x_min) and Q_hi (x > x_max)
             and either Schur closure or simultaneous weighted contraction on each segment.
   [Piece 3] Certified Interval Quadrature Enclosure of T_NN(z):
@@ -37,6 +37,7 @@ Outputs: part2_unconditional_morse0_cert.json
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 from spectral_scope import VERDICT, spectral_scope
@@ -721,7 +722,7 @@ def build_graded_tau_system(prof: dict, ivp: dict, eval_prof, tau_breaks: np.nda
 
     def attach_b1_radii(b1_res: dict) -> None:
         """
-        D5 §5.3 / v8 §2.0 radius injection:
+        Entrywise radius terms for the Section 4 quadrature:
         Inject certified Q1 + Q2 quadrature radii into F_Knl_rad, V_sm_proj GL-104 error into F2_rad,
         Q3 carry error into pi_r, and eta_V2 local GL-88 error into loc_r.
         """
@@ -846,8 +847,7 @@ def certify_quadrature_truncation_bernstein(sys_d: dict, prof: dict, eval_prof) 
 
 
 # =====================================================================================================================
-# v6 stage A (hqsw-notes: DESIGN_v6_hight.md, DESIGN_v5_p24.md §3-§4, DESIGN_v6_schur2.md §4.4a/§5.0).
-# Block names (DESIGN_v5 §4.0): alpha >= ||PTP||, b >= ||PTQ|| = ||QT*P||, c >= ||QTP|| = ||PT*Q||, d >= ||QTQ||.
+# Section 4 block norms: alpha >= ||PTP||, b >= ||PTQ|| = ||QT*P||, c >= ||QTP|| = ||PT*Q||, d >= ||QTQ||.
 # Every candidate inside a min below is commented with the operator norm it bounds and the input class it is valid for.
 # =====================================================================================================================
 from fractions import Fraction
@@ -866,7 +866,7 @@ def _sqrt_frac_up(q: Fraction) -> float:
 
 
 def legendre_poincare_constants(p: int, j_exact: int = 400) -> dict:
-    """Proved panelwise Legendre-Poincare constants (DESIGN_v4_ii_regularity §4.4.1, DESIGN_v5_p24 §3).
+    """Proved panelwise Legendre-Poincare constants (Section 4).
 
     ||w - Pi_p w||_e <= C1 h_e ||w'||_e  with C1 = C1^SL(p) = 1/(2 sqrt((p+1)(p+2)));
     ||w - Pi_p w||_e <= C2 h_e^2 ||w''||_e with C2 = C2^CS(p) = (1/4) (max_{j >= p-1} r(j))^{1/2},
@@ -899,7 +899,7 @@ def legendre_poincare_constants(p: int, j_exact: int = 400) -> dict:
     C1 = _sqrt_frac_up(c1_sq)
     C2 = _sqrt_frac_up(c2_sq)
     assert Fraction(C1) ** 2 >= c1_sq and Fraction(C2) ** 2 >= c2_sq
-    if p == 24:  # pins from DESIGN_v5_p24 §3 (p = 24 baseline)
+    if p == 24:  # degree-24 baseline
         assert c1_sq == Fraction(1, 2600) and j_star == 25 and r_max == Fraction(41744, 17461150245)
     return {"C1": C1, "C2": C2, "C1_sq_exact": str(c1_sq), "C2_sq_exact": str(c2_sq), "r_max_j": j_star,
             "r_max_exact": str(r_max), "j_exact_max": J, "tail_majorant_at_J_plus_1": str(M_tail)}
@@ -921,7 +921,7 @@ def build_piece2_continuum(
     """Piece 2 block bounds b, c, d and the node/segment Schur predicates (v8 Stage B).
 
     Returns the node evaluator, the segment check and the z-independent constants. Every bound is for the
-    reference operator T_ref (on exact localized C^3 z_ref) and gets + eps_prof(Re z, |z|) once (DESIGN_v5 §4.6).
+    reference operator T_ref (on exact localized C^3 z_ref) and gets + eps_prof(Re z, |z|) once.
     """
     eval_Phi = p1["eval_Phi_W"]
     tau_breaks = sys_d["tau_breaks"]
@@ -948,7 +948,7 @@ def build_piece2_continuum(
     t_Np_lo = aib.fl_up(iv.mpf(norms["Kdef_Qlo_ub"]) * R0_ub)  # >= ||T Q_lo|| = ||Q_lo T*||   (every input)
     t_Np_hi = aib.fl_up(iv.mpf(norms["Kdef_Qhi_ub"]) * R0_ub)  # >= ||T Q_hi|| = ||Q_hi T*||   (every input)
     t_pN_lo = aib.fl_up(iv.mpf(norms["Qlo_Kdef_ub"]) * R0_ub)  # >= ||Q_lo T||  (causality; every input)
-    # c_hi^{cert} (DESIGN_v6_schur2 §4.4a, §5.0 P1/P2): Qhi_prop_ub is the corrected phase-free absolute functional.
+    # c_hi^{cert}: Qhi_prop_ub is the corrected phase-free absolute functional.
     t_pN_hi = aib.fl_up(iv.mpf(norms["Qhi_Kdef_ub"]) * R0_ub + norms["Qhi_prop_ub"])  # >= ||Q_hi T|| (every input)
     # Explicit low-side inflow, only in the PP compression error.
     iota = norms["inflow"]["iota_ub"]
@@ -959,13 +959,13 @@ def build_piece2_continuum(
     def _tails_pN(x: float) -> float:
         return aib.fl_up(iv.sqrt(iv.mpf(x)**2 + iv.mpf(t_pN_lo)**2 + iv.mpf(t_pN_hi)**2))
 
-    # ---- route W (D5 §4.3 with Lemma T* far part): t_Np^W >= ||T Q|| (all outputs) >= ||PTQ||, ||QTQ||; z-free ----
+    # ---- route W (far part of the adjoint estimate): t_Np^W >= ||T Q|| (all outputs) >= ||PTQ||, ||QTQ||; z-free ----
     # Operator: ||TQ|| <= ||Q K* W0^-1||/sqrt(gap0); near = n*(delta) (L^2 bound, no Poincare), far = C1 x Lemma T*.
     tNpW_by_delta = Kv["route"]
     d_W = min(tNpW_by_delta, key=lambda d: tNpW_by_delta[d])
     t_Np_W = _tails_Np(tNpW_by_delta[d_W])
 
-    # ---- Theorem A1/A2 constants (adjoint closures, DESIGN_v6_hight §4); z-independent ----
+    # ---- Theorem A1/A2 constants (adjoint bounds); z-independent ----
     ca1, ca2 = Kv["ca1"], Kv["ca2"]
     g0_1, g0_2, g1z = Kv["g0_1"], Kv["g0_2"], Kv["g1z"]
     G1, NS = Kv["G1"], Kv["NS"]
@@ -994,7 +994,7 @@ def build_piece2_continuum(
             return math.inf
         return _tails_Np(C1 * (t_abs * N1 + g0_1) / (1.0 - a))
 
-    # ---- forward Theorem H2r with Lemma T (D §4.4.2; DESIGN_v5 §4.5; DESIGN_v6_hight §5) ----
+    # ---- forward Theorem H2r with Lemma T ----
     K2s_H2, dfwd = Kv["K2s_H2"], Kv["dfwd"]
     A1s, AHs = Kv["A1s"], Kv["AHs"]
     H2_Ksm, H2_dKsm = norms["H2_Ksm_hs_ub"], norms["H2_dKsm_ub"]
@@ -1072,7 +1072,7 @@ def build_piece2_continuum(
         else:
             eps_tr = p3_trunc["eval_eps_trunc"](abs(z))
         eps_p = eps_prof_fn(-0.035, vertical_radius(t_val))
-        # e_k (D5 §4.6 / v8 §2.0) = eps_rnd (incl. Q1/Q2/Vsm/Q3/V2) + eps_tr (eta_I_loc + eta_Q4) + eps_B + eps_prof + iota.
+        # e_k = eps_rnd (incl. Q1/Q2/Vsm/Q3/V2) + eps_tr (eta_I_loc + eta_Q4) + eps_B + eps_prof + iota.
         # LU phase intervals include rounding and truncation. The polygon
         # transfer separately pays the entire PP error, including inflow.
         eps_fro_pad = aib.fl_up(iv.mpf(eps_rnd) + eps_tr)
@@ -1102,7 +1102,7 @@ def build_piece2_continuum(
             rho_c = 0.0
             cont_ok = True
         else:
-            # Plain Schur predicate (DESIGN_v5 §4.6, DESIGN_v6_hight §6): d < 0.90 and inv*b*c/(1 - d) < 0.95.
+            # Plain Schur predicate: d < 0.90 and inv*b*c/(1 - d) < 0.95.
             rho_c = aib.fl_up(iv.mpf(inv_ub)*b*c/(1-iv.mpf(d))) if d < 1.0 else math.inf
             cont_ok = bool((d < 0.90) and (rho_c < 0.95))
         return {
@@ -1116,13 +1116,13 @@ def build_piece2_continuum(
         }
 
     def check_vert_segment(na: dict, nb: dict):
-        """Plain-form segment predicate (DESIGN_v6_hight §6): only PP quantities are transported (inv, H^k PTP, PTP H^k);
+        """Plain-form segment predicate: only PP quantities are transported (inv, H^k PTP, PTP H^k);
         b_seg, c_seg, d_seg are recomputed at the segment-extreme arguments (sup|t| = t_b, sup|z| = |z_b|, Phi_W at t_a)
         from the transported seeds; d_seg's Q-input seeds are h^2 b_seg and h^k c_seg."""
         dz_half = aib.fl_up(abs(iv.mpf(nb["t"]) - na["t"])/2)
-        # T_PN_max >= sup ||T P|| uses c (P-input block, corrected c_hi; DESIGN_v6_schur2 §5.0 P1).
+        # T_PN_max >= sup ||T P|| uses c (P-input block, corrected c_hi).
         T_PN_max = max(na["T_fro"] + na["eps_tot"] + na["t_pN"], nb["T_fro"] + nb["eps_tot"] + nb["t_pN"])
-        # Certified rho_* = 1 / min(gap0^ref, gap0^{*,lb}) in rem_2 (DESIGN_v6_schur2 §6.1, §5.0 P3).
+        # Certified rho_* = 1 / min(gap0^ref, gap0^{*,lb}) in rem_2.
         rem_2 = mb.interpolation_remainder(na["t"], nb["t"], rho_star, aib.fl_up(aib.fl_up(T_PN_max)))
         inv_end_max = max(na["inv_ub"], nb["inv_ub"])
 
@@ -1182,8 +1182,20 @@ def build_piece2_continuum(
             "consts": consts, "kernels": Kv, "C1": C1, "C2": C2, "kappa_W0": kappa_W0, "iota": iota, "h_max": h_max}
 
 
+def archived_columns(path):
+    """Use only the proposed columns. All operator bounds are computed afresh."""
+    from part2_stageb_resolvent import frozen_system
+    system = frozen_system(json.loads(path.read_bytes())["deflation"])
+    return system["C_u"], system["C_v"]
+
+
 def main():
-    _refuse_stage_a_in_tracked_certs()  # fail fast, before the run (IMPL_A_R1 F2)
+    parser = argparse.ArgumentParser(description="Rebuild the degree-24 contour for the current profile.")
+    parser.add_argument("--fixed-deflation", type=Path, metavar="JSON",
+                        help="reuse the Gaussian columns of a previous degree-24 record instead of fitting")
+    args = parser.parse_args()
+    fixed = archived_columns(args.fixed_deflation) if args.fixed_deflation is not None else None
+    _refuse_stage_a_in_tracked_certs()
     t_start = time.time()
     print("=== 1. Building Exact Localized C^3 Reference Profile z_ref & Global Bounds on [0, inf] ===", flush=True)
     cap_path = TRACKED_CERT_DIR / "a025_multipanel_cap.json"
@@ -1243,7 +1255,8 @@ def main():
     nq_sub = 88
 
     print(f"\n=== 2. Building Certified Tau-Coordinate System (P={len(tau_breaks)-1}, p={p_deg}, N={(len(tau_breaks)-1)*(p_deg+1)}) ===", flush=True)
-    sys_d = build_graded_tau_system(prof, ivp, eval_prof, tau_breaks, p_deg=p_deg, nq=nq, nq_u=nq_u, nq_sub=nq_sub)
+    sys_d = build_graded_tau_system(prof, ivp, eval_prof, tau_breaks, p_deg=p_deg,
+                                    nq=nq, nq_u=nq_u, nq_sub=nq_sub, fixed_F2=fixed)
     N = sys_d["N"]
     print(
         f"  Built in {sys_d['build_sec']:.2f}s: G_err={sys_d['G_err']:.2e}, G_rig={sys_d['G_rig']:.2e}, "
@@ -1267,7 +1280,7 @@ def main():
     print(f"  Piece 1: CERTIFIED R_c* = {R_c_star:.1f} where Phi_W(R_c*) = {p1['Phi_W_at_Rc_star']:.4f} < 0.95 (40-digit iv)!", flush=True)
     print(f"  Piece 2 tails: Qlo_K={norms['Qlo_Kdef_ub']:.4e}, K_Qlo={norms['Kdef_Qlo_ub']:.4e}, Qhi_K={norms['Qhi_Kdef_ub']:.4e}, Qhi_prop={norms['Qhi_prop_ub']:.4e}", flush=True)
 
-    # Derived Lemma P profile perturbation bound across B_{r_ref}(z_ref) (DESIGN_v5_p24 §6.3, DESIGN_v8_stageB §3)
+    # Derived Lemma P profile perturbation bound across B_{r_ref}(z_ref) (Section 4)
     # Both terms already include the two infinite collars. The
     # complementary projections enter the panel bounds separately.
     kappa_K_ub = aib.fl_up(iv.mpf(norms["K134_minus_F2_hs_ub"]) + norms["K2_schur_ub"])
@@ -1659,7 +1672,7 @@ def main():
             "max_rho_schur_cont": max_rho_cont if math.isfinite(max_rho_cont) else None,
             "max_rho_schur_seg": max_rho_seg if math.isfinite(max_rho_seg) else None,
             "max_tQQ_seg": max_tQQ_seg if math.isfinite(max_tQQ_seg) else None,
-            "QQ_block_bound": "v6 (DESIGN_v6_hight §4, §6): b = min(t_Np^W, kappa_W0*Phi_W, b^{A1}, b^{A2}) + eps_prof (||PTQ||; A1/A2 seeded by ||PTP H^k||); c = min(H2r[Lemma T], H1, kappa_W0*Phi_W) + eps_prof (||QTP||; seeded by ||H^k PTP||; c_hi corrected); d = min(t_Np^W, kappa_W0*Phi_W, t_QQ^{H2}[N2^Q = h_max^2*b_ref], d^{A1}[h c_ref], d^{A2}[h^2 c_ref]) + eps_prof (||QTQ||). max_tQQ_seg is d over Schur-route segments only. The deprecated t_pp = min(t_pN, t_Np) bounded QTP, not QTQ.",
+            "QQ_block_bound": "Section 4: b = min(t_Np^W, kappa_W0*Phi_W, b^{A1}, b^{A2}) + eps_prof (||PTQ||; A1/A2 seeded by ||PTP H^k||); c = min(H2r[Lemma T], H1, kappa_W0*Phi_W) + eps_prof (||QTP||; seeded by ||H^k PTP||; c_hi corrected); d = min(t_Np^W, kappa_W0*Phi_W, t_QQ^{H2}[N2^Q = h_max^2*b_ref], d^{A1}[h c_ref], d^{A2}[h^2 c_ref]) + eps_prof (||QTQ||). max_tQQ_seg is d over Schur-route segments only. The deprecated t_pp = min(t_pN, t_Np) bounded QTP, not QTQ.",
             "vert_nodes_table": [
                 {"t": nd["t"], "phi_w": nd["phi_w"], "inv_ub": nd["inv_ub"], "eps_tot": nd["eps_tot"], "eps_rump": nd["eps_rump"],
                  "b": nd["t_Np"], "c": nd["t_pN"], "d": nd["t_QQ"], "b_by": nd["b_by"], "c_by": nd["c_by"],
