@@ -1,10 +1,14 @@
 # hqsw-halfplane-cap
 
-> Preprint. Bryan Sanchez, independent researcher (https://orcid.org/0009-0000-6080-5407). Working draft. Section 4 derives the weighted K2 comparison and transfer from the joined reference for the degree-24 computer-assisted proof.
+> Preprint. Bryan Sanchez, independent researcher (https://orcid.org/0009-0000-6080-5407). Version 3.0.0. Section 4 derives the weighted K2 comparison and transfer from the joined reference for the degree-24 computer-assisted proof.
 >
-> Nonlinear Stability and Finite-Time Blowup for the Half-Plane 1D Generalized SQG Equation at α=1/4: A Computer-Assisted Proof. Revised preprint, December 2026. Cite development version 3.0.0.dev1 by Git commit. The authorship and manuscript metadata are in CITATION.cff. The old profile enclosure, uniform box and dependent spectral claims in v1.0.0, v1.0.1, v1.0.2, v2.0.0 and v2.0.1 are withdrawn. The superseded preprint (https://zenodo.org/records/24661925) and software (https://zenodo.org/records/24640947) use the earlier center.
+> Nonlinear Stability and Finite-Time Blowup for the Half-Plane 1D Generalized SQG Equation at α=1/4: A Computer-Assisted Proof. Revised preprint, December 2026. Cite https://doi.org/10.5281/zenodo.25614706 and use release v3.0.0. The authorship and manuscript metadata are in CITATION.cff. The old profile enclosure, uniform box and dependent spectral claims in v1.0.0, v1.0.1, v1.0.2, v2.0.0 and v2.0.1 are withdrawn. The superseded preprint (https://zenodo.org/records/24661925) and software (https://zenodo.org/records/24640947) use the earlier center.
 >
 > Hou, Qin, Sire and Wu proved existence of finite-time self-similar blowup throughout 0 < alpha < 1/2 (https://doi.org/10.3934/dcds.2026111, Theorem 1.2). Identification of the enclosed profile with theirs remains open. Theorem 5.7 gives nonlinear stability and finite-time slope blowup using the enclosed profile and the degree-24 computational inputs.
+
+## Use of AI
+
+The author worked with AI assistants on the research question, literature review, numerical experiments, analysis and writing. Claude Code and Codex helped develop the arguments, implement and test the verification code, and revise the manuscript. Gemini examined an earlier draft and the interior invertibility argument.
 
 ## Target Problem
 - Model: One-dimensional reduction of the inviscid generalized Surface Quasi-Geostrophic (1D-gSQG) equation on the upper half-plane at exponent alpha = 1/4, as studied in Hou, Qin, Sire, and Wu, "Self-similar blow-up profile for the one-dimensional reduction of generalized SQG with infinite energy" (arXiv:2603.11301, 2026).

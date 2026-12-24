@@ -1,6 +1,6 @@
 [project]
 name = "hqsw-halfplane-cap"
-version = "3.0.0.dev1"
+version = "3.0.0"
 description = "Nonlinear Stability and Finite-Time Blowup for the Half-Plane 1D Generalized SQG Equation at α=1/4: A Computer-Assisted Proof. Preprint."
 authors = [{ name = "Bryan Sanchez" }]
 readme = "README.md"
@@ -13,5 +13,7 @@ dependencies = [
 ]
 
 [project.urls]
+Preprint = "https://doi.org/10.5281/zenodo.25614706"
+Release = "https://github.com/Brsanch/hqsw-halfplane-cap/releases/tag/v3.0.0"
 ORCID = "https://orcid.org/0009-0000-6080-5407"
 Repository = "https://github.com/Brsanch/hqsw-halfplane-cap"

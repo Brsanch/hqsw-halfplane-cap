@@ -1,5 +1,5 @@
 name = "hqsw_tail_lemma"
-version = "3.0.0-dev.1"
+version = "3.0.0"
 keywords = ["math", "hqsw", "mellin", "tail-lemma", "cap"]
 defaultTargets = ["HQSWTailLemma"]
 

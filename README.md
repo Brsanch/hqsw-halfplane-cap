@@ -4,13 +4,13 @@
 
 Bryan Sanchez, independent researcher ([ORCID](https://orcid.org/0009-0000-6080-5407)).
 
-**Working draft, version 3.0.0.dev1.** Cite this revision by its Git commit. The manuscript, code and numerical evidence must come from the same commit. The earlier [preprint](https://zenodo.org/records/24661925) and [software](https://zenodo.org/records/24640947) are superseded. This draft has no version DOI.
+**Version 3.0.0.** Cite the [preprint](https://doi.org/10.5281/zenodo.25614706) and use the manuscript, code and numerical evidence from [release v3.0.0](https://github.com/Brsanch/hqsw-halfplane-cap/releases/tag/v3.0.0) together. The earlier [preprint](https://zenodo.org/records/24661925) and [software](https://zenodo.org/records/24640947) are superseded.
 
 **Correction to earlier releases.** We withdraw the $1.2\times10^{-12}$ profile enclosure, the uniform parameter enclosure and all spectral conclusions relying on those inputs in v1.0.0, v1.0.1, v1.0.2, v2.0.0 and [v2.0.1](https://zenodo.org/records/24640947). See the [earlier manuscript](https://github.com/Brsanch/hqsw-halfplane-cap/blob/v2.0.1/paper/hqsw_halfplane_a025_cap.tex). The present proof treats only $\alpha=1/4$ at a rebuilt center. The nearby parameter box excludes $1/4$ and remains a diagnostic. The earlier internal draft numbered 3.0.0 also used a superseded enclosure.
 
 This revision accompanies the preprint
 
-> B. Sanchez, *Nonlinear Stability and Finite-Time Blowup for the Half-Plane 1D Generalized SQG Equation at α=1/4: A Computer-Assisted Proof* (2026, revised preprint).
+> B. Sanchez, *Nonlinear Stability and Finite-Time Blowup for the Half-Plane 1D Generalized SQG Equation at α=1/4: A Computer-Assisted Proof* (2026, revised preprint), [10.5281/zenodo.25614706](https://doi.org/10.5281/zenodo.25614706).
 
 Existence of a finite-time self-similar blowup solution for the half-plane 1D-gSQG reduction, for every $\alpha \in (0, 1/2)$, is due to [Hou, Qin, Sire, and Wu](https://doi.org/10.3934/dcds.2026111), [Theorem 1.2](https://arxiv.org/html/2603.11301v1). At $\alpha = 1/4$ this archive studies an enclosed self-similar profile. The continuum count gives exactly two simple symmetry eigenvalues, $0$ and $1$, for the original operator in $\operatorname{Re}z\ge-0.035$. Theorem 5.7 gives nonlinear stability and finite-time slope blowup using the degree-24 bounds. Proposition 5.5 proves the required weighted local well-posedness and continuation. Identification with the profile constructed in Hou–Qin–Sire–Wu remains open. The revised manuscript uses the current pointwise certificate. Some downstream Lean witnesses use earlier numerical inputs. See [the reduction and center comparison](lean/REDUCTION_STATUS.md) for the scope of the formal result.
 
@@ -136,6 +136,10 @@ Build the reduction and the independent tail package in a separate copy using Le
 (cd lean && lake build)
 (cd lean/tail_lemma && lake build && lake env lean Audit.lean)
 ```
+
+## Use of AI
+
+The author worked with AI assistants on the research question, literature review, numerical experiments, analysis and writing. Claude Code and Codex helped develop the arguments, implement and test the verification code, and revise the manuscript. Gemini examined an earlier draft and the interior invertibility argument.
 
 ## License
 
