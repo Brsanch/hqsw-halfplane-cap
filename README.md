@@ -2,6 +2,10 @@
 
 **Preprint.**
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25614706.svg)](https://doi.org/10.5281/zenodo.25614706)
+
+alphaXiv: [https://www.alphaxiv.org/abs/2612.generalized-sqg-blowup-stability-proof](https://www.alphaxiv.org/abs/2612.generalized-sqg-blowup-stability-proof)
+
 Bryan Sanchez, independent researcher ([ORCID](https://orcid.org/0009-0000-6080-5407)).
 
 **Version 3.0.0.** Cite the [preprint](https://doi.org/10.5281/zenodo.25614706) and use the manuscript, code and numerical evidence from [release v3.0.0](https://github.com/Brsanch/hqsw-halfplane-cap/releases/tag/v3.0.0) together. The earlier [preprint](https://zenodo.org/records/24661925) and [software](https://zenodo.org/records/24640947) are superseded.
