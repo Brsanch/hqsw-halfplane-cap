@@ -1,0 +1,382 @@
+\section{Profile regularity and the linearized operator}\label{sec:regularity}
+The contraction controls the profile in coefficient norm. To differentiate it at the origin
+and across the joins we use the equation itself. Write
+\[
+K_\pm(x,y)=|x-y|^{-1/2}\pm(x+y)^{-1/2},\qquad
+ K_\pm a(x)=\int_0^\infty K_\pm(x,y)a(y)\,dy .
+\]
+Put $k=t_0 C_{\rm hp}$ and $W=t_0\mathcal U=-kK_-$. By
+Proposition~\ref{prop:profile}, $\Theta=xf\in C^1([0,\infty))$ is positive on the open
+half-line and satisfies
+\begin{equation}\label{eq:profile-ode}
+\begin{gathered}
+ \Theta(0)=0,\quad \Theta'(0)=1,\quad v=\ell x+W\Theta,\quad
+ v\Theta'=c\Theta,\quad \inf_{x>0}v(x)/x>0,\\
+ \Theta(x)=O(x^{1-p})\quad(x\to\infty),\qquad 3/4<p<1.
+ \end{gathered}
+\end{equation}
+\begin{proposition}\label{prop:reg-smooth}
+The odd extension of $\Theta$ belongs to $C^5(\R)$. Its derivatives satisfy
+\begin{equation}\label{eq:profile-tail}
+\begin{gathered}
+ \Theta''(0)=\Theta^{(4)}(0)=0,\qquad
+ \sup_{0<x\le1/20}\frac{|\Theta''(x)|+|\Theta^{(4)}(x)|}{x}<\infty,\\
+ \Theta^{(j)}(x)=O(x^{1-p-j})\quad(x\to\infty,\ 0\le j\le5).
+ \end{gathered}
+\end{equation}
+All identities obtained by differentiating the profile equation up to four times
+hold across the positive panel joins.
+\end{proposition}
+
+\begin{proof}
+\emph{Convolution and the first two derivatives.}
+By the mean value theorem, $K_-(1,t)=O(t)$ near zero and $O(t^{-3/2})$ at infinity. Both
+kernels have an integrable diagonal singularity.
+The global majorant $|\Theta(y)|\le C y^{1-p}$ and scaling $y=xt$ give
+$W\Theta=O(x^{3/2-p})$ at infinity. In particular $\ell>0$ and
+$v/x\to\ell$ there. Equation \eqref{eq:profile-ode} gives $\Theta'=O(x^{-p})$ there and
+$v(x)/x\to c>0$ at zero. Thus $v$ is comparable to $x$ on the half-line.
+
+Integrating
+$(\log\Theta)'=c/(\ell x)+O(x^{-1-(p-1/2)})$ at infinity gives
+$\Theta(x)\sim A x^{1-p}$ with $A>0$, since $c/\ell=1-p$.
+
+To transfer derivatives from the kernel to the profile, truncate the odd
+extension of $\Theta$ to $[-M,M]$ and convolve with $|x|^{-1/2}$ on the
+line. The paired integral converges locally uniformly as $M\to\infty$
+by $K_-(x,y)=O_X(y^{-3/2})$ for $0\le x\le X$, $y>2X$. Transfer one
+derivative distributionally to the truncated input. Each endpoint term
+on compact target sets is $O(M^{-1/2}|\Theta(M)|)=O(M^{1/2-p})=o(1)$.
+The same procedure applies successively to derivatives already obtained,
+whose tails below are smaller. Each transfer uses a locally absolutely
+continuous input with matching traces at zero. Local absolute continuity
+across zero follows whenever the derivative off zero is integrable there
+and the two traces agree, by taking limits in the fundamental theorem of
+calculus. There is then no point mass. The output is continuous wherever
+the input to the resulting convolution is locally bounded and the
+remaining integral converges locally uniformly away from the diagonal.
+Indeed translations of the locally truncated kernel are continuous in
+$L^1$. For integrable input singular at zero this argument still applies
+on compact subintervals of $(0,\infty)$ by separating off a neighborhood
+of zero. These arguments apply on whole intervals, without cutting at
+panel joins.
+
+First this gives $v'=\ell-kK_+\Theta'$, continuous up to zero. The tail
+of the integral converges by $p>1/2$. Scaling against $C y^{-p}$ gives
+$v'-\ell=O(x^{1/2-p})$ at infinity since $p<1$. The odd velocity has
+$v(0)=0$, hence $v'(0)=c$. For bounded data the difference of the even
+kernel integrals at $x$ and zero costs $O(\sqrt x)$, since
+\begin{equation}\label{eq:even-kernel}
+\Delta(t)=K_+(1,t)-2t^{-1/2}\in L^1(0,\infty),\qquad
+ \Delta(t)=O(t^{-5/2})\quad(t\to\infty)
+\end{equation}
+by Taylor expansion with cancellation of the linear terms. Thus
+$v'-c=O(\sqrt x)$ at zero. Differentiating $\Theta'=c\Theta/v$ on
+$(0,\infty)$ gives
+\begin{equation}\label{eq:theta-two}
+v\Theta''=(c-v')\Theta'.
+\end{equation}
+We get $\Theta''=O(x^{-1/2})$ at zero and $O(x^{-1-p})$ at infinity.
+Both powers give global majorants after increasing the constant on compact subintervals.
+Indeed $y^{-1/2}\le y^{-1-p}$ for $0<y\le1$, with the reverse inequality for $y\ge1$.
+The even extension of $\Theta'$ has matching traces. Transferring its
+derivative now gives $v''=-k K_-\Theta''$ on the open half-line. For
+each $q=1/2,1+p$, the global bound $|\Theta''(y)|\le C y^{-q}$ gives
+$|v''(x)|\le C x^{1/2-q}\int_0^\infty K_-(1,t)t^{-q}\,dt$, finite since
+$q<2$. Hence $v''=O(1)$ near zero and $O(x^{-1/2-p})$ at infinity.
+
+Near zero, $v''=O(x^a)$ for $a\ge0$ gives $v'-c=O(x^{1+a})$ by
+integration and then $\Theta''=O(x^a)$ by \eqref{eq:theta-two}. Start at $a=0$.
+Whenever $\Theta''=O(x^q)$ near zero with $0\le q<1/2$, scaling against
+the global bound $C y^q$ gives $v''=O(x^{q+1/2})$. Use $q=0$, then
+weaken the resulting $1/2$ to $1/4$ and repeat to reach $3/4$. Finally,
+for $x<1/2$, the portion $y<2x$ costs $O(x^{5/4})$, while on $y>2x$
+we have $K_-(x,y)\le Cxy^{-3/2}$ and
+$\int_0^\infty y^{-3/2}|\Theta''(y)|\,dy<\infty$. Consequently
+\begin{equation}\label{eq:origin-two}
+v'',\Theta''=O(x),\qquad v'=c+O(x^2),\qquad
+ v=cx+O(x^3),\qquad \Theta'=1+O(x^2).
+\end{equation}
+In particular both second derivatives extend continuously and oddly by
+zero, with the claimed derivatives at zero by integration.
+
+\emph{Even cancellation and the fourth derivative.}
+On $x>0$ put $h=\Theta'''$. The next differentiation gives
+\begin{equation}\label{eq:theta-three}
+vh=(c-2v')\Theta''-v''\Theta'.
+\end{equation}
+Thus $h$ is bounded at zero and $O(x^{-2-p})$ at infinity. The zero
+trace in \eqref{eq:origin-two} permits the third transfer, giving $v'''=-kK_+h$ continuous
+on the line with $h$ extended evenly almost everywhere. Set $d=v'''(0)$.
+By \eqref{eq:even-kernel} we have $v'''=d+O(x^{1/2})$ near zero.
+
+Whenever $v'''=d+O(x^\tau)$ for $0<\tau\le2$, integration gives
+$v''=dx+O(x^{1+\tau})$ and $v'=c+dx^2/2+O(x^{2+\tau})$. Substitution
+into \eqref{eq:theta-two} and \eqref{eq:theta-three}, using \eqref{eq:origin-two}, gives
+\begin{equation}\label{eq:origin-three}
+\Theta''=H x+O(x^{1+\tau}),\qquad h=H+O(x^\tau),\qquad H=-d/(2c).
+\end{equation}
+In particular the even extension of $h$ is continuous and is the third
+derivative also at zero. To improve \eqref{eq:origin-three}, note that for $M>x$
+\[
+\int_0^M(K_+(x,y)-2y^{-1/2})\,dy
+ =2\sqrt{M-x}+2\sqrt{M+x}-4\sqrt M\longrightarrow0.
+\]
+We may subtract $H$ inside this integrable difference. If
+$h-H=O(x^\sigma)$ at zero, split at $2x$ and $1$. Scaling on the first
+piece and \eqref{eq:even-kernel} on the other two yield
+\[
+|v'''(x)-d|\le C\left(x^{\sigma+1/2}
+ + x^2\int_{2x}^1 y^{\sigma-5/2}\,dy+x^2\right).
+\]
+For $\sigma\ne3/2$ this gives $\tau=\min(\sigma+1/2,2)$ in \eqref{eq:origin-three}.
+Starting with the weaker $\sigma=1/4$ from the initial $1/2$, iterate
+through $3/4,5/4,7/4,2$. Now
+\begin{equation}\label{eq:theta-four}
+v\Theta^{(4)}=(c-3v')h-3v''\Theta''-v'''\Theta'.
+\end{equation}
+The constant term $-2cH-d$ vanishes. The remainder is $O(x^2)$,
+so $\Theta^{(4)}=O(x)$ and \eqref{eq:origin-three} gives the fourth derivative zero at the
+origin.
+
+For the tail, $\int_0^\infty h=0$ by the traces of $\Theta''$. Subtract
+$2x^{-1/2}$ inside $K_+h$ and use the global majorant $C y^{-2-p}$.
+Then
+\[
+|v'''(x)|\le C x^{-3/2-p}
+ \int_0^\infty |K_+(1,t)-2|t^{-2-p}\,dt .
+\]
+The integrand is $O(t^{-p})$ at zero, locally integrable near one,
+and integrable at infinity. Equation \eqref{eq:theta-four} gives
+$\Theta^{(4)}=O(x^{-3-p})$ at infinity.
+
+\emph{One additional derivative for dilation.}
+The continuous trace of $h$ allows $v^{(4)}=-kK_-\Theta^{(4)}$.
+Splitting again at $2x$, now with $\Theta^{(4)}=O(x)$,
+\[
+\lim_{x\downarrow0}\frac{v^{(4)}(x)}x
+ =-k\int_0^\infty y^{-3/2}\Theta^{(4)}(y)\,dy = z .
+\]
+Indeed the part $y<2x$ after division is $O(x^{1/2})$ and the rest
+uses dominated convergence. Consequently $v'''=d+zx^2/2+o(x^2)$.
+Integrating gives expansions of $v'',v',v$ through degrees $3,4,5$
+with little-oh remainders. Also $\Theta'=1+Hx^2/2+o(x^2)$.
+Equations \eqref{eq:theta-two}, \eqref{eq:theta-three}, \eqref{eq:theta-four} in order now
+give expansions
+$\Theta''=Hx+B x^3+o(x^3)$, $h=H+C_2 x^2+o(x^2)$ and
+$\Theta^{(4)}=E x+o(x)$ for finite constants. Each follows by expanding
+the numerator to degrees $4,3,2$ respectively and dividing by $v$.
+On $x>0$,
+\begin{equation}\label{eq:theta-five}
+v\Theta^{(5)}=(c-4v')\Theta^{(4)}-6v''h-4v'''\Theta''-v^{(4)}\Theta'.
+\end{equation}
+The numerator divided by $x$ has a finite limit, hence $\Theta^{(5)}$
+has a finite limit. It equals $E$ by integration, giving the continuous
+even fifth derivative. No differentiated error estimate was used.
+
+At infinity, integration by parts gives
+$\int_0^\infty y\Theta^{(4)}(y)\,dy=[yh]_0^\infty-\int_0^\infty h=0$.
+Subtract $y x^{-3/2}$ from $K_-(x,y)$ and scale. The integral
+$\int_0^\infty |K_-(1,t)-t|t^{-3-p}\,dt$ is finite by the cubic
+remainder at zero and linear growth at infinity. Thus
+$v^{(4)}=O(x^{-5/2-p})$ at infinity and \eqref{eq:theta-five} gives
+$\Theta^{(5)}=O(x^{-4-p})$. This finishes \eqref{eq:profile-tail}.
+\end{proof}
+
+\subsection{Weighted realization}
+Use $r=R^b$, $w_j=R^{2(b+j-2)}$ and $h_j(F)=\sqrt{w_j}F^{(j)}$.
+Let $X=L^2((0,\infty),dx)$, with complex scalars for spectral questions.
+For $g=\eta''$, the gauge $\eta(0)=0,\ \eta'(\infty)=0$ gives
+\[
+\eta=Gg=-\int_0^\infty\min(x,y)g(y)\,dy,\qquad
+ \eta'(x)=-\int_x^\infty g(y)\,dy .
+\]
+For $u=rg\in X$ set $\mathcal L\eta=c\eta-v\eta'-(W\eta)\Theta'$.
+\begin{lemma}\label{lem:reg-generator}
+The realization $Lu=r(\mathcal L\eta)''$ with maximal domain
+$\{u\in X\colon vu'\in X\}$ is a bounded perturbation $L=A+N$ of a
+transport generator, where
+\begin{equation}\label{eq:realization}
+\begin{aligned}
+ Au&=-vu'+(c-2v'+b x v/R^2)u,\\
+ Nu&=r\left(v''\int_x^\infty g(y)\,dy+k\Theta' K_-g
+       -2k\Theta'' J_3g-k\Theta''' J_4g\right).
+ \end{aligned}
+\end{equation}
+Here $J_i$ act by integration against $dy$ with
+\[
+\begin{aligned}
+ J_3(x,y)&=\int_0^y K_+(x,s)\,ds
+ =2(\sqrt{x+y}+\operatorname{sgn}(y-x)\sqrt{|x-y|}),\\
+ J_4(x,y)&=\int_0^x J_3(t,y)\,dt
+ =\tfrac43((x+y)^{3/2}-|x-y|^{3/2}).
+ \end{aligned}
+\]
+\end{lemma}
+\begin{proof}
+$\int_0^\infty K_-(x,s)\min(s,y)\,ds=J_4(x,y)$ by integrating
+first in the representation $\min(s,y)=\int_0^y\mathbf{1}_{t<s}\,dt$.
+The inner integral
+$\int_t^\infty K_-(x,s)\,ds=2(\sqrt{x+t}+\operatorname{sgn}(x-t)\sqrt{|x-t|})$
+gives the displayed formula. Since $0\le J_3\le C\sqrt y$ and
+$0\le J_4\le Cx\sqrt y$, Cauchy--Schwarz with $\sqrt y/r(y)\in L^2$
+gives absolute convergence and justifies Fubini's theorem. Thus $W\eta=kJ_4g$, $(W\eta)'=kJ_3g$ and
+$(W\eta)''=-kK_-g$ distributionally by $\partial_x J_3=-K_-$.
+The diagonal singularity is locally integrable and $J_3$ continuous
+there. To interchange the distributional derivative and the source integral on $0<x<A$, use
+$g\in L^1$ by the gauge weight and
+$\int_0^A K_-(x,y)\,dx\le\int_0^A |x-y|^{-1/2}\,dx\le 4\sqrt A$ uniformly in $y$. This gives
+absolute local integrability of the differentiated kernel against $g$ and identifies the
+derivative almost everywhere. These formulas give \eqref{eq:realization} by the product rule.
+
+For the first term in $N$, the $L^2(dy)$ norm of the
+kernel row is bounded by $C r(x)|v''(x)|R(x)^{1/2-b}$, which is bounded
+near zero and $O(x^{-p})$ at infinity. The two terms with $J_3,J_4$ have row norms
+bounded by $C r(x)(|\Theta''(x)|+x|\Theta'''(x)|)$, square integrable
+since $b< p+1/2$. For the $K_-$ term on $x/2<y<2x$, $r(x)/r(y)$ is
+bounded. Both absolute row and column integrals are uniformly bounded
+by the estimate $C R(x)^{-p}|x-y|^{-1/2}$ there and $p>1/2$, so Schur's
+test applies. Off that region the squared row norm for $x\ge1$ is at most
+\[
+C r(x)^2 |\Theta'(x)|^2 x^{-2b}
+ \int_{t\notin(1/2,2),\ t>0}K_-(1,t)^2t^{-2b}\,dt
+ \le C x^{-2p}.
+\]
+Here $r(y)^{-1}\le y^{-b}$ and $b<3/2$. For $0<x<1$ use
+$r(y)^{-1}\le1$ and the same integral with exponent zero to obtain a
+uniform bound. The square-integrable rows in these estimates give
+bounded operators by Cauchy--Schwarz.
+
+The unitary transformation $\psi(\tau)=\sqrt{v(x)}u(x)$,
+$\tau=\int_1^x ds/v(s)$, maps onto $L^2(\mathbb R,d\tau)$ since
+$v\asymp x$. It takes $A$ to $-\partial_\tau+c-3v'/2+b x v/R^2$.
+The zeroth-order multiplier is bounded. Thus the maximal domain of $L$
+is $H^1(\mathbb R,d\tau)$ in these coordinates, equivalently
+$\{u\in L^2(dx)\colon vu'\in L^2(dx)\}$ with distributional derivative.
+Translations generate the free derivative with this $H^1$ domain in
+characteristic coordinates, and bounded perturbation gives a strongly
+continuous semigroup for $L$.
+\end{proof}
+
+\begin{lemma}\label{lem:reg-symmetries}
+The functions $\Theta$ and $P_*=x\Theta'$ belong to $H^4_w$. The modes
+$\eta_1=c\Theta-\ell P_*$ and $\eta_0=P_*-\Theta/2$ give nonzero eigenvectors
+$h_2(\eta_j)$ in the generator domain with $L h_2(\eta_j)=j h_2(\eta_j)$ for $j=1,0$.
+\end{lemma}
+\begin{proof}
+Homogeneity gives $W[\Theta(a\,\cdot)](x)=a^{-1/2}W[\Theta](ax)$.
+Differentiation at $a=1$ is justified by
+$y|\Theta'(ay)|\le C y^{1-p}$ uniformly for $1/2\le a\le2$ and the
+kernel estimates of the proof of Proposition~\ref{prop:reg-smooth}. Consequently, with $P_*=x\Theta'$,
+\[
+\begin{aligned}
+ WP_*&=x(W\Theta)'-\tfrac12 W\Theta,& e&=c\Theta-\ell P_*=(W\Theta)\Theta',\\
+ \mathcal L\Theta&=-e,&
+ \mathcal LP_*&=(xv'-v-WP_*)\Theta'=-e/2 .
+ \end{aligned}
+\]
+Thus $\mathcal L\eta_1=(\ell/2-c)\eta_1=\eta_1$ and $\mathcal L\eta_0=0$.
+
+For either mode $\eta=\eta_j$ the gauge holds by \eqref{eq:profile-tail}. We have
+$\eta''=O(x)$ and $\eta'''=O(1)$ at zero, and
+$\eta^{(j)}=O(x^{1-p-j})$ at infinity for $0\le j\le4$ by \eqref{eq:profile-tail}.
+Thus $\Theta,P_*,\eta$ belong to $H^4_w$, since multiplication by $\sqrt{w_j}$
+gives $O(x^{b-1-p})$ at infinity and $p>b-1/2$. Also $u=r\eta''$ and $vu'$
+are in $L^2(dx)$ by the same bounds. Equation \eqref{eq:realization} now gives
+$Lu=ju$ directly. The two slopes at zero are $c-\ell$ and
+$1/2$, both nonzero since $c/\ell=1-p$. An identically zero second
+derivative would force the gauged function to vanish, contradicting its
+slope. This proves the two asserted eigenvectors in the generator domain.
+\end{proof}
+
+\subsection{Weighted bounds for the velocity}\label{subsec:reg-velocity}
+For a general gauged function $f$, put $\nu=b+1/2$,
+$A_f=\|h_2(f)\|_2$, $B_f=\|h_3(f)\|_2$ and $U_f=A_f+B_f$.
+A constant $C$ may change at each occurrence. It depends only on fixed data and any stated
+bounds. For $g=f''$, Cauchy--Schwarz in the gauge gives
+\[
+|f'(x)|\le C A_f R^{1/2-b},\qquad |f(x)|\le C A_f R^{3/2-b},
+ \qquad \|R^{b-1}f'\|_2\le C A_f.
+\]
+For the last estimate use the first on $[0,1]$. Above 1 write $z=xt$ in the primitive and
+apply Minkowski to $R^b g$ with cost $C\int_1^\infty t^{-b-1/2}\,dt$. The potential converges
+by odd cancellation at infinity since $3/2-b<1/2$. Integration by parts on the symmetrically
+truncated line gives
+\[
+(Wf)'=-kK_+f',\qquad
+ \|(Wf)'\|_\infty+\|Wf/x\|_\infty\le C A_f .
+\]
+Indeed the boundary error on compact sets is $O(A_f R^{1-b})$ at the truncation radius. The
+convolution of $|x|^{-1/2}$ with $R^{1/2-b}$ is bounded at small $x$ by local integrability and
+$b>1$. For $x\ge1$, scaling $z=xt$ bounds it by $C x^{1-b}$, since the resulting integral
+converges at zero, the diagonal and infinity. The derivative is continuous by truncation and
+local translation continuity of the kernel. Integrate from zero to estimate the quotient. In
+particular $v'(0)=c$ by the profile equation, and $v',v/x\to\ell$ at infinity.
+
+Set $x=\sinh y$, $R=\cosh y$, $\tau=\tanh y$. On the full $y$-line put
+\[
+q=\mathcal J f=R^\nu g,\qquad P_f=R^{\nu-1} f',\qquad Z=R(Wf)''.
+\]
+For $j=1,2$, $\mathcal J$ identifies $H^{j+2}_w$ with $H^j_{\rm odd}(\mathbb R)$ with
+equivalent norms. Indeed $dx=R\,dy$ and
+\[
+\partial_y(R^{\nu+i}f^{(2+i)})
+ =(\nu+i)\tau R^{\nu+i}f^{(2+i)}+R^{\nu+i+1}f^{(3+i)}.
+\]
+The triangular relations work in both directions, with inversion by the gauge. Oddness gives
+the trace at zero, and doubling the squared half-line norms accounts for the extension. In
+particular $\|R^\nu g\|_\infty\le C U_f$. For $P_f$ the primitive bound first controls the
+$L^2(dy)$ norm. Since $(P_f)_y=(\nu-1)\tau P_f+q$, the primitive estimate gives
+$\|P_f\|_{H^{j+1}}\le C\|q\|_{H^j}$.
+
+\begin{lemma}\label{lem:reg-velocity}
+For $i=0,1,2$ and $0<\rho\le1/4$,
+\begin{equation}\label{eq:velocity}
+\|R^{i+1/2}(Wf)^{(2+i)}\|_2
+ \le C\sqrt{\rho}\,\|R^{b+i}g^{(i)}\|_2+C_\rho A_f .
+\end{equation}
+Here $C$ is independent of $\rho$. In particular $\|Z\|_{H^j}\le C\|q\|_{H^j}$ for $j=1,2$.
+\end{lemma}
+\begin{proof}
+Take smooth compactly supported odd $q$ first. Differentiating the full-line potential by
+moving derivatives onto the input gives $-k K_{\sigma_i}g^{(i)}$, with $\sigma_0=\sigma_2=-$,
+$\sigma_1=+$. The first derivative already has compactly supported input $f'$. All later
+differentiations are distributional convolutions with smooth compactly supported inputs.
+
+Use $D=|x-z|$ and a smooth cutoff $\chi$ equal to one up to $D=\rho R(x)/2$ and zero from
+$\rho R(x)$ onward, scaled from a fixed function. On its support $R(z)\asymp R(x)$. The
+absolute kernel after weighting the output and dividing by the input weight is at most
+\[
+C R(x)^{1/2-b}D^{-1/2}\mathbf{1}_{D\le \rho R(x)}.
+\]
+Both row and column integrals are bounded by $C\sqrt{\rho}$, using $R^{1-b}\le1$. Schur's
+estimate follows.
+
+For the other part move $i$ derivatives onto $(1-\chi)K_{\sigma_i}$ by integration by parts in
+$z$ before splitting regions. At zero, $g(0)=0$ removes the first-order boundary term and the
+second-order terms vanish by this trace and $K_-(x,0)=0$. In the region $x<1$ or $z\ge x/2$,
+$R(z)\ge R(x)/2$. The differentiated kernel is bounded by $C D^{-1/2-i}\mathbf{1}_{D\ge\rho
+R(x)/2}$ since cutoff derivatives cost $C D^{-1}$ per derivative on the transition. For $i=1,2$
+the weighted kernel on $G=R^b g$ is thus at most $C_\rho D^{-b}\mathbf{1}_{D\ge\rho/2}$,
+integrable in each variable. For $i=0$, use $R(z)\gtrsim D$ and $R(x)^{1/2}\lesssim_\rho
+D^{1/2}$ for the same conclusion.
+
+On $x\ge1$, $z<x/2$ the cutoff is zero. For all three indices the derivative is a multiple of
+the difference of $(x-z)^{-1/2-i}$ and $(x+z)^{-1/2-i}$, bounded by $C z x^{-3/2-i}$. Scaling
+$z=xt$ bounds the weighted output by
+\[
+C x^{1-b}\int_0^{1/2}t^{1-b}|G(xt)|\,dt.
+\]
+Minkowski costs $\int_0^{1/2}t^{1/2-b}\,dt<\infty$. This proves \eqref{eq:velocity}. In
+particular, writing $w=Wf$,
+\[
+\begin{aligned}
+ Z_y&=x w''+R^2w''',& Z_{yy}&=R w''+3Rx w'''+R^3w^{(4)} .
+ \end{aligned}
+\]
+These identities and $dx=R\,dy$ give the claimed bounds for $Z$.
+Approximate by smooth compactly supported odd $q$ in the corresponding Sobolev space. The
+bound for $(Wf)'$ identifies the distributional limit, and the full-line estimates on
+differences exclude a hidden trace atom at zero. For $i=0$ the same reasoning by $L^2$ density
+needs only $A_f<\infty$.
+\end{proof}

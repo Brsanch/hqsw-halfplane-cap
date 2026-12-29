@@ -1,0 +1,521 @@
+\section{The normalized profile equation}\label{sec:profile}
+
+We solve for the quotient $f=\Theta/x$ and two scalars $p,\lambda$. Factoring
+out the decay of $f$ at infinity makes its limiting amplitude accessible
+as a boundary value. The exponent in this factor is itself an unknown.
+We first construct a map that remains regular when the exponent varies
+independently of the velocity. We then estimate its second derivative
+independently of the size of the residual.
+
+\subsection{Coordinates and normalization}
+
+Let $\mathcal A$ be the space of series
+$\sum_{k\ge0}a_k T_k(2t-1)$ on $0\le t\le1$ with norm $\sum_k|a_k|$,
+where $T_k(\cos s)=\cos(ks)$. The product formula
+$2T_jT_k=T_{j+k}+T_{|j-k|}$ makes $\mathcal A$ a Banach algebra with
+product constant one. The series converge uniformly, and cosine
+orthogonality recovers their coefficients. On
+$\mathcal A^5\times\R^2$ use the sum norm $\|\cdot\|_1$, including
+both scalar moduli. Write $z=((a_{i,k})_{k\ge0,\,0\le i\le4},p,\lambda)$.
+
+On the four successive intervals with endpoints $0,1/20,1/4,1,4$,
+the series of panel $i$, indexed from zero, gives $f$ in the increasing
+affine coordinate $t\in[0,1]$. Put
+\[
+ d=p-\tfrac12,\qquad \beta=d/2,\qquad q=1/\beta,\qquad
+ y=\left(\frac{17}{1+x^2}\right)^\beta,\qquad
+ \Omega(y)=1-y^q/17 .
+\]
+On panel 4, $4\le x<\infty$, the fifth series gives $g$ in $t=y$ and
+$f=(1+x^2)^{-p/2}g(y)$. Here $x=X_p(y)=\sqrt{17y^{-q}-1}$.
+We allow independent traces at each join. An angle increasing in
+physical order from $0$ to $\pi$ on each panel gives
+$t=\sin^2(\theta/2)$ on finite panels and $y=\cos^2(\theta/2)$ on the
+last. The basis is $\cos(k\theta)$ up to sign.
+
+Set $C=C_{\rm hp}$ and define
+\[
+ \begin{aligned}
+ K_-(x,s)&=|x-s|^{-1/2}-(x+s)^{-1/2},&
+ H_x(s)&=(s/x)K_-(x,s), \quad H_0(s)=s^{-1/2},\\
+ u(x)&=-C\int_0^\infty H_x(s)f(s)\,ds,&
+ u_0&=-C\int_0^\infty H_0(s)f(s)\,ds .
+ \end{aligned}
+\]
+Thus $xu(x)=\mathcal U[xf](x)$. Write
+\[
+ a=1-\lambda u_0,\qquad V=a+\lambda u,\qquad \widehat p=1-1/a .
+\]
+The first four output logarithms $L_i$ are restrictions of a
+continuous function $L$ on $[0,4]$. Define them and $L_4$ by
+\begin{equation}\label{eq:profile-map}
+ \begin{aligned}
+ L(0)&=0,& L_x&=(1/V-1)/x,\\
+ L_4(1)&=L(4)+\tfrac p2\log 17,&
+ (L_4)_y&=\frac{\lambda(u/y)/(aV)+\widehat p\,y^{q-1}/17}{d\Omega(y)} .
+ \end{aligned}
+\end{equation}
+In the last formula evaluate the fields at $X_p(y)$. With
+$\Phi_i=\exp L_i$, let
+\begin{equation}\label{eq:profile-F}
+ F(z)=\left(\big((a_{i,k})_{k\ge0}-\operatorname{coeff}\Phi_i\big)_{i=0}^4,
+        \ p-\widehat p,\ a_{3,0}-30647394/10^8\right).
+\end{equation}
+The last row fixes the constant Chebyshev coefficient on $[1,4]$.
+
+To see why the two scalar variables can vary independently, consider
+extending $L_x=(1/V-1)/x$ to $x>4$. Since $y_x=-d\,y\Omega/x$, the derivative in $y$ of
+$L(X_p(y))+\tfrac p2\log(1+X_p(y)^2)$ would be
+\[
+ \frac{1-1/V-p\Omega}{d y\Omega}
+ = (L_4)_y+\frac{\widehat p-p}{d y}.
+\]
+The last term may fail to be integrable at zero. Equation~\eqref{eq:profile-map}
+omits it throughout the domain of the map. It vanishes wherever $F=0$.
+
+\subsection{Finite data and scalar moments}
+
+Retain the modes through degrees $N=(64,32,32,48,48)$ and the two scalars.
+The resulting set $S$ consists of 229 function coordinates in panel order
+and increasing degree, then $p,\lambda$. The last two indices are $229,230$
+and the normalization uses index 131, counting from zero.
+Write $P$ for projection onto $S$, $Q=I-P$ and $Q_i$ for the omitted
+part of panel $i$. Let $K_i=N_i+1$. The exact dyadic inputs of
+Section~\ref{sec:arithmetic} specify a center $z_0=(\bar a,p_0,\lambda_0)$
+with zero omitted coefficients, a vector $f_m$, and square matrices
+$J_m,A_S$ on $S$. The arrays $f_m,J_m$ approximate $PF(z_0)$
+and $P DF(z_0)|_S$, respectively. We prove the necessary errors
+separately for the scalar and function rows. Extend $A_S$ by the identity
+as $A=A_S\oplus I$.
+
+For the contraction we use a second norm
+\begin{equation}\label{eq:profile-weight}
+ \|z\|_*=\|z\|_1+\sum_{i=0}^4 (M_i-1)\|Q_i z\|_1,
+ \qquad M=(100,100,100,100,20).
+\end{equation}
+The inequalities $\|z\|_1\le\|z\|_*\le100\|z\|_1$ give completeness.
+In either norm an operator norm is the supremum of the corresponding
+column norms divided by the input weights. Indeed, apply the triangle
+inequality on finite sequences, use density, and test individual columns.
+
+\begin{lemma}[Finite block and scalar errors]\label{lem:profile-finite}
+At the center, $0.877<p_0<0.878$, $3.1<\lambda_0<3.14$ and $8<a<9$.
+One has
+\[
+ \begin{aligned}
+ \|A_S\|_1&\le45,& \|A_Se_{229}\|_1&<1.765,\\
+ \|I-A_SJ_m\|_1&<7\cdot10^{-6},&
+ \|A_S f_m\|_1&<5\cdot10^{-18}.
+ \end{aligned}
+\]
+In the last two rows the sum of the absolute errors is below $10^{-24}$
+for $f_m$ and below $2\cdot10^{-17}$ for each column of $J_m$.
+In particular $\|A v\|_*\le100\|v\|_1$.
+\end{lemma}
+
+\begin{proof}
+For the finite products clear denominators separately in each matrix row
+and each input vector. In the product with column $j$ of $J_m$, subtract
+the product of the two denominators from numerator $j$ before taking
+absolute values. Summing the resulting absolute fractions and taking the
+maximum over columns gives the stated matrix bounds. The last assertion
+uses the disjoint supports of the two blocks of $A$.
+
+For the scalar rows put $I_f=-u_0/C$. Then $a=1+\lambda C I_f$ and
+\[
+ \delta(p-\widehat p)
+ =\delta p-\frac C{a^2}(I_f\,\delta\lambda+\lambda\,\delta I_f).
+\]
+The other derivative is projection onto coordinate 131. Write
+$T_k(2t-1)=\sum_j c_{kj}t^j$. For $k>0$,
+\[
+ c_{kj}=(-1)^{k-j}4^j\frac{k}{k+j}\binom{k+j}{2j}.
+\]
+This follows by matching powers in
+$t(1-t)T''+(1/2-t)T'+k^2T=0$ with $T(0)=(-1)^k$.
+For $k=0$ take $c_{00}=1$. On a finite panel $[l,r]$ put
+$H_n^{\rm mom}=\int_l^r t^n\,dx/\sqrt x$. Integrating the derivative
+of $t^n\sqrt{x}$ gives
+\[
+ H_0^{\rm mom}=2(\sqrt r-\sqrt l),\qquad
+ H_n^{\rm mom}=\frac{2\sqrt r-2nl H_{n-1}^{\rm mom}/(r-l)}{2n+1}
+ \quad(n\ge1).
+\]
+The finite moments of the basis follow by linear combination.
+
+For the far panel use $s=X_p(t)$ and put $S_d=17^{-d/2}/d$.
+The moment multiplying mode $k$ in $I_f$ is
+\[
+ S_d\int_0^1 T_k(2t-1)\Omega(t)^{-3/4}\,dt
+ =S_d\sum_{j\ge0}w_j M_k(qj),\qquad
+ w_0=1,\quad w_{j+1}=\frac{4j+3}{68(j+1)}w_j ,
+\]
+where $M_k(r)=\int_0^1t^rT_k(2t-1)\,dt$. We evaluate
+\[
+ M_k(r)=\sum_j\frac{c_{kj}}{r+j+1},\qquad
+ M'_k(r)=-\sum_j\frac{c_{kj}}{(r+j+1)^2}
+\]
+over common denominators. For $r\ge0$, integration against $1$ and
+$|\log t|$ bounds both moments by one in absolute value. Since
+$w_j\le17^{-j}$, the series and its $p$ derivative converge uniformly
+near the center. From $j=n=42$ onward the respective errors before
+multiplication by $S_d$ are bounded by $E_n=17^{-n}17/16$ and
+$E_n|q'|(n+1/16)$ by geometric summation. Use $q'=-2/d^2$ and
+$S_d'=-S_d(\log(17)/2+1/d)$ in the product rule.
+
+The constant in the velocity satisfies
+\[
+ C=\frac{1}{\sqrt\pi\,\operatorname{AGM}(1,1/\sqrt2)},\qquad
+ 0.6<C<0.666.
+\]
+Indeed, the complete elliptic integral
+$\int_0^{\pi/2}(1-\sin^2 t/2)^{-1/2}dt$ equals
+$\pi/(2\operatorname{AGM}(1,1/\sqrt2))$ by Gauss's identity.
+With $\sin t=\sqrt2 s/\sqrt{1+s^2}$ it equals
+$\sqrt2\,\mathrm B(1/4,1/2)/4$. The gamma recurrence gives the formula.
+For the coarse inequalities it suffices to bound $\pi$ by Machin's
+identity with four and five terms of each alternating arctangent
+series and take three arithmetic and geometric mean steps. For these
+coarse inequalities and the subsequent estimates of kernel bounds and
+curvature, the verifier encloses square roots between adjacent multiples
+of $2^{-96}$. It bounds $\exp x$ for $0\le x<42$ by summing through
+degree 40 and bounding the remaining series by its first term divided
+by $1-x/42$.
+
+For the scalar containments use outward rounding on the grid $10^{-140}$
+with integer division and integer square roots. In $\pi=6\arcsin(1/2)$
+the first 200 terms leave at most $4\cdot4^{-200}$ by the ratio bound
+$1/4$. Eight mean iterations bracket the common limit. For $\log 17$
+use $17=(5/2)^3(136/125)$ and $2\operatorname{atanh}$ at $3/7$ and
+$11/261$. After 180 terms the next term divided by $1-t^2$ bounds
+the remainder at argument $t$. Evaluate the negative exponential in
+$S_d$ by reciprocation. For the positive exponential the argument is in
+$(0,1)$ and twice term 100 bounds all terms from 100 onward.
+The two residual intervals and all $2\cdot231$ derivative intervals
+lie inside the supplied scalar intervals about $f_m,J_m$, including
+the entries of radius zero. Summing the two radii in each case gives
+the stated errors.
+\end{proof}
+
+\subsection{Positivity on real inputs}
+
+A comparison with decreasing functions controls the denominator even
+when a perturbation has jumps or an infinite coefficient tail.
+
+\begin{lemma}[Kernel mass]\label{lem:profile-mass}
+For each $x>0$ and every nonnegative nonincreasing $h$,
+\[
+ \int_0^\infty H_x h\le\int_0^\infty H_0 h,\qquad
+ \int_0^\infty |H_x-H_0|\le4\sqrt x .
+\]
+\end{lemma}
+
+\begin{proof}
+For every $R>0$ we have $\int_0^R H_x\le 2\sqrt R$. Indeed, with
+$L=R/x\ge1$, direct integration gives
+\[
+ x^{-1/2}\int_0^R H_x
+ =2(\sqrt{L-1}+\sqrt{L+1})
+   +\tfrac23((L-1)^{3/2}-(L+1)^{3/2}).
+\]
+Subtracting $2\sqrt L$ gives a quantity tending to zero by expansion in
+$1/L$. Its derivative is nonnegative for $L>1$, since for $s>x$
+\[
+ H_x(s)=H_0(s)D(x/s),\qquad
+ D(r)=\frac{1}{v\sqrt{(1+v)/2}},\qquad v=\sqrt{1-r^2},
+\]
+and $D$ increases from one. For $x>R$ use
+$H_x(s)=s^2 x^{-5/2}D(s/x)$ on $(0,R)$, decreasing in $x$, to compare
+with $x=R$. Superposition of initial intervals now gives
+\[
+ \int H_x h\le \int H_0 h
+ \quad\text{for every nonnegative nonincreasing }h.
+\]
+This follows by integrating the indicators of the superlevel sets of
+$h$ over their levels. Values at individual joins do not affect any integral.
+
+The negative part of $H_x-H_0$ is supported on $[0,x]$ and has mass at
+most $2\sqrt{x}$. The positive part has the same mass by the limit
+above. This gives the absolute integral estimate.
+\end{proof}
+
+\begin{lemma}[Real denominator]\label{lem:profile-positive}
+Set $\epsilon=10^{-6}$. For every real $z$ with
+$\|z-z_0\|_1\le\epsilon$,
+\[
+ f>1/10\ \text{on }[0,4],\qquad g>3/5\ \text{on }[0,1],
+ \qquad a>1,\qquad V>0.9999.
+\]
+Here the finite bound uses the finite trace at $4$ and $V(0)=1$.
+\end{lemma}
+
+\begin{proof}
+Lemma~\ref{lem:profile-mass} gives $u(x)\to u_0$ at the origin,
+since $f$ is bounded and $H_0 f$ is integrable for $3/4<p<1$.
+Write $B_i(t)$ for the degree-24 truncation of the center on finite
+panel $i$ in its increasing affine coordinate $t\in[0,1]$. Use
+\[
+ h_i(t)=B_i(t)+\epsilon(15-2i-t)/16.
+\]
+The small negative slope covers any positive derivative at the origin
+in the truncation. The offsets cover the join errors. To check this
+with rational arithmetic, expand
+\[
+ T_k(2t-1)=\sum_{j=0}^k(-1)^{k-j}\binom{2k}{2j}t^j(1-t)^{k-j},
+\]
+the real part of $(\sqrt t+i\sqrt{1-t})^{2k}$. Multiply by
+$(t+1-t)^{24-k}$ and divide the coefficient of $t^j(1-t)^{24-j}$
+by $\binom{24}{j}$ to obtain the Bernstein coefficients.
+An affine correction adds its value at $j/24$ to coefficient $j$.
+The verifier checks strict descent of the resulting coefficients,
+which makes the derivative negative by the Bernstein difference formula.
+The same calculation gives $h_i(1)>h_{i+1}(0)$ for $i=0,1,2$ and
+\[
+ |f-h_i|\le E_i=\epsilon+(15-2i)\epsilon/16+
+    \sum_{k>24}|\bar a_{i,k}|<2\epsilon,\qquad h_i(1)-E_i>1/10.
+\]
+Only $|T_k|\le1$ is required for the input perturbation.
+
+On $s\ge4$ use the input exponent $p$ with the center polynomial
+$G(y)=\sum_k\bar a_{4,k}T_k(2y-1)$. Put
+\[
+ y=((1+s^2)/17)^{-(p-1/2)/2},\qquad
+ h(s)=(1+s^2)^{-p/2}G(y).
+\]
+The coefficient checks give $G\ge\bar a_{4,0}-\sum_{k>0}|\bar a_{4,k}|
+>3/5+\epsilon$ and $|G'|\le2\sum k^2|\bar a_{4,k}|<1/4$.
+The derivative inequality follows from $|T_k'|\le k^2$ on $[-1,1]$.
+Hence $g>3/5$, and $h$ decreases because
+\[
+ h'(s)=-s(1+s^2)^{-1-p/2}
+       \bigl[pG(y)+(p-1/2)yG'(y)\bigr]<0.
+\]
+At the last join the verifier checks
+$h_3(1)17^{(p_0-\epsilon)/2}>G(1)$. A lower bound on the power suffices.
+Use the first fifteen positive terms of the series for
+$8\operatorname{atanh}(1/3)+2\operatorname{atanh}(1/33)=\log17$
+and the exponential sum through degree 40. This gives a nonincreasing
+comparison function $h$ across all joins.
+The far error is at most $\epsilon(1+s^2)^{-p/2}\le\epsilon s^{-3/4}$.
+
+Take the nonincreasing error envelope $e=2\epsilon$ up to $4$ and
+$e(s)=\epsilon s^{-3/4}$ thereafter. Its $H_0$ mass is less than
+$8\epsilon+4\epsilon=12\epsilon$. Apply the kernel comparison to both
+$h$ and $e$ to get
+\[
+ u(x)-u_0=C_{\rm hp}\int(H_0-H_x)f
+ \ge -C_{\rm hp}\int(H_0+H_x)e
+ >-24\epsilon.
+\]
+The verified scalar range $0<\lambda<4$ holds throughout the input ball. It gives
+$V=1+\lambda(u-u_0)>1-96\epsilon>9999/10000$.
+Positivity of $f$ makes $u_0<0$, hence $a=1-\lambda u_0>1$.
+\end{proof}
+
+\subsection{Complex velocity estimates}
+
+To estimate curvature we complexify the coefficient space. We keep
+source and target coordinates fixed as $p$ varies, even on the last
+panel. This avoids differentiating the trial series in space.
+Set $W_0=(u-u_0)/\sqrt{x}$ on the first panel and
+$W_4=u(X_p(y))/y$ on the last.
+
+\begin{lemma}[Velocity operators]\label{lem:profile-kernels}
+The operators from coefficient sequences to the following fields
+are holomorphic for $|p-p_0|<0.05$. For $|p-p_0|\le0.05$ the table
+bounds their contributions in essential supremum norm for input
+functions of modulus at most one on the indicated group, using $g$
+on the far panel.
+\[
+ \begin{array}{lcc}
+ \toprule
+ &\text{Finite sources together}&\text{Far source}\\
+ \midrule
+ u_0&3&1.7\\
+ u\text{ on finite panels}&3&5\\
+ W_0&3&1\\
+ W_4&2.3&7.1\\
+ \bottomrule
+ \end{array}
+\]
+\end{lemma}
+
+\begin{proof}
+The reciprocal disk for $q=2/d$ gives $\Re q\ge2/(p_0-1/2+0.05)>4.6$,
+$|q|<6.2$ and $\Re q-|q|/16>4$. Powers of positive reals use real
+logarithms. For finite sources and finite targets the kernels are
+independent of $p$. Lemma~\ref{lem:profile-mass} gives $4C$ for all
+three rows by using the initial interval $[0,4]$ for the first two
+and the absolute integral bound for the third.
+
+With $D$ as in Lemma~\ref{lem:profile-mass}, write
+\[
+ \mathcal D(z)=\frac{1}{\sqrt{1-z}\sqrt{(1+\sqrt{1-z})/2}},\qquad
+ |\mathcal D(z)|\le\sqrt2/\sqrt{1-|z|}\quad(|z|<1).
+\]
+Use the branches at zero, so $D(r)=\mathcal D(r^2)$.
+At fixed far source coordinate $t$, the transformed $-u_0$ density is
+$B(t)=C17^{-\beta}\Omega(t)^{-3/4}/(2\beta)$ multiplying $g(t)\,dt$. This follows by
+substitution, using $q(p-1/2)=2$. Its modulus is below 1.7 since $17^{-0.16}<0.65$,
+$|2\beta|>0.327$ and $|\Omega|\ge16/17$. At finite target $x$ multiply by $\mathcal
+D(x^2/X_p(t)^2)$, where $|X_p(t)|\ge4t^{-\Re q/2}$. Integrating $\sqrt2(1-t)^{-1/2}$
+proves the bound 5. On $0<x\le1/20$ use $|\mathcal D(z)-1|\le 5|z|$ for
+$|z|\le1/100$ by the power series estimate on $|z|=1/2$, then divide by $\sqrt x$ to
+get $1.7\cdot5x^{3/2}/16<1$.
+
+For finite sources at a far target, the density for $-W_4$ is $C\xi^2 \mathcal
+D(\xi^2/X_p(y)^2)/(y X_p(y)^{5/2})$. Here $|X_p(y)|\ge4y^{-\Re q/2}$ and $|y
+X_p(y)^{5/2}|\ge32$. Scaling $\xi=4s$ gives the absolute integral bound
+\[
+ (0.75\sqrt2/32)\,64\int_0^1 s^2(1-s)^{-1/2}\,ds
+ =(0.75\sqrt2/32)\,64\cdot16/15<2.3.
+\]
+
+For two far coordinates use $w=t/y$. The log derivative of $|\Omega(t)|$ with
+respect to $\log t$ has modulus at most $|q|/16$. Hence the squared
+smaller-to-larger ratio in modulus is bounded by $\min(w,w^{-1})^4$. For $w<1$ the
+transformed density is $B(t)\mathcal D(X_p(y)^2/X_p(t)^2)\,dw$. For $w>1$
+interchange the ratio and multiply by $(X_p(t)/X_p(y))^{5/2}$, of modulus at most
+$w^{-5}$. Complex powers of $X_p$ use $(\log 17-q\log t+\log\Omega(t))/2$ as its
+logarithm. After $s=w$ or $s=1/w$ respectively, the second density retains $s^3$.
+The two parts together cost at most
+\[
+ 1.7\sqrt2\int_0^1 (1+s^3)(1-s)^{-1/2}ds
+ =1.7\sqrt2(2+32/35)<7.1.
+\]
+
+These integrable bounds give holomorphic scalar integrals by dominated contour
+integration. For each coefficient basis vector $e_j$, form the $n$th Taylor
+coefficient $\mathcal T_ne_j$ by the Cauchy integral on $|p-p_0|=0.05$. The
+measurable kernels and integrable bounds above permit integration in source and
+contour variables by Fubini at each target. The resulting coefficients are
+measurable in the target. Since each basis function has modulus at most one on its
+real coordinate interval, the same bound $M$ on the contour applies to every $j$.
+Thus
+\[
+ \|\mathcal T_n\|_{\ell^1\to L^\infty}
+   =\sup_j\|\mathcal T_ne_j\|_\infty\le M(0.05)^{-n}.
+\]
+The triangle inequality gives the upper bound in the norm identity, and testing a
+single coordinate gives the reverse bound. The Taylor series therefore converges in
+operator norm on every smaller closed disk and agrees with the kernel operator by
+density of finite sequences. For this step the series values at finite source
+coordinates and at $t=yw$ are independent of $p$. Values at isolated integration
+endpoints may be discarded.
+\end{proof}
+
+\subsection{Curvature of the residual}
+
+\begin{lemma}[Hessian bound]\label{lem:profile-hessian}
+The map $F$ extends holomorphically to the complex ball of radius
+$10^{-4}$ about $z_0$. On this ball the angular slopes of the
+logarithms have moduli bounded, in panel order, by $(3.1,1,1,1,2.1)$.
+On the far panel $|(L_4)_y|<4.2$.
+For $\|z-z_0\|_1\le10^{-6}$ real,
+$\|D^2F(z)\|_{1\times1\to1}<10^{11}$.
+\end{lemma}
+
+\begin{proof}
+On $\|z-z_0\|_1\le10^{-4}$ write $\Delta$ for change from the center.
+The sums of moduli on the five panels at $z_0$ are less than
+$1.01,1.01,0.89,0.51,0.83$ respectively. Their constant terms minus the sums of all
+remaining moduli exceed $0.98,0.87,0.45,0.11,0.65$.
+By Lemmas~\ref{lem:profile-finite} and~\ref{lem:profile-positive}
+the center has $8<a_0<9$ and $V_0>0.9999$, where subscripts on
+these fields denote evaluation at $z_0$.
+
+For the first three rows of Lemma~\ref{lem:profile-kernels} with bounds $m,M$, the
+change is at most $(m+M)10^{-4}+0.83M/499$. The last term sums the Cauchy series in
+$p$ since $10^{-4}/0.05=1/500$. These three bounds are below $0.0034,0.0092,0.0021$,
+respectively. In the fourth row both kernels depend on $p$, since $X_p(y)$ also
+moves in the finite-source integral. Here
+\[
+ |\Delta W_4|\le(2.3+7.1)10^{-4}+(2.3\cdot1.01+7.1\cdot0.83)/499<0.0182.
+\]
+Since $|\lambda|<3.2$,
+\[
+ \begin{aligned}
+ |\Delta a|&<0.012,& |\Delta V_{\rm finite}|&<0.043,\\
+ |\Delta(\lambda W_0)|&<0.0072,& |\Delta(\lambda W_4)|&<0.06 .
+ \end{aligned}
+\]
+For the last inequality relax the two center bounds to $5,10$ and use
+$3.2\cdot0.0182+10^{-4}(5\cdot1.01+10\cdot0.83)<0.06$. Thus $|a|>7.98$, $|\widehat
+p|<1.13$, and $\Re V>0.92$ even on the far panel where $|\Delta V|<0.012+0.06y$.
+
+On panel 0 the angular log derivative has modulus at most
+\[
+ \sqrt{1/20}\,[3.2(3\cdot1.01+0.83)+0.0072]/0.92<3.1
+\]
+because $V-1=\lambda W_0\sqrt x$. Its change from center is at most
+$\sqrt{1/20}\,0.0072/(0.9999\cdot0.92)<0.002$ by differencing $1/V$. Up to angle
+$0.001$ the center log grows by at most $0.0031$. At that angle $x/(1/20)>10^{-7}$
+by concavity of sine. For later angles use $1/V_0-1<0.000101$ in the real log
+integral. Since $\log(10^7)<17$, everywhere on panel 0
+\[
+ \Re L<0.0031+0.000101\cdot17+\pi\cdot0.002<0.012.
+\]
+On the next three panels $\Re V>0.956$, so $\Re(1/V-1)<0.047$. Integration in $dx/x$
+gives a total upper bound $0.012+0.047\log80<0.22$ on $\Re L$. All four finite
+outputs have modulus below $1.25$. Their last three angular log slopes have modulus
+at most one since $|V-1|\le |V|$ and $\sup|x'/x|=(B-A)/(2\sqrt{AB})<1$ on these
+panels $[A,B]$.
+
+We sharpen the estimate of $W_4$ at the real center. The same argument applies with
+the center coefficients fixed and $0.877<p<0.878$. For $0\le r<1$,
+$D(r)\le(1-r)^{-1/2}$ since $(1+r)(1+\sqrt{1-r^2})\ge2$. On $[0,1]$ the finite input
+norm is below $1.01$, and on $[1,4]$ below $0.51$. The contribution is bounded by
+\[
+ \frac{0.75}{32}\left(\frac{1.01}{3\sqrt{3/4}}+0.51\cdot64\cdot16/15\right)<0.83 .
+\]
+At the real exponent $q>5$ the smaller-to-larger ratio for two far coordinates is
+bounded by $s^{5/2}$ with $s=\min(w,1/w)$, since $\Omega$ is decreasing. Thus $D$ is
+bounded by $(1-s^2)^{-1/2}$, and the $w>1$ branch retains at least the power
+$s^{25/4-2}\le s^4$. With $17^{-0.1885}<0.60$ we have $B(t)<1.27$. The far
+contribution is at most
+\[
+ 1.27\cdot0.83\int_0^1\frac{1+s^4}{\sqrt{1-s^2}}\,ds
+ =1.27\cdot0.83(\pi/2+3\pi/16)<2.29 .
+\]
+Consequently throughout the complex ball $|\lambda W_4|<3.2(0.83+2.29)+0.06<10.3$.
+
+Set $J=\lambda W_4/(aV)$. We have $|J|\le10.3/(7.98\cdot0.92)<1.41$. For $y\le0.68$
+we can use $|V|\ge 7.98-10.3y$. Integrating both bounds on their respective pieces
+gives
+\[
+ \int_0^1|J|\,dy\le\frac{1}{7.98}\log\frac{7.98}{7.98-10.3\cdot0.68}+0.32\cdot1.41<0.73 .
+\]
+The far multiplier $1/((p-1/2)\Omega)$ has modulus below $2.83$. Hence
+$|(L_4)_y|<2.83(1.41+1.13/17)<4.2$. Since $|y'|\le1/2$, the angular slope has
+modulus below $2.1$. The total variation is below $2.83(0.73+1.13/17)<2.3$ in either
+coordinate. In particular
+\[
+ |\exp L_4|\le 1.25\cdot17^{0.44} e^{2.3}<44.
+\]
+
+Angular integration takes bounded slopes continuously into $W^{1,\infty}$. The
+absolute cosine coefficient sum is bounded by the sup norm plus $\pi/\sqrt3$ times
+the essential supremum of the angular derivative. Bound the constant coefficient by
+the sup norm. For the other coefficients integrate by parts, use Bessel on the sine
+coefficients of the derivative and Cauchy--Schwarz with $\sum n^{-2}=\pi^2/6$.
+Changing from $\cos(j\theta)$ to $(-1)^j\cos(j\theta)$ does not change the norm. The
+sum norm of the non-affine part of the residual, including $\widehat p$, is
+therefore below
+\[
+ 1.25(4+1.83\cdot6.1)+44(1+1.83\cdot2.1)+1.13<240 .
+\]
+The powers of $y$ occurring in $\Omega$ and $y^{q-1}$ are holomorphic into
+$L^\infty$ by the same uniform Cauchy estimate as in
+Lemma~\ref{lem:profile-kernels}. The map is Fr\'echet holomorphic by the operator
+expansions, inversion in the bounded function algebra away from zero, bounded linear
+integration and the exponential series in $\mathcal A$. Indeed, the continuous
+inclusion $\mathcal A\hookrightarrow C([0,\pi])$ in the angular variable is an
+algebra homomorphism, so the exponential series represents the pointwise exponential
+estimated above. Around any real point within $10^{-6}$ of center use the
+two-variable Cauchy formula on disks of radius $4.9\cdot10^{-5}$ along any two unit
+directions. Both directions together stay within $10^{-4}$. The coefficient of the
+product of the two variables is the mixed derivative, so
+\[
+ \|D^2F\|\le240/(4.9\cdot10^{-5})^2 < 10^{11}.\qedhere
+\]
+\end{proof}

@@ -1,0 +1,379 @@
+\section{Omitted modes and the profile contraction}\label{sec:tails}
+
+An omitted input can contribute to both the finite block and the
+omitted output. To treat all frequencies at once we use cancellation
+in the angular source variable, followed by the weighted norm
+\eqref{eq:profile-weight}. The factor $M_i$ on an omitted input lowers the
+relative contribution of its retained outputs. To control the same
+factor on omitted outputs we need the separate leakage estimate in
+Proposition~\ref{prop:retained}.
+
+\subsection{Variations at the center}
+
+Choose a source panel $m$ and $k\ge K_m=N_m+1$. Vary only its coefficient of degree
+$k$. The source is a cosine of frequency $k$ up to sign in the input angle $\phi$.
+Put $\theta\in[0,\pi]$ in physical order on each target panel,
+$x=l+(r-l)\sin^2(\theta/2)$ on finite $[l,r]$ and $y=\cos^2(\theta/2)$ on the last.
+Set
+\[
+ w_i=\partial_\theta DL_i[e_{mk}],\qquad
+ R_{mi}=\sqrt{\pi\int_0^\pi |w_i|^2\,d\theta}.
+\]
+Lemma~\ref{lem:profile-hessian} justifies these derivatives. The primitive
+$DL_i[e_{mk}]$ starts at zero and is transmitted across all joins without a jump,
+since the exponent does not vary. On finite targets
+\[
+ w_i=-\frac{\lambda x'}{x V^2}(\delta u-\delta u_0).
+\]
+On the last panel write $W=W_4=u/y$. By $\lambda W/(aV)=(1/a-1/V)/y$ we get
+\[
+ w_4=\frac{\lambda y'}{d\Omega}\left[
+ \frac{\delta W}{V^2}+\delta u_0
+ \left(\frac{\lambda W(V+a)}{a^2 V^2}-\frac{y^{q-1}}{17a^2}\right)\right].
+\]
+
+All fields in this section's column estimates are at $z_0$. We use
+$C<0.666$, $\lambda_0<3.14$, $8<a<9$, $0.877<p_0<0.878$ and
+$0.9999<V\le a$, by Lemmas~\ref{lem:profile-finite}
+and~\ref{lem:profile-positive}. In particular $u\le0$ by positivity
+of the input. The real estimates in Lemma~\ref{lem:profile-hessian}
+give $|W|<4$, and $d\Omega>0.35$. On the last panel
+Lemma~\ref{lem:angular-real} improves the denominator to $V>3.8$.
+
+For an input mode $k>N_m$ only the first scalar can change. On a finite source
+$[A,B]$ with $t=\sin^2(\phi/2)$ the moment has density $\sqrt{(x-A)(B-x)/x}$. For
+$A=0$ this decreases from $\sqrt B$ to zero. For $A>0$ its square is $A+B-x-AB/x$,
+so it increases to $(\sqrt B-\sqrt A)^2$ then decreases to zero. Total variation on
+each finite panel is bounded, in panel order, by $0.45,1,1,2$. In the far series
+$t^r\sin(\phi)/2$ is unimodal with maximum at most $1/2$, so the total variation of
+the full density is at most $S_d\,17/16<2$. Integrate each cosine against the
+density by parts to bound the moment by its variation divided by $k$.
+Dividing the five bounds by $K_m$ in their respective panels yields
+$|\delta I_f|\le2/49$ on every omitted input.
+
+\subsection{Oscillatory estimates for finite sources}
+
+Let the source be $[b,c]$ of width $h=c-b$, $\xi=b+h\sin^2(\phi/2)$,
+$J=\xi'=\sqrt{(\xi-b)(c-\xi)}$. In the estimates of finite sources $b,c$ are panel
+endpoints. Apply the factorizations for $H_x$ in
+Lemma~\ref{lem:profile-mass}.
+With $v=\sqrt{1-t^2}$ we have $D(t)\le(1-t)^{-1/2}$ by $(1+t)(1+v)\ge2$, and
+$1-1/D(t)\le t^2$ since $\sqrt{(1+v)/2}\ge v$. Hence $H_x(\xi)\le|x-\xi|^{-1/2}$,
+also on the side $\xi<x$ where there is an extra factor $(\xi/x)^2$.
+
+For a nonnegative integrable function $G$ with interval superlevel sets, layer integration and
+\[
+ \left|\int_I\cos(k\phi)\,d\phi\right|\le\min(|I|,2/k)
+\]
+bound its cosine integral in absolute value by
+$\int_0^\infty\min(|\{G>s\}|,2/k)\,ds$. For $G$ increasing then decreasing about a
+singular point, this last quantity is the integral of its largest values on an
+interval of length $2/k$ containing the singular point. Indeed take the level whose
+superlevel length is $2/k$, adding a part of a level interval if needed.
+Intersecting with all superlevel sets then gives precisely the indicated lengths.
+Also, for a product of two nonnegative bounded monotone functions in opposite
+directions, the cosine integral costs at most $2/k$ times the product of their
+suprema. Apply layer integration separately to both factors and intersect the two
+intervals. No derivative bound at a singularity is required.
+
+\begin{lemma}[Finite source]\label{lem:tails-finite}
+Write $K=K_m$, $G_m=2\sqrt h/K$, and
+\[
+ U_m=
+ \begin{cases}
+ 2\sqrt h/(4K^2-1)& b=0,\\
+ 2(\sqrt c-\sqrt b)/K& b>0 .
+ \end{cases}
+\]
+Then $|\delta u_0|\le C U_m$, and
+\[
+\begin{aligned}
+ |\delta u-\delta u_0|/C&\le G_m(x/b)^2&& (0\le x<b),\\
+ |\delta u-\delta u_0|/C&\le 2\sqrt{(2h/K)\min(1,\sin\theta+2/K)}+U_m
+ && (b\le x\le c),\\
+ |\delta u|/C&\le G_m(c/x)^{5/2}&& (x>c).
+\end{aligned}
+\]
+In particular $|\delta W|\le C G_m$ on the far target.
+\end{lemma}
+
+\begin{proof}
+For $b=0$ the integral of $\sqrt h\cos(\phi/2)\cos(k\phi)$ on $[0,\pi]$ has modulus
+$2\sqrt h/(4k^2-1)$ by the product formula. Otherwise $J/\sqrt\xi$ is unimodal with
+maximum $\sqrt c-\sqrt b$.
+This gives the first bound by the interval estimate.
+
+When $x\in[b,c]$, $G=JH_x$ increases to the diagonal and decreases after it. To see this use
+\[
+ \mathcal L(t)=tD'(t)/D(t)=t^2/(1-t^2)+t^2/(2v(1+v)),
+\]
+where $v=\sqrt{1-t^2}$ and $\mathcal L$ is increasing. For $\xi<x$ the derivative of
+$\log G$ with respect to $\log\xi$ is
+\[
+ 2+\frac{\xi}{2(\xi-b)}-\frac{\xi}{2(c-\xi)}+\mathcal L(\xi/x)>0
+\]
+since $\mathcal L(\xi/x)\ge\xi^2/(c^2-\xi^2)$. For $\xi>x$ it is
+\[
+ \frac{b}{2(\xi-b)}-\frac{\xi}{2(c-\xi)}-\mathcal L(x/\xi).
+\]
+This is negative if $b=0$. Otherwise $c\le5b$, so the middle term is at most $-1/8$.
+With $t=x/\xi$ the other two terms sum to at most $t/(2(1+t))-t^2/4\le
+t(1-t)/2\le1/8$. The one-sided monotonicities also hold at $x=b,c$. There
+$JH_x\le\sqrt h$ by the pointwise kernel estimate.
+
+For $b\le x\le c$ take the interval of largest values above. Its physical length is
+at most $h\min(1,\sin\theta+2/K)/K$ since its angular length is $2/k$ and it
+contains $\theta$. The integral of $|x-\xi|^{-1/2}$ over length $L$ is at most
+$2\sqrt{2L}$. This proves the middle estimate.
+
+For $0\le x<b$ factor $J(H_x-H_0)$ as
+\[
+ JH_b\,(1-1/D(x/\xi))\,\frac{D(x/\xi)}{D(b/\xi)} .
+\]
+The first two factors decrease, and the ratio increases by monotonicity of $\mathcal
+L$. Their respective bounds are $\sqrt h,(x/b)^2,1$. The product estimate gives
+$|\delta u-\delta u_0|/C\le G_m(x/b)^2$.
+
+For $x>c$ factor $JH_x=JH_c(c/x)^{5/2}D(\xi/x)/D(\xi/c)$. Now $JH_c$ increases and
+the ratio decreases from at most one. Thus $|\delta u|/C\le G_m(c/x)^{5/2}$. On the
+far target $x\ge4y^{-q/2}$, so $|\delta W|\le C G_m$ after division by $y$.
+\end{proof}
+
+\subsection{Far sources and angular norms}
+
+On the last source panel use $t=\sin^2(\phi/2)$, $X_p(t)=\sqrt{17t^{-q}-1}$. The
+transformed $-u_0$ density with respect to $t$ is
+\[
+ B(t)=C17^{-d/2}(1-t^q/17)^{-3/4}/d\le1.27.
+\]
+Here we used the real density bound from Lemma~\ref{lem:profile-hessian}. The scalar
+moment estimate gives $|\delta u_0|\le2/49$. For $x<4$ the difference density in
+angle is
+\[
+ \sqrt{t(1-t)}\,B(t)\big[D(x/X_p(t))-1\big].
+\]
+The bracket times $B$ increases and is at most $1.27(x/4)^2/\sqrt{1-x/4}$. The other
+factor vanishes at both ends, has maximum $1/2$ and variation 1. The resulting
+cosine integral costs at most the displayed upper bound on the increasing factor
+divided by 49. Indeed, on each terminal interval the cosine integral against
+$\sqrt{t(1-t)}$ costs at most $1/49$ by integration by parts, since the left
+endpoint value plus the variation on the interval is at most 1. Layer integrate the
+increasing factor. For the far self interaction use the real far kernel bound from
+Lemma~\ref{lem:profile-hessian} with unit source size, $|\delta
+W|\le1.27(\pi/2+3\pi/16)<2.75$.
+
+For the following upper bounds let $\Pi=22/7>\pi$, $L=3.14\cdot0.666/0.9999^2$,
+$K=K_m$. On a finite target $[l,r]$ of width $H$, $x'\le H/2$,
+$x'=\sqrt{(x-l)(r-x)}$, and $x'/x\le1$ when $l>0$ since $H/(2\sqrt{lr})\le1$.
+Multiplying the pointwise slope bound by $\Pi$ suffices to bound $R_{mi}$. For
+finite source $m$ and finite target $i$ use
+\[
+ R_{mi}\le \Pi L
+ \begin{cases}
+ G_m H r/(2b^2)&i<m,\\
+ 2\sqrt{2h/K}+U_m&i=m>0,\\
+ G_m+U_m&i>m .
+ \end{cases}
+\]
+For $m=4$ and $i<4$ use $x'/\sqrt{1-x/4}\le 2\sqrt H$, so
+\[
+ R_{4i}\le \frac{\Pi\cdot3.14\cdot1.27}{0.9999^2\cdot49}\frac{r\sqrt H}{8}.
+\]
+For $i=4$, use $|y'|\le1/2$ and bound $|\delta u_0|,|\delta W|$ by $u_m,v_m$
+respectively, taking $(0.666 U_m,0.666 G_m)$ on finite sources and $(2/49,2.75)$ on
+the far source. Then
+\[
+ R_{m4}\le\frac{\Pi\cdot3.14}{0.7}
+ \left[\frac{v_m}{3.8^2}+
+ u_m\left(\frac{1}{17\cdot64}+\frac{3.2\cdot4\cdot18}{64\cdot3.8^2}\right)\right].
+\]
+
+It remains to bound the action of panel 0 on itself. Here $h=1/20$, $K=65$, and
+$s=\sin(\theta/2)$. The absolute mass of $H_x-H_0$ is at most $4\sqrt{x}$ by
+Lemma~\ref{lem:profile-mass}. The same-panel oscillatory estimate gives a second
+bound. Since $\sin\theta\le2s$ and $2/(4K^2-1)<0.002\cdot4/K$, together they give
+\[
+ |w_0|\le L\sqrt h\cos(\theta/2)
+ \min\left(4,\ 1.002\,\frac{4\sqrt{s+1/K}}{s\sqrt K}\right).
+\]
+Use the first term through $s=2/K$ and the second thereafter. With
+$d\theta=2\,ds/\cos(\theta/2)$ and $\cos(\theta/2)\le1$ this yields
+\[
+ R_{00}^2\le 2\Pi L^2 h\left[
+ \frac{32}{K}+1.002^2\frac{16}{K}\left(3.5+\frac12-\frac1K\right)
+ \right].
+\]
+Here $\log(K/2)<3.5$ by a lower Taylor sum for $\exp(3.5)$. No point evaluation of
+the apparent pole at zero is involved.
+
+\subsection{Projection of the products}
+
+Take the joined trial polynomials $P_i$ of Section~\ref{sec:integrals}.
+For a slope on each panel let $E_i$ be its primitive, starting at zero and
+transmitting each final value to the next panel with no jump. Let $r_i$ be
+$\sqrt\pi$ times the $L^2$ norm of each slope, $S_r=\sum_i r_i$. Then
+$\|E_i\|_\infty\le S_r$ and $\|E_i\|_{\mathcal A}\le S_r+0.578r_i$ where $\mathcal
+A$ is the absolute cosine coefficient norm.
+By Lemma~\ref{lem:angular-transport}, for any such slopes,
+\[
+ \|A(P_i E_i)_i\|_1\le\sum_i b_i r_i,\qquad b=(43,27,9,3.5,1.14).
+\]
+Here the argument of $A$ has zeros in its scalar entries and the image
+includes both scalar rows.
+
+For each $P_i$ sum the coefficient modulus bounds $u_{ij}$ from
+Section~\ref{sec:integrals}. Denote the full sum by $p_i$, the sum above degree 12
+by $\delta_i$ and the sum above $N_i$ by $\tau_i$. Put
+\[
+ D_i=0.451\sqrt{2\delta_i^2+p_i^2/(N_i-12)},\qquad
+ D_*=\sum_i(M_i-1)\tau_i .
+\]
+If $1\le j\le N_i-12$, the degree-12 prefix times $T_j$ has no omitted mode. Thus
+$\|Q_i(P_i T_j)\|_1\le\delta_i$ in this range and at most $p_i$ thereafter. The
+cosine coefficient of $E_i$ at $j>0$ equals the sine coefficient of its derivative
+divided by $j$, up to sign. The sum of squares of the sine coefficients is at most
+$2r_i^2/\pi^2$. By Cauchy--Schwarz, $\sum j^{-2}<2$,
+$\sum_{j>N_i-12}j^{-2}\le1/(N_i-12)$ and $\sqrt2/\pi<0.451$, we obtain
+\[
+ \|Q_i(P_i E_i)\|_1\le \tau_i S_r+D_i r_i .
+\]
+The identity action on omitted outputs consequently gives
+\[
+ \|A(P_i E_i)_i\|_*
+ \le \sum_i (b_i+D_*+(M_i-1)D_i)r_i .
+\]
+
+\begin{lemma}[Weighted residual and derivative]\label{lem:tails-bounds}
+At $z_0$,
+\[
+ \|AF(z_0)\|_*<3.5\cdot10^{-16},\qquad
+ \|I-A DF(z_0)\|_*<0.75.
+\]
+\end{lemma}
+
+\begin{proof}
+For an omitted column take $E_i=DL_i[e_{mk}]$ and $r_i=R_{mi}$. The derivative of
+the output is $\Phi_i E_i$. Proposition~\ref{prop:retained} gives
+$\|\Phi_i-P_i\|_{\mathcal A}<1.22\cdot10^{-17}$. By the algebra product estimate,
+replacing $P_i$ by $\Phi_i$ costs at most $100(1.22\cdot10^{-17})(5+0.578) S_r$
+after preconditioning.
+
+The derivative of the normalization row vanishes on omitted inputs. The sole scalar
+term has magnitude at most $3.2\cdot0.75(2/49)/64$ by the first scalar variation
+formula of Lemma~\ref{lem:profile-finite}. Preconditioning this scalar gives a
+multiple of column 229. The exact matrix gives $\|A_S e_{229}\|_1<1.765$. The scalar
+contribution is therefore below $0.00271$, with no extra tail weights.
+
+Since $A e_{mk}=e_{mk}$, the identity cancels. Add the preceding three bounds and
+divide by the input norm $M_m$. Using all trial coefficients, including degree 112
+of the far panel, and rounding square roots outward on the grid $2^{-96}\mathbb Z$,
+the verifier gives the following uniform bounds.
+\[
+\begin{array}{ccc}
+\toprule
+ m & k & \|(I-A DF(z_0))e_{mk}\|_*/M_m\ \text{bounded above by}\\
+\midrule
+0 & \ge65 & 0.729505\\
+1 & \ge33 & 0.694567\\
+2 & \ge33 & 0.631026\\
+3 & \ge49 & 0.390529\\
+4 & \ge49 & 0.440507\\
+\bottomrule
+\end{array}
+\]
+For retained inputs the ordinary column and leakage bounds of
+Proposition~\ref{prop:retained} give
+\[
+ \|(I-A DF(z_0))e_j\|_*<0.022+99\cdot0.00652=0.66748.
+\]
+The maximum over these estimates bounds the operator norm in
+\eqref{eq:profile-weight}.
+
+For the residual use $E_i=L_i-\log P_i$ and the five bounds
+\eqref{eq:angular-residual} on $r_i$. Put
+$e=S_r+0.578\max_i r_i<1.107\cdot10^{-17}$.
+The omitted part of the input center vanishes. Expand
+$\Phi_i=P_i(1+E_i)+P_i(\exp E_i-1-E_i)$ and use
+$\|\exp E_i-1-E_i\|_{\mathcal A}\le e^2$.
+Adding the extra weight on omitted modes to the ordinary estimate
+of Proposition~\ref{prop:retained} gives
+\[
+ \begin{aligned}
+ \|AF(z_0)\|_*&<5.11\cdot10^{-17}+D_*(1+S_r)
+       +\sum_i(M_i-1)(D_i r_i+1.1e^2)\\
+ &<3.5\cdot10^{-16}.
+ \end{aligned}
+\]
+In particular $D_*$ includes the entire omitted part of the trial.
+\end{proof}
+
+\subsection{The exact profile}
+
+\begin{proposition}[Normalized solution]\label{prop:profile}
+There is a real zero of $F$ within weighted distance $1.6\cdot10^{-15}$
+of $z_0$. It is the only zero in the real closed ball of ordinary radius
+$2\cdot10^{-14}$ about $z_0$. Its parameters $p,\lambda_*$ obey the
+bounds in Theorem~\ref{thm:main}. With $\Theta=xf$,
+$\ell=1/(p-1/2)$, $c=(1-p)\ell$ and $t_0=c\lambda_*$, one has
+\[
+ \begin{gathered}
+ \Theta\in C^1([0,\infty)),\qquad \Theta(0)=0,\qquad
+ \Theta'(0)=1,\qquad \Theta(x)>0\quad (x>0),\\
+ \Theta(x)\sim g(0)x^{1-p}\quad(x\to\infty),\qquad g(0)>0,\\
+ v=\ell x+t_0\mathcal U[\Theta],\qquad
+ \inf_{x>0} v(x)/x>0,\qquad v\Theta'=c\Theta .
+ \end{gathered}
+\]
+\end{proposition}
+
+\begin{proof}
+On the real ball of ordinary radius $10^{-6}$, integrate
+Lemma~\ref{lem:profile-hessian} along the segment from $z_0$ to $z$ and
+use $\|A v\|_*\le100\|v\|_1$ to obtain
+\[
+ \|A(DF(z)-DF(z_0))v\|_*
+ \le 10^{13}\|z-z_0\|_1\|v\|_1 .
+\]
+Hence on the closed weighted ball of radius $r=1.6\cdot10^{-15}$
+about $z_0$, Lemma~\ref{lem:tails-bounds} shows that $T(z)=z-AF(z)$
+has Lipschitz constant at most $0.75+10^{13}r=0.766$.
+The same lemma gives
+\[
+ \frac{\|T(z)-z_0\|_*}{r}
+ <\frac{3.5\cdot10^{-16}}{r}+0.766=0.98475<1.
+\]
+Banach's theorem yields a unique real fixed point in this ball.
+Since $\|I-A DF(z_0)\|_*<1$, the Neumann series inverts $A DF(z_0)$.
+Thus $A$ is onto. Its finite square block must be onto and therefore
+injective. The remaining block is the identity, so $AF(z)=0$ implies
+$F(z)=0$. On the larger ordinary ball of radius $2\cdot10^{-14}$ the same
+derivative argument gives a weighted Lipschitz constant at most
+$0.75+0.2=0.95$ along every segment. Thus two zeros there must coincide,
+without any invariance requirement for the larger ball.
+
+The ordinary distance to the center is strictly less than $r$. Adding
+and subtracting $r$ from each of the last two exact dyadic entries
+and comparing with the rational endpoints gives
+\[
+ \begin{aligned}
+ 0.8776725788166753&<p<0.8776725788166786,\\
+ 3.1358625517798357&<\lambda_*<3.1358625517798390 .
+ \end{aligned}
+\]
+At the zero, $p=\widehat p$ restores the physical differential equation
+on the last panel. The definition of $L$ in \eqref{eq:profile-map} matches the
+finite traces, and at $4$ the factor $17^{-p/2}$ exactly cancels the
+logarithmic shift. Thus $f$ is continuous. The velocity $u$ is continuous
+at positive $x$ by translation continuity of the locally integrable
+singularity and an integrable tail $O(s^{-p-1/2})$ on compact target
+intervals. Lemma~\ref{lem:profile-mass} gives $u\to u_0$ at zero.
+Consequently $\Theta'=f/V$ on the open panels extends continuously
+over the joins and to the origin, where $f(0)=V(0)=1$.
+Lemma~\ref{lem:profile-positive} supplies positivity, and continuity
+of $g$ gives the stated asymptotic. Finally $a=1/(1-p)$, so that
+\[
+ c xV=\ell x+c\lambda_*\mathcal U[\Theta]=v,\qquad
+ v\Theta'=c\Theta,\qquad \ell/2-c=1 .
+\]
+Since $V>0.9999$ and $c>0$, the required lower bound follows.
+\end{proof}

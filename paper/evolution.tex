@@ -1,0 +1,382 @@
+\section{Stability and the physical solution}\label{sec:evolution}
+
+\subsection{Decay on the complementary subspace}
+Denote the Riesz projections of Theorem~\ref{thm:spectrum} at $1,0$ by $P_1^*,P_0^*$, and set
+$P_s^*=I-P_1^*-P_0^*$, $X_s=P_s^*X$. These projections commute with $S(t)$ and $L$ on its
+domain by resolvent commutation.
+
+\begin{lemma}\label{lem:ev-decay}
+For some $\omega>0$, $\|S(t)|_{X_s}\|\le C e^{-\omega t}$ for $t\ge0$.
+\end{lemma}
+\begin{proof}
+Choose $T$ large enough that $\|P_s^*\| d_*^{-1}e^{-\gamma T}<1$. By
+Lemma~\ref{lem:sp-isolation}, $S(T)|_{X_s}$ then differs from the strict contraction $P_s^*
+S_A(T)|_{X_s}$ by a compact map. A spectral point $\zeta$ of modulus at least one would be an
+eigenvalue with finite-dimensional eigenspace. This follows by the same finite-rank splitting,
+absorbing a small norm error into the strict contraction and inverting $\zeta I$ minus that
+contraction. The eigenspace is invariant under $S(t)$ for all $t$, so the restricted group is a
+matrix exponential. Indeed $\int_0^a S(r)\,dr$ on that space is invertible for small $a>0$
+after division by $a$, and its range lies in the generator domain by difference quotients. A
+matrix eigenvector then gives an eigenvalue of $L|_{X_s}$ with real part $\log|\zeta|/T\ge0$,
+contradicting Theorem~\ref{thm:spectrum} since $X_s$ contains neither symmetry direction. The
+compact spectrum of $S(T)|_{X_s}$ therefore has radius less than one. The spectral radius
+formula and boundedness on $[0,T]$ give the claim.
+\end{proof}
+
+For $0<\beta<\omega$ the form on $X_s$
+\[
+E_P(h)=\int_0^\infty e^{2\beta t}\|S(t)h\|_2^2\,dt
+       =\frac1{2\pi}\int_{\mathbb R}\|(-\beta+i\xi-L)^{-1}h\|_2^2\,d\xi
+\]
+is equivalent to $\|h\|_2^2$. Use the stable Laplace integral and Plancherel for the equality,
+and boundedness of the inverse group on $[0,1]$ for the lower bound. The resolvent on the
+stable subspace agrees there with the full one by the two complementary modes. Write
+$c_P,C_P>0$ for the lower and upper constants. Shifting the integration limit for $e^{\beta
+t}S(t)h$ gives
+\begin{equation}\label{eq:stable-energy}
+2\Re\langle h,Lh\rangle_{E_P}=-2\beta E_P(h)-\|h\|_2^2
+ \quad(h\in X_s\cap\operatorname{Dom}L).
+\end{equation}
+\subsection{Modulation rates}
+Use the exact normalized vectors $\hat e_j=h_2(\eta_j)/n_j$, $n_j=\|h_2(\eta_j)\|_2$, and
+define $Qh=(q_1(h),q_0(h))^t$ by $P_j^*h=q_j(h)\hat e_j$. The functionals are real on real
+inputs by conjugation symmetry. Let
+\[
+\begin{aligned}
+ \mathcal B(f)&=[h_2(f),-h_2(xf')], & M&=Q\mathcal B(\Theta),\\
+ \Delta M&=Q\mathcal B(\eta), & N_2&=-h_2((W\eta)\eta').
+\end{aligned}
+\]
+Since $\mathcal B(\Theta)(c,\ell)^t=h_2(\eta_1)$ and $\mathcal
+B(\Theta)(-1/2,-1)^t=h_2(\eta_0)$, the normalization gives
+\begin{equation}\label{eq:rates}
+M^{-1}=\begin{pmatrix}c/n_1&-1/(2n_0)\\ \ell/n_1&-1/n_0\end{pmatrix},
+ \qquad m=\binom{m_\theta}{m_\ell}
+       =-(M+\Delta M)^{-1} Q N_2.
+\end{equation}
+The two columns before normalization are independent by $\ell/2-c=1$. The formula defines both
+modulation rates even off the constraint $Q h_2(\eta)=0$.
+
+To bound the rates, note that $\|\mathcal B(\eta)\|\le C U_\eta$ by $(x\eta')''=2\eta''+x\eta'''$. Also
+$\|h_2((Wf)g')\|_2\le C A_f U_g$
+by the three product terms, using $Wf/x,(Wf)'$ in supremum norm and pairing $R^{1/2}(Wf)''$ in
+$L^2$ with $R^{b-1/2}g'$ in supremum norm. Thus on $U_\eta<r$ with $r\le1$ chosen so
+$\|M^{-1}\Delta M\|\le 1/2$, $|m|\le C U_\eta^2$. Bilinearity and the difference identity for
+inverses give uniform Lipschitz continuity in $H^3_w$ there.
+
+\subsection{Local evolution and continuation}
+\begin{proposition}\label{prop:ev-local}
+For any odd gauged $\eta_{\rm in}\in H^4_w$ with $U_{\eta_{\rm in}}<r$ and $Q h_2(\eta_{\rm
+in})=0$, the full equation for $f=\Theta+\eta$,
+\begin{equation}\label{eq:modulated}
+f_s+u f'=(c+m_\theta)f,\qquad
+ u=(\ell+m_\ell)x+Wf,
+\end{equation}
+has a unique maximal constrained evolution in this open set with continuous rates and $\eta\in
+C H^4_w\cap C^1 H^3_w$. Time spaces refer to every compact interval of existence. The solution
+depends continuously on its data in those spaces. A finite endpoint is impossible if $\sup
+U_\eta<r$. More generally one can restart while $U_\eta$ and $\|(M+\Delta M)^{-1}\|$ remain
+uniformly bounded, using the full open set of invertibility.
+\end{proposition}
+
+\begin{proof}
+\emph{Reduction.}
+Use $q=\mathcal J f$ for the full field, treating $m$ as a function of $\mathcal
+J^{-1}q-\Theta$. Set $a=u/R$, $D=u'$. Twice differentiating \eqref{eq:modulated} yields
+\begin{equation}\label{eq:source}
+q_s+a q_y=F(q),\qquad F(q)=(c+m_\theta-2D+\nu\tau a)q-ZP_f .
+\end{equation}
+Here $P_f,Z$ are evaluated on $f$ and $R^\nu u'' f'=ZP_f$. For odd $q$, $a,F$ are odd and $D$ is even.
+
+On any set with the stated uniform bounds on $U_\eta$ and the inverse matrix, \eqref{eq:rates}
+and Section~\ref{subsec:reg-velocity} give
+\begin{equation}\label{eq:transport-bounds}
+\begin{aligned}
+ &\|a\|_{C_b^2}+\|D\|_{C_b^1}\le C,\qquad
+ \|F(q)\|_{H^2}\le C\|q\|_{H^2},\\
+ &\|a(q)-a(\tilde q)\|_{C_b^2}
+   +\|F(q)-F(\tilde q)\|_{H^1}\le C\|q-\tilde q\|_{H^1}.
+ \end{aligned}
+\end{equation}
+The notation $C_b^j$ requires bounded continuous derivatives through order $j$. Indeed
+$\|q\|_{H^1}$ is uniformly bounded, $a_y=D-\tau a$, $D_y=Z$, and $Z\in H^1\subset C_b^0$. These
+identities, the bounds on $Wf/x,(Wf)'$ and the product rule give the coefficient and difference
+estimates. For the second derivative of the source, $D_{yy}q=Z_y q$ is controlled in $L^2$ by
+$\|Z_y\|_2\|q\|_\infty$. For $ZP_f$, $\|P_f\|_{H^2}\le C\|q\|_{H^1}$ and $\|Z\|_{H^2}\le
+C\|q\|_{H^2}$ suffice by the algebra property. Taking differences of the same products gives
+Lipschitz continuity into $H^2$ on bounded $H^2$ subsets.
+
+\emph{Construction.}
+For a prescribed $a\in C([0,T],C_b^2)$ let $U_a(s,t)$ pull functions back along the flow from
+time $s$ to time $t$. The flow exists globally on the interval by boundedness and Lipschitz
+continuity. Its first spatial derivative $J$ satisfies $\dot J=a_y J$, and its second
+derivative $H$ satisfies $\dot H=a_y H+a_{yy}J^2$, with coefficients evaluated on the flow.
+Thus $J$ is bounded above and away from zero and $H$ is bounded. Change of variables and
+density give strong continuity of $U_a$ on $H^j$, $j=1,2$. For $a_n\to a$ in $C C_b^2$, the
+flows and these derivatives converge uniformly on compact spatial sets and all time pairs by
+the same equations. Bounded velocities keep the pullbacks of a compactly supported input in a
+common compact set. Density then gives strong convergence, uniform in the time pair.
+
+For $z_s+a z_y=G$ the formula and bounds are
+\[
+\begin{aligned}
+ z(s)&=U_a(s,0)z(0)+\int_0^s U_a(s,t)G(t)\,dt,\\
+ \|z(s)\|_{H^j}&\le e^{Cs}\|z(0)\|_{H^j}
+ +\int_0^s e^{C(s-t)}\|G(t)\|_{H^j}\,dt .
+ \end{aligned}
+\]
+For smooth data and coefficients these follow by characteristics and integration by parts. The
+first two differentiated equations add $-a_y z_y$ and $-2a_y z_{yy}-a_{yy}z_y$, respectively,
+so $C$ only depends on the coefficient bound. Approximation gives both statements for $G\in L^1
+H^j$ and data in $H^j$. For mollifying the velocity, local uniform convergence through two
+derivatives with uniform bounds suffices by the flow argument. The distributional equation
+passes to the limit, and uniqueness in $C H^1$ follows by the $L^2$ difference estimate since
+the time derivative belongs to $L^1 L^2$.
+
+Start with $q^0=q_{\rm in}=\mathcal J(\Theta+\eta_{\rm in})$ and solve
+\[
+q^{n+1}_s+a(q^n)q^{n+1}_y=F(q^n),\qquad q^{n+1}(0)=q_{\rm in}.
+\]
+Each iterate is odd in $C H^2\cap C^1 H^1$. Fix $M_0\ge\max(1,\|q_{\rm in}\|_{H^2})$ and a
+positive lower bound on the gap to $r$. If the previous iterate stays inside with norm at most
+$2M_0$, the new norm is at most $e^{CT}(M_0+2CTM_0)\le2M_0$ for small $T$. Equation
+\eqref{eq:transport-bounds} then bounds its $H^1$ time derivative by $C M_0$. Taking $T$
+smaller keeps at least half the initial gap by the bounded inverse of $\mathcal J$ at order
+one. In the larger invertible set one instead takes an $H^1$ neighborhood of the initial point
+where the inverse bound at most doubles, using linearity of $\Delta M$ and the Neumann series.
+
+The source for successive differences includes $-[a(q^n)-a(q^{n-1})]q^n_y$ in addition to the
+difference of $F$. By \eqref{eq:transport-bounds} their combined $H^1$ norm is at most
+$C(1+2M_0)\|q^n-q^{n-1}\|_{H^1}$. Choosing $Te^{CT}C(1+2M_0)<1/2$ gives convergence in $C H^1$.
+At each time the limit retains the $H^2$ bound by weak compactness. It is strongly measurable
+in $H^2$ by approximating it with spatial frequency truncations, so $F(q)\in L^\infty H^2$. The
+pullback formulas pass to the limit in $H^1$ by \eqref{eq:transport-bounds} and strong
+convergence of the propagators. The limiting formula now gives $q\in C H^2$ by strong
+continuity and dominated convergence. Equation \eqref{eq:source} gives $C^1 H^1$.
+
+For two solutions the same difference estimate gives uniqueness and continuous dependence in
+$C H^1$ by Gronwall. For converging $H^2$ data on the common interval, the velocities converge
+in $C C_b^2$. Apply the difference of propagators to the fixed limiting datum and fixed
+limiting source in the formulas. Both errors tend to zero uniformly in $H^2$ by strong
+convergence and dominated convergence. The other source error is controlled by the local $H^2$
+Lipschitz bound, giving convergence in $C H^2$ by Gronwall and in $C^1 H^1$ by
+\eqref{eq:source}. A finite number of restarts gives dependence on each compact interval.
+
+\emph{Reconstruction and constraints.}
+For $f=\mathcal J^{-1}q$, \eqref{eq:source} says that the odd residual of \eqref{eq:modulated}
+has zero second derivative. Its derivative tends to zero at infinity because $f',f_s'\to0$,
+$u'$ is bounded, $u=O(x)$ and $f''=O(R^{-\nu})$ with $\nu>1$. Hence the residual vanishes.
+Conversely a solution of the claimed regularity satisfies \eqref{eq:source}. Subtract the
+profile equation and apply $h_2$ to get
+\[
+\partial_s h_2(\eta)=L h_2(\eta)+N_2+\mathcal B(\Theta+\eta)m .
+\]
+Since $Q L=\operatorname{diag}(1,0)Q$ on the domain, \eqref{eq:rates} gives $\partial_s
+Qh_2(\eta)=\operatorname{diag}(1,0)Qh_2(\eta)$. Both constraints persist, and any continuous
+rates preserving them must solve \eqref{eq:rates}. Uniqueness allows the local solutions to be
+joined into the unique maximal one.
+
+Finally \eqref{eq:transport-bounds}, the transport estimate and Gronwall give
+\begin{equation}\label{eq:restart}
+\|\mathcal J(\Theta+\eta(s))\|_{H^2}
+ \le e^{C's}\|\mathcal J(\Theta+\eta_{\rm in})\|_{H^2}.
+\end{equation}
+At a finite endpoint the assumed lower-order and inverse bounds give a uniform $M_0$ by
+\eqref{eq:restart}. The common local existence time then allows a restart sufficiently near
+that endpoint to pass it.
+The fixed gap $r-\sup U_\eta>0$ suffices on the small ball. On the full set of invertibility use
+the uniform bound on the inverse instead.
+\end{proof}
+
+\subsection{A positive threshold for the constrained energy}
+\begin{proposition}\label{prop:ev-global}
+All sufficiently small $H^4_w$ data $\eta_{\rm in}$ with $Qh_2(\eta_{\rm in})=0$
+give a global solution of \eqref{eq:modulated} in rescaled time. For some $\beta_*>0$,
+$\|\eta(s)\|_{H^3_w}=O(e^{-\beta_*s/2})$ and $|m(s)|=O(e^{-\beta_*s})$.
+\end{proposition}
+\begin{proof}
+Write $h=h_2(\eta)$, $g=h_3(\eta)$, $A=A_\eta$, $B=B_\eta$, $U=A+B$, $w=W\eta$ and
+$J=R^{b+1}$. For a constrained solution $h,g\in C^1 X$ with $h\in X_s\cap\operatorname{Dom} L$.
+Both columns of $\mathcal B(\Theta)$ lie in the symmetry span, so \eqref{eq:stable-energy}
+gives
+\begin{equation}\label{eq:energy-two}
+\begin{aligned}
+ R_2&=P_s^*\big(N_2+\mathcal B(\eta)m\big),\qquad \|R_2\|_2\le C U^2,\\
+ \frac{d}{ds}E_P(h)&=-2\beta E_P(h)-A^2+2\Re\langle h,R_2\rangle_{E_P}.
+ \end{aligned}
+\end{equation}
+Here and below the estimates are on $U<r$. The derivative uses only the continuous quadratic
+form on $X_s$.
+
+Use either $d=1$ or $d=d_3$ from \eqref{eq:damping}. For any velocity $l=v,w,m_\ell x$ one has
+\begin{equation}\label{eq:ibp}
+-\Re\langle d g, d J l\,\eta^{(4)}\rangle
+ =\int_0^\infty \left(\tfrac12 l'+(b+1)xl/R^2+l d'/d\right)|d g|^2\,dx.
+\end{equation}
+Indeed $\eta'''\in H^1_{\rm loc}$ up to zero and $l(0)=0$. Use the weak derivative of
+$|\eta'''|^2$ with a smooth cutoff equal to one up to $M$ and zero after $2M$. The cutoff error
+is bounded by $C\|g\|_{L^2(M,2M)}^2$ since $l=O(x)$. The left side converges by $h_4(\eta)\in
+X$. This proves the identity without an assertion about pointwise decay of a weighted boundary
+term.
+
+Three differentiations give
+\begin{equation}\label{eq:energy-three}
+\begin{aligned}
+ T_3&=-J\big(3v''\eta''+v'''\eta'+
+      w'''\Theta'+3w''\Theta''+3w'\Theta'''+w\Theta^{(4)}\big),\\
+ N_3&=J\big[-(w+m_\ell x)\eta^{(4)}
+      -3w'\eta'''-3w''\eta''-w'''\eta'\\
+ &\qquad +m_\theta\Theta'''-m_\ell(x\Theta')'''
+      +(m_\theta-3m_\ell)\eta'''\big],\\
+ \tfrac12\frac{d}{ds}\|dg\|_2^2
+ &=\int_0^\infty (D_3+v d'/d)|dg|^2\,dx\\
+ &\qquad+\Re\langle dg,d T_3\rangle+\Re\langle dg,d N_3\rangle .
+ \end{aligned}
+\end{equation}
+All products follow by local Sobolev differentiation and the weighted estimates below.
+Both choices of $d$ give continuously differentiable energies
+$E_P(h)+\kappa\|dg\|_2^2$ on compact time intervals.
+
+For either weight write $Y=\|d g\|_2$. For every $\epsilon>0$ one has
+\begin{equation}\label{eq:energy-bounds}
+\|dT_3\|_2\le\epsilon Y+C_\epsilon A,\qquad
+ |\Re\langle dg,dN_3\rangle|\le C U^3 .
+\end{equation}
+To see the first bound, $Rv''$ is bounded by the $H^1$ bound on $Z$ for $\Theta$. Pair
+$R^{3/2}v'''$ in $L^2$ with $R^{b-1/2}\eta'$ in supremum norm. Similarly pair $R^{1/2}w''$ in
+$L^2$ with $R^\nu\Theta''$ in supremum norm. For $w',w$ use the supremum bounds on $w',w/x$ and
+the profile norms. All cost $C A$. The remaining term $Jw'''\Theta'$ costs at most
+$C\sqrt{\rho}\,B+C_\rho A$ by \eqref{eq:velocity} and the primitive estimate. Since $B\le
+Y/d_*$ choose $\rho$ small enough. For $N_3$ use \eqref{eq:ibp} with $w,m_\ell x$ and bounded
+$x d'/d$ to bound the transport pairing by $C(A+|m|)B^2$. The next three products in the
+bracket after weighting cost $C U^2$ in $X$ by the bounds for $w'$, $R^{1/2}w''$, $R^{3/2}w'''$
+with $\rho=1/4$, and $R^\nu\eta''$, $R^{b-1/2}\eta'$. The modulation products cost $C |m|(1+B)$
+since $(x\Theta')'''=3\Theta'''+x\Theta^{(4)}$. This proves \eqref{eq:energy-bounds}.
+
+Taking $d=d_3$ and $\epsilon=\gamma/2$ gives $\tfrac12(Y^2)'\le-\gamma Y^2/2+C_0 A Y+C U^3$.
+Choose $\kappa>0$ with $\kappa C_0^2\le\gamma/2$ and define $V_d=E_P(h)+\kappa Y^2$. Completing
+the square in $-A^2+2\kappa C_0 A Y$ and using \eqref{eq:energy-two} yields
+\[
+\begin{aligned}
+ V_d'&\le -2\beta E_P(h)-\tfrac12\kappa\gamma Y^2+C U^3\\
+     &\le -2\beta_* V_d+C_* V_d^{3/2},
+     \qquad \beta_*=\min(\beta,\gamma/4)>0 .
+ \end{aligned}
+\]
+Indeed $U\le S_d\sqrt{V_d}$ with $S_d=c_P^{-1/2}+\kappa^{-1/2}d_*^{-1}$. Choose $\delta>0$ so
+that $S_d\delta<r$ and $C_*\delta\le\beta_*$. Starting with $\sqrt{V_d(0)}<\delta$, continuity
+and the differential inequality give $V_d(s)\le V_d(0)e^{-\beta_*s}$ and \eqref{eq:restart}
+excludes a finite endpoint. Since $U\le S_d\delta<r$, the lower norm stays strictly inside the
+ball.
+The rates in \eqref{eq:rates} are $O(e^{-\beta_*s})$, hence absolutely integrable. Equations
+\eqref{eq:energy-two}--\eqref{eq:energy-bounds} for both weights also give $|V_{\rm tot}'|\le
+C(U^2+U^3)$, using \eqref{eq:energy-bounds} with $d=1$ for the linear bound and boundedness of
+$D_3$. Here $V_{\rm tot}=E_P(h)+\kappa\|g\|_2^2$, which is therefore absolutely continuous on
+the full half-line as well.
+\end{proof}
+
+\subsection{Initial modulation and physical slope blowup}
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:main}]
+Let $\zeta$ be an arbitrary small odd gauged $H^4_w$ perturbation, with no projection
+conditions. For positive $\lambda$ put $\mathcal D_\lambda F(x)=F(\lambda x)$. This preserves
+the gauge. On each compact subinterval of $\lambda>0$ the operators are uniformly bounded on
+$H^m_w$, $m=3,4$, by change of variables and $R(z/\lambda)\asymp R(z)$. They act strongly
+continuously by density, using the approximations of Section~\ref{subsec:reg-velocity}. For
+$F\in H^4_w$ the derivative in $H^3_w$ is
+\[
+\frac{d}{d\lambda}\mathcal D_\lambda F
+   =\lambda^{-1}\mathcal D_\lambda(xF').
+\]
+Indeed $xF'\in H^3_w$ with norm bounded by $C\|F\|_{H^4_w}$ by the product rule, $F'\to0$ and
+$xF''\to0$. Integrate the formula first for smooth compactly supported second derivatives and
+pass to the limit. This gives operator-norm continuity of $\mathcal D_\lambda$ from $H^4_w$
+into $H^3_w$ and joint continuity of the displayed derivative in $(\lambda,F)$.
+
+Consider the real two-component map
+\[
+\mathcal F(a,b_0,\zeta)
+ =Q h_2\left((1+a)^{-1}\mathcal D_{1+b_0}(\Theta+\zeta)-\Theta\right).
+\]
+It is continuously Fr\'echet differentiable near zero by these facts, with $\mathcal
+F(0,0,0)=0$ and derivative $-M$ in its first two arguments there. The implicit function theorem
+gives a unique small pair $(a_0,b_0)$ depending continuously on $\zeta$, tending to zero with
+$\zeta$. The field in parentheses at this pair is $\eta_{\rm in}$, constrained and small in
+$H^4_w$ by strong continuity. By shrinking the initial ball we ensure $U_{\eta_{\rm in}}<r$ and
+$\sqrt{V_d(0)}<\delta$. This step uses no differentiability of dilation in the top norm.
+
+Set $t_0=c\lambda_*$, $\mu_j(s)=\int_0^s m_j(r)\,dr$ for $j=\theta,\ell$, and define
+\[
+\begin{aligned}
+ A_s&=(1+a_0)e^{-cs-\mu_\theta(s)},&
+ B_s&=(1+b_0)^{-1}e^{\ell s+\mu_\ell(s)},\\
+ t(0)&=0,\qquad \frac{dt}{ds}=(A_s\sqrt{B_s})^{-1},&
+ \theta(t(s),x)&=t_0 A_s f(s,B_s x).
+ \end{aligned}
+\]
+The subscripts on $A_s,B_s$ here denote values. This gives $\theta(0,x)=t_0(\Theta+\zeta)(x)$.
+Scaling the kernel gives $\mathcal U[\mathcal D_B f]=B^{-1/2}\mathcal D_B\mathcal U[f]$ for
+$B>0$. Consequently, putting $\xi=B_s x$,
+\[
+\begin{aligned}
+ \frac{dt/ds}{t_0 A_s}
+ \big(\partial_t\theta+\mathcal U[\theta]\partial_x\theta\big)
+ &= f_s-(c+m_\theta)f+(\ell+m_\ell)\xi f'\\
+ &\quad +(dt/ds) A_s\sqrt{B_s}\,(Wf) f'=0
+ \end{aligned}
+\]
+by \eqref{eq:modulated}. On compact physical time intervals this is a classical solution in $C
+H^4_w\cap C^1 H^3_w$ by the dilation calculation and local Sobolev embedding. Uniqueness there
+follows by the same $H^1$ difference estimate for \eqref{eq:source} applied directly to the
+physical field, with $c=\ell=m_\theta=m_\ell=0$ and $W$ replaced by $\mathcal U$. In this
+comparison the rates are prescribed to vanish, so the projection constraints and the inverse of
+the modulation matrix do not enter. The bounds \eqref{eq:transport-bounds} then need only
+bounded lower-order norms, available on each compact interval.
+
+By \eqref{eq:rates} and Proposition~\ref{prop:ev-global} the finite limits $\mu_j^\infty$ have
+errors $O(e^{-\beta_* s})$. Write
+\[
+K_T=(1+a_0)(1+b_0)^{-1/2}
+         e^{\mu_\ell^\infty/2-\mu_\theta^\infty}>0 .
+\]
+Because $\ell/2-c=1$ we have $dt/ds=K_T^{-1}e^{-s}(1+O(e^{-\beta_*s}))$. Thus
+$T=\lim_{s\to\infty}t(s)\in(0,\infty)$, and
+$T-t(s)=K_T^{-1}e^{-s}(1+O(e^{-\beta_*s}))$ by integration. In particular
+\[
+\begin{aligned}
+ B_s(T-t(s))^\ell &\longrightarrow
+ \sigma_*=(1+b_0)^{-1} e^{\mu_\ell^\infty} K_T^{-\ell},\\
+ A_s(T-t(s))^{-c}&\longrightarrow
+ (1+a_0)e^{-\mu_\theta^\infty}K_T^c=\sigma_*^{-1/2}.
+ \end{aligned}
+\]
+The last equality follows by substituting $K_T$ and $\ell/2=1+c$. Set $\sigma=\sigma_*>0$.
+Uniform boundedness and strong continuity of dilations on $H^3_w$, together with $\eta\to0$ there, give
+\[
+(T-t)^{-c}\theta(t,(T-t)^\ell\,\cdot)
+ \ \longrightarrow\ t_0\sigma_*^{-1/2}\Theta(\sigma_*\,\cdot)
+ \qquad\text{in }H^3_w .
+\]
+The primitive estimate gives continuity of the origin slope in this norm. Since $\Theta'(0)=1$,
+\[
+\partial_x\theta(t,0)\sim t_0\sqrt{\sigma_*}\,(T-t)^{-(\ell-c)}
+ \longrightarrow +\infty,\qquad \ell-c=p\ell>0.
+\]
+Any extension through $T$ in the stated class would keep the origin slope finite and continuous by the same primitive estimate, contradicting this divergence. Since $t_0>0$, multiplication by
+$t_0$ sends the normalized ball to an open ball about $t_0\Theta$ in $H^4_w$.
+
+\emph{Smooth compactly supported data.}
+The resulting open ball intersects the smooth compactly supported odd data. Indeed for any
+$f\in H^4_w$ we have $f(0)=0$ and
+\[
+x^{b-2} f(x)=\int_0^1 t^{1-b}(xt)^{b-1} f'(xt)\,dt,\qquad
+ \|x^{b-2} f\|_2\le(3/2-b)^{-1}\|R^{b-1} f'\|_2.
+\]
+The identity follows by integrating $f'$ from zero. For the norm estimate apply Minkowski and
+the primitive bound of Section~\ref{subsec:reg-velocity}. Multiply by a smooth even cutoff
+equal to one up to $|x|=M$ and vanishing beyond $2M$, with derivatives of order $j$ bounded by
+$C_j M^{-j}$. The differentiated errors in the weighted norm are bounded by the tails of the
+two quantities in this display and $h_j(f)$ for $j=2,3,4$, hence tend to zero. The cutoffs
+satisfy the gauge. Mollification on fixed compact support with an even smooth compactly
+supported approximate identity preserves oddness and gives convergence in the weighted norm.
+Taking $f=t_0\Theta$ gives the required data.
+\end{proof}

@@ -1,0 +1,106 @@
+\thispagestyle{empty}
+\noindent{\color{accent}\sffamily\footnotesize PREPRINT\enspace v5.0.0\hfill \href{https://doi.org/10.5281/zenodo.25747725}{Paper 10.5281/zenodo.25747725}\hfill \href{https://doi.org/10.5281/zenodo.25747738}{Data 10.5281/zenodo.25747738}\hfill 29 DECEMBER 2026}\par
+\vspace{3pt}
+\hrule height 0.55pt
+\vspace{21pt}
+\noindent{\color{ink}\fontsize{19}{23}\selectfont\bfseries
+Stable slope blowup for the half-plane\\
+one-dimensional generalized SQG equation at $\boldsymbol{\alpha=1/4}$\par}
+\vspace{16pt}
+\noindent{\large Bryan Sanchez}\quad
+{\small Independent researcher, Albuquerque, New Mexico, USA}\par
+\vspace{21pt}
+\noindent{\color{accent}\sffamily\small\bfseries ABSTRACT}\par\nobreak
+\vspace{4pt}
+\noindent
+We prove stable finite-time slope blowup for the one-dimensional half-plane reduction of the generalized surface quasi-geostrophic equation at $\alpha=1/4$. The proof is computer-assisted and combines a contraction in a space of absolutely summable Chebyshev coefficients with a spectral estimate on the full logarithmic line. For every datum in an open ball in the odd weighted $H^4$ space about a fixed multiple of the profile, the rescaled solution converges in weighted $H^3$ to a dilated profile with a corresponding amplitude factor. The physical slope at the origin tends to positive infinity. The ball contains smooth compactly supported data. The main spectral step removes the two symmetry directions from the eigenvalue equation before estimating the nonlocal term. A positive step function bounds its quadratic form by $7/5$, strictly below the transport contribution $3/2$. This excludes additional spectrum in the closed right half-plane and proves algebraic simplicity of the eigenvalues zero and one. A weighted transport estimate then gives nonlinear stability after adjusting two initial parameters. The stability radius is positive but unquantified.\par
+\vspace{12pt}
+\noindent{\small\textit{Keywords.} Active scalar transport, self-similar blowup, spectral stability, interval arithmetic.}\par
+\vspace{12pt}
+\begingroup
+\small
+\renewcommand{\contentsname}{\normalfont\sffamily\small\bfseries\color{accent}CONTENTS}
+\tableofcontents
+\endgroup
+\clearpage
+
+\section{Introduction}\label{sec:intro}
+
+Transport preserves the value of a scalar along each characteristic, yet the slope can become unbounded when neighboring characteristics approach each other. We study whether this mechanism persists under perturbation of a self-similar solution. The velocity in our problem is nonlocal. In particular the compression at the origin depends on the scalar over the entire half-line, including the slowly growing tail of the similarity profile.
+
+For odd functions on the real line, write the evolution on $x>0$ as
+\begin{equation}\label{eq:physical}
+ \partial_t\theta+\mathcal U[\theta]\,\partial_x\theta=0,\qquad
+ \theta(0,x)=\theta_{\rm in}(x).
+\end{equation}
+We use the normalization
+\begin{equation}\label{eq:velocity-law}
+\begin{split}
+ \mathcal U[F](x)&=-C_{\rm hp}\int_0^\infty K_-(x,y)F(y)\,dy,\\
+ K_-(x,y)&=|x-y|^{-1/2}-(x+y)^{-1/2},\qquad
+ C_{\rm hp}=\frac{2\sqrt{2}\,\Gamma(5/4)}{\pi\Gamma(3/4)}.
+\end{split}
+\end{equation}
+The subtraction in $K_-$ comes from odd reflection. It makes the combined integral converge at infinity under the bounds used below. The two integrals obtained by separating the kernel need not converge individually.
+
+Hou, Qin, Sire and Wu~\cite{HQSW} derived the one-dimensional model by a formal reduction at the boundary of a half-plane. They proved the existence of self-similar blowup profiles for $0<\alpha<1/2$ by a Schauder fixed-point argument. We use the velocity coefficient in their profile equation~\cite[Eq.~(20)]{HQSW}, which at $\alpha=1/4$ is twice the coefficient in Eq.~(3) of their arXiv version. Multiplying the velocity by a positive constant rescales the clock. We keep the coefficient explicit because it also fixes the amplitude in our slope law.
+
+The stability question requires control of an entire neighborhood of the profile. Our argument constructs one profile by a local contraction and proves stability of that same solution. We make no identification with the fixed point obtained in~\cite{HQSW}. The result concerns the one-dimensional equation~\eqref{eq:physical}. The boundary reduction supplies no implication here for the two-dimensional evolution.
+
+\subsection{Data space and statement}
+
+Put $R(x)=(1+x^2)^{1/2}$ and $b=31/25$. For $m=3,4$, let $H^m_w$ consist of real functions with an odd $H^m_{\rm loc}(\R)$ extension satisfying
+\begin{equation}\label{eq:gauge}
+ F(0)=0,\qquad F'(x)=-\int_x^\infty F''(y)\,dy,\qquad
+ \|F\|_{H^m_w}^2=\sum_{j=2}^{m}\int_0^\infty R^{2(b+j-2)}|F^{(j)}|^2\,dx<\infty .
+\end{equation}
+The integral fixes the linear term left undetermined by the second derivative. In particular an odd linear function of nonzero slope fails the gauge. The weights allow sublinear growth of the field while controlling the slope by the norm.
+
+\Needspace{24\baselineskip}
+\begin{theorem}[Stable slope blowup]\label{thm:main}
+There exist an odd $\Theta\in H^4_w\cap C^5(\R)$, positive on $(0,\infty)$ with $\Theta'(0)=1$, and parameters $p,\lambda_*$ with
+\begin{equation}\label{eq:parameters}
+\begin{aligned}
+ 0.8776725788166753 &<p<0.8776725788166786,\\
+ 3.1358625517798357 &<\lambda_*<3.1358625517798390 .
+\end{aligned}
+\end{equation}
+Set $\ell=(p-1/2)^{-1}$, $c=(1-p)\ell$ and $t_0=c\lambda_*$. The profile solves
+\[
+ (\ell x+t_0\mathcal U[\Theta])\Theta'=c\Theta .
+\]
+For some $\varepsilon>0$, every initial datum satisfying
+$\|\theta_{\rm in}-t_0\Theta\|_{H^4_w}<\varepsilon$
+admits, for some finite $T>0$, a unique classical solution of~\eqref{eq:physical} in the class $C([0,T'];H^4_w)\cap C^1([0,T'];H^3_w)$ on each compact interval $[0,T']\subset[0,T)$. For a number $\sigma>0$ depending on the datum,
+\begin{equation}\label{eq:asymptotic}
+\begin{aligned}
+ (T-t)^{-c}\theta\big(t,(T-t)^\ell\,\cdot\big)
+ &\longrightarrow t_0\sigma^{-1/2}\Theta(\sigma\,\cdot)
+ &&\text{in }H^3_w,\\
+ \partial_x\theta(t,0)&\sim t_0\sqrt{\sigma}\,(T-t)^{-(\ell-c)}
+ &&\text{as }t\uparrow T .
+\end{aligned}
+\end{equation}
+In particular the slope tends to $+\infty$. The open ball contains smooth compactly supported odd data.
+
+For the linearization in similarity variables on the complex weighted second derivatives, with domain specified in Lemma~\ref{lem:reg-generator}, the spectrum in $\Re z\ge0$ consists precisely of $0$ and $1$. Each is algebraically simple.
+\end{theorem}
+
+The exponents satisfy $\ell/2-c=1$ and $\ell-c=p\ell>0$. For $\mathcal D_BF(x)=F(Bx)$, changing variables in~\eqref{eq:velocity-law} gives $\mathcal U[\mathcal D_B F]=B^{-1/2}\mathcal D_B\mathcal U[F]$. Thus $t_0(T-t)^c\Theta(x/(T-t)^\ell)$ solves~\eqref{eq:physical} exactly. Its time derivative and transport term both scale as $(T-t)^{c-1}$. The stability assertion in~\eqref{eq:asymptotic} is that a whole ball of initial data has the same exponents, even though $T$ and the limiting dilation can vary.
+
+\subsection{Method and relation to earlier work}
+
+Dynamic rescaling and energy estimates play an important role in stability proofs for nonlocal transport equations. For example, Chen, Hou and Huang~\cite{CHH} studied the De Gregorio model through the stability of an approximate profile. For the present equation there are two difficulties in passing from an approximation to nonlinear stability. A polynomial approximation neither controls all high-frequency perturbations nor determines the spectrum of the nonlocal operator on an unbounded interval. We handle the two issues in different spaces.
+
+We reuse the five-panel center and finite arrays from~\cite{S3,Data3}. That preprint reported a quantitative radius of $3\cdot10^{-29}$. A subsequent analysis~\cite{S4} made its continuum and numerical hypotheses explicit and used a deflated resolvent calculation. Here we prove a qualitative result. We do not invoke either earlier stability theorem, its estimates for the resolvent, or its nonlinear radius. In particular the new argument gives no comparison of admissible radii. All finite arrays used in the contraction enter as candidate data whose required properties are checked below.
+
+First we solve the exact equation for a normalized profile. An exponent-dependent change of variables brings infinity to a finite endpoint. Removing a singular term proportional to a scalar residual makes the nonlinear map regular off its zero set. Sections~\ref{sec:profile} and~\ref{sec:integrals} bound its second derivative, residual and first variations. Section~\ref{sec:tails} estimates every omitted input column. The norm charges coefficients beyond the finite block more heavily, so the contraction must control both the omitted inputs and leakage of retained inputs into the tail. The resulting profile enclosure has ordinary coefficient radius $1.6\cdot10^{-15}$. This number describes a stationary equation in coefficient space, distinct from $\varepsilon$ in Theorem~\ref{thm:main}.
+
+Second we recover profile regularity from the equation and realize the linearization as transport plus a compact operator (Sections~\ref{sec:regularity} and~\ref{sec:spectrum}). The crucial implication, with $E$ the symmetry span, is
+\[
+ U\in\operatorname{Dom}L,\quad (L-z)U\in E,\quad \Re z\ge0
+ \quad\Longrightarrow\quad U\in E.
+\]
+It tests a potential Jordan predecessor as well as an eigenvector. After dividing a field perturbation by the profile, we subtract the origin slope and fix the second symmetry by orthogonality. On the logarithmic line the transport term now contributes $3/2$ to the real part of the energy. A symmetric majorant for the nonlocal quadratic form costs at most $7/5$, including both infinite ends. The difference $1/10$ is a margin in this quotient estimate. Decay of the original linearized evolution follows separately from compactness.
+
+Finally, Section~\ref{sec:evolution} converts linear decay into a coercive quadratic form, controls one more derivative by a weighted transport estimate and solves for two initial parameters. This gives a positive smallness threshold and fixes the physical time scale. Section~\ref{sec:arithmetic} gives the arithmetic details of the computer-assisted estimates used throughout the proof.

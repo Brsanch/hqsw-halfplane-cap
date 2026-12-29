@@ -1,0 +1,256 @@
+\section{Verification of the numerical inequalities}\label{sec:arithmetic}
+
+The numerical inputs describe a candidate center, a square preconditioner,
+midpoints and radii for the finite calculations, and coefficients for a trial polynomial.
+The proof requires no inference about the convergence of the iteration that produced
+these inputs. In particular the archived function rows are approximations.
+Their errors are bounded by evaluating the integral equation and its variations in
+Section~\ref{sec:integrals}.
+
+\subsection{Scalar arithmetic and strict inequalities}
+
+The computation uses exact integers and fractions for the finite inequalities
+and directed multiple-precision arithmetic for the angular integrals.
+We use MPFR~\cite{MPFR,MPFRversion} and GMP~\cite{GMP}. The initial precision
+of the native multiple-precision arithmetic is 2112 bits. The calculation uses
+local precisions for individual operations, including 1248 bits for the
+quadrature brackets. Enclosures are preserved at every change of precision.
+
+Each scalar in the native calculation represents the entire closed interval between its two finite dyadic endpoints. The construction of decimal constants, rational inputs, $\pi$, and all changes of precision round the lower endpoint toward $-\infty$ and the upper toward $+\infty$. The proof assumes correct MPFR rounding and exact GMP integers. Signed integer exponents and exported bounds fit the checked ranges on a 64-bit build.
+
+Addition and subtraction use the endpoint extrema. The product of two intervals has extrema at rectangle corners. When either operand has fixed sign, monotonicity in the other argument selects two corners. With both signs varying the lower bound takes the smaller mixed product and the upper bound takes the larger same-sign product. A reciprocal reverses endpoints and requires separation from zero. Even powers act on the absolute interval, including zero when present. Odd powers are increasing. Fractional powers use $\exp(b\log a)$ with strictly positive base. Square roots reject a negative lower endpoint. For either trigonometric function, evaluate at the lower endpoint and add and subtract an upper bound for the interval width. The mean-value theorem gives inclusion even at an interior extremum.
+
+For $\Gamma(I)$, take the smallest integer $k\ge0$ for which $\inf I+k\ge2$, rejecting if more than 128 steps are required. Each $I+j$, $0\le j<k$, must exclude zero. On the positive axis the gamma integral and Hölder's inequality give log convexity. Since $\Gamma(1)=\Gamma(2)=1$, the secant slope of $\log\Gamma$ on any interval in $[2,\infty)$ is nonnegative. Use directed gamma calls at the translated endpoints and divide the result by $\prod_{j<k}(I+j)$ using the recurrence. Polynomial translation uses nested multiplication by $X+d$ in the power basis. For degree $n$ start with the power coefficients $a_0,\ldots,a_n$. For $i=n-1,n-2,\ldots,0$, visit $j=i,i+1,\ldots,n-1$ in increasing order and set $a_j\gets a_j+d a_{j+1}$. Each right neighbor still has its previous value. Indeed this pass forms the new constant term plus $(X+d)$ times the polynomial previously stored starting at $i+1$.
+
+A strict comparison requires the upper endpoint on the left to be strictly below the lower endpoint on the right. The function taking the upper endpoint alone is used for one-sided majorants, including a Bessel energy remainder whose entire interval need not be positive. The integer export takes a ceiling at the upper endpoint and adds a unit, then checks the strict bound again. Displayed decimal strings play no role in the proof.
+
+\subsection{Matrix products on integer grids}
+
+For a product $XY$, omit an inner index $k$ only when the corresponding column of $X$ or row of $Y$ is identically zero. For every active index let $L_k,R_k$ be the maximum binary exponents of the nonzero endpoints in the column and row respectively, with $|x|\le2^{L_k}$ and $|y|\le2^{R_k}$. The code rejects individual nonzero exponents outside the open interval $(-100000,100000)$. The inactive marker $-300000$ cannot coincide with an active exponent or their sum. Set $E=\max_k(L_k+R_k)$. If every term vanishes the result is the point matrix zero.
+
+The matrix routine chooses $\nu=\min(\mathrm{precision},\max(200,E+214))$. This choice controls cost and width. Inclusion holds for any positive $\nu$ for which the range checks pass. Scale each column by $2^{\nu-L_k}$ and its paired row by $2^{\nu+L_k-E}$. Their product scale is the same $2^{2\nu-E}$ for every term. For each entry take the integer floor of an outward lower bound and the integer ceiling of an outward upper bound. Write the true scaled entries as $a_{ik}+\delta_{ik}$ and $b_{kj}+\eta_{kj}$ with $a,b$ the lower integers. Let $A_k,B_k$ be maxima of $|a|,|b|$ and $u_k,v_k$ the respective maxima of the two integer widths. The code checks that these widths are nonnegative and the lower integers have absolute value at most $2^\nu$.
+
+Expanding a product shows that $0\le\delta_{ik}\le u_k$ and $0\le\eta_{kj}\le v_k$ imply
+\[
+\left|2^{2\nu-E}(XY)_{ij}-\sum_k a_{ik}b_{kj}\right|
+\le\sum_k(u_kB_k+v_kA_k+u_kv_k).
+\]
+Both the center sum and the right side use exact GMP integers. Subtract or add this padding before converting the two results back with exponent $E-2\nu$ and directed rounding. This includes the widths of the input intervals and both grid rounding errors. The per-index magnitudes matter at the zero edge. Odd powers can cancel there, leaving an interval containing zero on one side and a small integer on the other. Replacing each magnitude by $2^\nu$ gives a valid bound too wide for the velocity test.
+
+
+\subsection{Certification of the Gauss--Legendre rules}\label{sec:gauss}
+
+An approximate node can be accurate to many digits without proving that the
+computed list accounts for all roots. We certify each positive root by a sign
+change, and count the roots before using the associated weights.
+
+\begin{lemma}\label{lem:rules}
+For the even orders $2\le n\le4224$ used in the calculation, the following
+tests imply that each node is enclosed in a disjoint interval of width
+less than $2^{-1198}$ and its weight in a positive interval of width less
+than $2^{-1140}$. The enclosed rule integrates all polynomials of degree
+at most $2n-1$ exactly.
+\end{lemma}
+
+\begin{proof}
+The algorithm proposes positive brackets in $(0,1)$ by a cosine seed and
+Newton iteration. We use only the endpoints of the resulting brackets,
+requiring $n/2$ of them in strictly decreasing order, and check the two
+width bounds above. Brackets are reflected with unchanged weights. The
+implementation uses four distinct endpoint variables of precision at least
+1248 bits, and requires minimum and maximum binary exponents satisfying
+$e_{\min}\le-4096$ and $e_{\max}\ge64$.
+
+\emph{Bounds for Legendre polynomials.}
+Here $\mathcal P_j$ denotes the Legendre polynomial of degree $j$.
+
+
+Write $G=(1-2xt+t^2)^{-1/2}=\sum_{j\ge0}\mathcal P_j(x)t^j$. Comparing
+coefficients in $(1-2xt+t^2)G_t=(x-t)G$ gives $\mathcal P_0=1$, $\mathcal P_1=x$ and
+\[
+j\mathcal P_j=(2j-1)x\mathcal P_{j-1}-(j-1)\mathcal P_{j-2}.
+\]
+In particular $\mathcal P_j$ has degree $j$ and parity $(-1)^j$. For real
+$|x|\le1$,
+\[
+\mathcal P_j(x)=\frac1\pi\int_0^\pi
+   (x+\mathrm{i}\sqrt{1-x^2}\cos\theta)^j\,d\theta.
+\]
+Indeed summing the geometric series under this integral near $t=0$
+gives $G$. Odd cosine moments vanish by reflection, and integration by
+parts gives the normalized even moments $\binom{2k}{k}/4^k$. Expanding
+the denominator around $1-xt$ therefore gives the binomial series for
+$((1-xt)^2+(1-x^2)t^2)^{-1/2}$. The integrand has modulus at most one,
+so $|\mathcal P_j(x)|\le1$. Also $(1-t^2)G_x=tG+2t^2G_t$, hence $\mathcal P'_j$ is the sum of
+$(2m+1)\mathcal P_m$ over $m=j-1,j-3,\ldots\ge0$ and $|\mathcal P'_j|\le j^2$.
+
+\par\smallskip\noindent\emph{Sign tests at the bracket endpoints.}
+
+At either endpoint $x$, the initial values $Y_0=1$ and $Y_1=x$ are
+exact. The endpoints themselves are formed at 1248 bits and copied
+exactly to the outputs. Write $u=2^{-1248}$. Suppose all earlier
+computed values have magnitude at most two. In step $j$ the five
+round-to-nearest operations have bounds as shown below. The input
+to each operation already includes preceding rounding errors.
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Operation & Magnitude before rounding & Absolute rounding error\\
+\midrule
+$A=xY_{j-1}$ & $2$ & $2u$\\
+$B=(2j-1)A$ & $6j$ & $6ju$\\
+$C=(j-1)Y_{j-2}$ & $2j$ & $2ju$\\
+$D=B-C$ & $10j$ & $10ju$\\
+$Y_j=D/j$ & $11$ & $11u$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These follow from relative error at most $u$ in normal range, using
+$|A|\le3$, $|B|\le7j$, $|C|\le3j$ and $|D|\le11j$ after rounding.
+Underflow contributes at most $2^{-4096}$ absolute error in that operation,
+already covered by the table. The displayed sizes exclude overflow.
+Applying the factor $2j-1$ to the first error and $j$ to the last gives
+\[
+|c_j|=|jY_j-(2j-1)xY_{j-1}+(j-1)Y_{j-2}|\le64ju.
+\]
+To control propagation, take $E=\sum_k(Y_k-\mathcal P_k)t^k$ and
+$C_*(t)=\sum_{j\ge2}c_j t^{j-1}$ through the step under consideration.
+The recurrence and the differential identity for $G$ give, to that order,
+\[
+(1-2xt+t^2)E'-(x-t)E=C_*(t),\qquad
+E(t)=G(t)\int_0^t G(s)C_*(s)\,ds.
+\]
+For $j\le k$ the coefficient of $c_j$ in $[t^k]E$ is
+$\sum_{a=0}^{k-j}\mathcal P_a \mathcal P_{k-j-a}/(j+a)$. Its magnitude is at most
+$(k-j+1)/j$. Consequently
+\[
+|Y_k-\mathcal P_k|\le64u\sum_{j=2}^k(k-j+1)
+\le32k(k+1)u < 2^{30}u < 2^{-1216}.
+\]
+This gives $|Y_k|<2$, closing the induction through $k=n$. The computed
+$\mathcal P_n$ must lie strictly outside $[-2^{-1216},2^{-1216}]$ at both ends
+with the required opposite signs. Each bracket then contains a root.
+Strict separation and reflection give $n$ distinct roots of the degree
+$n$ polynomial, proving uniqueness, simplicity and completeness.
+
+\par\smallskip\noindent\emph{Weights and exactness.}
+
+The generating function gives
+$((1-x^2)\mathcal P'_j)'=-j(j+1)\mathcal P_j$ by differentiating
+$\partial_x((1-x^2)G_x)=-\partial_t(t^2G_t)$ coefficientwise.
+Integrating this polynomial equation against $\mathcal P_k$, exchanging $j,k$
+and subtracting shows orthogonality for $j\ne k$, since the boundary
+terms vanish. In particular $\int_{-1}^1\mathcal P_j=0$ for $j>0$.
+
+Set $K(x,r)=\sum_{j=0}^{n-1}(2j+1)\mathcal P_j(x)\mathcal P_j(r)/2$. Multiplying by
+$x-r$ and using the recurrence makes consecutive terms cancel, leaving
+\[
+(x-r)K(x,r)=\tfrac n2(\mathcal P_n(x)\mathcal P_{n-1}(r)-\mathcal P_{n-1}(x)\mathcal P_n(r)).
+\]
+For a root $r$, $K(r,r)=n\mathcal P'_n(r)\mathcal P_{n-1}(r)/2>0$ by the sum of squares.
+Thus $K(x,r)/K(r,r)$ is the Lagrange cardinal polynomial at $r$ and
+integrates to $1/K(r,r)$. Interpolation gives exactness through degree
+$n-1$. Polynomial division by $\mathcal P_n$ extends this through degree $2n-1$
+because the quotient has degree at most $n-1$ and its product with
+$\mathcal P_n$ integrates to zero. The recurrence and derivative identity above
+give $(1-x^2)\mathcal P'_n=n(\mathcal P_{n-1}-x\mathcal P_n)$, so the weight is
+\[
+w(r)=\frac{2(1-r^2)}{n^2 \mathcal P_{n-1}(r)^2}.
+\]
+This also verifies reflection symmetry. For any root inside a certified
+bracket the distance from $Y_{n-1}(\mathrm{hi})$ to $\mathcal P_{n-1}(r)$ is at
+most $2^{-1216}+2^{25}2^{-1198}<2^{-1170}$ by the derivative bound.
+The implementation expands the absolute value by this last radius,
+rounds outward and requires a strictly positive lower endpoint.
+For the lower weight bound it rounds the numerator down using the upper
+node and the denominator up using the upper absolute value. The upper
+weight bound uses the reverse choices. Both divisions round outward.
+\end{proof}
+
+\subsection{From the inputs to the inequalities}\label{sec:verification}
+
+Each pinned object is read as bytes and checked against its recorded SHA-256
+digest before decoding or decompression. The decoder reads signed dyadics
+as $(-1)^s m2^e$ with integral data and compares the duplicate centers.
+The 63 trial integers have a separate digest. The binary64 representation
+of a decimal never supplies a mathematical endpoint. The native calculation
+receives the 231 center coordinates, the signed trial coefficients through
+degree 111 on the last panel and all coefficients on the other panels,
+a bound for the last coefficient, and the 229 function rows of the midpoint
+Jacobian in column order. The exact rational serialization has its own digest.
+The last coefficient is constructed and checked as in Section~\ref{sec:integrals}.
+The hashes fix the data and order. All mathematical inequalities are checked
+after decoding.
+
+The full calculation reconstructs both Gauss rules, checks the reflected
+nodes and even moments of degrees $0,2,4,8,n,2n-2$, and evaluates all
+47 cells. It requires each cell index once, five residual records in order,
+and each of the 231 ordered column records. The residual and column bounds
+are converted to integers with scales $10^{24}$ and $10^{12}$ respectively.
+The integer checks are repeated after the native process exits. Separately
+the finite products, scalar enclosures, weighted contraction and two
+whole-line bounds are recomputed. The final comparisons use the same
+profile radius in the bounds for the scalar parameters and the spectral
+multipliers.
+
+\begin{table}[htbp]
+\centering
+\caption{Selected upper bounds from the integrated calculation. The first two
+rows use the retained coordinates as inputs. The two Schur rows use different
+subdivisions of each lag bin.}\label{tab:verified}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & Outward bound & Threshold\\
+\midrule
+Maximum retained error & $0.000313487843$ & $0.000342$\\
+Maximum output leakage & $0.006489745362$ & $0.00652$\\
+Maximum weighted omitted column & $0.729504637943$ & $0.75$\\
+Weighted residual & $3.49626783\cdot10^{-16}$ & $3.5\cdot10^{-16}$\\
+Schur ratio, 16 subdivisions & $1.355520192741$ & $1.4$\\
+Schur ratio, 32 subdivisions & $1.345387627846$ & $1.4$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:verified} uses the default orders 4096 and 1216.
+A separate run at orders 4224 and 1344 checks the same thresholds.
+In both cases the proof uses explicit remainders. Agreement between
+two numerical resolutions alone would give no error bound.
+
+\subsection{Computational dependencies and scope}
+
+The companion contains one complete route to the bounds. Its Python
+driver reads the data and assembles the rational packet. The finite
+block module handles integer dot products, scalar moments and the
+trial comparison. The bounds module evaluates the real and complex
+estimates and the infinite families of columns. The driver checks
+scalar margins in the ellipse and moment bounds using rational arithmetic.
+The analytic continuation and the choice of branches are justified in
+Section~\ref{sec:integrals}. The line module
+constructs and checks the Schur weights. For provenance the driver
+also compares the center with a historical joined reference, using
+three further pinned inventories from~\cite{S4}. The printed third-panel
+allowance in that comparison falls short of its exact rational cost by
+between $6.32\cdot 10^{-34}$ and $6.33\cdot 10^{-34}$. Using
+$4.928087366896448\cdot 10^{-17}$ for that panel keeps the sum below
+the original aggregate bound. This comparison contributes no estimate
+to the present contraction or spectral proof.
+The C++ driver constructs the velocity and source models, computes
+the certified quadrature rules, samples the trial and its variations,
+projects the moments and exports the integer ceilings. The accompanying
+source index identifies each of these components.
+
+The reported runs used CPython 3.12.3~\cite{Python}, Apple Clang 21.0.0
+in C++17 mode, MPFR 4.2.2, and GMP and GMPXX 6.3.0 on 64-bit macOS
+26.6.2. The build used pkg-config 3.0.11. Correctness relies on the
+written estimates, the implementation of these algorithms, the
+interpreter and its standard library, the compiler and runtime,
+the integer and correctly rounded elementary operations, and the
+underlying hardware. The driver requires a thread-safe MPFR build
+and checks the loaded libraries. The calculation rejects invalid
+arithmetic and propagates worker errors. The verifier constructs its quadrature rules anew. No historical
+spectral verdict or stability estimate enters the proof.
+It checks a finite collection of inequalities used in the analysis.
+The analytic implications have no formal proof-kernel verification.

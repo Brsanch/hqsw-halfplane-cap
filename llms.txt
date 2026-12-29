@@ -1,37 +1,17 @@
-# Continuum Spectral Closure and Nonlinear Blowup Stability for Half-Plane 1D-gSQG at α = 1/4
+# Stable slope blowup for the half-plane one-dimensional generalized SQG equation at α = 1/4
 
-Preprint. Version 4.0.0, December 28, 2026.
-Bryan Sanchez · Independent researcher · https://orcid.org/0009-0000-6080-5407
-https://github.com/Brsanch/hqsw-halfplane-cap/releases/tag/v4.0.0
-Preprint https://doi.org/10.5281/zenodo.25736909
-Replay dataset https://doi.org/10.5281/zenodo.25736924
+> Preprint. [Bryan Sanchez](https://orcid.org/0009-0000-6080-5407), independent researcher. Version 5.0.0 (2026-12-29).
 
-## Problem & Equations
-Half-plane 1D generalized SQG physical PDE and self-similar profile equation at alpha = 1/4 on (0, inf):
-  d_t theta + U[theta] d_x theta = 0,  U[theta](x) = -C_hp * int_0^inf (|x - y|^{-1/2} - (x + y)^{-1/2}) theta(y) dy,  C_hp = 2*sqrt(2)*Gamma(5/4)/(pi*Gamma(3/4))
-  v(x) * Theta'(x) = tilde_c_theta * Theta(x)
-  v(x) = tilde_c_l * x + tilde_c_theta * lam0 * U[Theta](x)
-  tilde_c_l / 2 - tilde_c_theta = 1, beta_inf = (p - 1/2)/2, tilde_c_l = 1/(p - 1/2), tilde_c_theta = tilde_c_l * (1 - p).
-Linearized second-derivative operator L_u = A + K_nl on L^2((0, inf), w_2 dx) with w_2(x) = (1 + x^2)^{31/25}, spectral gap Re z >= -7/200, Plancherel-Lyapunov shift beta_lyap = 3/100, and weighted H^4_w dynamic-rescaling nonlinear closure.
+[Preprint DOI 10.5281/zenodo.25747725](https://doi.org/10.5281/zenodo.25747725) · [Dataset DOI 10.5281/zenodo.25747738](https://doi.org/10.5281/zenodo.25747738)
 
-## Verified Numbers (Conservatively Rounded Outward)
-- Part I repaired 5-panel ball: r_lo = 5.9e-15, r_hi = 9.6e-10, S(r_lo) <= 0.910323 < 1, S(r_hi) <= 0.918617 < 1, p* in [0.877672578816671, 0.877672578816683].
-- Track 1 dual-system continuum closure (zero float64 smooth-kernel grids): Phi_W(19) <= 0.924472 < 0.95; deflated winding = 0; deflated resolvent <= 528.922 < 529 (primary), <= 541.389 < 542 (auxiliary); exact undeflated counts [2, 1, 1]; ||P_s*|| <= 37.8345 (primary), <= 37.8407 (auxiliary); ||K_nl*|| <= 7.781332 < 7.782; ||K_d*|| <= 4.090646 < 4.091; 172 vectors & 112 10x10 Hermitian nodal Grams exact-rational audited on primary (39 self-attacks rejected).
-- Track 2 [0, 19] Gauss-Legendre cross-check: 24,064 primary edges, 1,538 interior spans, 0 failed splits, 9/9 guards strict, solution small-matrix phase in [-6.183201, -6.172740] rad, |Track2_mid - S_0_exact| <= 1.49e-5 rad.
-- Part IIIb pure 50/60-digit mpmath.iv nonlinear blowup closure (zero numpy/scipy): D2_ball_ub <= -0.155370 < -0.15, neg_D2_max_ub <= 0.968863, gamma_3_lb >= 0.352564 > 0.34, gamma_3_eff_lb >= 0.322914 > 0.15, c_P* >= 0.056942, C_P* <= 149,934.94 (primary) / 126,734.95 (auxiliary), ||M_mod(z*)^-1||_2 <= 1.895010, codimension = 0 (conditional).
-  - Primary:   delta_boot >= 5.05308e-28, r_a >= 7.71463e-35, delta_init_H4 >= 4.42089e-37.
-  - Auxiliary: delta_boot >= 5.97610e-28, r_a >= 9.92386e-35, delta_init_H4 >= 5.68594e-37.
+For the half-plane one-dimensional generalized SQG equation at α = 1/4, we prove stable finite-time slope blowup for an open ball of odd initial data in a weighted H⁴ space. The rescaled solution converges in weighted H³. The spectrum of the linearized generator in the closed right half-plane consists of the two algebraically simple eigenvalues 0 and 1. A weighted profile contraction and a whole-line spectral estimate give a computer-assisted proof. The stability radius is positive and unquantified. The result concerns the one-dimensional model only.
 
-## Explicit Conditional Premises
-1. Hypothesis 1: Part-I discretization-to-continuum reduction (E1)-(E6) and C^4 profile regularity (Theta* in C^4([0,inf)), Theta*(0)=Theta*''(0+)=Theta*^(4)(0+)=0, Theta*'(0)=1, bounded origin quotients Theta*''/x and Theta*^(4)/x on (0, 1/20], algebraic tail decay |Theta*^(k)(x)| = O(x^{1-p*-k}) for 0 <= k <= 4).
-2. Proposition 6.4: exact-profile symmetry-mode identification h_1, h_0 in Dom(L_u*).
-3. Hypothesis 2: weighted-H^4_w local well-posedness and H^3_w => H^4_w continuation.
-4. Section 8 TCB: C++/MPFR/binary64 upstream Track-1 verification (C^3-joined traces, exterior composite bounds, 64-dim surrogate homotopy, primary spatial-Gram/172-vector audit, pinned pointwise spatial residuals in the full upstream replay archive), pure 50/60-digit mpmath.iv, CPython 3.12 exact rationals.
+The equation is ∂ₜθ + U[θ] ∂ₓθ = 0 with the odd half-plane kernel in equation (1.2). The profile lies within 1.6 × 10⁻¹⁵ of the specified center in coefficient norm. The weighted omitted-column bound is 0.729504637943. The Schur bound 7/5 lies below the transport contribution 3/2.
 
-## One-Command Verifier
-python3 -B verify/verify_all.py
-python3 -B -m unittest discover -s tests -p "test_*.py" -v
+- [Manuscript](stable-slope.pdf)
+- [LaTeX source](paper/stable-slope.tex)
+- [Dependencies and reproduction](README.md)
+- [Release v5.0.0](https://github.com/Brsanch/hqsw-halfplane-cap/releases/tag/v5.0.0)
+- [Author page](https://brsanch.github.io/results/hqsw-halfplane-profile-enclosure/)
 
-The dataset checks archived spatial vectors and phase intervals. It omits raw probe files. A successful replay leaves the upstream conditional status and open analytical assumptions unchanged.
-
-Use of AI. The author directed the study of stability at α = 1/4 and selected the scope of this revision. AI assistants helped with the literature search, analysis, numerical software, verification runs, critical checks and drafting. Codex helped check the comparison with the previous release, prepare the replay data and revise the text. The author takes responsibility for the mathematical claims and the accompanying material.
+With the dependencies in the README and a writable scratch directory in TMPDIR, run `bash second/gate.sh` from the root. This runs the tests and the default numerical verification on one thread.

@@ -1,0 +1,87 @@
+\section{Scope and limitations}\label{sec:scope}
+
+The profile estimate and the spectral comparison play different roles.
+The contraction identifies an exact solution within a small coefficient
+ball. The quotient estimate applies to that solution on the entire spatial
+domain and removes the two symmetry directions. Neither bound measures
+the size of a permissible perturbation of the initial scalar. To obtain
+a numerical stability radius one would also need quantitative control
+of the complementary semigroup, the modulation map and the higher-order
+energy constants. Our construction proves their required finiteness.
+It leaves open uniqueness of the profile outside the stated neighborhood
+and stability at other values of $\alpha$.
+
+\Needspace{15\baselineskip}
+\section*{Declarations}
+\noindent\textit{Data and code.}
+The accompanying archive contains the full verification source,
+the six pinned data objects, the proposed tail coefficients and
+instructions for both quadrature resolutions. The earlier preprints
+and software~\cite{S3,Data3,S4} document the provenance of the data.
+The archive is sufficient to rerun the numerical proof without access
+to the earlier repositories.
+
+\smallskip
+\noindent\textit{Funding and competing interests.}
+The author received no external funding for this work and declares
+no competing interests.
+
+\smallskip
+\noindent\textit{Use of AI.}
+The author selected the problem, directed the study of stability at $\alpha=1/4$ and set the scope of this revision. OpenAI Codex assisted with the literature search, mathematical analysis, implementation, numerical verification, drafting and critical review. Gemini Neon Extra High was used for adversarial examination of the analysis and manuscript. The author takes responsibility for the results and exposition.
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\bibitem{CHH}
+J.~Chen, T.~Y.~Hou and D.~Huang,
+On the finite time blowup of the De Gregorio model for the 3D Euler equations,
+\emph{Comm. Pure Appl. Math.} \textbf{74} (2021), 1282--1350.
+\doi{10.1002/cpa.21991}.
+
+\bibitem{MPFR}
+L.~Fousse, G.~Hanrot, V.~Lef\`evre, P.~P\'elissier and P.~Zimmermann,
+MPFR: A multiple-precision binary floating-point library with correct rounding,
+\emph{ACM Trans. Math. Software} \textbf{33} (2007), no.~2, article~13.
+\doi{10.1145/1236463.1236468}.
+
+\bibitem{GMP}
+T.~Granlund and the GMP development team,
+\emph{GNU Multiple Precision Arithmetic Library}, version 6.3.0.
+\url{https://gmplib.org/}.
+
+\bibitem{HQSW}
+T.~Y.~Hou, X.~Qin, Y.~Sire and Y.~Wu,
+Self-similar blow-up profile for the one-dimensional reduction of generalized
+SQG with infinite energy,
+\emph{Discrete Contin. Dyn. Syst.} \textbf{56} (2026), 379--421.
+\doi{10.3934/dcds.2026111}.
+Equation numbers refer to
+\href{https://arxiv.org/abs/2603.11301v1}{arXiv:2603.11301v1}.
+
+\bibitem{MPFRversion}
+The MPFR team, \emph{GNU MPFR}, version 4.2.2.
+\url{https://www.mpfr.org/mpfr-4.2.2/}.
+
+\bibitem{Python}
+Python Software Foundation, \emph{Python 3.12.3}, software release, April 2024.\newline
+\url{https://www.python.org/downloads/release/python-3123/}.
+
+\bibitem{S3}
+B.~Sanchez, Nonlinear stability and finite-time blowup for the half-plane
+1D generalized SQG equation at $\alpha=1/4$: A computer-assisted proof,
+Zenodo preprint, version 3.0.0 (2026).
+\doi{10.5281/zenodo.25614706}.
+
+\bibitem{Data3}
+B.~Sanchez, Nonlinear stability and finite-time blowup for the half-plane
+1D generalized SQG equation at $\alpha=1/4$: A computer-assisted proof,
+companion software, version 3.0.0 (2026).
+\doi{10.5281/zenodo.25641682}.
+
+\bibitem{S4}
+B.~Sanchez, Continuum spectral closure and nonlinear blowup stability for
+half-plane 1D-gSQG at $\alpha=1/4$, Zenodo preprint, version 4.0.0 (2026).
+\doi{10.5281/zenodo.25736909}.
+\end{thebibliography}
+\endgroup

@@ -1,0 +1,60 @@
+\documentclass[11pt,letterpaper]{article}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\usepackage[letterpaper,textwidth=448pt,textheight=652pt,headheight=15pt,headsep=18pt,footskip=28pt,centering]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{amsmath,mathtools,amsthm}
+\usepackage{newtxmath}
+\usepackage{booktabs,array,tabularx,enumitem}
+\usepackage[final]{microtype}
+\usepackage{graphicx,xcolor,fancyhdr,needspace}
+\definecolor{ink}{HTML}{122D40}
+\definecolor{accent}{HTML}{14615F}
+\usepackage[colorlinks,linkcolor=accent,citecolor=accent,urlcolor=accent,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={Stable slope blowup for the half-plane one-dimensional generalized SQG equation at \unichar{945} = 1/4},pdfauthor={Bryan Sanchez},pdfsubject={Nonlinear stability of a self-similar solution of a one-dimensional transport equation},pdfkeywords={generalized SQG, slope blowup, spectral stability, self-similarity, computer-assisted proof}}
+\usepackage{bookmark}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[1]
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\setlength{\emergencystretch}{1.8em}
+\setlength{\parindent}{1.3em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\setlist{leftmargin=*,topsep=4pt,itemsep=3pt,parsep=0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\color{ink}\footnotesize\scshape Bryan Sanchez}
+\fancyhead[R]{\color{ink}\footnotesize\itshape\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\title{Stable slope blowup for the half-plane one-dimensional generalized SQG equation at $\alpha=1/4$}
+\author{Bryan Sanchez}
+\date{December 29, 2026}
+\begin{document}
+\input{introduction}
+\input{profile}
+\input{integrals}
+\input{tails}
+\input{regularity}
+\input{spectrum}
+\input{evolution}
+\input{arithmetic}
+\input{endmatter}
+\end{document}

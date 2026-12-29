@@ -1,45 +1,45 @@
 cff-version: 1.2.0
-message: "If you use this software or archived certificates, please cite this preprint."
+message: "Please cite the accompanying preprint."
 type: software
-title: "Continuum Spectral Closure and Nonlinear Blowup Stability for Half-Plane 1D-gSQG at α = 1/4"
+title: "Stable slope blowup for the half-plane one-dimensional generalized SQG equation at α = 1/4"
 authors:
   - family-names: "Sanchez"
     given-names: "Bryan"
     affiliation: "Independent researcher"
     orcid: "https://orcid.org/0009-0000-6080-5407"
-version: "4.0.0"
+version: "5.0.0"
 repository-code: "https://github.com/Brsanch/hqsw-halfplane-cap"
-url: "https://github.com/Brsanch/hqsw-halfplane-cap/releases/tag/v4.0.0"
+url: "https://github.com/Brsanch/hqsw-halfplane-cap/releases/tag/v5.0.0"
 abstract: "Preprint."
-date-released: "2026-12-28"
-license: "MIT"
+date-released: "2026-12-29"
+license: MIT
 keywords:
-  - "1D generalized SQG"
+  - "generalized surface quasi-geostrophic equation"
+  - "one-dimensional transport"
   - "self-similar blowup"
-  - "computer-assisted proof"
   - "spectral stability"
-  - "Woodbury formula"
-  - "Gearhart-Pruss theorem"
   - "nonlinear stability"
+  - "interval arithmetic"
+  - "computer-assisted proof"
 preferred-citation:
   type: generic
-  title: "Continuum Spectral Closure and Nonlinear Blowup Stability for Half-Plane 1D-gSQG at α = 1/4"
+  title: "Stable slope blowup for the half-plane one-dimensional generalized SQG equation at α = 1/4"
   authors:
     - family-names: "Sanchez"
       given-names: "Bryan"
       orcid: "https://orcid.org/0009-0000-6080-5407"
   year: 2026
-  version: "4.0.0"
-  doi: "10.5281/zenodo.25736909"
-  url: "https://doi.org/10.5281/zenodo.25736909"
+  version: "5.0.0"
+  doi: "10.5281/zenodo.25747725"
+  url: "https://doi.org/10.5281/zenodo.25747725"
   abstract: "Preprint."
 references:
   - type: data
-    title: "Spatial vectors and vertical sweep for half-plane 1D-gSQG at α = 1/4"
+    title: "Reproducibility data for stable slope blowup in the half-plane one-dimensional generalized SQG equation at α = 1/4"
     authors:
       - family-names: "Sanchez"
         given-names: "Bryan"
         orcid: "https://orcid.org/0009-0000-6080-5407"
-    doi: "10.5281/zenodo.25736924"
-    version: "4.0.0"
+    doi: "10.5281/zenodo.25747738"
+    version: "5.0.0"
     year: 2026

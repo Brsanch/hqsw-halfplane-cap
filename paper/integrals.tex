@@ -1,0 +1,637 @@
+\section{The residual and the retained variations}\label{sec:integrals}
+
+We evaluate the map of Section~\ref{sec:profile} at $z_0$. The main
+numerical difficulty is the accuracy needed in the residual. We compare
+the output to positive polynomials joined at the panel boundaries. This
+turns the residual estimate into five integrals of squared logarithmic
+derivatives. The same angular coordinates and velocity formulas give the
+variations in all $231$ retained directions. In both calculations we keep
+the infinite output tails.
+
+\subsection{A joined comparison and the action of the finite matrix}
+
+On each panel start $P_i$ with the function coordinates of $z_0-f_m$
+through degree $N_i$, in the shifted Chebyshev basis. On each successive
+finite panel let $\delta_i$ be the required left value minus the current
+left value. The required value is $1$ at the origin and the previous
+right value thereafter. Add
+\[
+ \tfrac12\delta_i(T_{N_i+2}-T_{N_i+1}).
+\]
+This corrects the left value and preserves the right value since $N_i$
+is even. Append the $63$ supplied integers divided by $2^{125}$ to
+the far panel as coefficients $49$ through $111$. With $c_{ik}$ denoting
+trial coefficients, set
+\[
+ c_{4,112}=17^{p/2}P_3(1)-\sum_{k=0}^{111}c_{4k}.
+\]
+Thus $17^{-p/2}P_4(1)=P_3(1)$ exactly in the local coordinates.
+The degrees are $66,34,34,50,112$. The computation proposes a rational
+upper bound for $|c_{4,112}|$ and verifies it by recomputing the signed
+expression with directed endpoints. No accuracy assumption on the
+proposal is needed. The signed constant minus the sum of the remaining
+moduli and the absolute coefficient sums give
+\begin{equation}\label{eq:angular-trial}
+ \begin{gathered}
+ P_i>0.11,\qquad P_4>0.65,\qquad
+ \|P_i\|_{\mathcal A}<1.1,\qquad \sum_i\|P_i\|_{\mathcal A}<4.22,\\
+ \tau:=\sum_i\|Q_i P_i\|_1<1.42\cdot10^{-17}.
+ \end{gathered}
+\end{equation}
+These inequalities hold on the closed panels, including the far endpoint.
+
+Use physical order throughout, with $s\in[0,\pi]$,
+$x=l+(r-l)\sin^2(s/2)$ on $[l,r]$ and $y=\cos^2(s/2)$ on the last
+panel. Thus $T_k$ in our basis is $(-1)^k\cos(ks)$ on finite panels
+and $\cos(ks)$ on the last. Write
+\[
+ E_i=L_i-\log P_i,\qquad d_i=\partial_s E_i,\qquad
+ r_i=\sqrt{\pi}\,\|d_i\|_{L^2(0,\pi)}.
+\]
+The $E_i$ start at zero on the first panel and pass their endpoint
+values to the next panel without jumps, since the far logarithms have
+the same shift.
+
+\begin{lemma}[Transmitted primitives]\label{lem:angular-transport}
+For any square-integrable slopes $d_i$ and primitives $E_i$ transmitted
+in this manner, put $S_r=\sum_i r_i$. With zero scalar entries in the
+argument of $A$ we have
+\begin{equation}\label{eq:angular-transport}
+ \begin{gathered}
+ \|E_i\|_{\mathcal A}\le S_r+r_i/\sqrt3,\qquad
+ \|A(P_i E_i)_i\|_1\le\sum_i b_i r_i,\\
+ b=(43,27,9,3.5,1.14).
+ \end{gathered}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Cauchy--Schwarz gives $\|E_i\|_\infty\le S_r$. By integration by parts
+the nonconstant cosine coefficients are the sine coefficients of $d_i$
+divided by the frequency, up to sign. Their absolute sum is at most
+$r_i/\sqrt3$ by Bessel's inequality and $\sum_{k\ge1} k^{-2}=\pi^2/6$.
+
+Let $U_i$ be supported on panel $i$ with value $P_i$ there, and put
+$B_i^0=A\sum_{j\ge i} U_j$, $B_5^0=0$. For the means of the primitives
+the contribution of $d_i$ is
+\[
+ \int_0^\pi \big[(1-s/\pi)B_i^0+(s/\pi)B_{i+1}^0\big]d_i(s)\,ds .
+\]
+Indeed its own panel receives the averaged primitive and later panels
+receive the full integral. For $a_i^0\ge\|B_i^0\|_1$, $a_5^0=0$, and
+$c_{ik}^*\ge\|A(U_i T_k)\|_1$, Cauchy--Schwarz and the same sine
+estimate bound the combined cost per $r_i$ by
+\[
+ \sqrt{\frac{(a_i^0)^2+a_i^0a_{i+1}^0+(a_{i+1}^0)^2}{3}}
+ +0.451\left(\sum_{k\ge1}\frac{(c_{ik}^*)^2}{k^2}\right)^{1/2},
+ \qquad 0.451>\sqrt2/\pi .
+\]
+The comparison with $b_i$ uses the signed action of $A_S$ on retained
+entries of the cumulative vectors, plus the bound on $\tau$.
+For $1\le k\le12$ multiply the retained part of $P_i$ by $T_k$,
+apply $A_S$ to the retained product, and add the omitted product norm
+and $45\tau$ as upper allowances. For larger $k$ take
+\[
+ c_{ik}^*=\tfrac12\sum_j u_{ij}
+       \big(w_{i,k+j}+w_{i,|k-j|}\big),\qquad
+ w_{ij}=\|A e_{ij}\|_1 ,
+\]
+where $e_{ij}$ is the panel basis vector and $u_{ij}\ge |c_{ij}|$.
+This follows from the cosine product identity. Beyond
+$K=N_i+\deg P_i$ both weights equal one, so the remaining sum of
+squares with weights $k^{-2}$ costs at most $(\sum_j u_{ij})^2/K$.
+Rounding the $u_{ij}$ up on the $10^{-60}$ grid and the square roots
+up on the $10^{-35}$ grid gives the five inequalities
+\eqref{eq:angular-transport}.
+\end{proof}
+
+\subsection{Evaluation of the velocity}
+
+Write $W=W_4=u/y$, $\beta=d/2$, $d=p-1/2$ and $q=2/d$.
+We use the center and two further inputs changing only $p$ by
+$\pm h$, $h=10^{-12}$. All three exponents lie in $(0.877,0.878)$.
+A tilde denotes the velocity model below, linear in the source for
+fixed exponent. Expand the factor $D$ of Section~\ref{sec:profile}
+as $D(t)=\sum_{n\ge0}D_n t^{2n}$. Expanding
+$((1-t)^{-1/2}-(1+t)^{-1/2})/t$ gives
+\[
+ D_0=1,\qquad
+ D_n/D_{n-1}=\frac{(4n-1)(4n+1)}{4n(4n+2)},\qquad 0<D_n\le1 .
+\]
+We first describe the two source approximations, then the two target
+formulas. The split on the last panel is $s=1$, where the verified
+inequality $8<X_p(\cos^2(1/2))<8.4$ gives overlap of their ranges.
+
+\paragraph{Far source.}
+Expand the input polynomial as $g(t)=\sum_{k=0}^{48}\gamma_k t^k$ and put
+$\mu_k=p+kd$, $\nu=\mu_k+2j$ inside double sums. For $\xi=4t$, $t\ge1$,
+use $\sum_{k=0}^{48}\sum_{j=0}^{79}H_{kj} t^{-\nu}$ with
+\[
+ H_{k0}=4^{-p}(17/16)^{k\beta}\gamma_k,\qquad
+ H_{k,j+1}=-H_{kj}\frac{\mu_k/2+j}{16(j+1)} .
+\]
+This truncates the binomial factor $(1+t^{-2}/16)^{-\mu_k/2}$.
+The checked bounds for $\sum_k |H_{k0}|$ and $\sum_{k,j}|H_{kj}|$
+are respectively $(10^{21},10^{25})$ for each center and
+$(10^{39},10^{43})$ for any unit coefficient source. On $|z|\le1/2$
+we have $|(1+z)^{-\mu_k/2}|\le 2^{10}$. Cauchy's bound gives an error
+at most
+\[
+ \left(\sum_k|H_{k0}|\right)2^{10}8^{-80}(8/7)t^{-p}
+ <\epsilon t^{-p},\qquad
+ \epsilon=\begin{cases}
+ 10^{-48} & \text{at the three centers},\\
+ 10^{-29} & \text{for unit sources}.
+ \end{cases}
+\]
+
+For compact targets we use another expansion on $[4,10]$ and $[10,16]$.
+Take degree $359$ at $m=7,13$ respectively. For $(1+\xi^2)^{-\mu_k/2}$
+write $A_{-1}=0$, $A_0=(1+m^2)^{-\mu_k/2}$. The differential
+equation $(1+\xi^2)f'+\mu_k\xi f=0$ gives the Taylor coefficients
+\[
+ (1+m^2)n A_n=-m(\mu_k+2n-2)A_{n-1}-(\mu_k+n-2)A_{n-2}
+ \qquad(n\ge1).
+\]
+Multiply by $17^{k\beta}\gamma_k$ and sum. On the respective
+disks of radii $6,10$, $\Re\xi\ge1$ and $|1+\xi^2|\ge1$. Choose the
+logarithm real on the positive axis. Then $|y|<2$, $|2y-1|\le5$, so
+the Chebyshev recurrence and $\|g\|_{\mathcal A}\le1$ bound the source
+by $11^{48}<10^{51}$. The remainder is below
+$2\cdot10^{51}2^{-360}<10^{-55}$, also within $\epsilon(\xi/4)^{-p}$.
+
+\paragraph{Compact targets.}
+For $0\le x\le8.4$ the four exact finite pieces and the two Taylor
+pieces cover $[0,16]$. For a polynomial piece $h_1(\xi)=\xi f(\xi)$
+the primitive from $x$ to $b$ of $|x-\xi|^{-1/2}h_1(\xi)$ is
+\[
+ \operatorname{sgn}(b-x)\sqrt{|b-x|}
+ \sum_{k\ge0}\frac{h_1^{(k)}(b)}{k!}
+             \mathrm B(1/2,k+1)(x-b)^k .
+\]
+This follows by expansion about $b$ and scaling to the unit interval.
+The beta factors start at $2$ with ratio $2(k+1)/(2k+3)$.
+Subtract the left endpoint from the right and subtract the same
+difference at $-x$. The identity holds also for targets outside the
+piece. Denote by $P_b^*$ the polynomial in $x-b$ after combining all
+signed contributions at the edge $b$, before the signed square root.
+
+Beyond $16$ integrate the power expansion termwise with the first
+$140$ coefficients of $D$, obtaining
+\[
+ R_c(x)=2\sum_{n=0}^{139}D_n(x/16)^{2n}
+       \sum_{k,j}H_{kj}\frac{4^{1/2-\nu}}{\nu+2n-1/2}.
+\]
+Let $H(x)$ be the endpoint differences plus $xR_c(x)$. Then
+$\widetilde u=-CH(x)/x$ and $\widetilde a=1+\lambda C H'(0)$, with
+\[
+ H'(0)=R_c(0)+\sum_{b>0}
+ \left(2\sqrt b\,(P_b^*)'(-b)-P_b^*(-b)/\sqrt b\right).
+\]
+The zero edge contributes no derivative since $h_1(0)=0$.
+Using exactly this subtraction makes $\widetilde V(0)=1$.
+
+\paragraph{Outer targets.}
+For $x\ge8$ set $r=4/x\le1/2$. With $\xi=xt$ a single power on
+$[4,\infty)$ contributes to $-u/C$ the factor
+\[
+ 2r^{\nu-1/2}\int_r^\infty t^{1-\nu}K_-(1,t)\,dt .
+\]
+For $\eta=2-\nu$ put
+\[
+ M(\nu)=\mathrm B(\eta,1/2)+\mathrm B(1/2-\eta,1/2)
+                      -\mathrm B(\eta,1/2-\eta).
+\]
+In $3/2<\Re\nu<2$ this is the integral from zero, by splitting at
+one and applying the beta integral. Subtract the power series integral
+over $[0,r]$. The truncated-domain integral is holomorphic for
+$\Re\nu>1/2$ by local domination, and the subtracted series converges
+normally away from its poles. Hence the identity continues to the
+nonpole values used here. The gamma recurrence gives
+\[
+ M(\nu+2)=M(\nu)\frac{(\eta-1/2)(\eta-3/2)}{(\eta-1)(\eta-2)} .
+\]
+The computation uses gamma values for the initial terms and checks
+$|M(\nu)|<10^6$ and $|3+2n-\nu|>10^{-3}$ for $0\le n<140$.
+For $n\ge140$ the latter modulus exceeds $100$.
+
+Put $F_n=\int_0^1 t^{2+2n} f(4t)\,dt$, evaluated by polynomial
+moments, with $|F_n|<2$. Including the source below $4$ now gives
+\begin{equation}\label{eq:angular-mellin}
+ -\frac{\widetilde u}{C}
+ =2\sum_{k,j} H_{kj}M(\nu)r^{\nu-1/2}
+ +2r^{5/2}\sum_{n=0}^{139}D_n r^{2n}
+       \left(F_n-\sum_{k,j}\frac{H_{kj}}{3+2n-\nu}\right).
+\end{equation}
+To compute $\widetilde W$ use $r^2=16y^q/(17-y^q)$ and
+$r^d/y=(16/(17-y^q))^{d/2}$. In the first sum after division by $y$,
+the power of $r$ becomes $(r^d/y)(r^d)^k(r^2)^j$.
+The compact and outer models need not coincide at the split.
+
+\begin{lemma}[Real velocity estimates]\label{lem:angular-real}
+At all three centers $V(3)>3.81-10^{-45}$ and $V(x)>3.8$ for $x\ge4$.
+The modeled angular log slopes differ from the true ones by less than
+$10^{-40}$. For both the fields $a,V,W$ and their unit source and
+multiplier variations the model errors are below $10^{-26}$, with
+the additional factor $\sqrt x$ also valid for $V$ and its variations
+on finite panels.
+\end{lemma}
+
+\begin{proof}
+The decreasing error envelope is $\epsilon$ up to $4$ and
+$\epsilon(\xi/4)^{-p}$ thereafter. Lemma~\ref{lem:profile-mass} bounds its $H_x$ mass by its $H_0$ mass
+$(4+2/d)\epsilon<10\epsilon$. For $u(x)-u_0$ use instead the
+absolute mass $4\sqrt x$ of the kernel difference. On compact targets
+the remaining kernel series costs at most
+\[
+ \frac{20(x/16)^{280}}{1-(8.4/16)^2}
+ <28(x/16)^{280}\le28(8.4/16)^{280}<10^{-75}
+ \qquad (0<x\le8.4)
+\]
+since the approximated remote source has $H_0$ mass below $20$.
+The same final bound holds after division by $\sqrt x$.
+In particular the center error in $V$ is below $10^{-45}$ and
+$10^{-45}\sqrt x$. On compact far targets $y>1/2$.
+
+On outer targets bound the source error by $4\epsilon\xi^{-p}$.
+Scaling gives an error in $W$ of at most
+\[
+ 4\epsilon(x^{-d}/y)\int_0^\infty t^{1-p}K_-(1,t)\,dt
+ <4\epsilon(2+4+2/d)<50\epsilon .
+\]
+Here $x^{-d}/y<1$. Split at $1,2$ and use $K_-(1,t)\le2t^{-3/2}$
+above $2$. By $r^{5/2}/y\le1$ the omitted series in
+\eqref{eq:angular-mellin} costs at most
+$2(2+10^m)4^{-140}(4/3)$, below $10^{-57}$ for $m=25$ and $10^{-40}$
+for $m=43$. Thus all far field errors are below $10^{-43}$ at the
+centers, and the asserted bounds hold also for variations by linearity
+and $\lambda<3.2$. The origin errors in $V$ and its variations vanish.
+
+The directed evaluations give $8<\widetilde a<9$ and
+$\widetilde V(3)>3.81$ at all three centers. For nonnegative decreasing
+$h$, $\int H_x h$ is nonincreasing in $x$. Indeed for an initial
+interval $[0,R]$, the kernel itself decreases when $x>R$. For $x<R$
+its integral is $\sqrt x\,J(R/x)$, where $J(L)=\int_0^L H_1$,
+$J(L)\le2\sqrt L$ and $J'(L)\ge L^{-1/2}$ for $L>1$. Differentiation
+gives the claim, then integration over levels gives the general case.
+With the full piecewise comparison $h$ from the proof of Lemma~\ref{lem:profile-positive}
+this gives, for $x\ge3$,
+\[
+ V(x)-V(3)\ge-\lambda C\int(H_x+H_3)|f-h|
+ >-3.2\cdot0.75\cdot24\cdot10^{-6}>-10^{-4}.
+\]
+This proves the far lower bound. Finally $V>0.9999$,
+$\widetilde V>0.999$, $a>7.98$ and $|W|<4$. On finite panels
+difference $1/V$ using $|x'|\le2\sqrt x$. On the far panel difference
+$\lambda W/(aV)$ and $1-1/a$ using $|y'|\le1/2$ and $d\Omega>0.35$.
+The center bounds above give the claimed slope accuracy.
+\end{proof}
+
+\subsection{Variations at fixed panel coordinates}
+
+Primes on $x,y$ denote differentiation in $s$. In this subsection set
+\[
+ L_*=\lambda W,\qquad Z=y^{q-1}/17,\qquad
+ N=L_*+(a-1)VZ,\qquad E=d\Omega aV .
+\]
+A slope $\partial_s L_i$ is $\mathfrak N/\mathfrak D$, where the pair
+is $((x'/x)(1-V),V)$ on finite panels and $(y'N,E)$ on the last.
+Write $g_j=\partial_s DL_i[e_j]$ on a given panel. For a coefficient
+column use the single shifted Chebyshev source in its own input panel.
+Then $\delta a=-\lambda\delta u_0$, $\delta V=\delta a+\lambda\delta u$
+and $\delta L_*=\lambda\delta W$. For the multiplier column these
+three quantities are $(a-1)/\lambda,(V-1)/\lambda,L_*/\lambda$.
+The responses are
+\[
+ -\frac{x'}x\frac{\delta V}{V^2},\qquad
+ y'\frac{\delta N\,E-N\,\delta E}{E^2},
+\]
+respectively on finite and far targets. In the latter expression the
+coefficients of $\delta a,\delta L_*$ are
+\[
+ \frac{y'}{d\Omega}\left(\frac Z{a^2}-
+       \frac{L_*(a+V)}{a^2V^2}\right),\qquad
+ \frac{y'}{d\Omega V^2},
+\]
+as follows from $L_* /(aV)=(1/a-1/V)/y$.
+
+For the exponent use the centered quotient
+\[
+ \frac{\mathfrak N_+\mathfrak D_- -\mathfrak N_-\mathfrak D_+}
+ {2h\mathfrak D_+\mathfrak D_-}.
+\]
+Both the far source and $X_{p\pm h}(y)$ change. The primitive acquires
+the additional $(\log17)/2$ at the far join in this column alone.
+Section~\ref{sec:profile} bounds the angular and far $y$ slopes on the
+complex ball of radius $R_0=10^{-4}$ by $3.1$ and $4.2$. Hence
+$|g_j|\le31000$ and on the far panel $|g_j|\le21000(\pi-s)$.
+Summing the odd Taylor terms from degree three gives a quotient error
+at most
+\[
+ \frac{3.1}{R_0}\frac{(h/R_0)^2}{1-(h/R_0)^2}<4\cdot10^{-12}.
+\]
+
+Write $G=C_1/D_1$ for any modeled integrand. For the residual use
+\[
+ C_1=\widetilde{\mathfrak N}P_i-
+       \widetilde{\mathfrak D}\partial_sP_i,\qquad
+ D_1=\widetilde{\mathfrak D}P_i .
+\]
+For a variation take the modeled response above with denominator
+$\widetilde{\mathfrak D}^2$ or
+$\widetilde{\mathfrak D}_+\widetilde{\mathfrak D}_-$, respectively,
+including $1/(2h)$ in the latter numerator.
+On the real cells we have
+\begin{equation}\label{eq:angular-model}
+ |G|<10^5,\qquad
+ \begin{aligned}
+ |G-d_i|&<10^{-40}&&\text{for the residual},\\
+ |G-g_j|&<10^{-9}&&\text{for a variation}.
+ \end{aligned}
+\end{equation}
+Indeed $|\partial_sP_i|\le112(1.1)$ and \eqref{eq:angular-trial}
+bounds the denominator of the trial log derivative. For the variations,
+both true and modeled quantities satisfy
+\[
+ 0.999<V<11,\quad 7.9<a<10,\quad |W|<5,\quad
+ \max(|\delta a|,|\delta V|,|\delta L_*|)<50
+\]
+for the source and multiplier columns, by the kernel bounds of
+Section~\ref{sec:profile} and Lemma~\ref{lem:angular-real}.
+In particular, at all three centers positivity gives $u\le0$, hence
+$V\le a<10$. The field error then gives $\widetilde V<11$ on the entire real cell.
+For finite targets the field errors change the slope and its variation
+by less than $3\cdot10^{-26}$ and $10^{-21}$, respectively, using
+$|x'|/\sqrt x\le2$ and differencing $V^{-1},V^{-2}$. For far targets
+\[
+ |N|<30,\quad 2<E<50,\quad |\delta N|<200,\quad |\delta E|<500 .
+\]
+By the product rule the errors in $N,E$ are below $10^{-24}$ and
+those in $\delta N,\delta E$ below $10^{-23}$. Since the derivatives of
+$E^{-1},E^{-2}$ have modulus at most $1/4$, the corresponding slope
+and variation errors are below $10^{-22}$ and $10^{-18}$.
+Even after division of the slope error by $h$ and addition of the
+quotient error, \eqref{eq:angular-model} follows.
+
+\subsection{A common mesh and complex bounds}
+
+Take five compact cells, one for each finite panel in $s$ and $[0,1]$
+on the last. For the outer cells use
+\[
+ t=\pi-s\in[b/3,b],\qquad b=(\pi-1)3^{-j},\qquad
+ \begin{cases}
+ 0\le j<42 &\text{for the residual},\\
+ 0\le j<18 &\text{for the variations}.
+ \end{cases}
+\]
+All derivatives still refer to $s$, and integration uses the absolute
+cell half-width. Map $[-1,1]$ affinely onto each cell and take the
+filled Bernstein ellipse of parameter $\rho$ with semiaxes
+$(\rho\pm\rho^{-1})/2$ in the standard variable.
+
+\begin{lemma}[Bounds on the ellipses]\label{lem:angular-ellipse}
+The cleared functions $C_1,D_1$ extend holomorphically to the ellipses.
+Their moduli are below $10^{510}$ on compact cells with $\rho=3/2$
+and $10^{165}$ on outer cells with $\rho=2$.
+\end{lemma}
+
+\begin{proof}
+On finite cells $-\pi/24\le\Re s\le25\pi/24$,
+$|\Im s|\le5\pi/24$ and $|x|<5$. The endpoint square roots have
+analytic representatives proportional to $\sin(s/2),\cos(s/2)$,
+including both occurrences of the origin. A real excursion of $x$
+outside its panel requires $\Re s=0$ or $\pi$ and has size at most
+$\sinh^2(5\pi/48)<0.12$ times the width. Other source edges, including
+reflections and the Taylor edges, are at least $1/4$ of a width from
+the panel. On the boundary $|x|\ge10^{-5}$. On the first panel the
+distance to the focus $s=0$ is at least $\pi/24$, so
+$|\sin(s/2)|>0.03$ by the identity
+$|\sin z|^2=\sin^2(\Re z)+\sinh^2(\Im z)$. On the others
+$\Re x\ge l-0.12(r-l)$. At zero the zero-edge terms in $H$ start
+in order $s^3$, and the common subtraction gives
+$\widetilde V=1+O(s)$, $\delta\widetilde V=O(s)$. Thus the poles
+from $x'/x$ in all cleared numerators are removable, including for
+the difference of the two displaced fields.
+
+On the compact far cell $-1/24\le\Re s\le25/24$, $|\Im s|\le5/24$.
+Then $0.75<|y|<1.02$, $|\arg y|<0.2$ from $y=(1+\cos s)/2$.
+With the log real on the segment, $3<|X_p(y)|<10$ and the root
+positive there extends holomorphically. Reaching either edge $\pm4$
+requires $X_p^2=16$, hence $y^q=1$. Since $q|\arg y|<2\pi$, this
+forces $y=1$ and $s=0$, where $X_p=4$. As $y=1-s^2/4+O(s^4)$,
+$X_p-4$ has a double zero there. Thus $(X_p-4)/s^2$ is holomorphic
+and nonvanishing on the simply connected ellipse. Its square root,
+positive at zero, multiplied by $s$ extends the desired branch from
+$s>0$. All other edges are avoided.
+
+For $|x|<10$ bound each endpoint primitive by twice the square root
+of the segment length times the supremum of its polynomial $h_1$
+on the segment from $b$ to $\pm x$, using the same beta integral.
+Finite shifted arguments have modulus at most $401$, giving a source
+bound $1.1\cdot803^{64}$. On Taylor pieces use
+$10^{51}\sum_{k<360}3^k$ by the disk estimates. Also
+$|x/16|^2<1/2$ and the remote coefficient mass is below $10^{43}$.
+Thus $|x\widetilde V|,|x\delta\widetilde V|<10^{230}$, giving
+$10^{236}$ for the fields on the boundaries and $10^{232}$ for
+$\widetilde W$ and its variation on the compact far cell.
+The far $N,E$ and their variations are bounded by $10^{240}$.
+Using $|x'/x|<10^6$ on finite boundaries and $1/(2h)<10^{12}$
+gives the asserted variation bounds by maximum modulus.
+
+On outer cells $b/4\le\Re t\le13b/12$, $|\Im t|\le b/4$.
+Here $y=\sin^2(t/2)$ has a holomorphic logarithm real on the segment,
+and
+\[
+ |y|\le\sin^2(13(\pi-1)/24)+\sinh^2((\pi-1)/8)<0.93 .
+\]
+Use this logarithm and the right half-plane log of $17-y^q$.
+Then $|r^2|<0.75$, $|r^d/y|<2$ and $|r^{5/2}/y|<2$.
+Equation~\eqref{eq:angular-mellin} with mass $10^{43}$, Mellin bound
+$10^6$, separation $10^{-3}$ and $|F_n|<2$ gives
+$|\widetilde W|,|\delta\widetilde W|<10^{51}$.
+Consequently $N,E$ and their variations cost at most $10^{55}$,
+giving $10^{125}$ for the cleared variation pairs.
+
+Finally on all these ellipses both $P_i$ and $\partial_sP_i$ are
+bounded by $1.1(1+112)\exp(112\cdot5\pi/24)<10^{36}$
+by trigonometric synthesis. Combining this with the bounds for
+the slope pairs proves the residual bounds as well.
+\end{proof}
+
+\subsection{Quadrature of the ratios}
+
+Only the cleared functions have been bounded on complex ellipses.
+To control the division on the real cells, let $Q_n$ be the positive
+Gauss--Legendre rule on $[-1,1]$ of Section~\ref{sec:arithmetic},
+with $4096$ nodes on compact cells and $1216$ on outer cells.
+For each distinct $D_1$ on each cell form the discrete projection
+\[
+ U=\sum_{k=0}^{448} U_k\,\mathcal P_k,\qquad
+ U_k=\tfrac{2k+1}{2}Q_n[\mathcal P_k/D_1],
+\]
+where $\mathcal P_k$ is the Legendre polynomial normalized at one.
+The computation encloses the polynomial defined by the exact nodes
+and weights, checking
+\begin{equation}\label{eq:angular-inverse}
+ \sum_k|U_k|<10^4,\qquad Q_n[(1-D_1U)^2]<10^{-66}.
+\end{equation}
+The quadrature itself evaluates $G$ directly.
+
+\begin{lemma}[Errors in the angular integrals]\label{lem:angular-gauss}
+On the standard cell
+$\|G\|_{L^2(-1,1)}\le\sqrt{Q_n[G^2]}+10^{-26}$.
+For a variation the quadrature errors summed over the cells of one
+panel in physical angle are below $10^{-22}$ for each moment against
+$1,1-s/\pi,\sin(ks)$, $1\le k\le160$, and below $10^{-16}$ for the
+integral of $G^2$.
+\end{lemma}
+
+\begin{proof}
+On an ellipse of parameter $\rho$, $|\mathcal P_k|\le\rho^k$.
+Indeed $\mathcal P_k(z)$ is the average over $u\in[0,\pi]$ of
+$(z+\sqrt{z^2-1}\cos u)^k$, as follows by summing the geometric
+series under the integral to obtain $(1-2zw+w^2)^{-1/2}$.
+On the boundary the base is a convex combination of the two
+Joukowski preimages. Thus $|U|\le10^4\rho^{448}$. For any of the
+moment factors $f_1$ above, $|f_1|<10^{47}$ by the bounds on $\Im s$.
+Lemma~\ref{lem:angular-ellipse} gives a common modulus bound $M$ for
+\[
+ (1-D_1 U)^2,\qquad (C_1 U)^2,\qquad C_1 U f_1,
+ \qquad M=\begin{cases}10^{1190}&\text{compact},\\10^{612}&\text{outer}.\end{cases}
+\]
+The Chebyshev coefficients are bounded by $2M\rho^{-k}$ by the
+Laurent expansion on the Joukowski circle. Truncate at degree $2n-1$.
+Exactness, positivity and mass two of both the integral and the rule
+give the error bound $8M\rho^{-2n}/(1-1/\rho)<10^{-116}$.
+
+For either measure, \eqref{eq:angular-model} and
+\eqref{eq:angular-inverse} now give
+\[
+ \|G-C_1 U\|_2=\|G(1-D_1 U)\|_2
+ \le10^5\sqrt{10^{-66}+10^{-116}}<2\cdot10^{-28}.
+\]
+The triangle inequality and the square root of the quadrature
+error for $(C_1 U)^2$ prove the first claim. For linear moments
+use Cauchy--Schwarz with $\|f_1\|_2\le\sqrt2$. For the energy use
+$\|G+C_1 U\|_2<3\cdot10^5$ in the difference of squares. Including
+both measures, the analytic error, the half-width below two and at
+most $19$ cells proves the stated allowances.
+\end{proof}
+
+\subsection{Recovery of the residual and the derivative columns}
+
+\begin{proposition}[Residual and retained columns]\label{prop:retained}
+At $z_0$ we have
+\[
+ \|AF(z_0)\|_1<5.11\cdot10^{-17},\qquad
+ \|\Phi_i-P_i\|_{\mathcal A}<1.22\cdot10^{-17}\quad(0\le i\le4).
+\]
+For every retained input $0\le j<231$ the errors in the retained
+function rows and the full omitted output satisfy
+\[
+ R_j:=\sum_{i=0}^{228}|DF(z_0)_{ij}-(J_m)_{ij}|<0.000342,\qquad
+ B_j:=\|Q DF(z_0)e_j\|_1<0.00652 .
+\]
+Consequently $\|(I-A DF(z_0))e_j\|_1<0.022$.
+\end{proposition}
+
+\begin{proof}
+For the residual sum the squared norm bounds of
+Lemma~\ref{lem:angular-gauss} times the respective cell half-widths.
+The uncovered interval has $0\le t=\pi-s<(\pi-1)3^{-42}<2\cdot10^{-20}$.
+There, $|T_k'|\le k^2$ on $[-1,1]$ gives
+\[
+ |(L_4)_y-P_4'/P_4|
+ \le 2.83(1.41+1.13/17)+2(112)^2(1.1)/0.65<10^5 .
+\]
+Since $|y'|\le t/2$, this part contributes at most
+$\sqrt{\pi\,10^{10}(2\cdot10^{-20})^3/12}<2\cdot10^{-25}$ to $r_4$.
+We multiply each panel sum by $\pi$, take its square root and add
+$10^{-24}$ to cover this interval and the error in
+\eqref{eq:angular-model}. The resulting upper bounds pass both
+comparisons in each row of the following table.
+\begin{equation}\label{eq:angular-residual}
+ \begin{array}{c@{\qquad}cc}
+ \toprule
+ i & \text{upper bound on }r_i & \text{upper bound on }r_i^2/\pi\\
+ \midrule
+ 0&9.96\cdot10^{-20}&3.16\cdot10^{-39}\\
+ 1&3.54\cdot10^{-21}&3.99\cdot10^{-42}\\
+ 2&1.308\cdot10^{-18}&5.45\cdot10^{-37}\\
+ 3&3.119\cdot10^{-18}&3.10\cdot10^{-36}\\
+ 4&4.139\cdot10^{-18}&5.46\cdot10^{-36}\\
+ \bottomrule
+ \end{array}
+\end{equation}
+Thus $S_r<8.67\cdot10^{-18}$, $\sum_i b_i r_i<3.18\cdot10^{-17}$
+and $e:=S_r+0.578\max_i r_i<1.107\cdot10^{-17}$.
+Lemma~\ref{lem:angular-transport} and the algebra property give
+$\|\Phi_i-P_i\|_{\mathcal A}\le1.1(\exp e-1)<1.22\cdot10^{-17}$.
+Expand $P_i\exp E_i$ to first order. The remainder costs at most
+$\|P_i\|_{\mathcal A}e^2$ since $e<1$. Combining the finite and
+scalar bounds of Section~\ref{sec:profile}, the omitted trial norm
+and \eqref{eq:angular-transport} gives
+\[
+ \begin{aligned}
+ \|AF(z_0)\|_1
+ &<5\cdot10^{-18}+45\cdot10^{-24}+1.42\cdot10^{-17}
+      +3.18\cdot10^{-17}+45\cdot4.22\,e^2\\
+ &<5.11\cdot10^{-17}.
+ \end{aligned}
+\]
+
+For a fixed retained column set the modeled response $G$ to zero
+on $0\le t<(\pi-1)3^{-18}<6\cdot10^{-9}$. The true response has
+$L^2$ norm there at most
+$21000\sqrt{(6\cdot10^{-9})^3/3}<6\cdot10^{-9}$.
+Integrate $G$ to obtain $H_i$ starting at zero, passing endpoint
+values and including the exact exponent jump when applicable.
+The jump cancels in the difference. By \eqref{eq:angular-model}
+the sum of the five $L^2$ errors is below
+$5\sqrt\pi\,10^{-9}+6\cdot10^{-9}$, with at most
+$\sqrt\pi\,10^{-9}+6\cdot10^{-9}$ on any panel. Hence
+\[
+ \|DL_i[e_j]-H_i\|_{\mathcal A}
+ \le\sqrt\pi\sum_l\|g_j-G\|_{L^2(l)}
+       +\sqrt{\pi/3}\,\|g_j-G\|_{L^2(i)}<4\cdot10^{-8},
+\]
+where $L^2(i)$ refers to the angular interval of panel $i$.
+
+On each panel the total integral passes the endpoint increment.
+The constant coefficient equals the starting value plus
+$\int_0^\pi (1-s/\pi)G\,ds$. Write $m_k=\int_0^\pi G\sin(ks)\,ds$.
+The ordinary cosine coefficient is $-2m_k/(\pi k)$ by integration
+by parts. Multiply by $(-1)^k$ on finite panels to obtain the stored
+coefficient. For the resulting polynomial $H_i^{[160]}$ through
+degree $160$, Bessel's inequality and $\sum_{k>160} k^{-2}\le1/160$
+give
+\[
+ \|H_i-H_i^{[160]}\|_{\mathcal A}\le
+ T_i^*:=\left[\frac{2}{160\pi}
+ \left(\int_0^\pi G^2\,ds-\frac2\pi\sum_{k=1}^{160}m_k^2\right)\right]^{1/2}.
+\]
+Pad the energy and each moment separately by the allowances of
+Lemma~\ref{lem:angular-gauss}. Take the upper endpoint of the
+parenthesis, checked positive, before the square root. Its true value
+is nonnegative by Bessel's inequality. The computation verifies
+$\|H_i^{[160]}\|_{\mathcal A}+T_i^*<10^6$. Since
+$D\Phi_i=\Phi_i DL_i$,
+\[
+ \|D\Phi_i[e_j]-P_i H_i^{[160]}\|_{\mathcal A}
+ \le1.1T_i^*+10^{-7},
+\]
+where the additive allowance covers
+$1.1(4\cdot10^{-8})+1.22\cdot10^{-17}(10^6+4\cdot10^{-8})$.
+
+Multiply all signed coefficients by the cosine product formula before
+projecting. In retained rows subtract the product from the identity
+column and compare with $J_m$. In omitted rows the identity contributes
+zero. Sum the absolute values in each part, charging the full panel
+error separately to each. These comparisons give the stated $R_j,B_j$
+for all $231$ columns. The two scalar rows and the finite matrix
+estimate now give
+\[
+ \|(I-A DF(z_0))e_j\|_1
+ <7\cdot10^{-6}+45(0.000342+2\cdot10^{-17})+0.00652<0.022 .\qedhere
+\]
+\end{proof}
