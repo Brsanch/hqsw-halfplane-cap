@@ -1,0 +1,40 @@
+{
+  "title": "Continuum Spectral Closure and Nonlinear Blowup Stability for Half-Plane 1D-gSQG at α = 1/4",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "4.0.0",
+  "publication_date": "2026-12-28",
+  "creators": [
+    {
+      "name": "Sanchez, Bryan",
+      "affiliation": "Independent researcher",
+      "orcid": "0009-0000-6080-5407"
+    }
+  ],
+  "description": "<p>Preprint.</p><p>At α = 1/4, two deflations give the spectral counts [2, 1, 1] for the half-plane 1D generalized SQG calculation. Subject to the continuum reduction and regularity, the symmetry-mode conditions, weighted local well-posedness and continuation, and the upstream numerical assumptions, the nonlinear estimates imply finite-time slope blowup for small odd perturbations.</p><p>Version 4.0.0 uses a different calculation from the previous preprint. It makes no claim of an increase in the initial radius.</p><p>https://github.com/Brsanch/hqsw-halfplane-cap/releases/tag/v4.0.0</p><p>Use of AI. The author directed the study of stability at α = 1/4 and selected the scope of this revision. AI assistants helped with the literature search, analysis, numerical software, verification runs, critical checks and drafting. Codex helped check the comparison with the previous release, prepare the replay data and revise the text. The author takes responsibility for the mathematical claims and the accompanying material.</p>",
+  "access_right": "open",
+  "license": "MIT",
+  "keywords": [
+    "1D generalized SQG",
+    "self-similar blowup",
+    "computer-assisted proof",
+    "spectral stability",
+    "Woodbury formula",
+    "Gearhart-Pruss theorem",
+    "nonlinear stability"
+  ],
+  "doi": "10.5281/zenodo.25736909",
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25736924",
+      "relation": "issupplementedby",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://github.com/Brsanch/hqsw-halfplane-cap/releases/tag/v4.0.0",
+      "relation": "isdocumentedby",
+      "scheme": "url"
+    }
+  ]
+}

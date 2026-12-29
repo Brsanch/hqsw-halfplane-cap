@@ -20,8 +20,10 @@ x R^2 with p_eff = 3/4 < lo(p_ball)):
 """
 from __future__ import annotations
 
+from fractions import Fraction
 import hashlib
 import json
+import math
 import os
 import sys
 import time
@@ -41,7 +43,45 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 
 from a025_center import certified_center_strs
 from hqsw_interval import decode, hi, lo, lower, upper
-from step1_multipanel_newton50 import mp_roots_jacobi
+import p1b_inputs
+
+
+def _fmt_dec_directed(q: Fraction, places: int = 6, upward: bool = True, sci: bool = False) -> str:
+    """Exact directed decimal formatter from Fraction: never rounds uppers down or lowers up."""
+    if q == 0:
+        return f"0.{'0' * places}e+00" if sci else (f"0.{'0' * places}" if places > 0 else "0")
+    if not sci:
+        scale = 10 ** places
+        scaled = q * scale
+        k = -((-scaled.numerator) // scaled.denominator) if upward else (scaled.numerator // scaled.denominator)
+        sign = "-" if k < 0 else ""
+        ak = abs(k)
+        whole, frac = divmod(ak, scale)
+        return f"{sign}{whole}.{frac:0{places}d}" if places > 0 else f"{sign}{whole}"
+    neg = q < 0
+    aq = -q if neg else q
+    exp = math.floor(math.log10(float(aq)))
+    while aq >= Fraction(10) ** (exp + 1):
+        exp += 1
+    while aq < Fraction(10) ** exp:
+        exp -= 1
+    scale = 10 ** places
+    scaled = aq * (10 ** (places - exp)) if places >= exp else aq / (10 ** (exp - places))
+    round_away = (upward and not neg) or ((not upward) and neg)
+    k = -((-scaled.numerator) // scaled.denominator) if round_away else (scaled.numerator // scaled.denominator)
+    if k >= 10 * scale:
+        k //= 10
+        exp += 1
+    whole, frac = divmod(k, scale)
+    sign = "-" if neg else ""
+    return f"{sign}{whole}.{frac:0{places}d}e{exp:+03d}" if places > 0 else f"{sign}{whole}e{exp:+03d}"
+
+
+def _omitted_sliver_width(x0, sa, sb, left_integrated: bool, right_integrated: bool):
+    """Outward interval upper bound on omitted endpoint sliver width when x0 lies near sa or sb."""
+    left_sliver = iv.mpf(0) if left_integrated else _iv_ub_max(iv.mpf(0), x0 - sa)
+    right_sliver = iv.mpf(0) if right_integrated else _iv_ub_max(iv.mpf(0), sb - x0)
+    return left_sliver + right_sliver
 
 
 def sha256_file(path: Path) -> str:
@@ -67,8 +107,17 @@ def _iv_ub_max(*vals):
     return iv.mpf(hi(m))
 
 
+def _iv_ub_min(*vals):
+    """Upper-endpoint minimum across valid iv upper bounds (never takes a lower endpoint)."""
+    m = vals[0]
+    for v in vals[1:]:
+        if hi(v) < hi(m):
+            m = v
+    return iv.mpf(hi(m))
+
+
 def _iv_lb_min(*vals):
-    """Lower-endpoint minimum across iv values."""
+    """Lower-endpoint minimum across iv lower bounds."""
     m = vals[0]
     for v in vals[1:]:
         if lo(v) < lo(m):
@@ -87,48 +136,34 @@ def _delta_div_q(a_bar_ub, da_ub, q_min_iv, dq_ub):
 
 
 def iv_atan(x_iv):
-    """Monotone outward-rounded interval enclosure of atan(x) in 65-dps mp."""
-    old_dps = mp.dps
-    mp.dps = 65
-    eps = mp.mpf("1e-60")
-    xa = mp.atan(mp.mpf(lower(x_iv))) - eps
-    xb = mp.atan(mp.mpf(upper(x_iv))) + eps
-    mp.dps = old_dps
-    return iv.mpf([xa, xb])
+    """Certified directed-rounding interval enclosure of atan(x) via native mpmath.iv.atan2."""
+    x_iv = iv.mpf(x_iv)
+    return iv.atan2(x_iv, iv.mpf(1))
 
 
 def _gamma_iv_exact(z_iv):
-    """Exact interval enclosure of Gamma(z) via shift to (1, inf) and 65-dps convex Taylor bound."""
-    z_a = mp.mpf(lower(z_iv))
-    z_b = mp.mpf(upper(z_iv))
-    if z_a == z_b:
-        return iv.gamma(z_iv)
-    assert float(z_b - z_a) < 1e-4, f"Unexpected wide interval for gamma: {z_iv}"
-    shift = 0
+    """Certified directed-rounding interval enclosure of Gamma(z) on R \\ {0, -1, -2, ...} via native iv.gamma.
+
+    Uses Gamma(z) = Gamma(z + k) / prod_{j=0}^{k-1} (z + j) to shift into [3/2, inf),
+    where psi(3/2) = 2 - gamma - 2*ln(2) > 0.036 > 0 and psi'(x) > 0 on (0, inf)
+    establish strict monotonicity of Gamma on [3/2, inf). Every shifted factor (z + j)
+    is asserted strictly disjoint from 0 (rejecting any nonpositive integer pole inside
+    the interval), and certified iv.gamma is evaluated at the shifted endpoints with
+    zero nearest-rounded mp arithmetic or ad-hoc pads.
+    """
+    z_iv = iv.mpf(z_iv)
+    assert lo(z_iv) > -50.0, f"Gamma argument out of bounded range: {z_iv}"
     cur_iv = z_iv
-    cur_a = z_a
     denom = iv.mpf(1)
-    while cur_a <= 1.25:
-        assert not (lo(cur_iv) <= 0.0 <= hi(cur_iv)), f"Pole inside gamma interval: {z_iv}"
+    shift = 0
+    while lo(cur_iv) < 1.5:
+        assert lo(cur_iv) > 0.0 or hi(cur_iv) < 0.0, f"Pole/zero inside gamma interval: {z_iv} (shifted {cur_iv})"
         denom = denom * cur_iv
         cur_iv = cur_iv + iv.mpf(1)
-        cur_a = cur_a + 1
         shift += 1
-    ca = mp.mpf(lower(cur_iv))
-    cb = mp.mpf(upper(cur_iv))
-    cmid = (ca + cb) / 2
-    crad = (cb - ca) / 2
-    old_dps = mp.dps
-    mp.dps = 65
-    g_mid = mp.gamma(cmid)
-    dg_mid = abs(mp.psi(0, cmid) * g_mid)
-    g_max = max(mp.gamma(ca), mp.gamma(cb))
-    psi0_max = max(abs(mp.psi(0, ca)), abs(mp.psi(0, cb)))
-    psi1_max = mp.psi(1, ca)
-    ddg_max = g_max * (psi0_max ** 2 + psi1_max)
-    pad = crad * dg_mid + mp.mpf("0.5") * (crad ** 2) * ddg_max + mp.mpf("1e-58")
-    g_shifted = iv.mpf([g_mid - pad, g_mid + pad])
-    mp.dps = old_dps
+    ga = iv.gamma(iv.mpf(cur_iv.a))
+    gb = iv.gamma(iv.mpf(cur_iv.b))
+    g_shifted = iv.mpf([lower(ga), upper(gb)])
     return g_shifted / denom if shift > 0 else g_shifted
 
 
@@ -213,15 +248,73 @@ def cheb_eval_mvt_iv(c, c_deriv_l1, u_box):
     return val_mid + iv.mpf([-err, err])
 
 
+def _legendre_P_and_dP_mp(n: int, x):
+    """Evaluate Legendre P_n(x) and P_n'(x) in ambient mpmath precision."""
+    p0 = mp.mpf(1)
+    p1 = x
+    for k in range(1, n):
+        p2 = ((2 * k + 1) * x * p1 - k * p0) / (k + 1)
+        p0, p1 = p1, p2
+    dp = n * (x * p1 - p0) / (x * x - mp.mpf(1))
+    return p1, dp
+
+
+def _legendre_P_and_dP_iv(n: int, x):
+    """Evaluate Legendre P_n(x) and P_n'(x) in ambient iv precision."""
+    p0 = iv.mpf(1)
+    p1 = x
+    for k in range(1, n):
+        p2 = (iv.mpf(2 * k + 1) * x * p1 - iv.mpf(k) * p0) / iv.mpf(k + 1)
+        p0, p1 = p1, p2
+    dp = iv.mpf(n) * (x * p1 - p0) / (x * x - iv.mpf(1))
+    return p1, dp
+
+
 def iv_roots_gl(n: int):
-    """Compute n-point Gauss-Legendre nodes & weights on [-1, 1] in 70-dps mp, enclosed in iv."""
-    old_dps = mp.dps
-    mp.dps = 70
-    nodes_mp, weights_mp = mp_roots_jacobi(n, mp.mpf(0), mp.mpf(0))
-    mp.dps = old_dps
-    eps = mp.mpf("1e-62")
-    nodes_iv = [iv.mpf([x - eps, x + eps]) for x in nodes_mp]
-    weights_iv = [iv.mpf([w - eps, w + eps]) for w in weights_mp]
+    """Compute and interval-verify n-point Gauss-Legendre nodes & weights on [-1, 1] in pure mpmath."""
+    assert n >= 2
+    old_mp_dps = mp.dps
+    old_iv_dps = iv.dps
+    mp.dps = 95
+    iv.dps = 90
+    try:
+        eps = mp.mpf("1e-62")
+        nodes_iv = []
+        weights_iv = []
+        for k in range(n):
+            # Standard Tricomi asymptotic initial guess (strictly ordered in (-1, 1))
+            x = -mp.cos(mp.pi * (k + mp.mpf("0.75")) / (n + mp.mpf("0.5")))
+            for _ in range(15):
+                px, dpx = _legendre_P_and_dP_mp(n, x)
+                dx = px / dpx
+                x -= dx
+                if abs(dx) < mp.mpf("1e-85"):
+                    break
+            xa = x - eps
+            xb = x + eps
+            pa, _ = _legendre_P_and_dP_iv(n, iv.mpf(xa))
+            pb, _ = _legendre_P_and_dP_iv(n, iv.mpf(xb))
+            # Certified sign change proves a root lies strictly inside [xa, xb]
+            assert (hi(pa) < 0.0 and lo(pb) > 0.0) or (lo(pa) > 0.0 and hi(pb) < 0.0), (
+                f"GL root sign-bracket failed at n={n}, k={k}"
+            )
+            x_iv = iv.mpf([xa, xb])
+            _, dp_iv = _legendre_P_and_dP_iv(n, x_iv)
+            assert not (lo(dp_iv) <= 0.0 <= hi(dp_iv)), f"GL derivative bracket contains 0 at k={k}"
+            w_iv = iv.mpf(2) / ((iv.mpf(1) - x_iv * x_iv) * dp_iv * dp_iv)
+            assert lo(w_iv) > 0.0
+            nodes_iv.append(x_iv)
+            weights_iv.append(w_iv)
+
+        # Verify strict disjoint ordering inside (-1, 1) -> all n distinct roots captured
+        assert lo(nodes_iv[0]) > -1.0 and hi(nodes_iv[-1]) < 1.0
+        for k in range(n - 1):
+            assert hi(nodes_iv[k]) < lo(nodes_iv[k + 1]), f"GL roots not strictly separated at k={k}"
+        w_sum = sum(weights_iv, iv.mpf(0))
+        assert lo(w_sum) <= 2.0 <= hi(w_sum), f"GL weight sum does not enclose 2: {w_sum}"
+    finally:
+        mp.dps = old_mp_dps
+        iv.dps = old_iv_dps
     return nodes_iv, weights_iv
 
 
@@ -284,6 +377,8 @@ def load_5panel_part1_data(p1: dict, s1: dict) -> dict:
     edges_iv = [iv.mpf(num) / iv.mpf(den) for num, den in p1["edges_frac"]]
     assert len(edges_iv) == 5 and len(N_list) == 5
 
+    # Enforce exact Part-I ball parameter attainment and radius binding via p1b_inputs
+    p1b_inputs.parameters(p1)
     cp = p1["certified_parameters"]
     p_ball = decode(cp["p"]["exact_iv"])
     beta_inf_ball = decode(cp["beta_inf"]["exact_iv"])
@@ -780,7 +875,8 @@ def eval_U_center_all_iv(data: dict, precomp, x0, sup_th_far_p):
             left_bound = sa
             right_bound = sb
             # Left side [sa, x0]
-            if lo(x0 - sa) > hi(eps_tiny):
+            left_integrated = lo(x0 - sa) > hi(eps_tiny)
+            if left_integrated:
                 xL = iv.mpf(lo(x0 - dx_cap))
                 if lo(xL - sa) > hi(eps_tiny):
                     res = _eval_smooth_sub_rec(data, x0, seg, sa, xL, nodes_gl, weights_gl, rho, a_rho, b_rho)
@@ -791,12 +887,10 @@ def eval_U_center_all_iv(data: dict, precomp, x0, sup_th_far_p):
                 resL = _eval_sing_seg_s2(data, x0, seg, xL, x0, True, nodes_gl, weights_gl, rho, a_rho, b_rho)
                 for k in range(4):
                     I_tot[k] = I_tot[k] + resL[k]
-                left_bound = x0
-            else:
-                left_bound = _iv_ub_max(sa, x0 - eps_tiny)
 
             # Right side [x0, sb]
-            if lo(sb - x0) > hi(eps_tiny):
+            right_integrated = lo(sb - x0) > hi(eps_tiny)
+            if right_integrated:
                 xR = iv.mpf(hi(x0 + dx_cap))
                 if lo(sb - xR) > hi(eps_tiny):
                     res = _eval_smooth_sub_rec(data, x0, seg, xR, sb, nodes_gl, weights_gl, rho, a_rho, b_rho)
@@ -807,12 +901,9 @@ def eval_U_center_all_iv(data: dict, precomp, x0, sup_th_far_p):
                 resR = _eval_sing_seg_s2(data, x0, seg, x0, xR, False, nodes_gl, weights_gl, rho, a_rho, b_rho)
                 for k in range(4):
                     I_tot[k] = I_tot[k] + resR[k]
-                right_bound = x0
-            else:
-                right_bound = _iv_lb_min(sb, x0 + eps_tiny)
 
-            # Tiny endpoint sliver if x0 is within 1e-28 of sa or sb (zero if x0 strictly inside)
-            gap_w = _iv_ub_max(iv.mpf(0), right_bound - left_bound)
+            # Outward interval sliver bound if x0 is within 1e-28 of sa or sb (zero if x0 strictly inside)
+            gap_w = _omitted_sliver_width(x0, sa, sb, left_integrated, right_integrated)
             if hi(gap_w) > 0.0:
                 rem = iv.mpf(4) * iv.sqrt(gap_w)
                 for k in range(4):
@@ -884,6 +975,49 @@ def eval_U_center_all_iv(data: dict, precomp, x0, sup_th_far_p):
     return [-C_hp * (I_tot[k] + tails[k]) for k in range(4)]
 
 
+def _finite_panel_d2_bounds(d2m, d2_lip):
+    """Return conservative upper bounds (D2_ub, neg_D2_ub) on a finite-panel box."""
+    return d2m + d2_lip, -d2m + d2_lip
+
+
+def _panel0_normalized_jump_bound(junction_diffs, junctions):
+    """Uniform upper bound on (1/x) * int_0^x K_even(s, a_m) ds over x in (0, 0.05] <= a_m.
+
+    For 0 < x <= a_m, (1/x) * int_0^x (|a_m - s|^{-1/2} + (a_m + s)^{-1/2}) ds
+    = 4 / (sqrt(a_m + x) + sqrt(a_m - x)) <= 2 * sqrt(2) / sqrt(a_m), attained at x = a_m.
+    """
+    s2 = iv.sqrt(iv.mpf(2))
+    acc = iv.mpf(0)
+    for diff_val, a_m in zip(junction_diffs, junctions):
+        acc = acc + abs(diff_val) * (iv.mpf(2) * s2 / iv.sqrt(a_m))
+    return acc
+
+
+def _extrapolate_u1_at_0(U_tiny_1, x_tiny, C_hp_iv, C_U2, sup_th2_p_ub, j_norm_p0_0, j_norm_p0_1):
+    """Enclose U_0[th_bar]'(0+) from U_1[th_bar'_pw](x_tiny) including both order-0 and order-1 jump terms."""
+    u1_0_rad = hi(x_tiny * C_hp_iv * (C_U2 * sup_th2_p_ub + j_norm_p0_1) + C_hp_iv * j_norm_p0_0)
+    return U_tiny_1 + iv.mpf([-u1_0_rad, u1_0_rad])
+
+
+def _assemble_panel0_r0_v(r1_box, C_hp_eff_b, tct_b, j_norm_p0_0, R_v1_at_0):
+    """Enclose sup_{x in (0, 0.05]} |(1 + lam_bar*(u_bar(x) - u_bar(0))) - V_ODE(x)|.
+
+    Combines the Panel-0 derivative residual r1_box, the normalized order-0 junction jump
+    contribution C_hp_eff_b * j_norm_p0_0, and the origin normalization mismatch R_v1_at_0
+    linking ell_bar/T_bar + lam_bar*u_bar(x) to 1 + lam_bar*(u_bar(x) - u_bar(0)).
+    """
+    return (r1_box + C_hp_eff_b * j_norm_p0_0 + R_v1_at_0) / abs(tct_b)
+
+
+def _assemble_panel0_r3_tilde(R3_p0, C_hp_eff_b, th2_0_abs, v2_0_abs, j_norm_p0_2):
+    """Enclose sup_{x in (0, 0.05]} |r_2^bridge(x)| / x with normalized interior derivative jumps."""
+    return (
+        R3_p0
+        + C_hp_eff_b * (iv.mpf(20) * th2_0_abs * iv.mpf(4) * iv.sqrt(iv.mpf("0.05")) + j_norm_p0_2)
+        + iv.mpf(20) * v2_0_abs
+    )
+
+
 def certify_profile_c4_and_d3_5panel_iv(p1: dict, s1: dict, beta_w_iv) -> dict:
     """Full 50-dps iv 5-panel C^4 ball certification & Level-3 dissipativity."""
     data = load_5panel_part1_data(p1, s1)
@@ -927,6 +1061,7 @@ def certify_profile_c4_and_d3_5panel_iv(p1: dict, s1: dict, beta_w_iv) -> dict:
     # 2. Rigorous center profile bounds over ALL 5 panels (sub-box subdivision!)
     fin_panels = data["fin_panels"]
     D3_center_max = iv.mpf("-1e9")
+    D2_center_max = iv.mpf("-1e9")
     neg_D2_center_max = iv.mpf(0)
     sup_f_ub = iv.mpf(0)
     sup_f_far_ub = iv.mpf(0)
@@ -986,11 +1121,13 @@ def certify_profile_c4_and_d3_5panel_iv(p1: dict, s1: dict, beta_w_iv) -> dict:
             v3_ode = (tct_b * th3 - iv.mpf(3) * v2_ode * th2 - iv.mpf(3) * v1_ode * th3 - v0_ode * th4) * inv1
             r2 = iv.mpf(1) + xb * xb
             d_qvx = ((iv.mpf(1) - xb * xb) / (r2 * r2)) * v0_ode + (xb / r2) * v1_ode
-            D2 = D2m + half_step_fin * abs(-iv.mpf("1.5") * v2_ode + beta_w_iv * d_qvx)
+            d2_lip = half_step_fin * abs(-iv.mpf("1.5") * v2_ode + beta_w_iv * d_qvx)
+            D2_ub, neg_D2_ub = _finite_panel_d2_bounds(D2m, d2_lip)
             D3 = D3m + half_step_fin * abs(-iv.mpf("2.5") * v2_ode + (beta_w_iv + iv.mpf(1)) * d_qvx)
 
             if hi(D3) > hi(D3_center_max): D3_center_max = iv.mpf(hi(D3))
-            if hi(-D2) > hi(neg_D2_center_max): neg_D2_center_max = iv.mpf(hi(-D2))
+            if hi(D2_ub) > hi(D2_center_max): D2_center_max = iv.mpf(hi(D2_ub))
+            if hi(neg_D2_ub) > hi(neg_D2_center_max): neg_D2_center_max = iv.mpf(hi(neg_D2_ub))
             if lo(V_ode) < lo(V_min_fin): V_min_fin = iv.mpf(lo(V_ode))
             if hi(V_ode) > hi(sup_V_bar): sup_V_bar = iv.mpf(hi(V_ode))
 
@@ -1074,6 +1211,7 @@ def certify_profile_c4_and_d3_5panel_iv(p1: dict, s1: dict, beta_w_iv) -> dict:
         if hi(abs(ef["B1"])) > hi(sup_B1_p4): sup_B1_p4 = iv.mpf(hi(abs(ef["B1"])))
         if hi(abs(ef["B2"])) > hi(sup_B2_p4): sup_B2_p4 = iv.mpf(hi(abs(ef["B2"])))
         if hi(ef["D3"]) > hi(D3_center_max): D3_center_max = iv.mpf(hi(ef["D3"]))
+        if hi(ef["D2"]) > hi(D2_center_max): D2_center_max = iv.mpf(hi(ef["D2"]))
         if hi(-ef["D2"]) > hi(neg_D2_center_max): neg_D2_center_max = iv.mpf(hi(-ef["D2"]))
         if lo(ef["q_far"]) < lo(V_min_far): V_min_far = iv.mpf(lo(ef["q_far"]))
         if hi(ef["q_far"]) > hi(sup_V_bar): sup_V_bar = iv.mpf(hi(ef["q_far"]))
@@ -1143,22 +1281,19 @@ def certify_profile_c4_and_d3_5panel_iv(p1: dict, s1: dict, beta_w_iv) -> dict:
     C_hp_eff_b = data["C_hp_eff_bar"]
     sup_th_far_p = [sup_f_ub, sup_th1_p_ub, sup_th2_p_ub, sup_th3_p_ub]
 
-    x_tiny = iv.mpf("1e-12")
-    U_tiny = eval_U_center_all_iv(data, precomp, x_tiny, sup_th_far_p)
-    U1_at_0 = U_tiny[1] + iv.mpf([-hi(x_tiny * C_hp_iv * C_U2 * sup_th2_p_ub), hi(x_tiny * C_hp_iv * C_U2 * sup_th2_p_ub)])
-    v1_int_at_0 = tcl_b + tct_b * lam0_b * U1_at_0
-    R_v1_at_0 = abs(v1_int_at_0 - tct_b)
-    assert hi(R_v1_at_0) < 1e-8, f"u(0) mismatch: {R_v1_at_0}"
-
     # Exact panel-junction jumps in th0..th3 at {0.05, 0.25, 1, 4} + th2(0)
+    junctions = [fin_panels[m]["b"] for m in range(4)]
     j_sums = [iv.mpf(0)] * 4
+    j_diffs_by_order = [[] for _ in range(4)]
     _, th0_0L, th1_0L, th2_0L, _, _ = eval_center_fin_box(fin_panels[0], iv.mpf(0))
     j_sums[2] = abs(th2_0L)
     for m in range(3):
         vals_L = eval_center_fin_box(fin_panels[m], fin_panels[m]["b"])
         vals_R = eval_center_fin_box(fin_panels[m + 1], fin_panels[m + 1]["a"])
         for k in range(4):
-            j_sums[k] = j_sums[k] + abs(vals_R[k + 1] - vals_L[k + 1])
+            dk = abs(vals_R[k + 1] - vals_L[k + 1])
+            j_sums[k] = j_sums[k] + dk
+            j_diffs_by_order[k].append(dk)
     vals_3R = eval_center_fin_box(fin_panels[3], fin_panels[3]["b"])
     ef_at_4 = eval_center_far_ybox(data, iv.mpf(1), beta_w_iv)
     r4_2 = iv.mpf(17)
@@ -1171,7 +1306,24 @@ def certify_profile_c4_and_d3_5panel_iv(p1: dict, s1: dict, beta_w_iv) -> dict:
         (r4_2 ** (-(p_bar + iv.mpf(2)) / iv.mpf(2))) * ef_at_4["B3"],
     ]
     for k in range(4):
-        j_sums[k] = j_sums[k] + abs(vals_4L[k] - vals_3R[k + 1])
+        dk = abs(vals_4L[k] - vals_3R[k + 1])
+        j_sums[k] = j_sums[k] + dk
+        j_diffs_by_order[k].append(dk)
+
+    # Uniform Panel-0 normalized jump averages (1/x)*int_0^x K_even(s, a_m) ds <= 2*sqrt(2)/sqrt(a_m)
+    j_norm_p0 = [_panel0_normalized_jump_bound(j_diffs_by_order[k], junctions) for k in range(4)]
+
+    # Extrapolate U_0[th_bar]'(0+) = U_1[th_bar'_pw](0) - C_hp * sum_m K_even(0, a_m) * Delta_m^(0)
+    # from x_tiny, including both the order-1 derivative-jump extrapolation term and order-0 value-jump term.
+    x_tiny = iv.mpf("1e-12")
+    U_tiny = eval_U_center_all_iv(data, precomp, x_tiny, sup_th_far_p)
+    U1_at_0 = _extrapolate_u1_at_0(U_tiny[1], x_tiny, C_hp_iv, C_U2, sup_th2_p_ub, j_norm_p0[0], j_norm_p0[1])
+    v1_int_at_0 = tcl_b + tct_b * lam0_b * U1_at_0
+    R_v1_at_0 = abs(v1_int_at_0 - tct_b)
+    assert hi(R_v1_at_0) < 1e-8, f"u(0) mismatch: {R_v1_at_0}"
+    # Origin normalization mismatch |(ell_bar/T_bar + lam_bar*u_bar(0)) - 1| = |v_int'(0+) - T_bar| / |T_bar|
+    # propagated into EVERY panel's R0_V defect so R0x encloses |(1 + lam_bar*(u_bar(x) - u_bar(0))) - V_ODE(x)|.
+    R0_origin_mismatch = iv.mpf(hi(R_v1_at_0 / abs(tct_b)))
 
     v4_int_fin_bulk_ub = iv.mpf(6) * C_hp_eff_b * sup_th4_p_ub
 
@@ -1292,7 +1444,13 @@ def certify_profile_c4_and_d3_5panel_iv(p1: dict, s1: dict, beta_w_iv) -> dict:
             )
             r1_box = iv.mpf(min(hi(r1_t2), hi(r1_t3)))
             r0_box = abs(v_int[0] - v0_m) + half_step * r1_box + jump_err0
-            R0_V = (r0_box / (tct_b * x_a)) if pm >= 1 else (r1_box / abs(tct_b))
+            # Include origin normalization mismatch R_v1_at_0 / |tct_b| on all panels so R0_V bounds
+            # |(1 + lam_bar*(u_bar(x) - u_bar(0))) - V_ODE(x)| rigorously everywhere on (0, 4].
+            R0_V = (
+                (r0_box / (tct_b * x_a) + R0_origin_mismatch)
+                if pm >= 1
+                else _assemble_panel0_r0_v(r1_box, C_hp_eff_b, tct_b, j_norm_p0[0], R_v1_at_0)
+            )
             if hi(R0_V) > hi(R_fin[pm]["R0x"]): R_fin[pm]["R0x"] = iv.mpf(hi(R0_V))
             if hi(r1_box) > hi(R_fin[pm]["R1"]): R_fin[pm]["R1"] = iv.mpf(hi(r1_box))
             if hi(r2_box) > hi(R_fin[pm]["R2"]): R_fin[pm]["R2"] = iv.mpf(hi(r2_box))
@@ -1463,14 +1621,17 @@ def certify_profile_c4_and_d3_5panel_iv(p1: dict, s1: dict, beta_w_iv) -> dict:
     u0x_tail_ub = C_hp_iv * (iv.mpf(2) * int_y_f0_fin / (X_mid_cut ** iv.mpf("1.5")) + sup_B0_p4 * K_mellin_iv(p_bar) * (X_mid_cut ** (-exp_decay_bar)))
     R0_V_far_tail = (abs(tct_b * lam0_b) * u0x_tail_ub + abs(ef_tail["v_over_x"] - tcl_b)) / abs(tct_b)
 
-    sup_B2_tail = abs(ef_tail["B2"])
+    # Exact [0, 4] union [4, inf) split for x * |v''_int(x)| on x >= X_mid_cut:
+    # - y in [0, 4]: K_odd(x,y) <= 2*y*x^{-3/2} -> 2 * int_y_th2_fin / sqrt(X_mid_cut)
+    # - y in [4, inf): |Theta''(y)| <= sup_B2_p4 * y^{-1-p_bar}, so x * int_4^inf K_odd(x,y) y^{-1-p_bar} dy
+    #   <= sup_B2_p4 * x^{1/2-p_bar} * int_0^inf t^{1-(2+p_bar)} K_odd(1,t) dt = sup_B2_p4 * K_mellin(2+p_bar) * x^{-(p_bar-1/2)}.
     xv2_int_tail = C_hp_eff_b * (
-        iv.mpf(32) * sup_th2_p_ub / iv.sqrt(X_mid_cut)
-        + sup_B2_tail * K_mellin_iv(iv.mpf(1) + p_bar) * (X_mid_cut ** (-exp_decay_bar))
+        iv.mpf(2) * int_y_th2_fin / iv.sqrt(X_mid_cut)
+        + sup_B2_p4 * K_mellin_iv(iv.mpf(2) + p_bar) * (X_mid_cut ** (-exp_decay_bar))
     )
     R2w1_far_tail = iv.sqrt(iv.mpf(1) + iv.mpf(1) / (X_mid_cut ** 2)) * xv2_int_tail + abs(ef_tail["rv2"])
 
-    R0_V_far = _iv_ub_max(R0_V_far, R0_V_far_tail)
+    R0_V_far = _iv_ub_max(R0_V_far, R0_V_far_tail) + R0_origin_mismatch
     R1_far = _iv_ub_max(R1_far, R1_far_tail)
     R2w1_far = _iv_ub_max(R2w1_far, R2w1_far_tail)
 
@@ -1520,7 +1681,7 @@ def certify_profile_c4_and_d3_5panel_iv(p1: dict, s1: dict, beta_w_iv) -> dict:
     d_th1_far = _delta_div_q(sup_f_far_ub, df_w_far_ub, V_min_ge_005, dV_tot_far)
     d_th1_far_t = _delta_div_q(sup_f_far_tail_ub, df_w_far_tail_ub, V_min_ge_005, dV_tot_far)
     d_th1_far_in_peff = iv.mpf(hi((iv.mpf(17) ** (-(p_tail - p_eff) / iv.mpf(2))) * d_th1_far_t))
-    d_th1_far_eff = _iv_lb_min(d_th1_far, d_th1_far_in_peff)
+    d_th1_far_eff = _iv_ub_min(d_th1_far, d_th1_far_in_peff)
     d_th1_04 = _iv_ub_max((iv.mpf("1.0025") ** (p_eff / iv.mpf(2))) * d_th1_p0, d_th1_mid, d_th1_p3)
     d_th1_b = _iv_ub_max(d_th1_04, d_th1_far_eff)
 
@@ -1530,7 +1691,7 @@ def certify_profile_c4_and_d3_5panel_iv(p1: dict, s1: dict, beta_w_iv) -> dict:
         + iv.mpf(1) / (p_tail - iv.mpf("0.5"))
     )
     d_v1_ball_glob = iv.mpf(hi(d_tcl + d_tct_lam * C_hp_iv * C_U1 * sup_th1_p_ub + _iv_abs_ub(C_hp_eff_ball) * C_U1 * d_th1_b))
-    d_v1_ball_fin = iv.mpf(hi(_iv_lb_min(
+    d_v1_ball_fin = iv.mpf(hi(_iv_ub_min(
         d_v1_ball_glob,
         d_tcl + d_tct_lam * C_hp_iv * C_U1 * sup_th1_p_ub + _iv_abs_ub(C_hp_eff_ball) * (C_U1 * d_th1_04 + C_U1_4_to_fin_t * d_th1_far_t),
     )))
@@ -1609,16 +1770,15 @@ def certify_profile_c4_and_d3_5panel_iv(p1: dict, s1: dict, beta_w_iv) -> dict:
     src2_outer_split = iv.mpf("0.5") * th1_p0_max / V_min_p0_ball * abs(lam0_ball) * C_hp_iv * (
         I_p1_from_0 * d_th2_r["p1"] + I_ge025_from_0 * _iv_ub_max(d_th2_r["p2"], d_th2_r["p3"], d_th2_r["far"])
     )
-    src2_outer = _iv_lb_min(
+    src2_outer = _iv_ub_min(
         src2_outer_split,
         iv.mpf("0.5") * th1_p0_max / V_min_p0_ball * abs(lam0_ball) * C_hp_iv * I_tail2_005 * d_th2_ge_005,
     )
     d_fac2 = _delta_div_q(th1_p0_max, d_th1_p0, V_min_p0_ball, dV_tot_p0)
-    R3_tilde_p0 = (
-        R_fin[0]["R3"]
-        + C_hp_eff_b * (iv.mpf(20) * th2_0_abs + j_sums[2]) * iv.mpf(4) * iv.sqrt(iv.mpf("0.05"))
-        + iv.mpf(20) * v2_0_abs
-    )
+    # On Panel 0, tilde_th2(0+) = 0 removes the x=0 jump; the distributed bridge slope 20*|th2(0)| on [0,0.05]
+    # averages through int_0^0.05 K_even <= 4*sqrt(0.05), while interior junction point jumps Delta_m^(2)
+    # average through (1/x)*int_0^x K_even(s, a_m) ds <= 2*sqrt(2)/sqrt(a_m) (j_norm_p0[2]).
+    R3_tilde_p0 = _assemble_panel0_r3_tilde(R_fin[0]["R3"], C_hp_eff_b, th2_0_abs, v2_0_abs, j_norm_p0[2])
     src2_param = iv.mpf("0.5") * (
         (d_fac2 * abs(lam0_ball) + (th1_p0_max / V_min_p0_ball) * d_lam) * ((rb["v2_over_x_p0"] + R3_tilde_p0 + iv.mpf(20) * v2_0_abs) / abs(tct_b))
         + (th1_p0_max / V_min_p0_ball) * abs(lam0_ball) * C_hp_iv * iv.mpf(2) * iv.sqrt(iv.mpf("0.05")) * th2_0_abs
@@ -1672,7 +1832,7 @@ def certify_profile_c4_and_d3_5panel_iv(p1: dict, s1: dict, beta_w_iv) -> dict:
         "far": R2w1_far,
     }
     d_v2_b = iv.mpf(hi(d_v2_ball_glob + R2_w1_glob))
-    d_v2_r = {rk: iv.mpf(hi(_iv_lb_min(d_v2_ball_r[rk], d_v2_ball_glob) + R2_w1_r[rk])) for rk in ("p1", "p2", "p3", "far")}
+    d_v2_r = {rk: iv.mpf(hi(_iv_ub_min(d_v2_ball_r[rk], d_v2_ball_glob) + R2_w1_r[rk])) for rk in ("p1", "p2", "p3", "far")}
     d_v2_over_tct = _delta_mul(sup_w1_v2_ub, d_v2_b, inv_tct_lb, d_inv_tct)
     d_v2_over_tct_r = {k: _delta_mul(rb["v2_tct_" + k], d_v2_r[k], inv_tct_lb, d_inv_tct) for k in ("p1", "p2", "p3", "far")}
 
@@ -1769,7 +1929,7 @@ def certify_profile_c4_and_d3_5panel_iv(p1: dict, s1: dict, beta_w_iv) -> dict:
     I_tail4_ge025 = iv.mpf(4) / iv.sqrt(iv.mpf("0.25")) * iv_atan(iv.sqrt(iv.mpf(3))) + iv.mpf(2) / (iv.sqrt(iv.mpf("0.75")) * (iv.mpf(3) + p_eff))
     th4_star_ge025_ub = _iv_ub_max(th4_star_r["p2"], th4_star_r["p3"], th4_star_r["far"])
     th3_p0_star_ub = rb["th3_p0"] + d_th3_p0
-    v3_p0_star_ub = _iv_lb_min(sup_w2_v3_star_r["p1"], rb["v3_p0"] + d_v3_p0_ub + R_fin[0]["R3"])
+    v3_p0_star_ub = _iv_ub_min(sup_w2_v3_star_r["p1"], rb["v3_p0"] + d_v3_p0_ub + R_fin[0]["R3"])
     rhs4_bulk = iv.mpf(6) * v2_over_s_p0_ball * th3_p0_star_ub + iv.mpf(4) * v3_p0_star_ub * th2_over_x_p0_ball
     src4_ub = iv.mpf("0.25") * (
         ratio_fV * rhs4_bulk / iv.mpf(lo(abs(tct_ball)))
@@ -1783,6 +1943,8 @@ def certify_profile_c4_and_d3_5panel_iv(p1: dict, s1: dict, beta_w_iv) -> dict:
     d_v_over_x = iv.mpf(hi(d_tct * (sup_V_bar + _iv_ub_max(dV_tot_ge_005, dV_tot_p0)) + _iv_abs_ub(tct_ball) * _iv_ub_max(dV_tot_ge_005, dV_tot_p0)))
     d_D2w_ub = iv.mpf(hi(d_tct + iv.mpf("1.5") * d_v1_b + beta_w_iv * d_v_over_x))
     d_D3w_ub = iv.mpf(hi(d_tct + iv.mpf("2.5") * d_v1_b + (beta_w_iv + iv.mpf(1)) * d_v_over_x))
+    D2_ball_ub = D2_center_max + d_D2w_ub
+    assert hi(D2_ball_ub) < -0.15, f"D2_ball_ub >= -0.15: {D2_ball_ub} (D2_center={D2_center_max}, d_D2w={d_D2w_ub})"
     D3_ball_ub = D3_center_max + d_D3w_ub
     gamma_3_lb = -D3_ball_ub
     assert lo(gamma_3_lb) > 0.34, f"gamma_3_lb <= 0.34: {gamma_3_lb} (D3_center={D3_center_max}, d_D3w={d_D3w_ub})"
@@ -1943,8 +2105,10 @@ def certify_profile_c4_and_d3_5panel_iv(p1: dict, s1: dict, beta_w_iv) -> dict:
         "C_U3": C_U3,
         "V_min_ball_lb": q_min_ball,
         "D3_center_max_ub": D3_center_max,
+        "D2_ball_ub": D2_ball_ub,
         "D3_ball_ub": D3_ball_ub,
         "gamma_3_lb": gamma_3_lb,
+        "d_D2w_ub": d_D2w_ub,
         "d_D3w_ub": d_D3w_ub,
         "neg_D2_max_ub": neg_D2_center_max + d_D2w_ub,
         "sup_f_ub": sup_f_ub + df_w_glob_ub,
@@ -1989,18 +2153,35 @@ def main():
     mp.dps = 55
     iv.dps = 50
     t0 = time.time()
-    p1 = json.loads((REPO_ROOT / "certs" / "a025_multipanel_cap.json").read_text())
-    s1 = json.loads((SCRIPTS_DIR / "step1_multipanel_newton50.json").read_text())
+    p1, s1, _hashes = p1b_inputs.read_pair()
     bw = iv.mpf(124) / iv.mpf(100)
     res = certify_profile_c4_and_d3_5panel_iv(p1, s1, bw)
     elapsed = time.time() - t0
-    print(f"[5-Panel C^4 Ball IV] PASS in {elapsed:.2f}s")
-    print(f"  V_min_ball_lb = {lo(res['V_min_ball_lb']):.6f}")
-    print(f"  gamma_3_lb    = {lo(res['gamma_3_lb']):.6f} (d_D3w_ub = {hi(res['d_D3w_ub']):.3e})")
-    print(f"  ||eta1''||_w2 in [{lo(res['n_eta1_pp']):.6f}, {hi(res['n_eta1_pp']):.6f}]")
-    print(f"  ||eta0''||_w2 in [{lo(res['n_eta0_pp']):.6f}, {hi(res['n_eta0_pp']):.6f}]")
-    print(f"  center defects: R0={hi(res['center_defects']['R0_V_glob']):.2e}, R1={hi(res['center_defects']['R1_glob']):.2e}, R2w1={hi(res['center_defects']['R2_w1_glob']):.2e}, R3_p0={hi(res['center_defects']['R3_p0']):.2e}")
-    print(f"  contractions  : C2_p0={hi(res['ball_errors']['C2_p0']):.4f} < 1, C4_p0={hi(res['ball_errors']['C4_p0']):.4f} < 1")
+    fmt = _fmt_dec_directed
+    print(f"[5-Panel C^4 Ball IV] PASS in {elapsed:.2f}s (directed decimal display)")
+    print(f"  V_min_ball_lb >= {fmt(Fraction(lo(res['V_min_ball_lb'])), 6, upward=False)}")
+    print(
+        f"  gamma_3_lb    >= {fmt(Fraction(lo(res['gamma_3_lb'])), 6, upward=False)} "
+        f"(d_D3w_ub <= {fmt(Fraction(hi(res['d_D3w_ub'])), 3, upward=True, sci=True)})"
+    )
+    print(
+        f"  ||eta1''||_w2 in [{fmt(Fraction(lo(res['n_eta1_pp'])), 6, upward=False)}, "
+        f"{fmt(Fraction(hi(res['n_eta1_pp'])), 6, upward=True)}]"
+    )
+    print(
+        f"  ||eta0''||_w2 in [{fmt(Fraction(lo(res['n_eta0_pp'])), 6, upward=False)}, "
+        f"{fmt(Fraction(hi(res['n_eta0_pp'])), 6, upward=True)}]"
+    )
+    print(
+        f"  center defects: R0<={fmt(Fraction(hi(res['center_defects']['R0_V_glob'])), 3, upward=True, sci=True)}, "
+        f"R1<={fmt(Fraction(hi(res['center_defects']['R1_glob'])), 3, upward=True, sci=True)}, "
+        f"R2w1<={fmt(Fraction(hi(res['center_defects']['R2_w1_glob'])), 3, upward=True, sci=True)}, "
+        f"R3_p0<={fmt(Fraction(hi(res['center_defects']['R3_p0'])), 3, upward=True, sci=True)}"
+    )
+    print(
+        f"  contractions  : C2_p0<={fmt(Fraction(hi(res['ball_errors']['C2_p0'])), 4, upward=True)} < 1, "
+        f"C4_p0<={fmt(Fraction(hi(res['ball_errors']['C4_p0'])), 4, upward=True)} < 1"
+    )
 
 
 if __name__ == "__main__":

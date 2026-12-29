@@ -6,8 +6,6 @@ The endpoints in the JSON representation are exact integer tuples.
 from mpmath import iv
 from mpmath.libmp import to_float, round_ceiling, round_floor
 
-from check_q1_q4_a025 import _exact_interval
-
 
 def hi(x):
     return to_float(iv.mpf(x)._mpi_[1], rnd=round_ceiling)
@@ -30,12 +28,15 @@ def maximum(values):
 
 
 def encode(x):
-    return [list(t) for t in iv.mpf(x)._mpi_]
+    # libmp may supply integer mantissas from a multiprecision backend.
+    return [list(map(int, t)) for t in iv.mpf(x)._mpi_]
 
 
 def decode(raw):
-    """Validate finite canonical endpoints and their order before importing raw bits."""
-    _exact_interval(raw)
+    if len(raw) != 2 or any(len(t) != 4 for t in raw):
+        raise ValueError("Expected two exact libmp endpoint tuples")
+    if any(not isinstance(v, int) for t in raw for v in t):
+        raise ValueError("Interval endpoint components must be integers")
     return iv.make_mpf(tuple(tuple(t) for t in raw))
 
 

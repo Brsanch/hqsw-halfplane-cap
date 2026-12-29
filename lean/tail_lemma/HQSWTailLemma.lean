@@ -1,5 +1,0 @@
-import HQSWTailLemma.RatQ
-import HQSWTailLemma.OrderedField
-import HQSWTailLemma.SymbolicInterface
-import HQSWTailLemma.Lemmas
-import HQSWTailLemma.Witnesses

@@ -1,55 +1,37 @@
-# hqsw-halfplane-cap
+# Continuum Spectral Closure and Nonlinear Blowup Stability for Half-Plane 1D-gSQG at α = 1/4
 
-> Preprint. Bryan Sanchez, independent researcher (https://orcid.org/0009-0000-6080-5407). Version 3.0.0. Section 4 derives the weighted K2 comparison and transfer from the joined reference for the degree-24 computer-assisted proof.
->
-> Nonlinear Stability and Finite-Time Blowup for the Half-Plane 1D Generalized SQG Equation at α=1/4: A Computer-Assisted Proof. Revised preprint, December 2026. Cite https://doi.org/10.5281/zenodo.25614706 and use release v3.0.0. The authorship and manuscript metadata are in CITATION.cff. The old profile enclosure, uniform box and dependent spectral claims in v1.0.0, v1.0.1, v1.0.2, v2.0.0 and v2.0.1 are withdrawn. The superseded preprint (https://zenodo.org/records/24661925) and software (https://zenodo.org/records/24640947) use the earlier center.
->
-> Hou, Qin, Sire and Wu proved existence of finite-time self-similar blowup throughout 0 < alpha < 1/2 (https://doi.org/10.3934/dcds.2026111, Theorem 1.2). Identification of the enclosed profile with theirs remains open. Theorem 5.7 gives nonlinear stability and finite-time slope blowup using the enclosed profile and the degree-24 computational inputs.
+Preprint. Version 4.0.0, December 28, 2026.
+Bryan Sanchez · Independent researcher · https://orcid.org/0009-0000-6080-5407
+https://github.com/Brsanch/hqsw-halfplane-cap/releases/tag/v4.0.0
+Preprint https://doi.org/10.5281/zenodo.25736909
+Replay dataset https://doi.org/10.5281/zenodo.25736924
 
-## Use of AI
+## Problem & Equations
+Half-plane 1D generalized SQG physical PDE and self-similar profile equation at alpha = 1/4 on (0, inf):
+  d_t theta + U[theta] d_x theta = 0,  U[theta](x) = -C_hp * int_0^inf (|x - y|^{-1/2} - (x + y)^{-1/2}) theta(y) dy,  C_hp = 2*sqrt(2)*Gamma(5/4)/(pi*Gamma(3/4))
+  v(x) * Theta'(x) = tilde_c_theta * Theta(x)
+  v(x) = tilde_c_l * x + tilde_c_theta * lam0 * U[Theta](x)
+  tilde_c_l / 2 - tilde_c_theta = 1, beta_inf = (p - 1/2)/2, tilde_c_l = 1/(p - 1/2), tilde_c_theta = tilde_c_l * (1 - p).
+Linearized second-derivative operator L_u = A + K_nl on L^2((0, inf), w_2 dx) with w_2(x) = (1 + x^2)^{31/25}, spectral gap Re z >= -7/200, Plancherel-Lyapunov shift beta_lyap = 3/100, and weighted H^4_w dynamic-rescaling nonlinear closure.
 
-The author worked with AI assistants on the research question, literature review, numerical experiments, analysis and writing. Claude Code and Codex helped develop the arguments, implement and test the verification code, and revise the manuscript. Gemini examined an earlier draft and the interior invertibility argument.
+## Verified Numbers (Conservatively Rounded Outward)
+- Part I repaired 5-panel ball: r_lo = 5.9e-15, r_hi = 9.6e-10, S(r_lo) <= 0.910323 < 1, S(r_hi) <= 0.918617 < 1, p* in [0.877672578816671, 0.877672578816683].
+- Track 1 dual-system continuum closure (zero float64 smooth-kernel grids): Phi_W(19) <= 0.924472 < 0.95; deflated winding = 0; deflated resolvent <= 528.922 < 529 (primary), <= 541.389 < 542 (auxiliary); exact undeflated counts [2, 1, 1]; ||P_s*|| <= 37.8345 (primary), <= 37.8407 (auxiliary); ||K_nl*|| <= 7.781332 < 7.782; ||K_d*|| <= 4.090646 < 4.091; 172 vectors & 112 10x10 Hermitian nodal Grams exact-rational audited on primary (39 self-attacks rejected).
+- Track 2 [0, 19] Gauss-Legendre cross-check: 24,064 primary edges, 1,538 interior spans, 0 failed splits, 9/9 guards strict, solution small-matrix phase in [-6.183201, -6.172740] rad, |Track2_mid - S_0_exact| <= 1.49e-5 rad.
+- Part IIIb pure 50/60-digit mpmath.iv nonlinear blowup closure (zero numpy/scipy): D2_ball_ub <= -0.155370 < -0.15, neg_D2_max_ub <= 0.968863, gamma_3_lb >= 0.352564 > 0.34, gamma_3_eff_lb >= 0.322914 > 0.15, c_P* >= 0.056942, C_P* <= 149,934.94 (primary) / 126,734.95 (auxiliary), ||M_mod(z*)^-1||_2 <= 1.895010, codimension = 0 (conditional).
+  - Primary:   delta_boot >= 5.05308e-28, r_a >= 7.71463e-35, delta_init_H4 >= 4.42089e-37.
+  - Auxiliary: delta_boot >= 5.97610e-28, r_a >= 9.92386e-35, delta_init_H4 >= 5.68594e-37.
 
-## Target Problem
-- Model: One-dimensional reduction of the inviscid generalized Surface Quasi-Geostrophic (1D-gSQG) equation on the upper half-plane at exponent alpha = 1/4, as studied in Hou, Qin, Sire, and Wu, "Self-similar blow-up profile for the one-dimensional reduction of generalized SQG with infinite energy" (arXiv:2603.11301, 2026).
-- Profile equation: v(x) Theta'(x) = tilde_c_theta Theta(x), with v(x) = tilde_c_l x + tilde_c_theta lambda_0 U[Theta](x) and odd weakly singular kernel K_odd(x,y) = |x-y|^{-1/2} - (x+y)^{-1/2}.
-- Exact parameter identities at alpha = 1/4: beta_inf = (p - 1/2)/2, tilde_c_l = 1/(2 beta_inf), tilde_c_theta = (tilde_c_l - 2)/2.
+## Explicit Conditional Premises
+1. Hypothesis 1: Part-I discretization-to-continuum reduction (E1)-(E6) and C^4 profile regularity (Theta* in C^4([0,inf)), Theta*(0)=Theta*''(0+)=Theta*^(4)(0+)=0, Theta*'(0)=1, bounded origin quotients Theta*''/x and Theta*^(4)/x on (0, 1/20], algebraic tail decay |Theta*^(k)(x)| = O(x^{1-p*-k}) for 0 <= k <= 4).
+2. Proposition 6.4: exact-profile symmetry-mode identification h_1, h_0 in Dom(L_u*).
+3. Hypothesis 2: weighted-H^4_w local well-posedness and H^3_w => H^4_w continuation.
+4. Section 8 TCB: C++/MPFR/binary64 upstream Track-1 verification (C^3-joined traces, exterior composite bounds, 64-dim surrogate homotopy, primary spatial-Gram/172-vector audit, pinned pointwise spatial residuals in the full upstream replay archive), pure 50/60-digit mpmath.iv, CPython 3.12 exact rationals.
 
-## Results and assumptions
+## One-Command Verifier
+python3 -B verify/verify_all.py
+python3 -B -m unittest discover -s tests -p "test_*.py" -v
 
-1. Pointwise profile at alpha = 1/4, certs/a025_multipanel_cap.json. Degrees (64,32,32,48,48) give 231 finite coordinates. The fixed center is scripts/a025_center_dyadics.json. The residual is projected by continuum integration with inner meshes fixed per target cell. The earlier five-panel witness is superseded. Y <= 2.249e-16, Z0 + Z1 <= 0.844207, Z2 <= 4.813648e7. The existence and uniqueness radii about z_bar_exact are 3.10e-15 and 1.80e-9. The profile has p in [0.87767257881667,0.87767257881669], tilde_c_l in [2.64779614959918,2.64779614959923] and tilde_c_theta in [0.32389807479959,0.32389807479962]. See lean/REDUCTION_STATUS.md for the analytic inputs and the earlier center error.
+The dataset checks archived spatial vectors and phase intervals. It omits raw probe files. A successful replay leaves the upstream conditional status and open analytical assumptions unchanged.
 
-   The normalized velocity parameters satisfy lambda_0* in [3.1358625517798,3.1358625517799] and b_* in [1.0156998433576,1.0156998433577].
-
-2. The box [0.24994999,0.24995001] in certs/a025_box_continuation_cert.json is a separate collocation experiment. The heuristic checks do not establish a uniform continuum result.
-
-3. Conditional finite Galerkin transfer, certs/coupled_a025_profile_stability_cert.json. Assumption G requires the component budgets to cover raw center nonlocal velocity defects through two derivatives and join errors, plus additive errors between the decimal N=96 reference and binary64 assembly including parameter rounding, jet evaluation, mass solves, products and deflation subtraction. Both premises remain open. The finite deflation uses fixed reference eigenvectors. Under G, at N = 400 and beta_w = 31/25 the perturbation is <= 1.405e-6. The direct resolvent bounds at -0.035 and -0.035 + 0.12i are 53.971 and 59.898. The finite transport symmetric-part bound is -0.161991 using both perturbation terms. The verifier recomputes the full transport change. D2 alone is diagnostic.
-
-4. Deflated continuum count, certs/part2_unconditional_morse0_cert.json. In joined reference time tau_ref = log(Theta_ref)/c_theta_bar, 69 degree-24 panels on [-46,22] give N = 1725. The Gaussian deflation is pulled back from reference time and kept fixed in physical space, independently of G. The full reference K2 bound is 0.662721. The kernel error is <= 1.194e-6 and the resolvent product error is < 9.43e-6 on the half-disk. For this operator, Phi_W(20) <= 0.94050. On 294 vertical and 30 circular upper half-contour segments, contractions are <= 0.64809 and <= 0.15567. The vertical endpoint error including inflow is <= 0.00522423. The winding interval [-0.07293,0.07293] gives count zero in Re z >= -0.035 for this deflation.
-
-   Theorem 4.7, certs/part2_stageb_resolvent.json. In that half-plane the deflated resolvent norm is <= 240.26. For |z + 0.035| >= 23 the original resolvent exists and has norm <= 383. On Re z = -0.03 the two-sided integral of ||R(z) h||^2 dt / (2 pi) is <= 19238 ||h||^2 over |t| >= 23 and <= 9.91 ||h||^2 over |t| >= 100. Replay with python3 scripts/part2_stageb_resolvent.py.
-
-   Theorem 4.8, certs/part2_stageb_winding.json. The only spectrum of the original operator for Re z >= -0.035 consists of 0 and 1, each algebraically simple. The comparison with z(z-1)/(z+1/2)^2 on 17 upper intervals gives relative error <= 0.34970. Run python3 scripts/certify_part2_winding.py --full to regenerate and check the continuous estimates.
-
-   Theorem 4.9, certs/part2_stageb_energy.json. The same degree-24 deflation gives ||P_0|| <= 23.933 and ||P_1|| <= 17.444. At Re z = -0.03 the normalized two-sided integral on |t| < 23 is <= 53006 ||h||^2 for all data and <= 44810 ||h||^2 on the stable space. The stable whole-line Lyapunov constants are 0.033 and 64047. Part III uses these constants for the enclosed profile. The scalar comparison in this archive concerns the earlier radii. Run python3 scripts/certify_part2_energy.py --full for the adjoint and C^4 checks using the archived Stage B and winding data.
-
-5. Historical conditional Lyapunov and Riesz estimates, certs/part2_lyapunov_riesz_cert.json. With its own deflation fixed in physical space, the separate degree-20 Woodbury calculation gives wind(det S*) = N_un - N_def,LR in [1.72858,2.27142]. An absolute count of two and the interior estimates require a zero count for the LR deflation, coverage of low-side inflow, valid floating-point and complex quadrature estimates, and a profile transfer covering nonlocal velocity defects and raw join mismatches. Under these conditions R_def_ball <= 500.32, psi_sum <= 71.53 and C_P <= 185829.55.
-
-6. Degree-24 nonlinear estimates, certs/part3_stageb.json. For gauged odd H^4_w perturbations of norm <= 3e-29, the two-parameter scaling gives initial energy square root <= 0.066 times the bootstrap radius 1e-23. The dissipation margin is >= 0.0129. Lemma 5.4 bounds the fourth velocity derivative for 1 < b < 3/2. Proposition 5.5 proves weighted local well-posedness and continuation by evolving the full field in y = asinh(x). The rescaled perturbation decays in H^3_w and the slope diverges in finite time. The rational verifier checks the scalar margins. The analytic PDE proof is in the manuscript. The degree-20 assumptions (L1)-(L4) remain confined to the historical LR comparison and its nonlinear archive.
-
-7. Lean proves the abstract ell^1 reduction and the rational radii inequality. The continuum inputs E1-E6 and the finite data checks Q1-Q4 are external. Downstream rational witnesses use earlier data. The PDE and blowup remain outside the formal proof.
-
-The 76-panel degree-27 hybrid result and the padded Gamma spot check are diagnostics only. The original box code is unavailable. The current box uses the supplied replacement producer.
-
-## Verification Commands
-- Rebuild all 19 numerical records into a new directory with `HQSW_PART1_WORKERS=2 python3 scripts/rebuild.py ../hqsw-rebuilt`. See README.md for tested versions, optional refitting and the separate scope of the Lean reduction.
-- Rebuild the weighted comparison and propagate archived defects with python3 scripts/check_part2_transfer.py. Add --full to regenerate velocity defects.
-- Complete manifest, unit tests and archived arithmetic replay with `bash scripts/gate.sh`
-- Provenance and closure-inequality checker: `python3 scripts/verify_all.py`
-- Rebuild Part III and check the closure from the verified degree-24 inputs with `python3 scripts/certify_part3_stageb.py && python3 scripts/skeptic_part3_stageb.py`
-- Historical C^4 comparison only (~4 min): `python3 scripts/skeptic_part3_nonlinear_blowup.py --check-c4-only`
-- Historical conditional LR nonlinear comparison on archived inputs with `python3 scripts/skeptic_part3_nonlinear_blowup.py --check`
-- Exact finite checks using the stored dyadics with SHA-256 provenance via `python3 scripts/check_q1_q4_a025.py`
-- Lean 4 closure witnesses & ell^1 reduction: `cd lean && lake build`
-- Lean 4 pure core audit: `cd lean/tail_lemma && lake build && lake env lean Audit.lean`
-- Manuscript PDF: `paper/hqsw_halfplane_a025_cap.pdf`
+Use of AI. The author directed the study of stability at α = 1/4 and selected the scope of this revision. AI assistants helped with the literature search, analysis, numerical software, verification runs, critical checks and drafting. Codex helped check the comparison with the previous release, prepare the replay data and revise the text. The author takes responsibility for the mathematical claims and the accompanying material.

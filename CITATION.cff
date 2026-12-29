@@ -1,36 +1,45 @@
 cff-version: 1.2.0
-message: >-
-  Cite the preprint at https://doi.org/10.5281/zenodo.25614706 and use the
-  accompanying software release v3.0.0. We withdraw the earlier
-  profile enclosure, uniform parameter box and dependent spectral claims in
-  v1.0.0, v1.0.1, v1.0.2, v2.0.0 and v2.0.1.
-version: "3.0.0"
-title: "Nonlinear Stability and Finite-Time Blowup for the Half-Plane 1D Generalized SQG Equation at α=1/4: A Computer-Assisted Proof"
-abstract: "Preprint."
-license: "MIT"
-repository-code: "https://github.com/Brsanch/hqsw-halfplane-cap"
+message: "If you use this software or archived certificates, please cite this preprint."
+type: software
+title: "Continuum Spectral Closure and Nonlinear Blowup Stability for Half-Plane 1D-gSQG at α = 1/4"
 authors:
   - family-names: "Sanchez"
     given-names: "Bryan"
     affiliation: "Independent researcher"
     orcid: "https://orcid.org/0009-0000-6080-5407"
+version: "4.0.0"
+repository-code: "https://github.com/Brsanch/hqsw-halfplane-cap"
+url: "https://github.com/Brsanch/hqsw-halfplane-cap/releases/tag/v4.0.0"
+abstract: "Preprint."
+date-released: "2026-12-28"
+license: "MIT"
+keywords:
+  - "1D generalized SQG"
+  - "self-similar blowup"
+  - "computer-assisted proof"
+  - "spectral stability"
+  - "Woodbury formula"
+  - "Gearhart-Pruss theorem"
+  - "nonlinear stability"
 preferred-citation:
   type: generic
-  title: "Nonlinear Stability and Finite-Time Blowup for the Half-Plane 1D Generalized SQG Equation at α=1/4: A Computer-Assisted Proof"
+  title: "Continuum Spectral Closure and Nonlinear Blowup Stability for Half-Plane 1D-gSQG at α = 1/4"
   authors:
     - family-names: "Sanchez"
       given-names: "Bryan"
       orcid: "https://orcid.org/0009-0000-6080-5407"
   year: 2026
-  version: "3.0.0"
-  doi: "10.5281/zenodo.25614706"
-  url: "https://doi.org/10.5281/zenodo.25614706"
+  version: "4.0.0"
+  doi: "10.5281/zenodo.25736909"
+  url: "https://doi.org/10.5281/zenodo.25736909"
   abstract: "Preprint."
-keywords:
-  - "1D generalized SQG"
-  - "self-similar blowup"
-  - "computer-assisted proof"
-  - "radii-polynomial method"
-  - "spectral count"
-  - "interval arithmetic"
-  - "nonlinear stability"
+references:
+  - type: data
+    title: "Spatial vectors and vertical sweep for half-plane 1D-gSQG at α = 1/4"
+    authors:
+      - family-names: "Sanchez"
+        given-names: "Bryan"
+        orcid: "https://orcid.org/0009-0000-6080-5407"
+    doi: "10.5281/zenodo.25736924"
+    version: "4.0.0"
+    year: 2026

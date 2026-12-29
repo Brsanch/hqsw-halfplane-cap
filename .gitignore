@@ -1,31 +1,13 @@
-# Python
+/AI_USAGE.md
 __pycache__/
 *.py[cod]
-.pytest_cache/
-
-# Private development history
-/AI_USAGE.md
-
-# Diagnostics / scratch
-diag_*.py
-proto_*.py
-
-# LaTeX build artifacts
+*.egg-info/
+build/
+dist/
+.DS_Store
 paper/*.aux
 paper/*.log
 paper/*.out
-paper/*.toc
-paper/*.bbl
-paper/*.blg
 paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
-
-# Lean build artifacts
-.lake/
-lean/.lake/
-lean/tail_lemma/.lake/
-lean/tail_lemma/lake-manifest.json
-
-# OS
-.DS_Store

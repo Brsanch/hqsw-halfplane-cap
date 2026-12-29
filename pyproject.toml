@@ -1,19 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "hqsw-halfplane-cap"
-version = "3.0.0"
-description = "Nonlinear Stability and Finite-Time Blowup for the Half-Plane 1D Generalized SQG Equation at α=1/4: A Computer-Assisted Proof. Preprint."
-authors = [{ name = "Bryan Sanchez" }]
+version = "4.0.0"
+description = "Continuum Spectral Closure and Nonlinear Blowup Stability for Half-Plane 1D-gSQG at α = 1/4"
 readme = "README.md"
-license = { text = "MIT" }
-requires-python = ">=3.11"
-dependencies = [
-    "mpmath>=1.3.0",
-    "numpy>=1.26.0",
-    "scipy>=1.12.0",
-]
+license = { file = "LICENSE" }
+authors = [{ name = "Bryan Sanchez" }]
+requires-python = ">=3.12"
+dependencies = ["mpmath>=1.3.0"]
+
+[project.optional-dependencies]
+figures = ["numpy>=1.26", "matplotlib>=3.8"]
+
+[tool.setuptools]
+packages = []
+py-modules = []
 
 [project.urls]
-Preprint = "https://doi.org/10.5281/zenodo.25614706"
-Release = "https://github.com/Brsanch/hqsw-halfplane-cap/releases/tag/v3.0.0"
-ORCID = "https://orcid.org/0009-0000-6080-5407"
 Repository = "https://github.com/Brsanch/hqsw-halfplane-cap"
+Release = "https://github.com/Brsanch/hqsw-halfplane-cap/releases/tag/v4.0.0"
+Preprint = "https://doi.org/10.5281/zenodo.25736909"
+Dataset = "https://doi.org/10.5281/zenodo.25736924"

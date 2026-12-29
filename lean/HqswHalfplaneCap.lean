@@ -1,6 +1,0 @@
-import HqswHalfplaneCap.A025Backbone
-import HqswHalfplaneCap.FixedPointPrelude
-import HqswHalfplaneCap.NKReduction
-import HqswHalfplaneCap.NKReductionMain
-import HqswHalfplaneCap.A025Reduction
-import HqswHalfplaneCap.ChebTail
